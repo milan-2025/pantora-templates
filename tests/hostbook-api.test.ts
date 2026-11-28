@@ -475,3 +475,33 @@ describe("HostBook free plan time limit", () => {
     clearCaches();
   });
 });
+
+describe("HostBook instant notices", () => {
+  it("tells the team at once when someone else adds or cancels a booking", async () => {
+    const own = await signIn("team-owner@example.com");
+    const o = as(own);
+    const l = (await o.save("listing", { name: "Garden Room" })).json.item.id;
+    // Working alone: no notice about your own booking.
+    await o.save("booking", { listingId: l, start: addDays(today, 5), end: addDays(today, 7), guestName: "Solo" });
+    expect((await o.get("items")).json.items.some((x: any) => x.kind === "notice" && /Solo/.test(x.title))).toBe(false);
+
+    await o.post("account", { staff: [{ email: "desk@example.com", name: "Asha", perms: ["bookings"] }] });
+    const desk = as(await signIn("desk@example.com", false));
+    const b = (await desk.save("booking", { listingId: l, start: addDays(today, 10), end: addDays(today, 12), guestName: "Kabir" })).json.item;
+    const forOwner = (await o.get("items")).json.items.find((x: any) => x.kind === "notice" && x.title === "New booking: Kabir");
+    expect(forOwner).toMatchObject({ read: false, link: `booking/${b.id}` });
+    expect(forOwner.text).toContain("Added by Asha");
+    // The person who added it already knows.
+    expect((await desk.get("items")).json.items.find((x: any) => x.kind === "notice" && x.title === "New booking: Kabir").read).toBe(true);
+
+    await o.save("booking", { status: "cancelled" }, b.id);
+    const cancelled = (await desk.get("items")).json.items.find((x: any) => x.kind === "notice" && x.title === "Booking cancelled: Kabir");
+    expect(cancelled).toMatchObject({ read: false });
+  });
+
+  it("doesn't run two calendar syncs at the same time", async () => {
+    const auth = { headers: { authorization: "Bearer cron-secret" } };
+    const [a, b] = await Promise.all([call("cron", auth), call("cron", auth)]);
+    expect([a.json.busy, b.json.busy].filter(Boolean)).toHaveLength(1);
+  });
+});
