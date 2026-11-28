@@ -37,6 +37,8 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && path !== "auth/verify" && path !== "auth/password") window.dispatchEvent(new Event("hb-signed-out"));
+    // The free period ran out while the app was open: the store reloads the plan and shows the upgrade screen.
+    if (res.status === 402 && data.reason === "trial") window.dispatchEvent(new Event("hb-trial-ended"));
     throw new ApiError(data.error || "Something went wrong", res.status, data);
   }
   return data as T;

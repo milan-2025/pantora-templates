@@ -55,7 +55,7 @@ const view = (d: Doc): Rec => { const { _id, acct: _a, ...rest } = d; void _a; r
 
 /* ---------- settings & plans ---------- */
 
-export type Settings = { extraListingPrice: number; reminderDays: number; staysPlan: string; whatsappNumber: string; offerText: string };
+export type Settings = { extraListingPrice: number; reminderDays: number; freeTrialDays: number; staysPlan: string; whatsappNumber: string; offerText: string };
 let settingsCache: { at: number; s: Settings } | null = null;
 let plansCache: { at: number; p: PlanLite[] } | null = null;
 export const clearCaches = () => { settingsCache = null; plansCache = null; };
@@ -66,6 +66,7 @@ export async function getSettings(payload: Payload): Promise<Settings> {
   const s: Settings = {
     extraListingPrice: typeof g.extraListingPrice === "number" ? g.extraListingPrice : 299,
     reminderDays: typeof g.reminderDays === "number" ? g.reminderDays : 14,
+    freeTrialDays: typeof g.freeTrialDays === "number" ? Math.max(0, Math.round(g.freeTrialDays)) : 30,
     staysPlan: g.staysPlan === undefined || g.staysPlan === null ? "starter" : String(g.staysPlan),
     whatsappNumber: String(g.whatsappNumber ?? ""), offerText: String(g.offerText ?? ""),
   };
@@ -96,9 +97,21 @@ export async function getPlans(payload: Payload): Promise<Plan[]> {
 const FALLBACK_FREE: Plan = { ...(DEFAULT_HOSTBOOK_PLANS[0] as unknown as Plan), id: "free", features: DEFAULT_HOSTBOOK_PLANS[0].features as FeatureKey[], highlights: [] };
 const freeOf = (plans: Plan[]) => plans.find((p) => p.isFree) ?? FALLBACK_FREE;
 
-export type Access = { plan: Plan; paidPlan: Plan | null; expiresAt: string | null; viaStays: boolean; listingLimit: number; staffLimit: number; idDays: number; features: FeatureKey[] };
+export type Access = {
+  plan: Plan; paidPlan: Plan | null; expiresAt: string | null; viaStays: boolean; listingLimit: number; staffLimit: number; idDays: number; features: FeatureKey[];
+  /** When the free plan stops working (null = not on Free, or Free has no time limit). */
+  trialEndsAt: string | null;
+  /** Free time is over and nothing paid is running: the host must buy a plan to keep using HostBook. */
+  locked: boolean;
+};
 
-/** The plan a host has right now: a running paid plan, else the Stays plan (for Stays hosts), else Free. Pick the dearer one. */
+/** End of the free period for an account that starts it now. */
+const trialEnd = (s: Settings, from = Date.now()) => new Date(from + s.freeTrialDays * 864e5).toISOString();
+
+/**
+ * The plan a host has right now: a running paid plan, else the Stays plan (for Stays hosts), else Free. Pick the dearer one.
+ * Free only lasts `freeTrialDays` (HostBook settings) from sign-up; after that the account is locked until a plan is bought.
+ */
 export async function accessOf(payload: Payload, acct: Doc): Promise<Access> {
   const [plans, s] = await Promise.all([getPlans(payload), getSettings(payload)]);
   const free = freeOf(plans);
@@ -109,9 +122,13 @@ export async function accessOf(payload: Payload, acct: Doc): Promise<Access> {
   let viaStays = false;
   if (stays && stays.price > plan.price) { plan = stays; viaStays = true; }
   const idDays = plan.hostChoosesIdDays && acct.idDays ? Math.min(plan.idDays, Math.max(1, acct.idDays)) : plan.idDays;
+  const freeUntil = acct.freeUntil ? Date.parse(acct.freeUntil) : NaN;
+  const trialEndsAt = plan.isFree && s.freeTrialDays > 0 && Number.isFinite(freeUntil) ? new Date(freeUntil).toISOString() : null;
+  const locked = trialEndsAt !== null && freeUntil <= Date.now();
   return {
     plan, paidPlan: own && !own.isFree ? own : null, expiresAt: own && !own.isFree ? acct.expiresAt ?? null : null, viaStays,
-    listingLimit: plan.listings + (running && !running.isFree ? Math.max(0, acct.extraListings ?? 0) : 0), staffLimit: plan.staff, idDays, features: plan.features,
+    listingLimit: plan.listings + (running && !running.isFree ? Math.max(0, acct.extraListings ?? 0) : 0), staffLimit: plan.staff, idDays,
+    features: locked ? [] : plan.features, trialEndsAt, locked,
   };
 }
 
@@ -191,7 +208,9 @@ async function findAccount(payload: Payload, where: Doc) {
 export async function ownAccount(payload: Payload, email: string, create = true, extra: Doc = {}) {
   const a = await findAccount(payload, { ownerEmail: { equals: email } });
   if (a || !create) return a;
-  return (await payload.create({ collection: AC as never, data: { ownerEmail: email, ...extra } as never, overrideAccess: true })) as Doc;
+  const s = await getSettings(payload);
+  const trial = s.freeTrialDays > 0 ? { freeUntil: trialEnd(s) } : {};
+  return (await payload.create({ collection: AC as never, data: { ownerEmail: email, ...trial, ...extra } as never, overrideAccess: true })) as Doc;
 }
 async function staffAccounts(payload: Payload, email: string) {
   return (await payload.find({ collection: AC as never, where: { "staff.email": { equals: email } }, limit: 20, depth: 0, overrideAccess: true })).docs as Doc[];
@@ -214,6 +233,15 @@ export async function ctxFor(payload: Payload, email: string, accountId?: string
   }
   acct ??= own ?? staffOf[0] ?? (await ownAccount(payload, email, true));
   if (!acct) throw new HostBookError("Account not found", 404);
+  if (!acct.freeUntil) {
+    // Accounts made before free became time-limited start their free days the first time they're opened.
+    const s = await getSettings(payload);
+    if (s.freeTrialDays > 0) {
+      const freeUntil = trialEnd(s);
+      await payload.update({ collection: AC as never, id: acct.id, data: { freeUntil } as never, overrideAccess: true }).catch(() => null);
+      acct = { ...acct, freeUntil };
+    }
+  }
   const role = acct.ownerEmail === email ? "owner" : "staff";
   const me = role === "staff" ? (acct.staff ?? []).find((s: Doc) => s.email === email) : null;
   if (role === "staff" && !me) throw new HostBookError("You're no longer on this team", 403);
@@ -243,10 +271,10 @@ const accountView = (ctx: Ctx) => ({
   siteSlug: ctx.acct.siteSlug ?? "", site: { ...EMPTY_SITE, ...((ctx.acct.site as Doc) ?? {}) },
 });
 
-const planView = (p: Plan) => ({ id: p.id, planId: p.planId, name: p.name, price: p.price, isFree: p.isFree, listings: p.listings, staff: p.staff, idDays: p.idDays, hostChoosesIdDays: p.hostChoosesIdDays, features: p.features, tagline: p.tagline, badge: p.badge, highlights: p.highlights });
+const planView = (p: Plan, trialDays = 0) => ({ trialDays: p.isFree ? trialDays : 0, id: p.id, planId: p.planId, name: p.name, price: p.price, isFree: p.isFree, listings: p.listings, staff: p.staff, idDays: p.idDays, hostChoosesIdDays: p.hostChoosesIdDays, features: p.features, tagline: p.tagline, badge: p.badge, highlights: p.highlights });
 export async function publicPlans(payload: Payload) {
   const [plans, s] = await Promise.all([getPlans(payload), getSettings(payload)]);
-  return { plans: plans.filter((p) => p.active || p.isFree).map(planView), extraListingPrice: s.extraListingPrice, offerText: s.offerText, whatsapp: s.whatsappNumber, staysPlan: s.staysPlan };
+  return { plans: plans.filter((p) => p.active || p.isFree).map((p) => planView(p, s.freeTrialDays)), extraListingPrice: s.extraListingPrice, freeTrialDays: s.freeTrialDays, offerText: s.offerText, whatsapp: s.whatsappNumber, staysPlan: s.staysPlan };
 }
 
 /* ---------- reading records ---------- */
@@ -297,8 +325,8 @@ export async function meView(payload: Payload, ctx: Ctx) {
   return {
     email: ctx.email, role: ctx.role, perms: [...ctx.perms], listingsAllowed: ctx.listings, teams: myTeams, hasPassword: hasPw,
     account: accountView(ctx),
-    access: { plan: planView(a.plan), paidPlan: a.paidPlan ? planView(a.paidPlan) : null, expiresAt: a.expiresAt, viaStays: a.viaStays, listingLimit: a.listingLimit, staffLimit: a.staffLimit, idDays: a.idDays, features: a.features },
-    extraListingPrice: s.extraListingPrice, whatsapp: s.whatsappNumber, allFeatures: FEATURE_KEYS,
+    access: { plan: planView(a.plan, s.freeTrialDays), paidPlan: a.paidPlan ? planView(a.paidPlan) : null, expiresAt: a.expiresAt, viaStays: a.viaStays, listingLimit: a.listingLimit, staffLimit: a.staffLimit, idDays: a.idDays, features: a.features, trialEndsAt: a.trialEndsAt, locked: a.locked },
+    extraListingPrice: s.extraListingPrice, freeTrialDays: s.freeTrialDays, whatsapp: s.whatsappNumber, allFeatures: FEATURE_KEYS,
   };
 }
 
@@ -1011,6 +1039,16 @@ export async function runCron(payload: Payload, opts: { daily?: boolean } = {}) 
           out.digests++;
         }
       }
+      if (a.trialEndsAt && !a.locked && !acct.reminderSentAt) {
+        const left = Math.ceil((Date.parse(a.trialEndsAt) - now) / 864e5);
+        if (left > 0 && left <= Math.min(7, s.reminderDays)) {
+          const when = `${left} day${left === 1 ? "" : "s"}`;
+          await notify(payload, id, { to: "owner", link: "plan", title: `Your free HostBook ends in ${when}`, text: "Pick a plan to keep using HostBook. Nothing is deleted." });
+          await send(acct.ownerEmail, `Your free HostBook ends in ${when}`, `<h2 style="margin:0 0 8px">Keep your guest register going</h2><p>Your free HostBook ends on <b>${esc(a.trialEndsAt.slice(0, 10))}</b>. After that you'll need a paid plan to keep using the app. Your bookings, guests and money records stay safe and come back the moment you upgrade.</p><p>${button(`${siteUrl()}/hostbook/app#plan`, "See plans")}</p>`, `Your free HostBook ends on ${a.trialEndsAt.slice(0, 10)}. Pick a plan at ${siteUrl()}/hostbook/app#plan`);
+          await payload.update({ collection: AC as never, id: acct.id, data: { reminderSentAt: new Date().toISOString() } as never, overrideAccess: true });
+          out.reminders++;
+        }
+      }
       if (a.paidPlan && a.expiresAt && !acct.reminderSentAt) {
         const left = Math.ceil((Date.parse(a.expiresAt) - now) / 864e5);
         if (left > 0 && left <= s.reminderDays) {
@@ -1082,6 +1120,7 @@ export async function getPublicSite(payload: Payload, slugRaw: string): Promise<
     accessOf(payload, acct),
     cloudName(),
   ]);
+  if (access.locked) return null;
   const branded = access.plan.features.includes("branding");
   return {
     slug: s.slug,

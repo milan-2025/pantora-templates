@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Loader2, Lock, Sparkles } from "lucide-react";
+import { Check, Loader2, Lock, LogOut, Sparkles } from "lucide-react";
 import { FEATURES, FEATURE_LABEL, type FeatureKey } from "@/lib/hostbook/features";
 import { api } from "../api";
 import { useStore, type PlanV } from "../store";
-import { Badge, Button, Card, Field, Input, PageHead, Sheet, cx, money } from "../ui";
+import { Badge, Button, Card, Field, Input, PageHead, Select, Sheet, cx, money } from "../ui";
 
 let rzp: Promise<void> | null = null;
 function loadRazorpay() {
@@ -30,7 +30,7 @@ export function PlanCards({ plans, current, onPick, highlight }: { plans: PlanV[
           <div key={p.id} className={cx("flex flex-col rounded-2xl border bg-white p-4", p.badge ? "border-teal ring-1 ring-teal" : "border-line", highlight && !hasHi && "opacity-60")}>
             <div className="flex items-center justify-between"><b className="text-lg">{p.name}</b>{p.badge && <Badge tone="teal">{p.badge}</Badge>}</div>
             {p.tagline && <p className="text-xs text-muted">{p.tagline}</p>}
-            <p className="mt-2 font-serif text-3xl">{p.isFree ? "Free" : money(p.price)}<span className="font-sans text-xs text-muted">{p.isFree ? "" : " / year"}</span></p>
+            <p className="mt-2 font-serif text-3xl">{p.isFree ? "Free" : money(p.price)}<span className="font-sans text-xs text-muted">{p.isFree ? (p.trialDays ? ` for ${p.trialDays} days` : "") : " / year"}</span></p>
             <ul className="mt-3 flex-1 space-y-1 text-sm">
               <li className="flex gap-1.5"><Check className="mt-0.5 size-4 shrink-0 text-teal" />{p.listings} listing{p.listings === 1 ? "" : "s"}, {p.staff} staff</li>
               <li className="flex gap-1.5"><Check className="mt-0.5 size-4 shrink-0 text-teal" />Bookings, calendar, guest register, income & expenses</li>
@@ -103,12 +103,44 @@ export function PlanScreen() {
   const [pick, setPick] = useState<PlanV | null>(null);
   const a = s.me.access;
   const [now] = useState(() => Date.now());
+  const until = a.expiresAt ?? a.trialEndsAt;
   return (
     <div>
-      <PageHead title="Your plan" sub={<>You&apos;re on <b>{a.plan.name}</b>{a.viaStays && " (free as a Pandora Stays host)"}{a.expiresAt && ` until ${new Date(a.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`}. {a.listingLimit} listing{a.listingLimit === 1 ? "" : "s"}, {a.staffLimit} staff.</>} />
+      <PageHead title="Your plan" sub={<>You&apos;re on <b>{a.plan.name}</b>{a.viaStays && " (free as a Pandora Stays host)"}{until && ` until ${longDay(until)}`}. {a.listingLimit} listing{a.listingLimit === 1 ? "" : "s"}, {a.staffLimit} staff.</>} />
+      {a.trialEndsAt && <p className="mb-4 rounded-xl bg-sun/20 px-3 py-2 text-sm text-[#8a5a10]">The free plan lasts {s.me.freeTrialDays} days. After {longDay(a.trialEndsAt)} you&apos;ll need a paid plan to keep using HostBook. Nothing is deleted.</p>}
       {a.paidPlan && a.expiresAt && <Button className="mb-4" onClick={() => setPick(a.paidPlan)}><Sparkles className="size-4" /> Renew or add listings</Button>}
       {plans ? <PlanCards plans={plans} current={a.paidPlan && a.expiresAt && Date.parse(a.expiresAt) > now ? a.paidPlan.id : a.plan.id} onPick={setPick} /> : <Loader2 className="size-5 animate-spin text-teal" />}
       <p className="mt-4 text-xs text-muted">If a plan ends, nothing is deleted: paid features lock until you renew. Questions? {s.me.whatsapp ? <a className="underline" href={`https://wa.me/${s.me.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp us</a> : "Email us"}.</p>
+      {pick && <Checkout plan={pick} onClose={() => setPick(null)} />}
+    </div>
+  );
+}
+
+const longDay = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
+/** Shown instead of the whole app once the free period is over and no plan is running. */
+export function TrialEnded({ onSwitch, onOut }: { onSwitch: (id: string) => void; onOut: () => void }) {
+  const s = useStore();
+  const plans = usePlans();
+  const [pick, setPick] = useState<PlanV | null>(null);
+  const a = s.me.access;
+  const owner = s.me.role === "owner";
+  const paid = (plans ?? []).filter((p) => !p.isFree);
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-12">
+      <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-sun/25 px-3 py-1 text-xs font-semibold text-[#8a5a10]"><Lock className="size-3.5" /> Free plan ended{a.trialEndsAt && ` on ${longDay(a.trialEndsAt)}`}</p>
+      <h1 className="font-serif text-4xl leading-tight">{owner ? "Pick a plan to keep using HostBook" : "This HostBook needs a plan"}</h1>
+      <p className="mt-2 max-w-2xl text-ink/70">
+        {owner
+          ? <>Your {s.me.freeTrialDays}-day free time is over. Your bookings, guests, IDs and money records are safe: choose a plan and everything opens again right away.</>
+          : <>The free time for <b>{s.me.account.business || "this account"}</b> is over. Ask the account owner to pick a plan; nothing has been deleted.</>}
+      </p>
+      {owner && <div className="mt-6">{plans ? <PlanCards plans={paid} onPick={setPick} /> : <Loader2 className="size-5 animate-spin text-teal" />}</div>}
+      <p className="mt-4 text-xs text-muted">One-time yearly payment, no auto-renewal. Questions? {s.me.whatsapp ? <a className="underline" href={`https://wa.me/${s.me.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp us</a> : "Email us"}.</p>
+      <div className="mt-8 flex flex-wrap items-end gap-3 border-t border-line pt-5">
+        {s.me.teams.length > 1 && <div className="w-64"><Field label="Switch account"><Select value={s.me.account.id} onChange={(e) => onSwitch(e.target.value)} options={s.me.teams.map((t) => ({ value: t.id, label: `${t.name}${t.role === "staff" ? " (team member)" : ""}` }))} /></Field></div>}
+        <Button tone="ghost" onClick={onOut}><LogOut className="size-4" /> Sign out</Button>
+      </div>
       {pick && <Checkout plan={pick} onClose={() => setPick(null)} />}
     </div>
   );

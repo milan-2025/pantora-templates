@@ -2035,6 +2035,10 @@ export interface HostbookAccount {
   expiresAt?: string | null;
   extraListings?: number | null;
   /**
+   * Set at sign-up from HostBook settings → Free plan lasts. After this date, with no paid plan running, the host is asked to upgrade. Move it later to give a host more free time.
+   */
+  freeUntil?: string | null;
+  /**
    * Set when the host opened HostBook from the Stays host portal (gets the Stays plan free).
    */
   staysHostId?: string | null;
@@ -3425,6 +3429,7 @@ export interface HostbookAccountsSelect<T extends boolean = true> {
   plan?: T;
   expiresAt?: T;
   extraListings?: T;
+  freeUntil?: T;
   staysHostId?: T;
   idDays?: T;
   logoUrl?: T;
@@ -3818,6 +3823,10 @@ export interface HostbookSetting {
   extraListingPrice?: number | null;
   reminderDays?: number | null;
   /**
+   * Counted from sign-up (or, for hosts who joined before this was added, from the next time they open the app). When it runs out the host must buy a plan to keep using HostBook; nothing is deleted. Changing this only affects new sign-ups; to give one host more time, change "Free plan ends" on their account. 0 = Free never ends.
+   */
+  freeTrialDays?: number | null;
+  /**
    * Leave empty to give Stays hosts nothing extra.
    */
   staysPlan?: string | null;
@@ -4073,6 +4082,7 @@ export interface PhotoPlansSelect<T extends boolean = true> {
 export interface HostbookSettingsSelect<T extends boolean = true> {
   extraListingPrice?: T;
   reminderDays?: T;
+  freeTrialDays?: T;
   staysPlan?: T;
   whatsappNumber?: T;
   offerText?: T;

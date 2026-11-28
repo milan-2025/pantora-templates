@@ -398,3 +398,80 @@ describe("HostBook booking website", () => {
   });
 });
 
+
+describe("HostBook free plan time limit", () => {
+  const acctOf = (email: string) => fakePayload.db["hostbook-accounts"].find((a: any) => a.ownerEmail === email);
+
+  it("gives new hosts 30 free days, shown in the app and on the plans list", async () => {
+    const t = await signIn("trial@example.com");
+    const me = await as(t).get("me");
+    expect(me.json.access.locked).toBe(false);
+    expect(me.json.freeTrialDays).toBe(30);
+    const left = (Date.parse(me.json.access.trialEndsAt) - Date.now()) / 864e5;
+    expect(left).toBeGreaterThan(29.9);
+    expect(left).toBeLessThanOrEqual(30);
+    const plans = await call("plans");
+    expect(plans.json.freeTrialDays).toBe(30);
+    expect(plans.json.plans.find((p: any) => p.isFree).trialDays).toBe(30);
+  });
+
+  it("starts the free days for older accounts the first time they open the app", async () => {
+    const t = await signIn("older@example.com");
+    const a = acctOf("older@example.com");
+    delete a.freeUntil;
+    const me = await as(t).get("me");
+    expect(me.json.access.locked).toBe(false);
+    expect(me.json.access.trialEndsAt).toBeTruthy();
+    expect(acctOf("older@example.com").freeUntil).toBeTruthy();
+  });
+
+  it("locks the app when the free days are over, until a plan is bought", async () => {
+    const t = await signIn("ended@example.com");
+    const a = as(t);
+    expect((await a.save("listing", { name: "Hill Cottage" })).status).toBe(200);
+    acctOf("ended@example.com").freeUntil = new Date(Date.now() - 864e5).toISOString();
+
+    const me = await a.get("me");
+    expect(me.json.access.locked).toBe(true);
+    expect(me.json.access.features).toEqual([]);
+    // Data is still there to read, but nothing can be changed.
+    expect((await a.get("items")).json.items.some((x: any) => x.kind === "listing")).toBe(true);
+    const blocked = await a.save("booking", { start: today, end: addDays(today, 2), guestName: "Late" });
+    expect(blocked.status).toBe(402);
+    expect(blocked.json.reason).toBe("trial");
+    expect((await a.post("account", { business: "New name" })).status).toBe(402);
+
+    // Buying a plan still works and opens everything again.
+    expect((await a.post("checkout", { plan: "starter", quoteOnly: true })).json.kind).toBe("new");
+    await a.post("checkout", { plan: "starter" });
+    expect((await a.post("checkout/verify", {})).status).toBe(200);
+    const after = await a.get("me");
+    expect(after.json.access.locked).toBe(false);
+    expect(after.json.access.trialEndsAt).toBeNull();
+    expect((await a.save("listing", { name: "Lake View" })).status).toBe(200);
+  });
+
+  it("reminds the host a few days before the free plan ends", async () => {
+    await signIn("remind@example.com");
+    acctOf("remind@example.com").freeUntil = new Date(Date.now() + 3 * 864e5 - 60_000).toISOString();
+    sent.length = 0;
+    await call("cron?daily=1", { headers: { authorization: "Bearer cron-secret" } });
+    expect(sent.filter((m) => m.to === "remind@example.com").map((m) => m.subject)).toContain("Your free HostBook ends in 3 days");
+    sent.length = 0;
+    await call("cron?daily=1", { headers: { authorization: "Bearer cron-secret" } });
+    expect(sent.some((m) => m.to === "remind@example.com")).toBe(false);
+  });
+
+  it("never ends when the admin sets the free days to 0", async () => {
+    const t = await signIn("forever@example.com");
+    acctOf("forever@example.com").freeUntil = new Date(Date.now() - 864e5).toISOString();
+    await fakePayload.updateGlobal({ slug: "hostbook-settings", data: { freeTrialDays: 0 } });
+    const { clearCaches } = await import("@/lib/hostbook/server");
+    clearCaches();
+    const me = await as(t).get("me");
+    expect(me.json.access.locked).toBe(false);
+    expect(me.json.access.trialEndsAt).toBeNull();
+    await fakePayload.updateGlobal({ slug: "hostbook-settings", data: { freeTrialDays: 30 } });
+    clearCaches();
+  });
+});

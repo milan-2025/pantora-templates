@@ -108,6 +108,12 @@ export const HostBookAccounts: CollectionConfig = {
         { name: "extraListings", type: "number", min: 0, defaultValue: 0, admin: { width: "33%" } },
       ],
     },
+    {
+      name: "freeUntil",
+      type: "date",
+      label: "Free plan ends",
+      admin: { date: { pickerAppearance: "dayOnly" }, description: "Set at sign-up from HostBook settings → Free plan lasts. After this date, with no paid plan running, the host is asked to upgrade. Move it later to give a host more free time." },
+    },
     { name: "staysHostId", type: "text", index: true, label: "Pandora Stays host id", admin: { description: "Set when the host opened HostBook from the Stays host portal (gets the Stays plan free).", readOnly: true } },
     { name: "idDays", type: "number", min: 1, label: "Host's own ID keep time (days)", admin: { description: "Only used when the plan lets the host choose." } },
     { name: "logoUrl", type: "text", label: "Logo shown on guest pages" },

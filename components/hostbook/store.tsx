@@ -5,14 +5,14 @@ import type { FeatureKey, Kind, StaffPerm } from "@/lib/hostbook/features";
 import type { CheckinField, Rec } from "@/lib/hostbook/core";
 import { api, ApiError, session } from "./api";
 
-export type PlanV = { id: string; planId: string; name: string; price: number; isFree: boolean; listings: number; staff: number; idDays: number; hostChoosesIdDays: boolean; features: FeatureKey[]; tagline: string; badge: string; highlights: string[] };
+export type PlanV = { id: string; planId: string; name: string; price: number; isFree: boolean; listings: number; staff: number; idDays: number; hostChoosesIdDays: boolean; features: FeatureKey[]; tagline: string; badge: string; highlights: string[]; trialDays?: number };
 export type StaffV = { email: string; name: string; phone: string; perms: StaffPerm[]; listings: string[] };
 export type Me = {
   email: string; role: "owner" | "staff"; perms: StaffPerm[]; listingsAllowed: string[] | null; hasPassword: boolean;
   teams: { id: string; name: string; role: string }[];
   account: { id: string; business: string; phone: string; city: string; ownerEmail: string; logoUrl: string; idDays: number; digestOn: boolean; extraListings: number; staff: StaffV[]; staysLinked: boolean; checkinRequired: CheckinField[]; checkinAllGuests: boolean; siteSlug?: string; site?: { on: boolean; title: string; tagline: string; about: string; whatsapp: string; heroUrl: string; instagram: string } };
-  access: { plan: PlanV; paidPlan: PlanV | null; expiresAt: string | null; viaStays: boolean; listingLimit: number; staffLimit: number; idDays: number; features: FeatureKey[] };
-  extraListingPrice: number; whatsapp: string;
+  access: { plan: PlanV; paidPlan: PlanV | null; expiresAt: string | null; viaStays: boolean; listingLimit: number; staffLimit: number; idDays: number; features: FeatureKey[]; trialEndsAt: string | null; locked: boolean };
+  extraListingPrice: number; whatsapp: string; freeTrialDays: number;
 };
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" };
@@ -82,6 +82,12 @@ export function StoreProvider({ me: initialMe, children }: { me: Me; children: R
   }, []);
 
   useEffect(() => {
+    const onEnded = () => { reloadMe().catch(() => null); };
+    window.addEventListener("hb-trial-ended", onEnded);
+    return () => window.removeEventListener("hb-trial-ended", onEnded);
+  }, [reloadMe]);
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- first load from the server
     refresh().catch((e) => toast(e.message, "bad"));
     const onFocus = () => { if (document.visibilityState === "visible") refresh().catch(() => null); };
@@ -106,7 +112,7 @@ export function StoreProvider({ me: initialMe, children }: { me: Me; children: R
       put(r.item);
       return r.item;
     } catch (e) {
-      if (e instanceof ApiError && e.status === 402) setUpsell((e.extra.feature as FeatureKey) ?? (e.extra.reason as "listings") ?? null);
+      if (e instanceof ApiError && e.status === 402 && e.extra.reason !== "trial") setUpsell((e.extra.feature as FeatureKey) ?? (e.extra.reason as "listings") ?? null);
       throw e;
     }
   }, [put]);
