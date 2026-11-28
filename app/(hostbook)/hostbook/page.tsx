@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "HostBook: guest register, bookings & profit for Airbnb hosts | Pandora Templates",
-  description: "Keep guest details and IDs, sync Airbnb and Booking.com calendars, track every expense and see real profit for each listing. Police register and Form C ready. Free for one listing.",
+  description: "Keep guest details and IDs, sync Airbnb and Booking.com calendars, track every expense and see real profit for each listing. Police register and Form C ready. Try it free.",
   alternates: { canonical: "/hostbook" },
   openGraph: { title: "Pandora HostBook for Airbnb & homestay hosts", description: "Guest records, online check-in, tasks, expenses and profit for every listing.", url: "/hostbook" },
 };
@@ -39,14 +39,15 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
   const v = (await searchParams).v;
   const hero = pickVariant("hostbook", typeof v === "string" ? v : null).headline;
   const payload = await getPayloadClient();
-  const [{ plans, extraListingPrice, offerText }, reviews] = await Promise.all([publicPlans(payload), getReviews(payload, "hostbook")]);
+  const [{ plans, extraListingPrice, freeTrialDays, offerText }, reviews] = await Promise.all([publicPlans(payload), getReviews(payload, "hostbook")]);
+  const freeLine = freeTrialDays > 0 ? `Free for ${freeTrialDays} days` : "Start free: 1 listing";
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
   const ld = appJsonLd({
     name: "Pandora HostBook",
     url: `${site}/hostbook`,
     description: "Guest register and online check-in, bookings and calendar sync, profit per listing, and your own booking website, for Airbnb hosts and homestays in India.",
     category: "BusinessApplication",
-    offers: plans.map((p) => ({ name: p.name, price: p.price, description: p.isFree ? "Free" : "Per year" })),
+    offers: plans.map((p) => ({ name: p.name, price: p.price, description: p.isFree ? (freeTrialDays > 0 ? `Free for ${freeTrialDays} days` : "Free") : "Per year" })),
   });
   return (
     <div className="bg-sand text-ink">
@@ -70,11 +71,11 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
           <h1 className="font-serif text-5xl leading-[1.05] md:text-6xl">{hero.h}</h1>
           <p className="mt-5 max-w-xl text-lg text-ink/70">{hero.p}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/hostbook/app?signup=1" className="rounded-full bg-teal px-6 py-3 font-semibold text-white">Start free: 1 listing</Link>
+            <Link href="/hostbook/app?signup=1" className="rounded-full bg-teal px-6 py-3 font-semibold text-white">{freeLine}</Link>
             <a href="#plans" className="rounded-full border border-ink/15 bg-white px-6 py-3 font-semibold">See plans</a>
           </div>
           {offerText && <p className="mt-4 text-sm font-semibold text-rust">{offerText}</p>}
-          <p className="mt-4 text-xs text-muted">No card needed · Works on your phone, even offline · Yearly plans, no auto-renewal</p>
+          <p className="mt-4 text-xs text-muted">{freeTrialDays > 0 ? `${freeTrialDays}-day free trial · ` : ""}No card needed · Works on your phone, even offline · Yearly plans, no auto-renewal</p>
         </div>
         <div className="relative">
           <div className="rounded-[2rem] border border-line bg-white p-5 shadow-xl shadow-teal/10">
@@ -112,7 +113,7 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
             <div key={p.id} className={`flex flex-col rounded-3xl border bg-white p-5 ${p.badge ? "border-teal ring-2 ring-teal" : "border-line"}`}>
               <div className="flex items-center justify-between"><h3 className="text-xl font-semibold">{p.name}</h3>{p.badge && <span className="rounded-full bg-mist px-2 py-0.5 text-[11px] font-semibold text-teal">{p.badge}</span>}</div>
               {p.tagline && <p className="text-sm text-muted">{p.tagline}</p>}
-              <p className="mt-3 font-serif text-4xl">{p.isFree ? "Free" : inr(p.price)}<span className="font-sans text-sm text-muted">{p.isFree ? "" : " /year"}</span></p>
+              <p className="mt-3 font-serif text-4xl">{p.isFree ? "Free" : inr(p.price)}<span className="font-sans text-sm text-muted">{p.isFree ? (freeTrialDays > 0 ? ` for ${freeTrialDays} days` : "") : " /year"}</span></p>
               <p className="mt-1 text-sm font-medium">{p.listings} listing{p.listings === 1 ? "" : "s"} · {p.staff} staff</p>
               <ul className="mt-4 flex-1 space-y-1.5 text-sm text-ink/75">
                 <li>✓ Bookings, calendar & guest register</li>
@@ -153,7 +154,7 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
           ["I list on Pandora Stays. Do I pay?", "Open HostBook from your Stays host portal and you get the Starter plan free while you're a Stays host."],
         ].map(([q, a]) => <details key={q} className="mb-2 rounded-2xl border border-line bg-white p-4"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-2 text-sm text-ink/70">{a}</p></details>)}
       </section>
-      <StickyCta label="Start free: 1 listing" href="/hostbook/app?signup=1" bg="#1F5F5B" />
+      <StickyCta label={freeLine} href="/hostbook/app?signup=1" bg="#1F5F5B" />
       <footer className="border-t border-line py-8 text-center text-xs text-muted">© Pandora Templates · <Link href="/" className="underline">pandoratemplates.com</Link></footer>
     </div>
   );

@@ -38,12 +38,15 @@ export const validSub = (s: unknown): s is PushSub => {
   }
 };
 
-/** Sends an empty push. Returns false when the subscription is gone (unsubscribed or expired) and should be dropped. */
-export async function sendPush(keys: VapidKeys, sub: PushSub): Promise<boolean> {
+/**
+ * Sends an empty push. Returns false when the subscription is gone (unsubscribed or expired) and should be dropped.
+ * "high" urgency asks the push service to wake a sleeping phone straight away (for things that just happened).
+ */
+export async function sendPush(keys: VapidKeys, sub: PushSub, urgency: "normal" | "high" = "normal"): Promise<boolean> {
   try {
     const res = await fetch(sub.endpoint, {
       method: "POST",
-      headers: { TTL: "43200", Urgency: "normal", Authorization: `vapid t=${vapidJwt(keys, sub.endpoint)}, k=${keys.publicKey}`, "Content-Length": "0" },
+      headers: { TTL: "43200", Urgency: urgency, Authorization: `vapid t=${vapidJwt(keys, sub.endpoint)}, k=${keys.publicKey}`, "Content-Length": "0" },
     });
     if (res.status === 404 || res.status === 410) return false;
     if (!res.ok) console.error("[workout-push]", res.status, await res.text().catch(() => ""));

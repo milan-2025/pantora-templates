@@ -55,7 +55,7 @@ const view = (d: Doc): Rec => { const { _id, acct: _a, ...rest } = d; void _a; r
 
 /* ---------- settings & plans ---------- */
 
-export type Settings = { extraListingPrice: number; reminderDays: number; staysPlan: string; whatsappNumber: string; offerText: string };
+export type Settings = { extraListingPrice: number; reminderDays: number; freeTrialDays: number; staysPlan: string; whatsappNumber: string; offerText: string };
 let settingsCache: { at: number; s: Settings } | null = null;
 let plansCache: { at: number; p: PlanLite[] } | null = null;
 export const clearCaches = () => { settingsCache = null; plansCache = null; };
@@ -66,6 +66,7 @@ export async function getSettings(payload: Payload): Promise<Settings> {
   const s: Settings = {
     extraListingPrice: typeof g.extraListingPrice === "number" ? g.extraListingPrice : 299,
     reminderDays: typeof g.reminderDays === "number" ? g.reminderDays : 14,
+    freeTrialDays: typeof g.freeTrialDays === "number" ? Math.max(0, Math.round(g.freeTrialDays)) : 30,
     staysPlan: g.staysPlan === undefined || g.staysPlan === null ? "starter" : String(g.staysPlan),
     whatsappNumber: String(g.whatsappNumber ?? ""), offerText: String(g.offerText ?? ""),
   };
@@ -96,9 +97,21 @@ export async function getPlans(payload: Payload): Promise<Plan[]> {
 const FALLBACK_FREE: Plan = { ...(DEFAULT_HOSTBOOK_PLANS[0] as unknown as Plan), id: "free", features: DEFAULT_HOSTBOOK_PLANS[0].features as FeatureKey[], highlights: [] };
 const freeOf = (plans: Plan[]) => plans.find((p) => p.isFree) ?? FALLBACK_FREE;
 
-export type Access = { plan: Plan; paidPlan: Plan | null; expiresAt: string | null; viaStays: boolean; listingLimit: number; staffLimit: number; idDays: number; features: FeatureKey[] };
+export type Access = {
+  plan: Plan; paidPlan: Plan | null; expiresAt: string | null; viaStays: boolean; listingLimit: number; staffLimit: number; idDays: number; features: FeatureKey[];
+  /** When the free plan stops working (null = not on Free, or Free has no time limit). */
+  trialEndsAt: string | null;
+  /** Free time is over and nothing paid is running: the host must buy a plan to keep using HostBook. */
+  locked: boolean;
+};
 
-/** The plan a host has right now: a running paid plan, else the Stays plan (for Stays hosts), else Free. Pick the dearer one. */
+/** End of the free period for an account that starts it now. */
+const trialEnd = (s: Settings, from = Date.now()) => new Date(from + s.freeTrialDays * 864e5).toISOString();
+
+/**
+ * The plan a host has right now: a running paid plan, else the Stays plan (for Stays hosts), else Free. Pick the dearer one.
+ * Free only lasts `freeTrialDays` (HostBook settings) from sign-up; after that the account is locked until a plan is bought.
+ */
 export async function accessOf(payload: Payload, acct: Doc): Promise<Access> {
   const [plans, s] = await Promise.all([getPlans(payload), getSettings(payload)]);
   const free = freeOf(plans);
@@ -109,9 +122,13 @@ export async function accessOf(payload: Payload, acct: Doc): Promise<Access> {
   let viaStays = false;
   if (stays && stays.price > plan.price) { plan = stays; viaStays = true; }
   const idDays = plan.hostChoosesIdDays && acct.idDays ? Math.min(plan.idDays, Math.max(1, acct.idDays)) : plan.idDays;
+  const freeUntil = acct.freeUntil ? Date.parse(acct.freeUntil) : NaN;
+  const trialEndsAt = plan.isFree && s.freeTrialDays > 0 && Number.isFinite(freeUntil) ? new Date(freeUntil).toISOString() : null;
+  const locked = trialEndsAt !== null && freeUntil <= Date.now();
   return {
     plan, paidPlan: own && !own.isFree ? own : null, expiresAt: own && !own.isFree ? acct.expiresAt ?? null : null, viaStays,
-    listingLimit: plan.listings + (running && !running.isFree ? Math.max(0, acct.extraListings ?? 0) : 0), staffLimit: plan.staff, idDays, features: plan.features,
+    listingLimit: plan.listings + (running && !running.isFree ? Math.max(0, acct.extraListings ?? 0) : 0), staffLimit: plan.staff, idDays,
+    features: locked ? [] : plan.features, trialEndsAt, locked,
   };
 }
 
@@ -191,7 +208,9 @@ async function findAccount(payload: Payload, where: Doc) {
 export async function ownAccount(payload: Payload, email: string, create = true, extra: Doc = {}) {
   const a = await findAccount(payload, { ownerEmail: { equals: email } });
   if (a || !create) return a;
-  return (await payload.create({ collection: AC as never, data: { ownerEmail: email, ...extra } as never, overrideAccess: true })) as Doc;
+  const s = await getSettings(payload);
+  const trial = s.freeTrialDays > 0 ? { freeUntil: trialEnd(s) } : {};
+  return (await payload.create({ collection: AC as never, data: { ownerEmail: email, ...trial, ...extra } as never, overrideAccess: true })) as Doc;
 }
 async function staffAccounts(payload: Payload, email: string) {
   return (await payload.find({ collection: AC as never, where: { "staff.email": { equals: email } }, limit: 20, depth: 0, overrideAccess: true })).docs as Doc[];
@@ -214,6 +233,15 @@ export async function ctxFor(payload: Payload, email: string, accountId?: string
   }
   acct ??= own ?? staffOf[0] ?? (await ownAccount(payload, email, true));
   if (!acct) throw new HostBookError("Account not found", 404);
+  if (!acct.freeUntil) {
+    // Accounts made before free became time-limited start their free days the first time they're opened.
+    const s = await getSettings(payload);
+    if (s.freeTrialDays > 0) {
+      const freeUntil = trialEnd(s);
+      await payload.update({ collection: AC as never, id: acct.id, data: { freeUntil } as never, overrideAccess: true }).catch(() => null);
+      acct = { ...acct, freeUntil };
+    }
+  }
   const role = acct.ownerEmail === email ? "owner" : "staff";
   const me = role === "staff" ? (acct.staff ?? []).find((s: Doc) => s.email === email) : null;
   if (role === "staff" && !me) throw new HostBookError("You're no longer on this team", 403);
@@ -243,10 +271,10 @@ const accountView = (ctx: Ctx) => ({
   siteSlug: ctx.acct.siteSlug ?? "", site: { ...EMPTY_SITE, ...((ctx.acct.site as Doc) ?? {}) },
 });
 
-const planView = (p: Plan) => ({ id: p.id, planId: p.planId, name: p.name, price: p.price, isFree: p.isFree, listings: p.listings, staff: p.staff, idDays: p.idDays, hostChoosesIdDays: p.hostChoosesIdDays, features: p.features, tagline: p.tagline, badge: p.badge, highlights: p.highlights });
+const planView = (p: Plan, trialDays = 0) => ({ trialDays: p.isFree ? trialDays : 0, id: p.id, planId: p.planId, name: p.name, price: p.price, isFree: p.isFree, listings: p.listings, staff: p.staff, idDays: p.idDays, hostChoosesIdDays: p.hostChoosesIdDays, features: p.features, tagline: p.tagline, badge: p.badge, highlights: p.highlights });
 export async function publicPlans(payload: Payload) {
   const [plans, s] = await Promise.all([getPlans(payload), getSettings(payload)]);
-  return { plans: plans.filter((p) => p.active || p.isFree).map(planView), extraListingPrice: s.extraListingPrice, offerText: s.offerText, whatsapp: s.whatsappNumber, staysPlan: s.staysPlan };
+  return { plans: plans.filter((p) => p.active || p.isFree).map((p) => planView(p, s.freeTrialDays)), extraListingPrice: s.extraListingPrice, freeTrialDays: s.freeTrialDays, offerText: s.offerText, whatsapp: s.whatsappNumber, staysPlan: s.staysPlan };
 }
 
 /* ---------- reading records ---------- */
@@ -297,8 +325,8 @@ export async function meView(payload: Payload, ctx: Ctx) {
   return {
     email: ctx.email, role: ctx.role, perms: [...ctx.perms], listingsAllowed: ctx.listings, teams: myTeams, hasPassword: hasPw,
     account: accountView(ctx),
-    access: { plan: planView(a.plan), paidPlan: a.paidPlan ? planView(a.paidPlan) : null, expiresAt: a.expiresAt, viaStays: a.viaStays, listingLimit: a.listingLimit, staffLimit: a.staffLimit, idDays: a.idDays, features: a.features },
-    extraListingPrice: s.extraListingPrice, whatsapp: s.whatsappNumber, allFeatures: FEATURE_KEYS,
+    access: { plan: planView(a.plan, s.freeTrialDays), paidPlan: a.paidPlan ? planView(a.paidPlan) : null, expiresAt: a.expiresAt, viaStays: a.viaStays, listingLimit: a.listingLimit, staffLimit: a.staffLimit, idDays: a.idDays, features: a.features, trialEndsAt: a.trialEndsAt, locked: a.locked },
+    extraListingPrice: s.extraListingPrice, freeTrialDays: s.freeTrialDays, whatsapp: s.whatsappNumber, allFeatures: FEATURE_KEYS,
   };
 }
 
@@ -372,11 +400,26 @@ export async function saveRecord(payload: Payload, ctx: Ctx, kindRaw: unknown, i
 
   if (existing) {
     await c.updateOne({ _id: id, acct }, { $set: { ...data, updatedAt: now, editedBy: ctx.email } });
+    if (kind === "booking" && data.status === "cancelled" && existing.status !== "cancelled") await bookingNotice(payload, ctx, { ...existing, ...data }, "cancelled");
     return shape(ctx, { ...existing, ...data, updatedAt: now });
   }
   const doc = { _id: rid(), acct, kind, ...data, createdAt: now, updatedAt: now, by: ctx.email };
   await c.insertOne(doc);
+  if (kind === "booking" && data.status !== "blocked" && data.status !== "cancelled") await bookingNotice(payload, ctx, doc, "new");
   return shape(ctx, doc);
+}
+
+/** Tells the rest of the team, straight away, about a booking someone added or cancelled by hand. A host working alone isn't pinged about their own change. */
+async function bookingNotice(payload: Payload, ctx: Ctx, b: Doc, what: "new" | "cancelled") {
+  if (!(ctx.acct.staff ?? []).length) return;
+  const c = await items(payload);
+  const listing: Doc | null = await c.findOne({ _id: b.listingId, acct: String(ctx.acct.id), kind: "listing" });
+  const who = (ctx.acct.staff ?? []).find((s: Doc) => s.email === ctx.email)?.name || (ctx.role === "owner" ? "The owner" : ctx.email);
+  await notify(payload, String(ctx.acct.id), {
+    to: "bookings", link: `booking/${b._id}`, except: ctx.email,
+    title: `${what === "new" ? "New booking" : "Booking cancelled"}: ${b.guestName || "Guest"}`,
+    text: `${listing?.name ?? "Listing"} · ${shortDay(b.start)} → ${shortDay(b.end)}. ${what === "new" ? "Added" : "Cancelled"} by ${who}.`,
+  }).catch((e) => console.error("[hostbook-notify]", e));
 }
 
 export async function deleteRecord(payload: Payload, ctx: Ctx, idRaw: unknown) {
@@ -703,16 +746,19 @@ export async function requestChanges(payload: Payload, ctx: Ctx, b0: Doc) {
 /* ---------- notifications (in the app, and on the phone if allowed) ---------- */
 
 export type NoticeTo = "owner" | StaffPerm;
-/** Saves a notification for the owner and the staff with `to` permission, and pings their phones. */
-export async function notify(payload: Payload, acctId: string, n: { to: NoticeTo; title: string; text?: string; link?: string; key?: string }) {
+/**
+ * Saves a notification for the owner and the staff with `to` permission, and pings their phones at once.
+ * `except` is the person who did the thing: they get no ping, and it's already read for them.
+ */
+export async function notify(payload: Payload, acctId: string, n: { to: NoticeTo; title: string; text?: string; link?: string; key?: string; except?: string }) {
   const c = await items(payload);
   const now = Date.now();
   // A notice with a key replaces the earlier one (e.g. "today" once a day), so the list doesn't fill up.
   if (n.key) await c.deleteMany({ acct: acctId, kind: "notice", key: n.key });
-  await c.insertOne({ _id: rid(), acct: acctId, kind: "notice", to: n.to, title: n.title.slice(0, 160), text: (n.text ?? "").slice(0, 400), link: n.link ?? "", key: n.key ?? "", readBy: [], createdAt: now, updatedAt: now });
+  await c.insertOne({ _id: rid(), acct: acctId, kind: "notice", to: n.to, title: n.title.slice(0, 160), text: (n.text ?? "").slice(0, 400), link: n.link ?? "", key: n.key ?? "", readBy: n.except ? [n.except] : [], createdAt: now, updatedAt: now });
   const acct = (await payload.findByID({ collection: AC as never, id: acctId, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
   if (!acct) return;
-  const emails = [acct.ownerEmail, ...(acct.staff ?? []).filter((s: Doc) => n.to !== "owner" && (s.perms ?? []).includes(n.to)).map((s: Doc) => s.email)];
+  const emails = [acct.ownerEmail, ...(acct.staff ?? []).filter((s: Doc) => n.to !== "owner" && (s.perms ?? []).includes(n.to)).map((s: Doc) => s.email)].filter((e) => e && e !== n.except);
   await pushTo(payload, emails).catch((e) => console.error("[hostbook-push]", e));
 }
 
@@ -752,7 +798,8 @@ async function pushTo(payload: Payload, emails: string[]) {
   const subs: Doc[] = await col.find({ email: { $in: [...new Set(emails)].slice(0, 50) } }).limit(100).toArray();
   if (!subs.length) return;
   const keys = await vapid(payload);
-  for (const s of subs) if (!(await sendPush(keys, { endpoint: s._id }))) await col.deleteMany({ _id: s._id });
+  // All phones at once, marked urgent so a sleeping phone shows it now rather than when it next wakes.
+  await Promise.all(subs.map(async (s) => { if (!(await sendPush(keys, { endpoint: s._id }, "high"))) await col.deleteMany({ _id: s._id }); }));
 }
 /** For the phone's background worker after a push: the newest unread notification across the person's teams. */
 export async function latestNotice(payload: Payload, email: string) {
@@ -921,10 +968,24 @@ async function allAccounts(payload: Payload) {
 }
 
 /**
- * Called by Hostinger cron (Bearer CRON_SECRET), every few hours:
+ * Called by Hostinger cron (Bearer CRON_SECRET), every 5 minutes:
  * calendar sync; and once a day: delete expired ID photos, add repeating expenses, cleaning checklists, task emails, plan reminders.
  */
+let cronRun: Promise<Awaited<ReturnType<typeof runCronOnce>>> | null = null;
 export async function runCron(payload: Payload, opts: { daily?: boolean } = {}) {
+  // The cron runs every few minutes so synced bookings show up quickly; if the last run is still going, this one waits for it instead of syncing the same calendars twice.
+  if (cronRun) { await cronRun.catch(() => null); if (!opts.daily) return { busy: true }; }
+  cronRun = runCronOnce(payload, opts);
+  try { return await cronRun; } finally { cronRun = null; }
+}
+
+/** Runs `fn` over `list`, `n` at a time. */
+async function eachLimit<T>(list: T[], n: number, fn: (x: T) => Promise<void>) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) await fn(list[i++]); }));
+}
+
+async function runCronOnce(payload: Payload, opts: { daily?: boolean }) {
   const c = await items(payload);
   const today = istDay();
   const out = { accounts: 0, synced: 0, idsDeleted: 0, expenses: 0, checklists: 0, digests: 0, notices: 0, reminders: 0, errors: [] as string[] };
@@ -941,7 +1002,7 @@ export async function runCron(payload: Payload, opts: { daily?: boolean } = {}) 
   await c.deleteMany({ kind: "notice", createdAt: { $lt: Date.now() - 60 * 864e5 } });
 
   const s = await getSettings(payload);
-  for (const acct of await allAccounts(payload)) {
+  await eachLimit(await allAccounts(payload), 6, async (acct) => {
     out.accounts++;
     try {
       const a = await accessOf(payload, acct);
@@ -949,7 +1010,7 @@ export async function runCron(payload: Payload, opts: { daily?: boolean } = {}) 
       out.synced += r.added + r.updated + r.cancelled;
       out.errors.push(...r.errors.slice(0, 3).map((e) => `${acct.ownerEmail}: ${e}`));
       const meta: Doc | null = await c.findOne({ _id: `meta:${acct.id}` });
-      if (!opts.daily && meta?.lastDaily === today) continue;
+      if (!opts.daily && meta?.lastDaily === today) return;
       await c.updateOne({ _id: `meta:${acct.id}` }, { $set: { acct: String(acct.id), kind: "meta", lastDaily: today } }, { upsert: true });
       const id = String(acct.id);
       const now = Date.now();
@@ -1011,6 +1072,16 @@ export async function runCron(payload: Payload, opts: { daily?: boolean } = {}) 
           out.digests++;
         }
       }
+      if (a.trialEndsAt && !a.locked && !acct.reminderSentAt) {
+        const left = Math.ceil((Date.parse(a.trialEndsAt) - now) / 864e5);
+        if (left > 0 && left <= Math.min(7, s.reminderDays)) {
+          const when = `${left} day${left === 1 ? "" : "s"}`;
+          await notify(payload, id, { to: "owner", link: "plan", title: `Your free HostBook ends in ${when}`, text: "Pick a plan to keep using HostBook. Nothing is deleted." });
+          await send(acct.ownerEmail, `Your free HostBook ends in ${when}`, `<h2 style="margin:0 0 8px">Keep your guest register going</h2><p>Your free HostBook ends on <b>${esc(a.trialEndsAt.slice(0, 10))}</b>. After that you'll need a paid plan to keep using the app. Your bookings, guests and money records stay safe and come back the moment you upgrade.</p><p>${button(`${siteUrl()}/hostbook/app#plan`, "See plans")}</p>`, `Your free HostBook ends on ${a.trialEndsAt.slice(0, 10)}. Pick a plan at ${siteUrl()}/hostbook/app#plan`);
+          await payload.update({ collection: AC as never, id: acct.id, data: { reminderSentAt: new Date().toISOString() } as never, overrideAccess: true });
+          out.reminders++;
+        }
+      }
       if (a.paidPlan && a.expiresAt && !acct.reminderSentAt) {
         const left = Math.ceil((Date.parse(a.expiresAt) - now) / 864e5);
         if (left > 0 && left <= s.reminderDays) {
@@ -1021,7 +1092,7 @@ export async function runCron(payload: Payload, opts: { daily?: boolean } = {}) 
         }
       }
     } catch (e) { out.errors.push(`${acct.ownerEmail}: ${(e as Error).message}`); }
-  }
+  });
   return out;
 }
 
@@ -1082,6 +1153,7 @@ export async function getPublicSite(payload: Payload, slugRaw: string): Promise<
     accessOf(payload, acct),
     cloudName(),
   ]);
+  if (access.locked) return null;
   const branded = access.plan.features.includes("branding");
   return {
     slug: s.slug,

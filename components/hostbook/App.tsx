@@ -17,7 +17,7 @@ import { Compliance } from "./screens/Compliance";
 import { Upkeep } from "./screens/Upkeep";
 import { Templates } from "./screens/Templates";
 import { Team } from "./screens/Team";
-import { PlanScreen, UpsellSheet } from "./screens/Plan";
+import { PlanScreen, TrialEnded, UpsellSheet } from "./screens/Plan";
 import { SettingsScreen, shareTokenWithWorker } from "./screens/Settings";
 import { WebsiteScreen } from "./screens/Website";
 import { BellLink, Updates } from "./screens/Updates";
@@ -96,6 +96,8 @@ function Auth({ onIn, error }: { onIn: () => void; error?: string }) {
   const [email, setEmail] = useState(""), [code, setCode] = useState(""), [pw, setPw] = useState("");
   const [business, setBusiness] = useState(""), [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(error ?? "");
+  const [freeDays, setFreeDays] = useState<number | null>(null);
+  useEffect(() => { if (mode === "up") api<{ freeTrialDays?: number }>("plans").then((r) => setFreeDays(r.freeTrialDays ?? null)).catch(() => null); }, [mode]);
 
   const sendCode = async () => {
     setBusy(true); setMsg("");
@@ -137,7 +139,7 @@ function Auth({ onIn, error }: { onIn: () => void; error?: string }) {
               <Field label="Email"><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></Field>
               <Button className="w-full" disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : "Email me a code"}</Button>
               {mode === "in" && <button type="button" onClick={() => setStep("password")} className="w-full text-center text-xs text-muted underline">Use my password instead</button>}
-              {mode === "up" && <p className="text-center text-[11px] text-muted">Free for one listing. No card needed.</p>}
+              {mode === "up" && <p className="text-center text-[11px] text-muted">{freeDays ? `Free for ${freeDays} days.` : "Free to start."} No card needed.</p>}
             </form>
           )}
           {step === "code" && (
@@ -185,6 +187,7 @@ function Shell({ onSwitch, onOut }: { onSwitch: (id: string) => void; onOut: () 
   const [path, query = ""] = route.split("?");
   const [section, id] = path.split("/");
   const { me, can } = s;
+  if (me.access.locked) return <TrialEnded onSwitch={onSwitch} onOut={onOut} />;
   const main: NavItem[] = [
     { r: "today", label: "Today", icon: <Home className="size-5" />, show: true },
     { r: "calendar", label: "Calendar", icon: <CalendarDays className="size-5" />, show: can("bookings") },
@@ -269,11 +272,12 @@ function PlanPill({ small }: { small?: boolean }) {
   const { me } = useStore();
   const p = me.access.plan;
   const [now] = useState(() => Date.now());
-  const days = me.access.expiresAt ? Math.ceil((Date.parse(me.access.expiresAt) - now) / 864e5) : null;
+  const until = me.access.expiresAt ?? me.access.trialEndsAt;
+  const days = until ? Math.ceil((Date.parse(until) - now) / 864e5) : null;
   return (
     <a href={me.role === "owner" ? "#plan" : "#settings"} className={cx("flex items-center gap-2 rounded-xl", small ? "rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold" : "border border-line bg-white p-3 text-xs")}>
       <Sparkles className="size-3.5 text-sun" />
-      <span><b>{p.name}</b>{!small && me.access.viaStays && " · via Pandora Stays"}{!small && days !== null && days <= 30 && <span className="text-rust"> · ends in {days}d</span>}</span>
+      <span><b>{p.name}</b>{!small && me.access.viaStays && " · via Pandora Stays"}{days !== null && days <= (me.access.trialEndsAt ? 60 : 30) && <span className={cx(days <= 7 && "text-rust", !small && "text-rust")}>{small ? ` · ${days}d left` : ` · ends in ${days}d`}</span>}</span>
       {!small && p.isFree && me.role === "owner" && <span className="ml-auto text-teal">Upgrade</span>}
     </a>
   );

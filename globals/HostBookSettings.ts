@@ -16,6 +16,17 @@ export const HostBookSettings: GlobalConfig = {
       ],
     },
     {
+      name: "freeTrialDays",
+      type: "number",
+      min: 0,
+      max: 365,
+      defaultValue: 30,
+      label: "Free plan lasts (days)",
+      admin: {
+        description: "Counted from sign-up (or, for hosts who joined before this was added, from the next time they open the app). When it runs out the host must buy a plan to keep using HostBook; nothing is deleted. Changing this only affects new sign-ups; to give one host more time, change \"Free plan ends\" on their account. 0 = Free never ends.",
+      },
+    },
+    {
       type: "row",
       fields: [
         { name: "staysPlan", type: "text", defaultValue: "starter", label: "Plan code Pandora Stays hosts get free", admin: { width: "50%", description: "Leave empty to give Stays hosts nothing extra." } },

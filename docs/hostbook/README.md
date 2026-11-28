@@ -42,7 +42,7 @@ Money → Statement: every booking payout (on its check-in date), other income, 
 
 ## Notifications (instead of most emails)
 - Stored in `hb_items` as `kind: "notice"` (to the owner, or to staff with a given permission), shown under the bell and on the Today screen, cleared after 60 days. Read state is per person.
-- **Phone notifications**: web push with no payload. Keys are in HostBook settings (hidden fields, made automatically). Subscriptions are in the MongoDB collection `hb_push`. The app's worker (`/hostbook-sw.js`) asks `/api/hostbook/push/latest` what to show. Free: no SMS or email cost.
+- **Phone notifications**: web push with no payload. Keys are in HostBook settings (hidden fields, made automatically). Subscriptions are in the MongoDB collection `hb_push`. The app's worker (`/hostbook-sw.js`) asks `/api/hostbook/push/latest` what to show. Free: no SMS or email cost. Pushes go out the moment something happens (guest check-in details, website enquiry, a booking someone else on the team adds or cancels, payment) and are sent as high urgency so a sleeping phone shows them straight away. Synced Airbnb/Booking.com bookings are pushed as soon as the cron sync finds them.
 - What makes a notification: guest details sent or updated, new or cancelled synced bookings, the 7 AM "today" summary (check-ins and check-outs; tasks due and low stock), plan ending, payment done.
 - **Emails still sent**: sign-in codes, password changes, staff invitations, payment confirmations, plan-ending reminders, and the morning summary only if the owner turns it on (off by default).
 
@@ -52,7 +52,7 @@ Money → Statement: every booking payout (on its check-in date), other income, 
 - **Guest ID photos**: existing Cloudinary account, folder `hostbook-ids/<hash>/`, uploaded as `type: authenticated` (no public URL). They're opened only through `private_download_url` links that expire after 10 minutes, and deleted by the daily job after the plan's keep time. Receipts and damage photos go to `hostbook-files/<hash>/`. No new env vars.
 
 ## Scheduled job (Hostinger cron, to add)
-`/api/hostbook/cron` with `Authorization: Bearer <CRON_SECRET>`. Suggested: every 3 hours (`0 */3 * * *`).
+`/api/hostbook/cron` with `Authorization: Bearer <CRON_SECRET>`. Run it **every 5 minutes** (`*/5 * * * *`): Airbnb and Booking.com can't push bookings to us, so this is how quickly a new or cancelled booking reaches the host's phone. A run that starts while the last one is still going skips the sync instead of doing it twice.
 - Every run: Airbnb / Booking.com calendar sync for every listing with links.
 - First run each day (India date): delete expired ID photos, add repeating expenses, make cleaning checklists for today's check-outs, send the morning email (check-ins, check-outs, tasks due, low stock) to owners and staff, plan-ending reminders.
 - `?daily=1` forces the daily part.

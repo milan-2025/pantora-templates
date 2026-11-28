@@ -31,6 +31,9 @@ function limit(req: Request, key: string, n: number, ms: number) {
   if (!rateLimit(`hostbook-${key}:${clientIp(req)}`, n, ms)) throw new HostBookError("Too many requests. Please wait a minute.", 429);
 }
 
+/** What still works once the free period has ended and no plan is bought. */
+const WHILE_LOCKED = new Set(["GET me", "GET items", "POST notices/read", "POST password", "POST checkout", "POST checkout/verify"]);
+
 async function handle(req: NextRequest, ctx: Ctx) {
   const path = ((await ctx.params).path ?? []).join("/");
   const m = req.method;
@@ -88,6 +91,10 @@ async function handle(req: NextRequest, ctx: Ctx) {
   if (path === "push/latest" && m === "GET") return { notice: await latestNotice(payload, email) };
   if (path === "push/subscribe" && m === "POST") { limit(req, "push", 20, 15 * 60_000); return pushSubscribe(payload, email, b.sub, b.off === true); }
   const c = await ctxFor(payload, email, req.headers.get("x-hb-account"));
+  // Free time is over: the app only loads (read-only) and lets the owner buy a plan.
+  if (c.access.locked && !WHILE_LOCKED.has(`${m} ${path}`)) {
+    throw new HostBookError("Your free HostBook has ended. Pick a plan to keep using it; nothing has been deleted.", 402, { reason: "trial" });
+  }
 
   switch (`${m} ${path}`) {
     case "GET me": {
