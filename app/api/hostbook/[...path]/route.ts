@@ -7,7 +7,7 @@ import {
   signFile, signIdUpload, startLogin, syncNow, updateAccount, verifyCheckout, verifyLogin, saveSite, signSitePhoto, siteEnquiry,
 } from "@/lib/hostbook/server";
 import { dbs, hostFrom } from "@/lib/stays/server";
-import { mailResolve, mailRotate, mailStatus, receiveMail } from "@/lib/hostbook/mailbox";
+import { mailResolve, mailRotate, mailStatus, readRawMail, receiveMail } from "@/lib/hostbook/mailbox";
 
 /**
  * Every API call of Pandora HostBook (/hostbook), in one file: /api/hostbook/<path>.
@@ -85,8 +85,10 @@ async function handle(req: NextRequest, ctx: Ctx) {
     if (!secret) throw new HostBookError("HOSTBOOK_MAIL_SECRET is not set on the server", 503);
     if (req.headers.get("authorization") !== `Bearer ${secret}`) throw new HostBookError("Not allowed", 401);
     const s = (v: unknown, n: number) => String(v ?? "").slice(0, n);
+    // The Worker sends the whole email (base64 of the raw message) and we read it here; older Workers send the parts.
+    const p = typeof b.raw === "string" && b.raw ? await readRawMail(b.raw) : b;
     return receiveMail(payload, {
-      to: s(b.to, 300), from: s(b.from, 300), subject: s(b.subject, 500), text: s(b.text, 200_000), html: s(b.html, 400_000), date: s(b.date, 100),
+      to: s(b.to, 300), from: s(p.from, 300), subject: s(p.subject, 500), text: s(p.text, 200_000), html: s(p.html, 400_000), date: s(p.date, 100),
       authResults: (Array.isArray(b.authResults) ? b.authResults : []).slice(0, 10).map((x: unknown) => s(x, 2000)),
       dmarcPass: b.dmarcPass === true,
     });
