@@ -25,6 +25,7 @@ export const FEATURES = [
   { key: "gst", label: "GST summary", group: "Money" },
   { key: "branding", label: "Own logo on guest pages", group: "Guests" },
   { key: "videos", label: "Videos on your booking website", group: "Guests" },
+  { key: "emailImport", label: "Airbnb booking emails fill in guest count, price and payout", group: "Bookings" },
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number]["key"];
@@ -33,7 +34,7 @@ export const FEATURE_LABEL = Object.fromEntries(FEATURES.map((f) => [f.key, f.la
 export const isFeature = (k: unknown): k is FeatureKey => typeof k === "string" && (FEATURE_KEYS as string[]).includes(k);
 
 const FREE: FeatureKey[] = ["checkin", "ical", "police", "tasks"];
-const STARTER: FeatureKey[] = [...FREE, "whatsapp", "receipts", "cleaning", "guestFlags", "reports", "export", "recurring", "videos"];
+const STARTER: FeatureKey[] = [...FREE, "whatsapp", "receipts", "cleaning", "guestFlags", "reports", "export", "recurring", "videos", "emailImport"];
 const PRO: FeatureKey[] = [...STARTER, "formC", "inventory", "maintenance", "meters", "deposits", "guidebook"];
 const BUSINESS: FeatureKey[] = [...FEATURE_KEYS];
 
@@ -41,7 +42,7 @@ const BUSINESS: FeatureKey[] = [...FEATURE_KEYS];
  * Features added after the plans were first created, switched on once for every paid plan already in /admin
  * (see grantNewFeatures in server.ts). After that, admin stays the only source of truth: unticking one sticks.
  */
-export const NEW_PAID_FEATURES: FeatureKey[] = ["videos"];
+export const NEW_PAID_FEATURES: FeatureKey[] = ["videos", "emailImport"];
 
 /** Created in /admin the first time HostBook runs. After that, admin is the only source of truth. */
 export const DEFAULT_HOSTBOOK_PLANS = [
@@ -79,7 +80,7 @@ export const KINDS = {
     fields: {
       listingId: "ref", start: "date", end: "date", status: "text", source: "text", guestId: "ref", guestIds: "list", guestName: "text", phone: "phone",
       adults: "num", children: "num", payout: "num", platformFee: "num", cleaningFee: "num", taxes: "num", gross: "num", deposit: "num", depositStatus: "text",
-      depositBack: "num", notes: "long", icalUid: "text", icalFeed: "text", checkinCode: "text", checkinStatus: "text", rating: "num", reviewAsked: "bool",
+      depositBack: "num", notes: "long", icalUid: "text", icalFeed: "text", ref: "text", checkinCode: "text", checkinStatus: "text", rating: "num", reviewAsked: "bool",
     },
   },
   guest: {

@@ -1,0 +1,8 @@
+{
+  "name": "hostbook-mail",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "dependencies": { "postal-mime": "^2.4.4" },
+  "devDependencies": { "wrangler": "^4.20.0" }
+}

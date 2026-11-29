@@ -12,6 +12,7 @@ import {
 } from "./features";
 import { makeVapidKeys, sendPush, validSub, type PushSub, type VapidKeys } from "@/lib/workout/push";
 import { approxCoords } from "@/lib/stays/core";
+import { icalCode } from "./mail";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
   CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, isIndian, type CheckinField,
@@ -868,19 +869,35 @@ export async function syncAccount(payload: Payload, acct: Doc, access?: Access) 
         if (e.end < addDays(today, -60)) continue;
         seen.add(e.uid);
         const block = icalIsBlock(e);
-        const existing: Doc | null = await c.findOne({ acct: acctId, kind: "booking", listingId: l._id, icalUid: e.uid, deleted: { $ne: true } });
+        const code = icalCode(e.description);
+        let existing: Doc | null = await c.findOne({ acct: acctId, kind: "booking", listingId: l._id, icalUid: e.uid, deleted: { $ne: true } });
+        if (!existing && !block) {
+          // A booking an Airbnb email already added (booking emails arrive before the calendar updates): link it, don't add it twice.
+          const byCode: Doc | null = code ? await c.findOne({ acct: acctId, kind: "booking", ref: code, deleted: { $ne: true } }) : null;
+          const byDates = byCode ? [] : ((await c.find({ acct: acctId, kind: "booking", listingId: l._id, start: e.start, end: e.end, by: "email", deleted: { $ne: true } }).toArray()) as Doc[]).filter((x) => !x.icalUid);
+          const adopt = byCode ?? (byDates.length === 1 ? byDates[0] : null);
+          if (adopt) {
+            await c.updateOne({ _id: adopt._id }, { $set: { icalUid: e.uid, icalFeed: f.url.slice(0, 300), listingId: l._id, ...(code ? { ref: code } : {}), updatedAt: now } });
+            seen.add(e.uid);
+            continue;
+          }
+        }
         if (existing) {
+          const fix: Doc = {};
           if (existing.start !== e.start || existing.end !== e.end || existing.status === "cancelled") {
-            await c.updateOne({ _id: existing._id }, { $set: { start: e.start, end: e.end, status: block ? "blocked" : existing.status === "cancelled" ? "confirmed" : existing.status, updatedAt: now } });
+            Object.assign(fix, { start: e.start, end: e.end, status: block ? "blocked" : existing.status === "cancelled" ? "confirmed" : existing.status });
             updated++;
           }
+          if (code && existing.ref !== code) fix.ref = code;
+          if (Object.keys(fix).length) await c.updateOne({ _id: existing._id }, { $set: { ...fix, updatedAt: now } });
+          existing = null;
           continue;
         }
         const last4 = icalPhoneLast4(e);
         await c.insertOne({
           _id: rid(), acct: acctId, kind: "booking", listingId: l._id, start: e.start, end: e.end, status: block ? "blocked" : "confirmed", source: f.source,
           guestName: block ? "" : e.summary && !/^reserved$/i.test(e.summary) ? e.summary : "", notes: last4 ? `Phone ends ${last4} (from ${f.source})` : "",
-          icalUid: e.uid, icalFeed: f.url.slice(0, 300), ...(block || !a.features.includes("checkin") ? {} : { checkinCode: rid(8) }), createdAt: now, updatedAt: now, by: "sync",
+          icalUid: e.uid, icalFeed: f.url.slice(0, 300), ...(code ? { ref: code } : {}), ...(block || !a.features.includes("checkin") ? {} : { checkinCode: rid(8) }), createdAt: now, updatedAt: now, by: "sync",
         });
         added++;
         if (!block) newStays++;
@@ -1056,6 +1073,8 @@ async function runCronOnce(payload: Payload, opts: { daily?: boolean }) {
 
   // Notifications older than 60 days are cleared.
   await c.deleteMany({ kind: "notice", createdAt: { $lt: Date.now() - 60 * 864e5 } });
+  // Booking-email log: 30 days.
+  await c.deleteMany({ kind: "maillog", at: { $lt: Date.now() - 30 * 864e5 } });
 
   const s = await getSettings(payload);
   await eachLimit(await allAccounts(payload), 6, async (acct) => {

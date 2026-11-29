@@ -970,6 +970,7 @@ export interface HostbookPlan {
         | 'gst'
         | 'branding'
         | 'videos'
+        | 'emailImport'
       )[]
     | null;
   tagline?: string | null;

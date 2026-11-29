@@ -1,0 +1,7 @@
+name = "hostbook-mail"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+HOSTBOOK_INBOUND_URL = "https://pandoratemplates.com/api/hostbook/inbound"
+# HOSTBOOK_MAIL_SECRET is a secret: `npx wrangler secret put HOSTBOOK_MAIL_SECRET` (same value as on Hostinger).

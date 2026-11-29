@@ -597,3 +597,104 @@ describe("HostBook calendar sync status and catch-up", () => {
     expect(Date.parse((g as any).lastCronAt)).toBeGreaterThan(Date.now() - 60_000);
   });
 });
+
+describe("HostBook booking emails", () => {
+  const start = addDays(today, 40), end = addDays(today, 43);
+  let listing = "";
+  beforeAll(async () => {
+    listing = ((await as(owner).get("items")).json.items as any[]).find((x) => x.kind === "listing" && x.name === "Pine View 2BHK").id;
+  });
+  const d = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const email = (to: string, extra: Record<string, unknown> = {}) => ({
+    to, from: "Airbnb <automated@airbnb.com>", subject: "Reservation confirmed - Riya Sharma arrives " + d(start), dmarcPass: true,
+    text: ["Pine View 2BHK", "Check-in", d(start), "Checkout", d(end), "2 adults", "Confirmation code HMTEST1234", "Cleaning fee ₹800.00", "Host service fee -₹390.00", "You earn ₹10,900.00"].join("\n"),
+    ...extra,
+  });
+  const inbound = (body: unknown, secret = "cron-secret") => call("inbound", { body, headers: { authorization: `Bearer ${secret}` } });
+
+  it("gives paid hosts a private address, and only takes emails sent with the secret", async () => {
+    const st = await as(owner).get("mail");
+    expect(st.status).toBe(200);
+    expect(st.json.address).toMatch(/^b-[a-z0-9]{12}@in\.pandoratemplates\.com$/);
+    expect((await inbound(email(st.json.address), "wrong")).status).toBe(401);
+    // Free plan: no address.
+    const free = as(await signIn("mail-free@example.com"));
+    expect((await free.get("mail")).json).toMatchObject({ on: false, address: "" });
+  });
+
+  it("adds the booking from Airbnb's email, then calendar sync links to it instead of adding it twice", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    const r = await inbound(email(address));
+    expect(r.json).toMatchObject({ ok: true, result: "created" });
+    const items = (await as(owner).get("items")).json.items as any[];
+    const b = items.find((x) => x.kind === "booking" && x.ref === "HMTEST1234");
+    expect(b).toMatchObject({ listingId: listing, start, end, guestName: "Riya Sharma", adults: 2, payout: 10900, cleaningFee: 800, platformFee: 390, source: "Airbnb" });
+    expect(items.some((x) => x.kind === "notice" && /New Airbnb booking: Riya Sharma/.test(x.title))).toBe(true);
+
+    // The calendar catches up: same code, so the email's booking gets the calendar link.
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () => new Response(["BEGIN:VCALENDAR", "BEGIN:VEVENT", `DTSTART;VALUE=DATE:${start.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${end.replace(/-/g, "")}`, "UID:abc@airbnb.com", "SUMMARY:Reserved", "DESCRIPTION:Reservation URL: https://www.airbnb.com/hosting/reservations/details/HMTEST1234", "END:VEVENT", "END:VCALENDAR"].join("\r\n"))) as typeof fetch;
+    try {
+      await as(owner).save("listing", { ical: [{ source: "Airbnb", url: "https://www.airbnb.co.in/calendar/ical/999.ics" }] }, listing);
+      await as(owner).post("sync", {});
+    } finally { globalThis.fetch = realFetch; }
+    const after = ((await as(owner).get("items")).json.items as any[]).filter((x) => x.kind === "booking" && x.start === start && x.listingId === listing);
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ ref: "HMTEST1234", icalUid: "abc@airbnb.com", payout: 10900 });
+    await as(owner).save("listing", { ical: [] }, listing);
+  });
+
+  it("keeps the host's own edits, follows Airbnb's changes, and cancels", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    const b = ((await as(owner).get("items")).json.items as any[]).find((x) => x.kind === "booking" && x.ref === "HMTEST1234");
+    await as(owner).save("booking", { payout: 11500 }, b.id); // the host corrected it
+    const changed = email(address, { subject: "Reservation altered: Riya Sharma", text: email(address).text.replace("2 adults", "3 adults").replace("₹10,900.00", "₹13,000.00") });
+    expect((await inbound(changed)).json.result).toBe("updated");
+    let now = ((await as(owner).get("items")).json.items as any[]).find((x) => x.id === b.id);
+    expect(now).toMatchObject({ adults: 3, payout: 11500 });
+
+    expect((await inbound(email(address, { subject: "Reservation HMTEST1234 canceled", text: "Reservation HMTEST1234 was canceled by the guest." }))).json.result).toBe("cancelled");
+    now = ((await as(owner).get("items")).json.items as any[]).find((x) => x.id === b.id);
+    expect(now.status).toBe("cancelled");
+  });
+
+  it("holds emails it can't verify or place, until the host checks them", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    const fake = email(address, { dmarcPass: false, text: email(address).text.replace("HMTEST1234", "HMFAKE0001") });
+    expect((await inbound(fake)).json.result).toBe("review");
+    const st = (await as(owner).get("mail")).json;
+    const row = st.log.find((x: any) => x.result === "review");
+    expect(row.note).toMatch(/really came from Airbnb/);
+    expect((await as(owner).post("mail/resolve", { id: row.id, dismiss: true })).status).toBe(200);
+    expect((await as(owner).get("mail")).json.log.find((x: any) => x.id === row.id).result).toBe("ignored");
+  });
+
+  it("puts a new booking on the listing whose Airbnb calendar link has the email's listing number", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    const studio = ((await as(owner).get("items")).json.items as any[]).find((x) => x.kind === "listing" && x.name === "Studio" && !x.archived);
+    await as(owner).save("listing", { ical: [{ source: "Airbnb", url: "https://www.airbnb.co.in/calendar/ical/5555555555555555555.ics?s=x" }] }, studio.id);
+    const s1 = addDays(today, 60), e1 = addDays(today, 62);
+    const r = await inbound(email(address, {
+      subject: "Reservation confirmed - Kabir Rao arrives " + d(s1),
+      text: ["https://www.airbnb.co.in/rooms/5555555555555555555", "COSY STUDIO NEAR THE LAKE", "Check-in Checkout", `${d(s1)} ${d(e1)}`, "GUESTS", "2 adults", "CONFIRMATION CODE", "HMTEST7777", "YOU EARN ₹4,000.00"].join("\n"),
+    }));
+    expect(r.json.result).toBe("created");
+    const b = ((await as(owner).get("items")).json.items as any[]).find((x) => x.kind === "booking" && x.ref === "HMTEST7777");
+    expect(b).toMatchObject({ listingId: studio.id, start: s1, end: e1, guestName: "Kabir Rao", payout: 4000 });
+    await as(owner).save("listing", { ical: [] }, studio.id);
+  });
+
+  it("shows Gmail's forwarding code to the host", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    await inbound({ to: address, from: "forwarding-noreply@google.com", subject: "(#987654321) Gmail Forwarding Confirmation - Receive Mail from host@gmail.com", text: "Confirmation code: 987654321" });
+    expect((await as(owner).get("mail")).json.gmail).toMatchObject({ code: "987654321", for: "host@gmail.com" });
+  });
+
+  it("drops emails to unknown addresses, and a new address stops the old one", async () => {
+    const old = (await as(owner).get("mail")).json.address;
+    expect((await inbound(email("b-doesnotexist1@in.pandoratemplates.com"))).json).toMatchObject({ ok: false });
+    const fresh = (await as(owner).post("mail/rotate", {})).json.address;
+    expect(fresh).not.toBe(old);
+    expect((await inbound(email(old))).json).toMatchObject({ ok: false });
+  });
+});
