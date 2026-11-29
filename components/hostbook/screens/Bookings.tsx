@@ -7,6 +7,7 @@ import { api } from "../api";
 import { useLookups, useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay, money } from "../ui";
 import { go } from "../App";
+import { SyncButton } from "../SyncButton";
 
 export const statusBadge = (b: Rec) => {
   if (b.status === "cancelled") return <Badge tone="bad">Cancelled</Badge>;
@@ -99,7 +100,7 @@ export function Bookings() {
   }, [s, tab, q, lid, t]);
   return (
     <div>
-      <PageHead title="Bookings" sub={`${s.of("booking").filter((b) => b.start > t && b.status === "confirmed").length} upcoming`} action={<Button onClick={() => setEdit("new")} disabled={!listings.length}><Plus className="size-4" /> Booking</Button>} />
+      <PageHead title="Bookings" sub={`${s.of("booking").filter((b) => b.start > t && b.status === "confirmed").length} upcoming`} action={<div className="flex flex-wrap items-center justify-end gap-2"><SyncButton /><Button onClick={() => setEdit("new")} disabled={!listings.length}><Plus className="size-4" /> Booking</Button></div>} />
       {!listings.length && <Empty icon={<BedDouble />} title="Add a listing first" text="Bookings belong to a listing (a flat, room or villa)." action={<Button onClick={() => go("listings")}>Add listing</Button>} />}
       {listings.length > 0 && <>
         <Tabs value={tab} onChange={setTab} tabs={[{ value: "upcoming", label: "Upcoming" }, { value: "now", label: "Staying now" }, { value: "past", label: "Past" }, { value: "all", label: "All" }]} />

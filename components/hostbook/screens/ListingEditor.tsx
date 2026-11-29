@@ -15,6 +15,7 @@ import {
 import { useStore } from "../store";
 import { Button, Field, Input, Locked, Select, Sheet, Tabs, Textarea, cx } from "../ui";
 import { MediaEditor, type MediaValue } from "./MediaEditor";
+import { SyncButton } from "../SyncButton";
 
 const DEFAULT_CHECKLIST = ["Change bed sheets & towels", "Clean bathroom", "Sweep & mop floors", "Empty bins", "Restock toiletries", "Check for damage or lost items"];
 const MAP_CFG = { tileUrl: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: "&copy; OpenStreetMap contributors", defaultLat: 22.6, defaultLng: 79, defaultZoom: 4 };
@@ -203,7 +204,8 @@ export function ListingEditor({ listing, onClose, tab: startTab = "basics" }: { 
       )}
 
       {tab === "sync" && (s.has("ical") ? <>
-        <p className="mb-2 text-xs text-muted">Airbnb: Listing → Availability → Connect calendars → Export calendar, copy the link. Booking.com: Calendar → Sync calendars → Export. Bookings come in every few minutes (or tap Sync).</p>
+        <p className="mb-2 text-xs text-muted">Airbnb: Listing → Availability → Connect calendars → Export calendar, copy the link. Booking.com: Calendar → Sync calendars → Export. Bookings come in every few minutes on their own. After adding a link, Save, then tap Sync now to bring bookings in straight away.</p>
+        <SyncButton className="mb-3" />
         {feeds.map((x, i) => (
           <div key={i} className="mb-2 flex gap-2">
             <Select className="w-36" value={x.source} onChange={(e) => set("ical", feeds.map((y, j) => (j === i ? { ...y, source: e.target.value } : y)))} options={BOOKING_SOURCES} />

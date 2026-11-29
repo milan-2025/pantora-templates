@@ -80,7 +80,8 @@ async function handle(req: NextRequest, ctx: Ctx) {
   }
   if (path === "cron") {
     const secret = process.env.CRON_SECRET;
-    if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) throw new HostBookError("Not allowed", 401);
+    if (!secret) throw new HostBookError("CRON_SECRET is not set on the server. Add it in Hostinger → Node.js → Environment variables.", 503);
+    if (req.headers.get("authorization") !== `Bearer ${secret}`) throw new HostBookError("Not allowed: send Authorization: Bearer <CRON_SECRET>", 401);
     return runCron(payload, { daily: url.searchParams.get("daily") === "1" });
   }
 

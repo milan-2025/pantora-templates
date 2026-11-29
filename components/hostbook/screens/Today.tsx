@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight, BedDouble, LogIn, LogOut as LogOutIcon, Plus, RefreshCw, Sparkles, Wallet } from "lucide-react";
+import { ArrowRight, BedDouble, LogIn, LogOut as LogOutIcon, Plus, Sparkles, Wallet } from "lucide-react";
 import { addDays, buildReport, istDay } from "@/lib/hostbook/core";
-import { api } from "../api";
 import { useLookups, useStore } from "../store";
 import { Button, Card, Empty, Stat, fmtDay, money } from "../ui";
 import { BookingEditor, BookingRow } from "./Bookings";
@@ -10,11 +9,12 @@ import { ExpenseEditor } from "./Money";
 import { TaskRow } from "./Tasks";
 import { NoticeRow, useNotices } from "./Updates";
 import { go } from "../App";
+import { SyncButton } from "../SyncButton";
 
 export function Today() {
   const s = useStore();
   const { listings } = useLookups();
-  const [addB, setAddB] = useState(false), [addE, setAddE] = useState(false), [syncing, setSyncing] = useState(false);
+  const [addB, setAddB] = useState(false), [addE, setAddE] = useState(false);
   const t = istDay(), tm = addDays(t, 1);
   const live = s.of("booking").filter((b) => b.status !== "cancelled" && b.status !== "blocked");
   const ins = live.filter((b) => b.start === t || b.start === tm).sort((a, b) => a.start.localeCompare(b.start));
@@ -29,14 +29,8 @@ export function Today() {
   const low = s.has("inventory") ? s.of("inventory").filter((x) => Number(x.min) > 0 && Number(x.qty) <= Number(x.min)) : [];
   const month = t.slice(0, 7);
   const r = s.can("money") ? buildReport(s.items, `${month}-01`, t) : null;
-  const sync = async () => {
-    setSyncing(true);
-    try { const x = await api("sync", { body: {} }); await s.refresh(); s.toast(`Synced: ${x.added} new, ${x.updated} changed${x.cancelled ? `, ${x.cancelled} cancelled` : ""}${x.errors.length ? `. ${x.errors.length} feed(s) failed` : ""}`, x.errors.length ? "bad" : "ok"); }
-    catch (e) { s.toast((e as Error).message, "bad"); } finally { setSyncing(false); }
-  };
   const { unread, markRead } = useNotices();
   const hour = new Date().getHours();
-  const hasFeeds = listings.some((l) => Array.isArray(l.ical) && l.ical.length);
 
   if (!listings.length && s.can("owner")) {
     return (
@@ -61,7 +55,7 @@ export function Today() {
           <h1 className="font-serif text-3xl">Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          {s.has("ical") && hasFeeds && s.can("bookings") && <Button tone="soft" onClick={sync} disabled={syncing}><RefreshCw className={`size-4 ${syncing ? "animate-spin" : ""}`} /> Sync</Button>}
+          <SyncButton />
           {(s.can("expenses") || s.can("money")) && <Button tone="soft" onClick={() => setAddE(true)}><Wallet className="size-4" /> Expense</Button>}
           {s.can("bookings") && listings.length > 0 && <Button onClick={() => setAddB(true)}><Plus className="size-4" /> Booking</Button>}
         </div>

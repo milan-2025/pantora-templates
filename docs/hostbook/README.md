@@ -54,8 +54,17 @@ Money → Statement: every booking payout (on its check-in date), other income, 
 - Everything a host enters (listings, bookings, guests, expenses, tasks…): MongoDB collection `hb_items` (one document per record, `acct` = account id). Deleted records leave a small `deleted: true` marker so other devices drop them on sync.
 - **Guest ID photos**: existing Cloudinary account, folder `hostbook-ids/<hash>/`, uploaded as `type: authenticated` (no public URL). They're opened only through `private_download_url` links that expire after 10 minutes, and deleted by the daily job after the plan's keep time. Receipts and damage photos go to `hostbook-files/<hash>/`. No new env vars.
 
-## Scheduled job (Hostinger cron, to add)
+## Scheduled job (Hostinger cron)
 `/api/hostbook/cron` with `Authorization: Bearer <CRON_SECRET>`. Run it **every 5 minutes** (`*/5 * * * *`): Airbnb and Booking.com can't push bookings to us, so this is how quickly a new or cancelled booking reaches the host's phone. A run that starts while the last one is still going skips the sync instead of doing it twice.
+
+**Setting it up**
+1. hPanel → Websites → pandoratemplates.com → **Node.js → Environment variables**: add `CRON_SECRET` (a long random text) if it isn't there, then rebuild.
+2. hPanel → **Advanced → Cron jobs** → Custom command, every 5 minutes:
+   `curl -s -H "Authorization: Bearer <CRON_SECRET>" https://pandoratemplates.com/api/hostbook/cron`
+3. Check: /admin → HostBook settings → **Scheduled job last ran** should update every 5 minutes. Opening `https://pandoratemplates.com/api/hostbook/cron` in a browser says `CRON_SECRET is not set…` (503) when the variable is missing, or `Not allowed…` (401) when it is set (the browser sends no secret).
+
+**Without the cron job** calendars still sync, just not on their own in the background: hosts can tap **Sync now** (Today, Bookings, Calendar, and the listing's Calendar sync tab, with "Synced N min ago" beside it), and opening the app syncs calendars that are more than 15 minutes old. Push notifications for new Airbnb / Booking.com bookings need the cron job.
+
 - Every run: Airbnb / Booking.com calendar sync for every listing with links.
 - First run each day (India date): delete expired ID photos, add repeating expenses, make cleaning checklists for today's check-outs, send the morning email (check-ins, check-outs, tasks due, low stock) to owners and staff, plan-ending reminders.
 - `?daily=1` forces the daily part.
