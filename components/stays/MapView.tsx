@@ -15,7 +15,7 @@ export type MapPoint = {
 type MapCfg = { tileUrl: string; attribution: string; defaultLat: number; defaultLng: number; defaultZoom: number };
 
 export default function MapView({
-  points, cfg, mode = "public", className = "h-[420px]", onBounds, picker, fit = true, selected, onSelect, showCard = true,
+  points, cfg, mode = "public", className = "h-[420px]", onBounds, picker, fit = true, selected, onSelect, showCard = true, exact = false, accent = "#3b1f4a",
 }: {
   points: MapPoint[];
   cfg: MapCfg;
@@ -29,6 +29,10 @@ export default function MapView({
   selected?: string | null;
   onSelect?: (key: string | null) => void;
   showCard?: boolean;
+  /** Public map with the real position (a HostBook host chose "exact"): no area circle, no "approximate" note. */
+  exact?: boolean;
+  /** Colour of the area circle. */
+  accent?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<Leaflet.Map | null>(null);
@@ -104,13 +108,13 @@ export default function MapView({
         cb.current.onSelect?.(p.key);
       });
       g.addLayer(mk);
-      if (mode === "public" && isActive) g.addLayer(Lf.circle([p.lat, p.lng], { radius: 650, color: "#3b1f4a", weight: 1, fillOpacity: 0.08 }));
+      if (mode === "public" && isActive && !exact) g.addLayer(Lf.circle([p.lat, p.lng], { radius: 650, color: accent, weight: 1, fillOpacity: 0.08 }));
     }
     if (fit && points.length && !userMoved.current && !picker) {
       const b = Lf.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
       m.fitBounds(b.pad(0.2), { maxZoom: 14, animate: false });
     }
-  }, [ready, points, active, mode, fit, picker]);
+  }, [ready, points, active, mode, fit, picker, exact, accent]);
 
   // location picker pin
   useEffect(() => {
@@ -150,7 +154,7 @@ export default function MapView({
           <button type="button" onClick={() => { setSel(null); onSelect?.(null); }} className="absolute right-2 top-2 rounded-full px-2 text-muted hover:text-plum" aria-label="Close">×</button>
         </div>
       )}
-      {mode === "public" && (
+      {mode === "public" && !exact && (
         <p className="pointer-events-none absolute right-3 top-3 z-[500] rounded-full bg-white/90 px-2.5 py-1 text-[11px] text-muted shadow-soft">Locations are approximate</p>
       )}
     </div>

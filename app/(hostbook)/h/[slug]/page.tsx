@@ -47,7 +47,7 @@ export default async function HostSite({ params }: Args) {
       <main className="mx-auto max-w-5xl px-4 pt-10">
         <h2 className="font-serif text-3xl">{s.listings.length === 1 ? "Our place" : "Our places"}</h2>
         {s.listings.length ? (
-          <div className="mt-5 grid gap-6 sm:grid-cols-2">{s.listings.map((l) => <ListingCard key={l.id} s={s} l={l} />)}</div>
+          <div className="mt-5 grid gap-6 sm:grid-cols-2">{s.listings.map((l, i) => <ListingCard key={l.id} s={s} l={l} priority={i < 2} />)}</div>
         ) : (
           <p className="mt-4 text-muted">New places are coming soon. Message us on WhatsApp to ask about dates.</p>
         )}

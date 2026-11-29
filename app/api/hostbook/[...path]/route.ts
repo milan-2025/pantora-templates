@@ -110,7 +110,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
     case "POST tasks/done": limit(req, "done", 200, 60_000); return completeTask(payload, c, b.id, b);
     case "POST account": limit(req, "acct", 30, 60_000); return updateAccount(payload, c, b);
     case "POST site": limit(req, "site", 30, 60_000); return saveSite(payload, c, b);
-    case "POST site/sign": limit(req, "site-sign", 60, 60 * 60_000); return signSitePhoto(payload, c);
+    case "POST site/sign": limit(req, "site-sign", 240, 60 * 60_000); return signSitePhoto(payload, c, b);
     case "POST password": limit(req, "setpw", 10, 15 * 60_000); return setMyPassword(payload, email, b.password, b.remove === true);
     case "POST sync": limit(req, "sync", 10, 15 * 60_000); return syncNow(payload, c);
     case "POST ids/sign": limit(req, "id-sign", 60, 60 * 60_000); return signIdUpload(payload, c, b.guestId);

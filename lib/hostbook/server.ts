@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomBytes, randomInt } from "crypto";
+import { createHash, createHmac, randomBytes, randomInt } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { PasswordError, checkLogin, hasPassword, removePassword, setPassword } from "@/lib/auth/passwords";
@@ -7,10 +7,11 @@ import { getPaymentProvider } from "@/lib/payments";
 import { quoteWithCode } from "@/lib/pricing";
 import { codesMatch, hashCode, makeToken, readToken } from "@/lib/planner/core";
 import {
-  DEFAULT_HOSTBOOK_PLANS, DEFAULT_TEMPLATES, FEATURE_KEYS, KIND_PERM, KINDS, STAFF_PERMS, isFeature, isKind,
+  DEFAULT_HOSTBOOK_PLANS, DEFAULT_TEMPLATES, FEATURE_KEYS, KIND_PERM, KINDS, NEW_PAID_FEATURES, STAFF_PERMS, isFeature, isKind,
   type FeatureKey, type Kind, type StaffPerm,
 } from "./features";
 import { makeVapidKeys, sendPush, validSub, type PushSub, type VapidKeys } from "@/lib/workout/push";
+import { approxCoords } from "@/lib/stays/core";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
   CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, isIndian, type CheckinField,
@@ -90,10 +91,29 @@ export async function getPlans(payload: Payload): Promise<Plan[]> {
     for (const p of DEFAULT_HOSTBOOK_PLANS) await payload.create({ collection: PL as never, data: p as never, overrideAccess: true }).catch(() => null);
     res = await find();
   }
+  if (await grantNewFeatures(payload, res.docs as Doc[])) res = await find();
   const p = (res.docs as Doc[]).map(toPlan);
   plansCache = { at: Date.now(), p };
   return p;
 }
+/**
+ * Features added to HostBook after the plans were made (NEW_PAID_FEATURES) are ticked once on every paid plan in /admin.
+ * The keys done are remembered in HostBook settings, so an admin who unticks one later keeps it off.
+ */
+async function grantNewFeatures(payload: Payload, plans: Doc[]): Promise<boolean> {
+  const g = ((await payload.findGlobal({ slug: "hostbook-settings" as never, depth: 0, overrideAccess: true }).catch(() => null)) ?? {}) as Doc;
+  const done = new Set(String(g.featuresGranted ?? "").split(",").filter(Boolean));
+  const todo = NEW_PAID_FEATURES.filter((f) => !done.has(f));
+  if (!todo.length || !plans.length) return false;
+  for (const p of plans.filter((x) => !x.isFree)) {
+    const have: string[] = Array.isArray(p.features) ? p.features : [];
+    const add = todo.filter((f) => !have.includes(f));
+    if (add.length) await payload.update({ collection: PL as never, id: p.id, data: { features: [...have, ...add] } as never, overrideAccess: true }).catch(() => null);
+  }
+  await payload.updateGlobal({ slug: "hostbook-settings" as never, data: { featuresGranted: [...done, ...todo].join(",") } as never, overrideAccess: true }).catch(() => null);
+  return true;
+}
+
 const FALLBACK_FREE: Plan = { ...(DEFAULT_HOSTBOOK_PLANS[0] as unknown as Plan), id: "free", features: DEFAULT_HOSTBOOK_PLANS[0].features as FeatureKey[], highlights: [] };
 const freeOf = (plans: Plan[]) => plans.find((p) => p.isFree) ?? FALLBACK_FREE;
 
@@ -1115,13 +1135,28 @@ export async function saveSite(payload: Payload, ctx: Ctx, b: Doc) {
   return { ok: true, account: accountView({ ...ctx, acct: updated }) };
 }
 
-/** A signed upload for a website photo: public (guests see it), images only, in the host's own folder. */
-export async function signSitePhoto(payload: Payload, ctx: Ctx) {
+/**
+ * A signed upload for a website photo or video: public (guests see it), in the host's own folder.
+ * Videos need the "videos" plan feature; Cloudinary re-encodes them for the web when they're played.
+ */
+export async function signSitePhoto(payload: Payload, ctx: Ctx, b: Doc = {}) {
   if (ctx.role !== "owner") throw new HostBookError("Only the owner can change the website", 403);
+  const video = b.type === "video";
+  if (video && !ctx.has("videos")) throw new HostBookError("Videos aren't on your plan", 402, { reason: "feature", feature: "videos" });
   const { c, cfg } = await cloudCfg();
   const timestamp = Math.floor(Date.now() / 1000);
-  const params = { allowed_formats: "jpg,jpeg,png,webp,heic", public_id: `hostbook-site/${acctFolder(String(ctx.acct.id))}/${rid(12)}`, timestamp };
-  return { url: `https://api.cloudinary.com/v1_1/${cfg.cloud_name}/image/upload`, fields: { ...params, api_key: cfg.api_key, signature: c.utils.api_sign_request(params, cfg.api_secret!) } };
+  const params = {
+    allowed_formats: video ? "mp4,mov,webm,m4v" : "jpg,jpeg,png,webp,heic",
+    public_id: `hostbook-site/${acctFolder(String(ctx.acct.id))}/${video ? "v_" : ""}${rid(12)}`,
+    timestamp,
+  };
+  return { url: `https://api.cloudinary.com/v1_1/${cfg.cloud_name}/${video ? "video" : "image"}/upload`, fields: { ...params, api_key: cfg.api_key, signature: c.utils.api_sign_request(params, cfg.api_secret!) } };
+}
+
+/** Public map position for an "approximate" listing: 250–650 m from the real pin, the same every visit (see approxCoords). */
+export function approxPin(id: string, lat: number, lng: number) {
+  const seed = createHmac("sha256", `${secret()}:site-approx`).update(id).digest();
+  return approxCoords(lat, lng, seed);
 }
 
 export type PublicSite = {
@@ -1162,7 +1197,10 @@ export async function getPublicSite(payload: Payload, slugRaw: string): Promise<
     city: String(acct.city ?? ""),
     logoUrl: branded && typeof acct.logoUrl === "string" && /^https:\/\//.test(acct.logoUrl) ? acct.logoUrl : "",
     branded,
-    listings: listings.filter(showsOnSite).map((l) => ({ ...publicListing(l, cn), busy: busyNights(bookings, String(l._id), today, 180) })),
+    listings: listings.filter(showsOnSite).map((l) => ({
+      ...publicListing(l, cn, { videos: access.features.includes("videos"), approx: approxPin }),
+      busy: busyNights(bookings, String(l._id), today, 180),
+    })),
   };
 }
 

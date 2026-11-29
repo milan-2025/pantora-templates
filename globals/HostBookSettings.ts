@@ -37,5 +37,7 @@ export const HostBookSettings: GlobalConfig = {
     // Keys for phone notifications (web push). Made automatically the first time; don't change them, or phones stop getting alerts.
     { name: "vapidPublic", type: "text", admin: { hidden: true } },
     { name: "vapidPrivate", type: "text", admin: { hidden: true } },
+    // New plan features already ticked once on every paid plan (comma-separated keys). Don't change.
+    { name: "featuresGranted", type: "text", admin: { hidden: true } },
   ],
 };

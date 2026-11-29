@@ -396,6 +396,49 @@ describe("HostBook booking website", () => {
   it("lets only the owner change the website", async () => {
     expect((await call("site", { body: { slug: "x-y-z", site: {} } })).status).toBe(401);
   });
+  it("keeps videos to paid plans, and the exact map pin private unless the host shows it", async () => {
+    const video = "https://res.cloudinary.com/c/video/upload/v1/hostbook-site/x/v_1.mp4";
+    // Free plan: no video upload, and videos sent with a save are dropped.
+    expect((await as(host).post("site/sign", { type: "video" })).status).toBe(402);
+    const photoSig = await as(host).post("site/sign", {});
+    expect(photoSig.json.url).toContain("/image/upload");
+    await as(host).save("listing", { videos: [video], geo: { lat: 15.49012, lng: 73.82781 }, mapMode: "approx", highlights: ["Sea view"], beds: 3 }, listingId);
+    const { getPublicSite } = await import("@/lib/hostbook/server");
+    let l = (await getPublicSite(fakePayload as any, "sea-breeze"))!.listings[0];
+    expect(l.videos).toEqual([]);
+    expect(l).toMatchObject({ highlights: ["Sea view"], beds: 3 });
+    expect(l.map).toMatchObject({ exact: false });
+    expect(JSON.stringify(l)).not.toContain("15.49012");
+    expect(Math.abs(l.map!.lat - 15.49012) + Math.abs(l.map!.lng - 73.82781)).toBeGreaterThan(0.001);
+    await as(host).save("listing", { mapMode: "exact" }, listingId);
+    l = (await getPublicSite(fakePayload as any, "sea-breeze"))!.listings[0];
+    expect(l.map).toEqual({ lat: 15.49012, lng: 73.82781, exact: true });
+    await as(host).save("listing", { mapMode: "off" }, listingId);
+    expect((await getPublicSite(fakePayload as any, "sea-breeze"))!.listings[0].map).toBeNull();
+  });
+
+  it("turns videos on for paid plans already in admin, once", async () => {
+    const plans = fakePayload.db["hostbook-plans"] as any[];
+    expect(plans.filter((p) => !p.isFree).every((p) => p.features.includes("videos"))).toBe(true);
+    expect(plans.find((p) => p.isFree).features).not.toContain("videos");
+    // An admin unticks it: it stays off.
+    const starter = plans.find((p) => p.planId === "starter");
+    starter.features = starter.features.filter((f: string) => f !== "videos");
+    const { clearCaches, getPlans } = await import("@/lib/hostbook/server");
+    clearCaches();
+    await getPlans(fakePayload as any);
+    expect(starter.features).not.toContain("videos");
+    // Plans made before videos existed (like the live ones) get it ticked on the first run.
+    const pro = plans.find((p) => p.planId === "pro");
+    pro.features = pro.features.filter((f: string) => f !== "videos");
+    await fakePayload.updateGlobal({ slug: "hostbook-settings", data: { featuresGranted: "" } });
+    clearCaches();
+    await getPlans(fakePayload as any);
+    expect(plans.find((p) => p.planId === "pro").features).toContain("videos");
+    expect(plans.find((p) => p.planId === "starter").features).toContain("videos");
+    expect(plans.find((p) => p.isFree).features).not.toContain("videos");
+    clearCaches();
+  });
 });
 
 

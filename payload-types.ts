@@ -969,6 +969,7 @@ export interface HostbookPlan {
         | 'owners'
         | 'gst'
         | 'branding'
+        | 'videos'
       )[]
     | null;
   tagline?: string | null;
@@ -3834,6 +3835,7 @@ export interface HostbookSetting {
   offerText?: string | null;
   vapidPublic?: string | null;
   vapidPrivate?: string | null;
+  featuresGranted?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4088,6 +4090,7 @@ export interface HostbookSettingsSelect<T extends boolean = true> {
   offerText?: T;
   vapidPublic?: T;
   vapidPrivate?: T;
+  featuresGranted?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

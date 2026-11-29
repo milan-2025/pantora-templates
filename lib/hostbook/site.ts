@@ -74,7 +74,77 @@ export function cleanSite(b: Record<string, unknown>, cloudName?: string): SiteS
   };
 }
 
-/** The listing fields a guest may see. The exact address, map pin, Wi-Fi, guidebook, money and owner details stay private. */
+/** Photo and video limits for one listing's page (videos need the "videos" plan feature). */
+export const MAX_SITE_PHOTOS = 40;
+export const MAX_SITE_VIDEOS = 5;
+export const MAX_PHOTO_MB = 10;
+export const MAX_VIDEO_MB = 100;
+export const MAX_ROOMS = 12;
+export const MAX_HIGHLIGHTS = 6;
+
+/** A video uploaded through HostBook (our Cloudinary account, https). */
+export const isSiteVideo = (u: unknown, cloudName?: string): u is string =>
+  typeof u === "string" &&
+  u.length < 400 &&
+  /^https:\/\/res\.cloudinary\.com\/[\w-]+\/video\/upload\/[^\s"'<>]+$/.test(u) &&
+  (!cloudName || u.startsWith(`https://res.cloudinary.com/${cloudName}/`));
+
+/** How the website shows the map pin: moved a few hundred metres with an area circle, the real spot, or no map. */
+export type MapMode = "approx" | "exact" | "off";
+export const mapModeOf = (v: unknown): MapMode => (v === "exact" || v === "off" ? v : "approx");
+export const validGeo = (g: unknown): g is { lat: number; lng: number } => {
+  const o = g as { lat?: unknown; lng?: unknown } | null;
+  return !!o && typeof o.lat === "number" && typeof o.lng === "number" && Number.isFinite(o.lat) && Number.isFinite(o.lng)
+    && Math.abs(o.lat) <= 90 && Math.abs(o.lng) <= 180 && !(o.lat === 0 && o.lng === 0);
+};
+/** Reads "@30.7,76.8" or "q=30.7,76.8" / "ll=" out of a Google Maps link. Short links (maps.app.goo.gl) can't be read. */
+export function geoFromMapUrl(url: unknown): { lat: number; lng: number } | null {
+  const m = String(url ?? "").match(/(?:@|[?&](?:q|ll|query|destination)=)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
+  if (!m) return null;
+  const g = { lat: Number(m[1]), lng: Number(m[2]) };
+  return validGeo(g) ? g : null;
+}
+
+/** House-rule answers a host can give. Yes/no ones are "yes", "no" or "" (not said). */
+export const POLICY_YESNO = [
+  { key: "pets", label: "Pets allowed" },
+  { key: "smoking", label: "Smoking allowed" },
+  { key: "couples", label: "Couples welcome" },
+  { key: "families", label: "Families with children welcome" },
+  { key: "parties", label: "Parties or events allowed" },
+] as const;
+export const POLICY_TEXT = [
+  { key: "earlyCheckIn", label: "Early check-in", placeholder: "e.g. On request, ₹500" },
+  { key: "lateCheckout", label: "Late check-out", placeholder: "e.g. Till 1 PM if free" },
+  { key: "idRequired", label: "ID needed at check-in", placeholder: "e.g. Aadhaar or passport for every adult" },
+] as const;
+export type Policies = Record<(typeof POLICY_YESNO)[number]["key"], "yes" | "no" | ""> & Record<(typeof POLICY_TEXT)[number]["key"], string>;
+export function cleanPolicies(v: unknown): Policies {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const { key } of POLICY_YESNO) out[key] = o[key] === "yes" || o[key] === "no" ? (o[key] as string) : "";
+  for (const { key } of POLICY_TEXT) out[key] = String(o[key] ?? "").slice(0, 120);
+  return out as Policies;
+}
+
+export type SiteRoom = { id: string; name: string; description: string };
+const roomIdOf = (v: unknown) => (/^[\w-]{1,20}$/.test(String(v ?? "")) ? String(v) : "");
+export function cleanRooms(v: unknown): SiteRoom[] {
+  return (Array.isArray(v) ? v : [])
+    .map((r) => ({ id: roomIdOf(r?.id), name: String(r?.name ?? "").trim().slice(0, 60), description: String(r?.description ?? "").slice(0, 300) }))
+    .filter((r) => r.id && r.name)
+    .slice(0, MAX_ROOMS);
+}
+/** Caption and room for each photo/video, keyed by its URL: { [url]: { c: caption, r: room id } }. */
+export type MediaInfo = Record<string, { c?: string; r?: string }>;
+const infoOf = (media: unknown, url: string) => {
+  const m = (media && typeof media === "object" ? (media as MediaInfo)[url] : null) ?? {};
+  return { caption: String(m.c ?? "").slice(0, 120), roomId: roomIdOf(m.r) };
+};
+
+export type MediaEntry = { url: string; caption: string; roomId: string };
+
+/** The listing fields a guest may see. The exact address, Wi-Fi, guidebook, money and owner details stay private. */
 export type PublicListing = {
   id: string;
   name: string;
@@ -83,37 +153,95 @@ export type PublicListing = {
   headline: string;
   description: string;
   photos: string[];
+  /** The same photos with their captions and rooms, for the gallery and photo tour. */
+  gallery: MediaEntry[];
+  videos: MediaEntry[];
+  /** Only when the host groups photos by room. */
+  rooms: SiteRoom[];
+  highlights: string[];
   price: number;
+  priceWeekend: number;
   maxGuests: number;
   bedrooms: number;
+  beds: number;
+  bedConfig: string;
   bathrooms: number;
   amenities: string[];
   checkIn: string;
   checkOut: string;
   rules: string;
+  policies: Policies;
+  /** Where the map pin goes. `exact: false` means it was moved and the page draws an area circle. Null = no map. */
+  map: { lat: number; lng: number; exact: boolean } | null;
 };
 
 const num = (v: unknown) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.round(Number(v)) : 0);
 
-export function publicListing(l: Record<string, unknown>, cloudName?: string): PublicListing {
+export type PublicOpts = {
+  /** The plan has the "videos" feature. Without it, saved videos stay saved but aren't shown. */
+  videos?: boolean;
+  /** Moves the pin for "approx" listings (server-only: it needs the secret). Without it, approx listings get no map. */
+  approx?: (id: string, lat: number, lng: number) => { lat: number; lng: number } | null;
+};
+
+export function publicListing(l: Record<string, unknown>, cloudName?: string, opts: PublicOpts = {}): PublicListing {
   const str = (v: unknown, n = 300) => String(v ?? "").slice(0, n);
+  const id = String(l._id ?? l.id ?? "");
+  const photos = (Array.isArray(l.photos) ? l.photos : []).filter((u) => isSitePhoto(u, cloudName)).slice(0, MAX_SITE_PHOTOS) as string[];
+  const videos = opts.videos ? ((Array.isArray(l.videos) ? l.videos : []).filter((u) => isSiteVideo(u, cloudName)).slice(0, MAX_SITE_VIDEOS) as string[]) : [];
+  const rooms = l.roomsOn === true ? cleanRooms(l.rooms) : [];
+  const known = new Set(rooms.map((r) => r.id));
+  const withInfo = (url: string): MediaEntry => {
+    const i = infoOf(l.media, url);
+    return { url, caption: i.caption, roomId: known.has(i.roomId) ? i.roomId : "" };
+  };
+  const mode = mapModeOf(l.mapMode);
+  const g = validGeo(l.geo) ? l.geo : null;
+  let map: PublicListing["map"] = null;
+  if (g && mode === "exact") map = { lat: Math.round(g.lat * 1e5) / 1e5, lng: Math.round(g.lng * 1e5) / 1e5, exact: true };
+  else if (g && mode === "approx") {
+    const a = opts.approx?.(id, g.lat, g.lng);
+    if (a) map = { lat: a.lat, lng: a.lng, exact: false };
+  }
   return {
-    id: String(l._id ?? l.id ?? ""),
+    id,
     name: str(l.name, 120),
     city: str(l.city, 80),
     area: str(l.area, 120),
     headline: str(l.headline, 200),
     description: str(l.description, 5000),
-    photos: (Array.isArray(l.photos) ? l.photos : []).filter((u) => isSitePhoto(u, cloudName)).slice(0, 15) as string[],
+    photos,
+    gallery: photos.map(withInfo),
+    videos: videos.map(withInfo),
+    rooms,
+    highlights: (Array.isArray(l.highlights) ? l.highlights : []).map((h) => String(h ?? "").trim().slice(0, 80)).filter(Boolean).slice(0, MAX_HIGHLIGHTS),
     price: num(l.price),
+    priceWeekend: num(l.priceWeekend),
     maxGuests: num(l.maxGuests),
     bedrooms: num(l.bedrooms),
+    beds: num(l.beds),
+    bedConfig: str(l.bedConfig, 120),
     bathrooms: num(l.bathrooms),
     amenities: (Array.isArray(l.amenities) ? l.amenities : []).map(String).filter((a) => SITE_AMENITIES.includes(a)),
     checkIn: str(l.checkIn, 40),
     checkOut: str(l.checkOut, 40),
     rules: str(l.rules, 5000),
+    policies: cleanPolicies(l.policies),
+    map,
   };
+}
+
+/** Price of a stay: Friday and Saturday nights at the weekend price (when set), the rest at the nightly price. */
+export function stayTotal(start: string, end: string, price: number, weekend = 0) {
+  const n = nightsBetween(start, end);
+  let total = 0, weekendNights = 0;
+  for (let i = 0; i < n; i++) {
+    const day = new Date(Date.parse(start + "T00:00:00Z") + i * 864e5).getUTCDay();
+    const w = weekend > 0 && (day === 5 || day === 6);
+    if (w) weekendNights++;
+    total += w ? weekend : price;
+  }
+  return { nights: n, weekendNights, total };
 }
 
 /** Whether a listing record belongs on the public site. */
