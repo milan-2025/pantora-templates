@@ -769,7 +769,7 @@ export interface Affiliate {
    */
   productDeals?:
     | {
-        kind: 'shop' | 'planner' | 'bundle' | 'pack' | 'invite' | 'workout' | 'photos' | 'hostbook';
+        kind: 'shop' | 'planner' | 'bundle' | 'invite' | 'workout' | 'photos' | 'hostbook';
         /**
          * Empty = every shop product
          */
@@ -1153,14 +1153,6 @@ export interface Planner {
    */
   orderBundle?: boolean | null;
   /**
-   * Shaadi pack: paying also unlocks the invite on Premium and a wedding photo gallery.
-   */
-  orderPack?: boolean | null;
-  /**
-   * The wedding photo gallery that came with the Shaadi pack. Opens at /p/<this>.
-   */
-  photoGallery?: string | null;
-  /**
    * Set when the couple shares their run sheet by link (pandoratemplates.com/planner/share/<code>). Empty = no link. The couple turns it on or off in the planner.
    */
   shareToken?: string | null;
@@ -1320,10 +1312,6 @@ export interface PhotoGallery {
    * The plan (or 'renew') being paid for in the last order.
    */
   orderPlan?: string | null;
-  /**
-   * Optional, only you see it. "Shaadi pack" is added when the gallery came with a wedding planner Shaadi pack.
-   */
-  manualNote?: string | null;
   amount?: number | null;
   promoCode?: string | null;
   paymentId?: string | null;
@@ -2710,8 +2698,6 @@ export interface PlannersSelect<T extends boolean = true> {
   paymentId?: T;
   orderPaid?: T;
   orderBundle?: T;
-  orderPack?: T;
-  photoGallery?: T;
   shareToken?: T;
   invite?: T;
   crossSellAt?: T;
@@ -2826,7 +2812,6 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   inviteSlug?: T;
   orderId?: T;
   orderPlan?: T;
-  manualNote?: T;
   amount?: T;
   promoCode?: T;
   paymentId?: T;
@@ -3694,15 +3679,6 @@ export interface PlannerLanding {
    */
   bundlePrice?: number | null;
   /**
-   * Planner + Invite + Photo gallery in one payment. Shown on /shaadi-pack, the planner page and its upgrade window.
-   */
-  packOn?: boolean | null;
-  /**
-   * Planner Family plan + Invite Premium + the photo plan below. Coupon codes can target "Shaadi pack".
-   */
-  packPrice?: number | null;
-  packPhotoPlan?: ('basic' | 'premium' | 'royal') | null;
-  /**
    * Two days after someone buys a planner plan (and has no invite) or an invite (and has no planner), email them about the other one. Sent once, by the daily reminders job (/api/shaadi/cron/reminders).
    */
   crossSellOn?: boolean | null;
@@ -3997,9 +3973,6 @@ export interface PlannerLandingSelect<T extends boolean = true> {
       };
   bundleOn?: T;
   bundlePrice?: T;
-  packOn?: T;
-  packPrice?: T;
-  packPhotoPlan?: T;
   crossSellOn?: T;
   seededAt?: T;
   updatedAt?: T;
