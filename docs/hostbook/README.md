@@ -30,7 +30,7 @@ Guest register with IDs, bookings and calendar, online guest check-in, regular t
 - Data: account fields `siteSlug` and `site`; listing fields `onSite`, `headline`, `description`, `photos`, `videos`, `media` (caption and room per file), `roomsOn`, `rooms`, `highlights`, `price`, `priceWeekend`, `maxGuests`, `bedrooms`, `beds`, `bedConfig`, `bathrooms`, `amenities`, `area`, `policies`, `geo` (private pin), `mapMode`. Tests: `tests/hostbook-site.test.ts` and the "HostBook booking website" part of `tests/hostbook-api.test.ts`.
 
 ## Booking emails (Airbnb)
-Paid plans (feature `emailImport`). The host forwards Airbnb's emails to a private address `b-<code>@in.pandoratemplates.com` (More → **Booking emails**, with Gmail/Outlook steps; Gmail's forwarding code shows up there by itself). Cloudflare Email Routing receives mail for `in.pandoratemplates.com` and the Worker in `cloudflare/hostbook-mail` posts it to `/api/hostbook/inbound` (secret `HOSTBOOK_MAIL_SECRET`, or `CRON_SECRET`). Setup: `cloudflare/hostbook-mail/README.md`.
+Paid plans (feature `emailImport`). The host forwards Airbnb's emails to a private address `b-<code>@in.pandoratemplates.com` (More → **Booking emails**, with Gmail/Outlook steps; Gmail's forwarding confirmation shows up there by itself: a code in older emails, a **Confirm in Gmail** link in newer code-less ones, kept only when Cloudflare verified it came from google.com). Live since 29 Nov 2026: Cloudflare routing and the Worker are deployed, and the first host account forwards Airbnb mail with the Gmail filter `from:(@airbnb.com) subject:(reservation OR booking OR request)`. Cloudflare Email Routing receives mail for `in.pandoratemplates.com` and the Worker in `cloudflare/hostbook-mail` posts it to `/api/hostbook/inbound` (secret `HOSTBOOK_MAIL_SECRET`, or `CRON_SECRET`). Setup: `cloudflare/hostbook-mail/README.md`.
 - **Read** (`lib/hostbook/mail.ts`, tested on real Airbnb layouts in `tests/fixtures/airbnb`): "Reservation confirmed" (guest name, dates, adults/children, guest total, taxes, host service fee, payout, code, Airbnb listing number), "Pending: Reservation Request" (notice with guest, dates and potential payout), "Canceled/Cancelled: Reservation HM…" (cancels), "Reservation updated" (logged; calendar sync brings new dates). Message digests, reminders and anything without an HM… code are skipped.
 - **Matched** (`lib/hostbook/mailbox.ts`) by confirmation code (calendar sync saves it from the iCal description), then by dates. A confirmation for a booking HostBook doesn't have yet creates it on the listing whose Airbnb calendar link has the email's listing number (or that the host picked before, or whose name is in the email); calendar sync later links to it instead of adding it twice.
 - Fields are filled only when empty or still holding the last email's value, so the host's own edits stay. Emails Cloudflare can't verify as airbnb.com (DMARC), or that can't be placed, wait under "Needs a look". Log kept 30 days.
@@ -61,15 +61,17 @@ Money → Statement: every booking payout (on its check-in date), other income, 
 - **Guest ID photos**: existing Cloudinary account, folder `hostbook-ids/<hash>/`, uploaded as `type: authenticated` (no public URL). They're opened only through `private_download_url` links that expire after 10 minutes, and deleted by the daily job after the plan's keep time. Receipts and damage photos go to `hostbook-files/<hash>/`. No new env vars.
 
 ## Scheduled job (Hostinger cron)
+**Status: set up on Hostinger (29 Nov 2026), every 5 minutes.**
+
 `/api/hostbook/cron` with `Authorization: Bearer <CRON_SECRET>`. Run it **every 5 minutes** (`*/5 * * * *`): Airbnb and Booking.com can't push bookings to us, so this is how quickly a new or cancelled booking reaches the host's phone. A run that starts while the last one is still going skips the sync instead of doing it twice.
 
-**Setting it up**
+**Setting it up** (only needed again on a new server)
 1. hPanel → Websites → pandoratemplates.com → **Node.js → Environment variables**: add `CRON_SECRET` (a long random text) if it isn't there, then rebuild.
 2. hPanel → **Advanced → Cron jobs** → Custom command, every 5 minutes:
    `curl -s -H "Authorization: Bearer <CRON_SECRET>" https://pandoratemplates.com/api/hostbook/cron`
 3. Check: /admin → HostBook settings → **Scheduled job last ran** should update every 5 minutes. Opening `https://pandoratemplates.com/api/hostbook/cron` in a browser says `CRON_SECRET is not set…` (503) when the variable is missing, or `Not allowed…` (401) when it is set (the browser sends no secret).
 
-**Without the cron job** calendars still sync, just not on their own in the background: hosts can tap **Sync now** (Today, Bookings, Calendar, and the listing's Calendar sync tab, with "Synced N min ago" beside it), and opening the app syncs calendars that are more than 15 minutes old. Push notifications for new Airbnb / Booking.com bookings need the cron job.
+**If the cron job stops** calendars still sync, just not on their own in the background: hosts can tap **Sync now** (Today, Bookings, Calendar, and the listing's Calendar sync tab, with "Synced N min ago" beside it), and opening the app syncs calendars that are more than 15 minutes old. Push notifications for new Airbnb / Booking.com bookings need the cron job.
 
 - Every run: Airbnb / Booking.com calendar sync for every listing with links.
 - First run each day (India date): delete expired ID photos, add repeating expenses, make cleaning checklists for today's check-outs, send the morning email (check-ins, check-outs, tasks due, low stock) to owners and staff, plan-ending reminders.

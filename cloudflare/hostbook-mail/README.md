@@ -1,5 +1,9 @@
 # HostBook booking emails: Cloudflare setup (once)
 
+**Status: done (29 Nov 2026).** Worker `hostbook-mail` is deployed with its secret, Email Routing is on for
+`in.pandoratemplates.com`, and the catch-all sends to the Worker. Tested end to end. The steps below are only
+needed again on a new Cloudflare account or domain.
+
 Hosts forward Airbnb's emails to their private address `b-<code>@in.pandoratemplates.com`. Cloudflare receives them
 on the `in.` subdomain (mail for the main domain is untouched) and this Worker posts each one to
 `https://pandoratemplates.com/api/hostbook/inbound`, which fills in the booking (`lib/hostbook/mailbox.ts`).
