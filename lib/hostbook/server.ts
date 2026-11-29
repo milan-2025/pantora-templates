@@ -340,9 +340,11 @@ export async function bootstrap(payload: Payload, ctx: Ctx, since = 0) {
 }
 
 export async function meView(payload: Payload, ctx: Ctx) {
-  const [s, myTeams, hasPw] = await Promise.all([getSettings(payload), teams(payload, ctx.email), hostbookHasPassword(payload, ctx.email)]);
+  const [s, myTeams, hasPw, sync] = await Promise.all([getSettings(payload), teams(payload, ctx.email), hostbookHasPassword(payload, ctx.email), syncStatus(payload, String(ctx.acct.id))]);
   const a = ctx.access;
+  const catchingUpNow = catchUpSync(payload, ctx, sync);
   return {
+    sync: { at: sync.at, errors: sync.errors, running: catchingUpNow },
     email: ctx.email, role: ctx.role, perms: [...ctx.perms], listingsAllowed: ctx.listings, teams: myTeams, hasPassword: hasPw,
     account: accountView(ctx),
     access: { plan: planView(a.plan, s.freeTrialDays), paidPlan: a.paidPlan ? planView(a.paidPlan) : null, expiresAt: a.expiresAt, viaStays: a.viaStays, listingLimit: a.listingLimit, staffLimit: a.staffLimit, idDays: a.idDays, features: a.features, trialEndsAt: a.trialEndsAt, locked: a.locked },
@@ -898,7 +900,39 @@ export async function syncAccount(payload: Payload, acct: Doc, access?: Access) 
       text: "From your Airbnb / Booking.com calendars. Send check-in links to new guests.",
     });
   }
+  // When it last ran, shown next to the Sync button (and used to catch up when the app opens).
+  if (listings.some((l) => feedsOf(l).length)) {
+    await c.updateOne({ _id: `meta:${acctId}` }, { $set: { acct: acctId, kind: "meta", lastSync: Date.now(), lastSyncErrors: errors.slice(0, 5) } }, { upsert: true });
+  }
   return { listings: listings.length, added, updated, cancelled, errors };
+}
+
+/** Last calendar sync for this account: when, and which feeds failed. */
+export async function syncStatus(payload: Payload, acctId: string): Promise<{ at: number | null; errors: string[]; feeds: number }> {
+  const c = await items(payload);
+  const [m, listings] = await Promise.all([
+    c.findOne({ _id: `meta:${acctId}` }) as Promise<Doc | null>,
+    c.find({ acct: acctId, kind: "listing", deleted: { $ne: true }, archived: { $ne: true } }, { projection: { ical: 1 } }).toArray() as Promise<Doc[]>,
+  ]);
+  return {
+    at: typeof m?.lastSync === "number" ? m.lastSync : null,
+    errors: Array.isArray(m?.lastSyncErrors) ? m.lastSyncErrors : [],
+    feeds: listings.reduce((n, l) => n + feedsOf(l).length, 0),
+  };
+}
+
+/**
+ * Catch-up when a host opens the app: if the calendars haven't synced for 15 minutes (the 5-minute cron job is
+ * missing or failing), sync them in the background. One at a time per account.
+ */
+const catchingUp = new Set<string>();
+const STALE_MS = 15 * 60_000;
+export function catchUpSync(payload: Payload, ctx: Ctx, status: { at: number | null; feeds: number }) {
+  const id = String(ctx.acct.id);
+  if (!ctx.has("ical") || !status.feeds || catchingUp.has(id) || (status.at && Date.now() - status.at < STALE_MS)) return false;
+  catchingUp.add(id);
+  syncAccount(payload, ctx.acct, ctx.access).catch(() => null).finally(() => catchingUp.delete(id));
+  return true;
 }
 
 export async function syncNow(payload: Payload, ctx: Ctx) {
@@ -1006,6 +1040,8 @@ async function eachLimit<T>(list: T[], n: number, fn: (x: T) => Promise<void>) {
 }
 
 async function runCronOnce(payload: Payload, opts: { daily?: boolean }) {
+  // Shown in /admin → HostBook settings, so it's easy to see whether the scheduled job is running.
+  await payload.updateGlobal({ slug: "hostbook-settings" as never, data: { lastCronAt: new Date().toISOString() } as never, overrideAccess: true }).catch(() => null);
   const c = await items(payload);
   const today = istDay();
   const out = { accounts: 0, synced: 0, idsDeleted: 0, expenses: 0, checklists: 0, digests: 0, notices: 0, reminders: 0, errors: [] as string[] };

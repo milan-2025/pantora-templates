@@ -13,6 +13,8 @@ export type Me = {
   account: { id: string; business: string; phone: string; city: string; ownerEmail: string; logoUrl: string; idDays: number; digestOn: boolean; extraListings: number; staff: StaffV[]; staysLinked: boolean; checkinRequired: CheckinField[]; checkinAllGuests: boolean; siteSlug?: string; site?: { on: boolean; title: string; tagline: string; about: string; whatsapp: string; heroUrl: string; instagram: string } };
   access: { plan: PlanV; paidPlan: PlanV | null; expiresAt: string | null; viaStays: boolean; listingLimit: number; staffLimit: number; idDays: number; features: FeatureKey[]; trialEndsAt: string | null; locked: boolean };
   extraListingPrice: number; whatsapp: string; freeTrialDays: number;
+  /** Last Airbnb / Booking.com calendar sync; `running` = a catch-up sync started when the app opened. */
+  sync?: { at: number | null; errors: string[]; running?: boolean };
 };
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" };

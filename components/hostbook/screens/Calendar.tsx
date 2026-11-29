@@ -6,6 +6,7 @@ import { useLookups, useStore } from "../store";
 import { Button, Empty, PageHead, cx } from "../ui";
 import { BookingEditor } from "./Bookings";
 import { go } from "../App";
+import { SyncButton } from "../SyncButton";
 
 const W = 44; // px per day
 const SRC_COLOR: Record<string, string> = { Airbnb: "bg-[#e8505b]", "Booking.com": "bg-[#1f4fa3]", Direct: "bg-teal", MakeMyTrip: "bg-[#d9534f]", Agoda: "bg-[#6c4fb3]" };
@@ -28,7 +29,8 @@ export function CalendarScreen() {
   return (
     <div>
       <PageHead title="Calendar" sub={`${new Date(start + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })} – ${new Date(addDays(end, -1) + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`}
-        action={<div className="flex gap-1">
+        action={<div className="flex flex-wrap items-center justify-end gap-1">
+          <SyncButton compact />
           <Button tone="soft" size="sm" onClick={() => setStart(addDays(start, -7))} aria-label="Earlier"><ChevronLeft className="size-4" /></Button>
           <Button tone="soft" size="sm" onClick={() => setStart(addDays(today, -3))}>Today</Button>
           <Button tone="soft" size="sm" onClick={() => setStart(addDays(start, 7))} aria-label="Later"><ChevronRight className="size-4" /></Button>

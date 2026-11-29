@@ -548,3 +548,52 @@ describe("HostBook instant notices", () => {
     expect([a.json.busy, b.json.busy].filter(Boolean)).toHaveLength(1);
   });
 });
+
+describe("HostBook calendar sync status and catch-up", () => {
+  const ics = (start: string, end: string) =>
+    ["BEGIN:VCALENDAR", "BEGIN:VEVENT", `DTSTART;VALUE=DATE:${start.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${end.replace(/-/g, "")}`, "UID:sync-test-1@airbnb.com", "SUMMARY:Reserved", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+
+  it("shows when calendars last synced, and catches up when the app opens", async () => {
+    const realFetch = globalThis.fetch;
+    let fetched = 0;
+    globalThis.fetch = (async (u: any, o: any) => {
+      if (String(u).startsWith("https://www.airbnb.co.in/calendar/ical/")) { fetched++; return new Response(ics(addDays(today, 20), addDays(today, 23)), { status: 200 }); }
+      return realFetch(u, o);
+    }) as typeof fetch;
+    try {
+      const h = as(await signIn("sync-host@example.com"));
+      const before = await h.get("me");
+      expect(before.json.sync).toMatchObject({ at: null, running: false }); // no calendar links yet: nothing to catch up
+      await h.save("listing", { name: "Hill Flat", ical: [{ source: "Airbnb", url: "https://www.airbnb.co.in/calendar/ical/123.ics?s=abc" }] });
+
+      // Opening the app with stale calendars starts a sync in the background.
+      const open = await h.get("me");
+      expect(open.json.sync.running).toBe(true);
+      await vi.waitFor(async () => expect((await h.get("me")).json.sync.at).toBeGreaterThan(0));
+      expect(fetched).toBe(1);
+      expect((await h.get("items")).json.items.some((x: any) => x.kind === "booking" && x.start === addDays(today, 20))).toBe(true);
+
+      // Fresh now: opening the app again doesn't sync again.
+      expect((await h.get("me")).json.sync.running).toBe(false);
+      expect(fetched).toBe(1);
+
+      // "Sync now" still works and updates the time.
+      const r = await h.post("sync", {});
+      expect(r.status).toBe(200);
+      expect(fetched).toBe(2);
+    } finally { globalThis.fetch = realFetch; }
+  });
+
+  it("says plainly when the cron secret is missing", async () => {
+    const keep = process.env.CRON_SECRET;
+    delete process.env.CRON_SECRET;
+    try {
+      const r = await call("cron", { headers: { authorization: "Bearer anything" } });
+      expect(r.status).toBe(503);
+      expect(r.json.error).toContain("CRON_SECRET");
+    } finally { process.env.CRON_SECRET = keep; }
+    expect((await call("cron", { headers: { authorization: "Bearer cron-secret" } })).status).toBe(200);
+    const g = await fakePayload.findGlobal({ slug: "hostbook-settings" } as any);
+    expect(Date.parse((g as any).lastCronAt)).toBeGreaterThan(Date.now() - 60_000);
+  });
+});
