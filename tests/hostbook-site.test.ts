@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { busyNights, cleanSite, cleanSlug, cleanWhatsApp, datesFree, enquiryText, isSitePhoto, listingIdFromPath, listingPath, publicListing, showsOnSite } from "../lib/hostbook/site";
+import {
+  MAX_SITE_PHOTOS, busyNights, cleanSite, cleanSlug, cleanWhatsApp, datesFree, enquiryText, geoFromMapUrl, isSitePhoto, isSiteVideo, listingIdFromPath, listingPath, publicListing, showsOnSite, stayTotal,
+} from "../lib/hostbook/site";
 
 const photo = "https://res.cloudinary.com/demo/image/upload/v1/hostbook-site/abc/x1.jpg";
 
@@ -73,5 +75,57 @@ describe("host booking website rules", () => {
     expect(listingIdFromPath(p)).toBe("a1B_c2");
     expect(listingIdFromPath("old-name--a1B_c2")).toBe("a1B_c2");
     expect(listingIdFromPath("a1B_c2")).toBe("a1B_c2");
+  });
+});
+
+describe("listing page: photos, videos, details and map", () => {
+  const video = "https://res.cloudinary.com/demo/video/upload/v1/hostbook-site/abc/v_x1.mp4";
+  const photos = Array.from({ length: 45 }, (_, i) => photo.replace("x1", `p${i}`));
+
+  it("keeps up to 40 photos, and videos only when the plan has them", () => {
+    const base = { _id: "l1", name: "Sea View", photos, videos: [video, "https://evil.example/v.mp4", photo] };
+    expect(publicListing(base, "demo").photos).toHaveLength(MAX_SITE_PHOTOS);
+    expect(publicListing(base, "demo").videos).toEqual([]);
+    expect(publicListing(base, "demo", { videos: true }).videos.map((v) => v.url)).toEqual([video]);
+    expect(isSiteVideo(video, "demo")).toBe(true);
+    expect(isSiteVideo(photo, "demo")).toBe(false);
+  });
+
+  it("gives captions, and rooms only when the host groups photos by room", () => {
+    const l = { _id: "l1", photos: [photo], media: { [photo]: { c: "Living room", r: "r1" } }, rooms: [{ id: "r1", name: "Living" }, { id: "bad id!", name: "x" }] };
+    expect(publicListing(l).gallery[0]).toEqual({ url: photo, caption: "Living room", roomId: "" });
+    const on = publicListing({ ...l, roomsOn: true });
+    expect(on.rooms).toEqual([{ id: "r1", name: "Living", description: "" }]);
+    expect(on.gallery[0].roomId).toBe("r1");
+  });
+
+  it("shows the exact pin, a moved one, or no map, as the host chose", () => {
+    const geo = { lat: 30.73412, lng: 76.77921 };
+    const approx = (_id: string, _lat: number, lng: number) => ({ lat: 30.738, lng });
+    expect(publicListing({ _id: "a", geo }).map).toBeNull(); // approx is the default, and needs the server's mover
+    expect(publicListing({ _id: "a", geo }, undefined, { approx })?.map).toEqual({ lat: 30.738, lng: 76.77921, exact: false });
+    expect(publicListing({ _id: "a", geo, mapMode: "exact" }).map).toEqual({ lat: 30.73412, lng: 76.77921, exact: true });
+    expect(publicListing({ _id: "a", geo, mapMode: "off" }, undefined, { approx }).map).toBeNull();
+    expect(publicListing({ _id: "a", geo: { lat: "x" }, mapMode: "exact" }).map).toBeNull();
+  });
+
+  it("reads a pin from a long Google Maps link", () => {
+    expect(geoFromMapUrl("https://www.google.com/maps/place/X/@30.7333,76.7794,17z")).toEqual({ lat: 30.7333, lng: 76.7794 });
+    expect(geoFromMapUrl("https://maps.google.com/?q=30.7,76.8")).toEqual({ lat: 30.7, lng: 76.8 });
+    expect(geoFromMapUrl("https://maps.app.goo.gl/abc")).toBeNull();
+  });
+
+  it("cleans house-rule answers and highlights", () => {
+    const l = publicListing({ policies: { pets: "yes", smoking: "maybe", earlyCheckIn: "On request" }, highlights: ["  View ", "", "a", "b", "c", "d", "e", "f"] });
+    expect(l.policies.pets).toBe("yes");
+    expect(l.policies.smoking).toBe("");
+    expect(l.policies.earlyCheckIn).toBe("On request");
+    expect(l.highlights).toEqual(["View", "a", "b", "c", "d", "e"]);
+  });
+
+  it("prices Friday and Saturday nights at the weekend price", () => {
+    // 2026-12-10 is a Thursday: Thu, Fri, Sat nights.
+    expect(stayTotal("2026-12-10", "2026-12-13", 3000, 4000)).toEqual({ nights: 3, weekendNights: 2, total: 11000 });
+    expect(stayTotal("2026-12-10", "2026-12-13", 3000)).toEqual({ nights: 3, weekendNights: 0, total: 9000 });
   });
 });

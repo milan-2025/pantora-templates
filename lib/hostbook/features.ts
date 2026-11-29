@@ -24,6 +24,7 @@ export const FEATURES = [
   { key: "owners", label: "Owner statements (for property managers)", group: "Money" },
   { key: "gst", label: "GST summary", group: "Money" },
   { key: "branding", label: "Own logo on guest pages", group: "Guests" },
+  { key: "videos", label: "Videos on your booking website", group: "Guests" },
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number]["key"];
@@ -32,9 +33,15 @@ export const FEATURE_LABEL = Object.fromEntries(FEATURES.map((f) => [f.key, f.la
 export const isFeature = (k: unknown): k is FeatureKey => typeof k === "string" && (FEATURE_KEYS as string[]).includes(k);
 
 const FREE: FeatureKey[] = ["checkin", "ical", "police", "tasks"];
-const STARTER: FeatureKey[] = [...FREE, "whatsapp", "receipts", "cleaning", "guestFlags", "reports", "export", "recurring"];
+const STARTER: FeatureKey[] = [...FREE, "whatsapp", "receipts", "cleaning", "guestFlags", "reports", "export", "recurring", "videos"];
 const PRO: FeatureKey[] = [...STARTER, "formC", "inventory", "maintenance", "meters", "deposits", "guidebook"];
 const BUSINESS: FeatureKey[] = [...FEATURE_KEYS];
+
+/**
+ * Features added after the plans were first created, switched on once for every paid plan already in /admin
+ * (see grantNewFeatures in server.ts). After that, admin stays the only source of truth: unticking one sticks.
+ */
+export const NEW_PAID_FEATURES: FeatureKey[] = ["videos"];
 
 /** Created in /admin the first time HostBook runs. After that, admin is the only source of truth. */
 export const DEFAULT_HOSTBOOK_PLANS = [
@@ -62,6 +69,9 @@ export const KINDS = {
       cleaningFee: "num", guidebook: "long", ical: "json", checklist: "list", ownerId: "ref", commission: "num", archived: "bool", color: "text", gstin: "text", gstRate: "num",
       // Booking website (/h/<name>): what guests see. See lib/hostbook/site.ts for what is public.
       onSite: "bool", headline: "text", description: "long", photos: "list", price: "num", maxGuests: "num", bedrooms: "num", bathrooms: "num", amenities: "list", area: "text",
+      videos: "list", media: "json", roomsOn: "bool", rooms: "json", highlights: "list", beds: "num", bedConfig: "text", priceWeekend: "num", policies: "json",
+      // Map pin (private) and how the website shows it: "approx" (default), "exact" or "off".
+      geo: "json", mapMode: "text",
     },
   },
   booking: {
@@ -103,7 +113,7 @@ export const isKind = (k: unknown): k is Kind => typeof k === "string" && Object
 export const FIELD_FEATURES: Partial<Record<Kind, Record<string, FeatureKey>>> = {
   guest: { flag: "guestFlags", rating: "guestFlags" },
   booking: { deposit: "deposits", depositStatus: "deposits", depositBack: "deposits", rating: "guestFlags" },
-  listing: { guidebook: "guidebook", ical: "ical", checklist: "cleaning", ownerId: "owners", commission: "owners", gstin: "gst", gstRate: "gst" },
+  listing: { guidebook: "guidebook", ical: "ical", checklist: "cleaning", ownerId: "owners", commission: "owners", gstin: "gst", gstRate: "gst", videos: "videos" },
 };
 
 /** Who may do what. Owners can do everything; staff get the ticked permissions only. */

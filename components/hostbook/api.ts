@@ -66,3 +66,28 @@ export async function uploadSigned(sig: { url: string; fields: Record<string, st
   if (!res.ok) throw new ApiError("Upload failed. Please try again.", res.status);
   return res.json();
 }
+
+/**
+ * Website photo or video straight to Cloudinary, with progress (0–1). Photos are shrunk first (2000 px);
+ * videos go as they are. Returns the delivery URL.
+ */
+export async function uploadSiteMedia(file: File, type: "image" | "video", onProgress?: (p: number) => void): Promise<string> {
+  const sig = await api<{ url: string; fields: Record<string, string | number> }>("site/sign", { body: { type } });
+  const body: Blob = type === "image" ? await shrink(file, 2000) : file;
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(sig.fields)) fd.append(k, String(v));
+  fd.append("file", body, type === "image" && body !== file ? file.name.replace(/\.\w+$/, "") + ".jpg" : file.name);
+  return new Promise((ok, fail) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", sig.url);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    x.onerror = () => fail(new ApiError("Upload failed. Check your internet and try again.", 0));
+    x.onload = () => {
+      let r: { secure_url?: string; error?: { message?: string } } = {};
+      try { r = JSON.parse(x.responseText); } catch { /* not JSON */ }
+      if (x.status >= 200 && x.status < 300 && r.secure_url) ok(r.secure_url);
+      else fail(new ApiError(r.error?.message || "Upload failed. Please try again.", x.status));
+    };
+    x.send(fd);
+  });
+}

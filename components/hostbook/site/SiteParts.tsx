@@ -3,9 +3,30 @@ import Link from "next/link";
 import { AtSign, BedDouble, Bath, Users, MapPin, MessageCircle } from "lucide-react";
 import type { PublicSite } from "@/lib/hostbook/server";
 import { SITE_PATH, listingPath, type PublicListing } from "@/lib/hostbook/site";
+import { CardCarousel, type Photo, type RoomInfo } from "@/components/stays/Gallery";
 
 /** A Cloudinary photo resized for the screen (automatic format and quality). */
 export const cld = (url: string, w: number) => url.replace("/image/upload/", `/image/upload/f_auto,q_auto,c_limit,w_${w}/`);
+
+/** A photo cropped to a box (for grids and cards). */
+export const cldFill = (url: string, w: number, h: number) => url.replace("/image/upload/", `/image/upload/f_auto,q_auto,c_fill,w_${w},h_${h}/`);
+const srcSet = (url: string) => [480, 800, 1200, 1600].map((w) => `${cld(url, w)} ${w}w`).join(", ");
+
+/** The listing's photos in the shape the Stays gallery and photo tour use. */
+export function galleryPhotos(l: PublicListing): Photo[] {
+  const room = new Map(l.rooms.map((r) => [r.id, r.name]));
+  return l.gallery.map((g, i) => ({
+    id: String(i), src: cld(g.url, 1400), thumb: cldFill(g.url, 600, 450), srcSet: srcSet(g.url), caption: g.caption, width: null, height: null,
+    roomId: g.roomId || null, room: room.get(g.roomId) || undefined,
+  }));
+}
+export const roomInfos = (l: PublicListing): RoomInfo[] => l.rooms.map((r) => ({ id: r.id, name: r.name, description: r.description, amenities: [] }));
+/** Videos for the Stays player: web-friendly encode, and a still from 1 s in as the poster. */
+export const galleryVideos = (l: PublicListing) =>
+  l.videos.map((v, i) => {
+    const still = v.url.replace("/video/upload/", "/video/upload/so_1,f_auto,q_auto,c_limit,w_900/").replace(/\.\w+$/, ".jpg");
+    return { id: `v${i}`, src: v.url.replace("/video/upload/", "/video/upload/q_auto,vc_auto,c_limit,w_1280/"), thumb: still, poster: still, caption: v.caption };
+  });
 
 export const siteName = (s: PublicSite) => s.site.title || s.business || "Our stays";
 
@@ -49,13 +70,16 @@ export function Facts({ l, className = "" }: { l: PublicListing; className?: str
 
 export const priceText = (l: PublicListing) => (l.price ? `₹${l.price.toLocaleString("en-IN")}` : "");
 
-export function ListingCard({ s, l }: { s: PublicSite; l: PublicListing }) {
+export function ListingCard({ s, l, priority = false }: { s: PublicSite; l: PublicListing; priority?: boolean }) {
+  const href = `${SITE_PATH}/${s.slug}/${listingPath(l)}`;
   return (
-    <Link href={`${SITE_PATH}/${s.slug}/${listingPath(l)}`} className="group block overflow-hidden rounded-3xl border border-line bg-white shadow-sm transition-shadow hover:shadow-md">
-      <div className="aspect-[4/3] bg-mist">
-        {l.photos[0] ? <img src={cld(l.photos[0], 800)} alt={l.name} loading="lazy" className="size-full object-cover" /> : null}
-      </div>
-      <div className="p-5">
+    <div className="group overflow-hidden rounded-3xl border border-line bg-white shadow-sm transition-shadow hover:shadow-md">
+      {l.photos.length ? (
+        <div className="[&>div]:rounded-none">
+          <CardCarousel images={l.photos.slice(0, 8).map((p, i) => ({ src: cldFill(p, 800, 600), alt: i ? `${l.name}, photo ${i + 1}` : l.name }))} href={href} title={l.name} priority={priority} />
+        </div>
+      ) : <div className="aspect-[4/3] bg-mist" />}
+      <Link href={href} className="block p-5">
         <h3 className="font-serif text-2xl leading-snug">{l.name}</h3>
         {l.headline ? <p className="mt-1 text-sm text-muted">{l.headline}</p> : null}
         <Facts l={l} className="mt-3" />
@@ -69,8 +93,8 @@ export function ListingCard({ s, l }: { s: PublicSite; l: PublicListing }) {
           )}
           <span className="text-sm font-semibold text-teal group-hover:underline">See dates →</span>
         </p>
-      </div>
-    </Link>
+      </Link>
+    </div>
   );
 }
 

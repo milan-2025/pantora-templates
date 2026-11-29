@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @source "../../components/hostbook";
 @source "./";
+/* The guest listing page and the map pin picker reuse the Stays gallery and map. */
+@source "../../components/stays/Gallery.tsx";
+@source "../../components/stays/MapView.tsx";
 
 /* Pandora HostBook: calm teal and sand, built for quick use on a phone. */
 :root {
@@ -29,6 +32,13 @@
   --color-line: var(--line);
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-dm-serif), ui-serif, Georgia, serif;
+  /* Names the Stays gallery and map use, mapped to HostBook colours. */
+  --color-plum: var(--teal-deep);
+  --color-charcoal: var(--ink);
+  --color-paper: #fff;
+  --font-display: var(--font-dm-serif), ui-serif, Georgia, serif;
+  --shadow-soft: 0 1px 2px rgb(31 42 46 / 0.06), 0 12px 32px -12px rgb(31 42 46 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(31 42 46 / 0.08), 0 28px 56px -18px rgb(31 42 46 / 0.32);
 }
 
 body { background: var(--sand); color: var(--ink); -webkit-tap-highlight-color: transparent; }
@@ -36,3 +46,22 @@ body { background: var(--sand); color: var(--ink); -webkit-tap-highlight-color: 
 .no-scrollbar { scrollbar-width: none; }
 /* Grid cells may shrink below their content, so long names truncate instead of widening the page on phones. */
 .grid > * { min-width: 0; }
+
+/* Classes used by the Stays gallery and map (components/stays), in HostBook colours. */
+.s-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 999px; padding: 0.7rem 1.2rem;
+  font-weight: 600; font-size: 0.95rem; line-height: 1.1; cursor: pointer; white-space: nowrap; transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.s-btn:active { transform: scale(0.98); }
+.s-btn-primary { background: var(--teal); color: #fff; }
+.s-btn-primary:hover { background: var(--teal-deep); }
+.s-btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.s-btn-ghost:hover { background: var(--mist); }
+.s-btn-sm { padding: 0.45rem 0.8rem; font-size: 0.85rem; }
+.s-scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.s-scroll-x::-webkit-scrollbar { display: none; }
+.s-skeleton { background: linear-gradient(90deg, #ececec 25%, #f6f6f6 37%, #ececec 63%); background-size: 400% 100%; animation: s-shimmer 1.4s ease infinite; border-radius: 0.75rem; }
+@keyframes s-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.s-pin-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--teal); border: 3px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); transform: translate(-50%, -50%); }
+.leaflet-container { font-family: var(--font-poppins), sans-serif; background: #f0f0f0; }
+.leaflet-div-icon { background: transparent; border: none; }

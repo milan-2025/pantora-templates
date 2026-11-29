@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
-import { datesFree, enquiryText, nightsBetween, waLink } from "@/lib/hostbook/site";
+import { datesFree, enquiryText, nightsBetween, stayTotal, waLink } from "@/lib/hostbook/site";
 
 const DAY = 864e5;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
@@ -10,7 +10,7 @@ const todayIST = () => iso(Date.now() + 5.5 * 3600_000);
 const addDays = (d: string, n: number) => iso(Date.parse(d + "T00:00:00Z") + n * DAY);
 
 /** Two-month calendar (taken nights crossed out), dates, guests and name, then WhatsApp with the message ready. */
-export function BookBox(p: { slug: string; listingId: string; listing: string; site: string; whatsapp: string; busy: string[]; price: number; maxGuests: number; url: string }) {
+export function BookBox(p: { slug: string; listingId: string; listing: string; site: string; whatsapp: string; busy: string[]; price: number; priceWeekend?: number; maxGuests: number; url: string }) {
   const today = todayIST();
   const busy = useMemo(() => new Set(p.busy), [p.busy]);
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -41,10 +41,13 @@ export function BookBox(p: { slug: string; listingId: string; listing: string; s
   const shift = (n: number) => { const [y, m] = month.split("-").map(Number); const t = Date.UTC(y, m - 1 + n, 1); if (iso(t).slice(0, 7) >= today.slice(0, 7)) setMonth(iso(t).slice(0, 7)); };
 
   return (
-    <div className="rounded-3xl border border-line bg-white p-5 shadow-sm">
+    <div id="book" className="scroll-mt-24 rounded-3xl border border-line bg-white p-5 shadow-sm">
       <p className="flex items-baseline justify-between">
         {p.price ? (
-          <span><b className="text-2xl">₹{p.price.toLocaleString("en-IN")}</b> <span className="text-sm text-muted">/ night</span></span>
+          <span>
+            <b className="text-2xl">₹{p.price.toLocaleString("en-IN")}</b> <span className="text-sm text-muted">/ night</span>
+            {p.priceWeekend && p.priceWeekend !== p.price ? <span className="block text-xs text-muted">₹{p.priceWeekend.toLocaleString("en-IN")} on Fri &amp; Sat nights</span> : null}
+          </span>
         ) : (
           <span className="font-semibold">Check dates</span>
         )}
@@ -113,7 +116,14 @@ export function BookBox(p: { slug: string; listingId: string; listing: string; s
       </div>
       {start && end && !datesFree(p.busy, start, end) ? <p className="mt-3 text-sm text-rust">Some of these nights are already booked. You can still ask the host.</p> : null}
       {msg ? <p className="mt-3 text-sm text-rust">{msg}</p> : null}
-      {nights && p.price ? <p className="mt-3 text-sm text-muted">{nights} night{nights === 1 ? "" : "s"} × ₹{p.price.toLocaleString("en-IN")} = <b className="text-ink">₹{(nights * p.price).toLocaleString("en-IN")}</b> (the host confirms the final price)</p> : null}
+      {nights && p.price ? (() => {
+        const t = stayTotal(start, end, p.price, p.priceWeekend);
+        return (
+          <p className="mt-3 text-sm text-muted">
+            {t.weekendNights ? `${nights} night${nights === 1 ? "" : "s"} (${t.weekendNights} at the weekend price)` : `${nights} night${nights === 1 ? "" : "s"} × ₹${p.price.toLocaleString("en-IN")}`} = <b className="text-ink">₹{t.total.toLocaleString("en-IN")}</b> (the host confirms the final price)
+          </p>
+        );
+      })() : null}
       <button type="button" onClick={send} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-teal px-5 py-3 font-semibold text-sand hover:bg-teal-deep">
         <MessageCircle className="size-5" /> Send enquiry on WhatsApp
       </button>
