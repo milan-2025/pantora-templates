@@ -7,6 +7,7 @@ import {
   signFile, signIdUpload, startLogin, syncNow, updateAccount, verifyCheckout, verifyLogin, saveSite, signSitePhoto, siteEnquiry,
 } from "@/lib/hostbook/server";
 import { dbs, hostFrom } from "@/lib/stays/server";
+import { mailResolve, mailRotate, mailStatus, receiveMail } from "@/lib/hostbook/mailbox";
 
 /**
  * Every API call of Pandora HostBook (/hostbook), in one file: /api/hostbook/<path>.
@@ -78,6 +79,18 @@ async function handle(req: NextRequest, ctx: Ctx) {
     if (m === "POST" && sub === "sign") { limit(req, "ci-sign", 40, 60 * 60_000); return checkinSign(payload, code); }
     if (m === "POST" && sub === "submit") { limit(req, "ci-submit", 15, 60 * 60_000); return checkinSubmit(payload, code, b); }
   }
+  // Booking emails: the Cloudflare Email Worker posts each email sent to b-<token>@in.pandoratemplates.com.
+  if (path === "inbound" && m === "POST") {
+    const secret = process.env.HOSTBOOK_MAIL_SECRET || process.env.CRON_SECRET;
+    if (!secret) throw new HostBookError("HOSTBOOK_MAIL_SECRET is not set on the server", 503);
+    if (req.headers.get("authorization") !== `Bearer ${secret}`) throw new HostBookError("Not allowed", 401);
+    const s = (v: unknown, n: number) => String(v ?? "").slice(0, n);
+    return receiveMail(payload, {
+      to: s(b.to, 300), from: s(b.from, 300), subject: s(b.subject, 500), text: s(b.text, 200_000), html: s(b.html, 400_000), date: s(b.date, 100),
+      authResults: (Array.isArray(b.authResults) ? b.authResults : []).slice(0, 10).map((x: unknown) => s(x, 2000)),
+      dmarcPass: b.dmarcPass === true,
+    });
+  }
   if (path === "cron") {
     const secret = process.env.CRON_SECRET;
     if (!secret) throw new HostBookError("CRON_SECRET is not set on the server. Add it in Hostinger → Node.js → Environment variables.", 503);
@@ -114,6 +127,9 @@ async function handle(req: NextRequest, ctx: Ctx) {
     case "POST site/sign": limit(req, "site-sign", 240, 60 * 60_000); return signSitePhoto(payload, c, b);
     case "POST password": limit(req, "setpw", 10, 15 * 60_000); return setMyPassword(payload, email, b.password, b.remove === true);
     case "POST sync": limit(req, "sync", 10, 15 * 60_000); return syncNow(payload, c);
+    case "GET mail": return mailStatus(payload, c);
+    case "POST mail/rotate": limit(req, "mail-rotate", 5, 60 * 60_000); return mailRotate(payload, c);
+    case "POST mail/resolve": limit(req, "mail-resolve", 60, 60_000); return mailResolve(payload, c, b);
     case "POST ids/sign": limit(req, "id-sign", 60, 60 * 60_000); return signIdUpload(payload, c, b.guestId);
     case "POST ids/add": return { item: await addIdPhoto(payload, c, b.guestId, b.publicId, b.side) };
     case "POST ids/remove": return { item: await removeIdPhoto(payload, c, b.guestId, b.publicId) };

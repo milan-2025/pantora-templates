@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { findAmount, findDate, fromAirbnb, htmlToText, icalCode, mailAddress, mailUpdate, parseMail, tokenFromAddress } from "../lib/hostbook/mail";
+
+// Sample emails written in Airbnb's usual wording (labels, confirmation code). Not copies of real emails.
+const confirmed = {
+  to: "b-k2m9x7q4ab12@in.pandoratemplates.com",
+  from: "Airbnb <automated@airbnb.com>",
+  subject: "Reservation confirmed - Riya Sharma arrives Dec 12",
+  date: "Thu, 20 Nov 2026 10:00:00 +0530",
+  text: [
+    "New booking confirmed! Riya arrives Dec 12.",
+    "Pine View 2BHK",
+    "Check-in", "Sat, Dec 12", "2:00 PM",
+    "Checkout", "Tue, Dec 15", "11:00 AM",
+    "Guests", "2 adults, 1 child",
+    "Confirmation code", "HMABC12345",
+    "Guest paid",
+    "₹3,500.00 x 3 nights ₹10,500.00",
+    "Cleaning fee ₹800.00",
+    "Guest service fee ₹1,594.00",
+    "Total (INR) ₹12,894.00",
+    "Host payout",
+    "Host service fee (3.0% + GST) -₹391.62",
+    "You earn ₹10,908.38",
+  ].join("\n"),
+  dmarcPass: true,
+};
+
+describe("reading Airbnb booking emails", () => {
+  it("reads a confirmation: guest, dates, guests, money, code", () => {
+    const p = parseMail(confirmed);
+    expect(p).toMatchObject({
+      source: "Airbnb", kind: "confirmed", code: "HMABC12345", guestName: "Riya Sharma", start: "2026-12-12", end: "2026-12-15",
+      adults: 2, children: 1, cleaningFee: 800, platformFee: 391.62, payout: 10908.38, gross: 12894,
+    });
+  });
+
+  it("reads the same email from HTML, and through a manual forward", () => {
+    const html = confirmed.text.split("\n").map((l) => `<tr><td>${l.replace("₹", "&#8377;")}</td></tr>`).join("");
+    const p = parseMail({ ...confirmed, text: "", html: `<table>${html}</table>`, subject: "Fwd: " + confirmed.subject, from: "Akhil <me@gmail.com>" });
+    expect(p).toMatchObject({ kind: "confirmed", code: "HMABC12345", payout: 10908.38, start: "2026-12-12" });
+  });
+
+  it("knows cancellations, changes and requests", () => {
+    expect(parseMail({ ...confirmed, subject: "Reservation HMABC12345 canceled", text: "Your reservation HMABC12345 was canceled." }).kind).toBe("cancelled");
+    expect(parseMail({ ...confirmed, subject: "Reservation altered: Riya Sharma" }).kind).toBe("changed");
+    expect(parseMail({ ...confirmed, subject: "Booking request from Riya Sharma" }).kind).toBe("request");
+  });
+
+  it("skips emails that aren't Airbnb's", () => {
+    expect(parseMail({ to: confirmed.to, from: "shop@example.com", subject: "Your order", text: "Thanks for shopping" }).source).toBe("");
+  });
+
+  it("reads Gmail's forwarding confirmation code", () => {
+    const p = parseMail({ to: confirmed.to, from: "Gmail Team <forwarding-noreply@google.com>", subject: "(#123456789) Gmail Forwarding Confirmation - Receive Mail from host@gmail.com", text: "Confirmation code: 123456789" });
+    expect(p).toMatchObject({ kind: "gmail-confirm", gmailCode: "123456789", gmailFor: "host@gmail.com" });
+  });
+
+  it("only trusts emails Cloudflare checked as really from airbnb.com", () => {
+    expect(fromAirbnb(confirmed)).toBe(true);
+    expect(fromAirbnb({ ...confirmed, dmarcPass: false })).toBe(false);
+    expect(fromAirbnb({ ...confirmed, from: "airbnb-support@evil.example" })).toBe(false);
+    expect(fromAirbnb({ ...confirmed, dmarcPass: false, authResults: ["mx.google.com; dkim=pass header.i=@airbnb.com header.s=s1"] })).toBe(true);
+  });
+
+  it("reads dates and amounts in the common formats", () => {
+    const ref = new Date("2026-11-20T00:00:00Z");
+    expect(findDate("Sat, Dec 12", ref)).toBe("2026-12-12");
+    expect(findDate("12 January 2027", ref)).toBe("2027-01-12");
+    expect(findDate("Jan 3", ref)).toBe("2027-01-03"); // no year: the next Jan 3
+    expect(findAmount("You earn ₹10,908.38")).toBe(10908.38);
+    expect(findAmount("-₹391.62")).toBe(391.62);
+    expect(findAmount("INR 8,400")).toBe(8400);
+    expect(findAmount("2 adults")).toBe(0);
+    expect(htmlToText("<p>Total&nbsp;&#8377;1,200</p>")).toContain("Total ₹1,200");
+  });
+
+  it("finds the code in Airbnb's calendar description, and the token in the address", () => {
+    expect(icalCode("Reservation URL: https://www.airbnb.com/hosting/reservations/details/HMXY12AB34\nPhone Number (Last 4 Digits): 1234")).toBe("HMXY12AB34");
+    expect(tokenFromAddress(`HostBook <${mailAddress("k2m9x7q4ab12")}>`)).toBe("k2m9x7q4ab12");
+    expect(tokenFromAddress("someone@else.com")).toBe("");
+  });
+});
+
+describe("filling a booking from an email", () => {
+  const p = parseMail(confirmed);
+
+  it("fills empty fields and keeps what the host typed", () => {
+    const { set, filled } = mailUpdate({ guestName: "Reserved", payout: 9000, start: "2026-12-12", end: "2026-12-15" }, p);
+    expect(set).toMatchObject({ guestName: "Riya Sharma", adults: 2, children: 1, cleaningFee: 800, ref: "HMABC12345" });
+    expect(set).not.toHaveProperty("payout"); // the host's own payout figure stays
+    expect(filled).not.toHaveProperty("payout");
+  });
+
+  it("updates its own earlier values when Airbnb sends a change", () => {
+    const first = mailUpdate({}, p);
+    const booking = { ...first.set, mailFilled: first.filled, start: "2026-12-12", end: "2026-12-15" };
+    const changed = parseMail({ ...confirmed, subject: "Reservation altered: Riya Sharma", text: confirmed.text.replace("Tue, Dec 15", "Wed, Dec 16").replace("2 adults, 1 child", "3 adults").replace("₹10,908.38", "₹14,100.00") });
+    const { set } = mailUpdate(booking, changed);
+    expect(set).toMatchObject({ end: "2026-12-16", adults: 3, payout: 14100 });
+  });
+
+  it("cancels", () => {
+    expect(mailUpdate({ status: "confirmed" }, { ...p, kind: "cancelled" }).set.status).toBe("cancelled");
+  });
+});
