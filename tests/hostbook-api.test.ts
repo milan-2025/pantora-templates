@@ -684,6 +684,20 @@ describe("HostBook booking emails", () => {
     await as(owner).save("listing", { ical: [] }, studio.id);
   });
 
+  it("reads the whole raw email the Cloudflare Worker sends", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    const s2 = addDays(today, 70), e2 = addDays(today, 71);
+    const raw = [
+      "From: Airbnb <automated@airbnb.com>", `To: ${address}`, `Subject: Reservation confirmed - Meera Iyer arrives ${d(s2)}`, "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: 8bit", "",
+      "Pine View 2BHK", "Check-in Checkout", `${d(s2)} ${d(e2)}`, "GUESTS", "2 adults", "CONFIRMATION CODE", "HMTEST8888", "YOU EARN ₹3,000.00", "",
+    ].join("\r\n");
+    const r = await inbound({ to: address, raw: Buffer.from(raw, "utf8").toString("base64"), dmarcPass: true });
+    expect(r.json.result).toBe("created");
+    const b = ((await as(owner).get("items")).json.items as any[]).find((x) => x.kind === "booking" && x.ref === "HMTEST8888");
+    expect(b).toMatchObject({ start: s2, end: e2, guestName: "Meera Iyer", payout: 3000 });
+  });
+
   it("shows Gmail's forwarding code to the host", async () => {
     const { address } = (await as(owner).get("mail")).json;
     await inbound({ to: address, from: "forwarding-noreply@google.com", subject: "(#987654321) Gmail Forwarding Confirmation - Receive Mail from host@gmail.com", text: "Confirmation code: 987654321" });

@@ -159,6 +159,15 @@ async function apply(payload: Payload, acctId: string, checkin: boolean, p: Pars
   return { result: "created", note: "New booking added", bookingId: _id };
 }
 
+/** The whole email as the Worker received it (base64 of the raw MIME message): sender, subject, text, HTML, date. */
+export async function readRawMail(rawB64: string) {
+  if (rawB64.length > 8_000_000) throw new HostBookError("Email too large", 413);
+  const mod = await import("postal-mime");
+  const PostalMime = (mod as unknown as { default: { parse: (b: Uint8Array) => Promise<Doc> } }).default;
+  const mail = await PostalMime.parse(new Uint8Array(Buffer.from(rawB64, "base64")));
+  return { from: String(mail.from?.address ?? ""), subject: String(mail.subject ?? ""), text: String(mail.text ?? ""), html: String(mail.html ?? ""), date: String(mail.date ?? "") };
+}
+
 /** An email arrived for b-<token>@in.pandoratemplates.com (from the Cloudflare Email Worker). */
 export async function receiveMail(payload: Payload, m: MailIn) {
   const token = tokenFromAddress(m.to);

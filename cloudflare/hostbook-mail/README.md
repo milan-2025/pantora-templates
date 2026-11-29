@@ -8,16 +8,11 @@ on the `in.` subdomain (mail for the main domain is untouched) and this Worker p
 Make a long random text. Put it in **Hostinger → Node.js → Environment variables** as `HOSTBOOK_MAIL_SECRET`
 (if you skip this, the site uses `CRON_SECRET` instead), then rebuild.
 
-## 2. Deploy the Worker (from this folder, on any computer with Node)
-```
-npm install
-npx wrangler login
-npx wrangler secret put HOSTBOOK_MAIL_SECRET   # paste the same secret
-npx wrangler deploy
-```
-Or in the dashboard: **Workers & Pages → Create → Worker**, name it `hostbook-mail`, paste `src/index.js`
-(the dashboard editor can't install `postal-mime`, so the command line is easier), and add the secret under
-**Settings → Variables and secrets**.
+## 2. Create the Worker (dashboard, no install needed)
+**Workers & Pages → Create → Worker** (start from "Hello World"), name it `hostbook-mail`, **Deploy**, then
+**Edit code**: replace everything with `src/index.js` and **Deploy** again. Under **Settings → Variables and secrets**
+add a **Secret** `HOSTBOOK_MAIL_SECRET` with the same value as on Hostinger (or `CRON_SECRET`'s value).
+(Command line alternative: `npx wrangler login`, `npx wrangler secret put HOSTBOOK_MAIL_SECRET`, `npx wrangler deploy`.)
 
 ## 3. Turn on Email Routing for the subdomain
 Cloudflare dashboard → **pandoratemplates.com → Email → Email Routing**:
