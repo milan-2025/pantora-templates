@@ -113,6 +113,13 @@ describe("reading Airbnb booking emails", () => {
     expect(p).toMatchObject({ kind: "gmail-confirm", gmailCode: "123456789", gmailFor: "host@gmail.com" });
   });
 
+  it("reads the link from Gmail's newer, code-less forwarding email", () => {
+    const html = `<p>To allow host@gmail.com to automatically forward mail to your address, please click the link below:</p><a href="https://mail-settings.google.com/mail/vf-%5BANGjdJ_abc%5D-xyz?a=1&amp;b=2">https://mail-settings.google.com/mail/vf-...</a>`;
+    const p = parseMail({ to: confirmed.to, from: "Gmail Team <forwarding-noreply@google.com>", subject: "(Gmail Forwarding Confirmation - Receive Mail from host@gmail.com)", text: "", html });
+    expect(p).toMatchObject({ kind: "gmail-confirm", gmailCode: "", gmailFor: "host@gmail.com", gmailLink: "https://mail-settings.google.com/mail/vf-%5BANGjdJ_abc%5D-xyz?a=1&b=2" });
+    expect(parseMail({ to: confirmed.to, from: "forwarding-noreply@google.com", subject: "Gmail Forwarding Confirmation", text: "click https://evil.example/mail/vf-x" }).gmailLink).toBe("");
+  });
+
   it("only trusts emails Cloudflare checked as really from airbnb.com", () => {
     expect(fromAirbnb(confirmed)).toBe(true);
     expect(fromAirbnb({ ...confirmed, dmarcPass: false })).toBe(false);

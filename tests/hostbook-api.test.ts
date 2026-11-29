@@ -704,6 +704,15 @@ describe("HostBook booking emails", () => {
     expect((await as(owner).get("mail")).json.gmail).toMatchObject({ code: "987654321", for: "host@gmail.com" });
   });
 
+  it("shows Gmail's confirm link only when Cloudflare verified the sender", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    const mail = { to: address, from: "forwarding-noreply@google.com", subject: "(Gmail Forwarding Confirmation - Receive Mail from host@gmail.com)", text: "Click https://mail-settings.google.com/mail/vf-abc-123 to confirm" };
+    await inbound(mail);
+    expect((await as(owner).get("mail")).json.gmail).toBeNull();
+    await inbound({ ...mail, dmarcPass: true });
+    expect((await as(owner).get("mail")).json.gmail).toMatchObject({ code: "", link: "https://mail-settings.google.com/mail/vf-abc-123", for: "host@gmail.com" });
+  });
+
   it("drops emails to unknown addresses, and a new address stops the old one", async () => {
     const old = (await as(owner).get("mail")).json.address;
     expect((await inbound(email("b-doesnotexist1@in.pandoratemplates.com"))).json).toMatchObject({ ok: false });

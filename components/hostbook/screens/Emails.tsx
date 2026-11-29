@@ -11,7 +11,7 @@ import { Badge, Button, Card, Locked, PageHead, Select, fmtDay } from "../ui";
 import { go } from "../App";
 
 type LogRow = { id: string; at: number; subject: string; result: string; note: string; bookingId: string; needsListing: boolean; start: string; end: string; guestName: string };
-type Status = { on: boolean; address: string; lastAt: number | null; gmail: { code: string; for: string; at: number } | null; log: LogRow[] };
+type Status = { on: boolean; address: string; lastAt: number | null; gmail: { code: string; link: string; for: string; at: number } | null; log: LogRow[] };
 
 const TONE: Record<string, "ok" | "warn" | "bad" | "plain" | "teal"> = { created: "ok", updated: "ok", cancelled: "warn", request: "teal", review: "bad", ignored: "plain" };
 const LABEL: Record<string, string> = { created: "New booking", updated: "Details added", cancelled: "Cancelled", request: "Request", review: "Needs a look", ignored: "Skipped" };
@@ -70,12 +70,24 @@ export function EmailsScreen() {
 
       {st.gmail && (
         <Card className="mt-3 border-teal/40 bg-mist/60 p-5">
-          <p className="text-sm font-semibold">Gmail confirmation code{st.gmail.for ? ` for ${st.gmail.for}` : ""}</p>
-          <div className="mt-2 flex items-center gap-2">
-            <code className="rounded-xl bg-white px-3 py-2 text-lg font-semibold tracking-wider">{st.gmail.code}</code>
-            <Button size="sm" tone="soft" onClick={() => copy(st.gmail!.code)}><Copy className="size-3.5" /> Copy</Button>
-          </div>
-          <p className="mt-2 text-xs text-muted">Paste it in Gmail → Settings → Forwarding and POP/IMAP → Verify.</p>
+          <p className="text-sm font-semibold">Gmail forwarding confirmation{st.gmail.for ? ` for ${st.gmail.for}` : ""}</p>
+          {st.gmail.code && (
+            <>
+              <div className="mt-2 flex items-center gap-2">
+                <code className="rounded-xl bg-white px-3 py-2 text-lg font-semibold tracking-wider">{st.gmail.code}</code>
+                <Button size="sm" tone="soft" onClick={() => copy(st.gmail!.code)}><Copy className="size-3.5" /> Copy</Button>
+              </div>
+              <p className="mt-2 text-xs text-muted">Paste it in Gmail → Settings → Forwarding and POP/IMAP → Verify.</p>
+            </>
+          )}
+          {st.gmail.link && (
+            <>
+              <a href={st.gmail.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-teal px-4 py-2 text-sm font-semibold text-white">
+                <CheckCircle2 className="size-4" /> Confirm in Gmail
+              </a>
+              <p className="mt-2 text-xs text-muted">Opens Google&apos;s page to allow forwarding to your HostBook address. Sign in to the Gmail account above if asked.</p>
+            </>
+          )}
         </Card>
       )}
 
@@ -83,7 +95,7 @@ export function EmailsScreen() {
         <p className="text-sm font-semibold">Set up Gmail (5 minutes, once)</p>
         <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm">
           <li>On a computer, open Gmail → ⚙ → <b>See all settings</b> → <b>Forwarding and POP/IMAP</b> → <b>Add a forwarding address</b>, and paste the address above.</li>
-          <li>Gmail sends a confirmation code to that address. It shows up on this page within a minute: paste it into Gmail and tap <b>Verify</b>. Leave forwarding itself <b>off</b> (you only want Airbnb&apos;s emails).</li>
+          <li>Gmail sends a confirmation to that address. It shows up on this page within a minute: paste the code into Gmail and tap <b>Verify</b>, or tap <b>Confirm in Gmail</b>. Leave forwarding itself <b>off</b> (you only want Airbnb&apos;s emails).</li>
           <li>In Gmail&apos;s search box, paste <code className="break-all rounded bg-mist px-1">{FILTER}</code> <Button size="sm" tone="ghost" onClick={() => copy(FILTER)}><Copy className="size-3" /></Button>, open the search options (☰), tap <b>Create filter</b>, tick <b>Forward it to</b>, pick your HostBook address, and create the filter.</li>
           <li>Done. New, changed and cancelled Airbnb bookings now fill themselves in. To test, open an old Airbnb confirmation email and forward it to the address above.</li>
         </ol>

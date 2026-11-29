@@ -49,7 +49,8 @@ export async function mailStatus(payload: Payload, ctx: Ctx) {
     on,
     address: token ? mailAddress(token) : "",
     lastAt: meta?.mailLastAt ?? null,
-    gmail: meta?.gmailCode && Date.now() - (meta.gmailAt ?? 0) < 7 * 864e5 ? { code: meta.gmailCode, for: meta.gmailFor ?? "", at: meta.gmailAt ?? null } : null,
+    gmail: (meta?.gmailCode || meta?.gmailLink) && Date.now() - (meta.gmailAt ?? 0) < 7 * 864e5
+      ? { code: meta.gmailCode ?? "", link: meta.gmailLink ?? "", for: meta.gmailFor ?? "", at: meta.gmailAt ?? null } : null,
     log: log.map(logView),
   };
 }
@@ -191,9 +192,13 @@ export async function receiveMail(payload: Payload, m: MailIn) {
   await c.updateOne({ _id: `meta:${acctId}` }, { $set: { acct: acctId, kind: "meta", mailLastAt: now } }, { upsert: true });
 
   if (p.kind === "gmail-confirm") {
-    await c.updateOne({ _id: `meta:${acctId}` }, { $set: { gmailCode: p.gmailCode, gmailFor: p.gmailFor, gmailAt: now } });
-    await notify(payload, acctId, { to: "owner", link: "emails", title: `Gmail forwarding code: ${p.gmailCode}`, text: "Paste it in Gmail → Settings → Forwarding to finish setting up booking emails." });
-    return log({ result: "ignored", note: `Gmail forwarding code ${p.gmailCode}` });
+    // The link is only kept when Cloudflare checked the email really came from google.com.
+    const link = m.dmarcPass ? p.gmailLink : "";
+    await c.updateOne({ _id: `meta:${acctId}` }, { $set: { gmailCode: p.gmailCode, gmailLink: link, gmailFor: p.gmailFor, gmailAt: now } });
+    await notify(payload, acctId, p.gmailCode
+      ? { to: "owner", link: "emails", title: `Gmail forwarding code: ${p.gmailCode}`, text: "Paste it in Gmail → Settings → Forwarding to finish setting up booking emails." }
+      : { to: "owner", link: "emails", title: "Confirm Gmail forwarding", text: "Open Booking emails and tap Confirm in Gmail to finish setting up booking emails." });
+    return log({ result: "ignored", note: p.gmailCode ? `Gmail forwarding code ${p.gmailCode}` : link ? "Gmail forwarding confirmation link" : "Gmail forwarding email (no code or link found)" });
   }
   if (p.source !== "Airbnb") return log({ result: "ignored", note: "Not an Airbnb booking email" });
   if (access.locked || !access.features.includes("emailImport")) return log({ result: "ignored", note: "Booking emails aren't on your plan" });

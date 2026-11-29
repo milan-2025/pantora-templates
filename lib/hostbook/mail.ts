@@ -52,12 +52,14 @@ export type ParsedMail = {
   potentialPayout: number;
   /** Gmail forwarding confirmation code, shown to the host so they can finish setting up forwarding. */
   gmailCode: string;
+  /** …or, in newer emails, only Google's confirmation link. */
+  gmailLink: string;
   gmailFor: string;
 };
 
 const EMPTY: ParsedMail = {
   source: "", kind: "other", code: "", guestName: "", start: "", end: "", adults: 0, children: 0, infants: 0,
-  gross: 0, payout: 0, platformFee: 0, cleaningFee: 0, taxes: 0, roomId: "", potentialPayout: 0, gmailCode: "", gmailFor: "",
+  gross: 0, payout: 0, platformFee: 0, cleaningFee: 0, taxes: 0, roomId: "", potentialPayout: 0, gmailCode: "", gmailLink: "", gmailFor: "",
 };
 
 /** Plain text from an HTML email: block tags become line breaks, entities decoded, blank lines collapsed. */
@@ -171,9 +173,11 @@ export function parseMail(m: MailIn): ParsedMail {
 
   // Gmail's "confirm forwarding" email: show the code to the host.
   if (isDomain(host, "google.com") && /forwarding confirmation/i.test(subject)) {
-    const code = /\(#(\d{6,12})\)/.exec(subject)?.[1] ?? /confirmation code:\s*(\d{6,12})/i.exec(body)?.[1] ?? "";
-    const forWho = /receive mail from\s+(\S+@\S+)/i.exec(subject)?.[1] ?? /\b([\w.+-]+@gmail\.com)\b/i.exec(body)?.[1] ?? "";
-    return { ...EMPTY, source: "Gmail", kind: "gmail-confirm", gmailCode: code, gmailFor: forWho.replace(/[>.,]+$/, "") };
+    const code = /\(#(\d{6,12})\)/.exec(subject)?.[1] ?? /confirmation code:?\s*(\d{6,12})/i.exec(body)?.[1] ?? "";
+    const forWho = /receive mail from\s+([^\s()<>]+@[^\s()<>]+)/i.exec(subject)?.[1] ?? /\b([\w.+-]+@gmail\.com)\b/i.exec(body)?.[1] ?? "";
+    // Newer emails carry only a link (no code). Only Google's own confirm-forwarding URL is kept.
+    const link = /https:\/\/mail(?:-settings)?\.google\.com\/mail\/(?:u\/\d+\/)?vf-[^\s"'<>)\]]+/i.exec(`${m.html ?? ""}\n${m.text ?? ""}`)?.[0]?.replace(/&amp;/g, "&") ?? "";
+    return { ...EMPTY, source: "Gmail", kind: "gmail-confirm", gmailCode: code, gmailLink: link, gmailFor: forWho.replace(/[>.,]+$/, "") };
   }
 
   // Forwarded by hand ("Fwd: Reservation confirmed…") still counts, as long as it's Airbnb's text.
