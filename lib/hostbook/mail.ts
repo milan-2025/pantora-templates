@@ -46,6 +46,10 @@ export type ParsedMail = {
   platformFee: number;
   cleaningFee: number;
   taxes: number;
+  /** Airbnb's own listing number (from /rooms/<n> or "Listing #<n>"): the same number is in that listing's calendar link. */
+  roomId: string;
+  /** Booking requests: what the host would earn, from "your potential payout for this reservation is ₹4,740". */
+  potentialPayout: number;
   /** Gmail forwarding confirmation code, shown to the host so they can finish setting up forwarding. */
   gmailCode: string;
   gmailFor: string;
@@ -53,7 +57,7 @@ export type ParsedMail = {
 
 const EMPTY: ParsedMail = {
   source: "", kind: "other", code: "", guestName: "", start: "", end: "", adults: 0, children: 0, infants: 0,
-  gross: 0, payout: 0, platformFee: 0, cleaningFee: 0, taxes: 0, gmailCode: "", gmailFor: "",
+  gross: 0, payout: 0, platformFee: 0, cleaningFee: 0, taxes: 0, roomId: "", potentialPayout: 0, gmailCode: "", gmailFor: "",
 };
 
 /** Plain text from an HTML email: block tags become line breaks, entities decoded, blank lines collapsed. */
@@ -113,6 +117,20 @@ export function findDate(s: string, ref: Date): string {
   return "";
 }
 
+/** Every date in the text, in order (for lines like "Tue, Dec 1 Thu, Dec 3"). */
+export function findDates(s: string, ref: Date): string[] {
+  const out: string[] = [];
+  let rest = s;
+  for (let n = 0; n < 4; n++) {
+    const hits = DATE_RES.map((re) => re.exec(rest)).filter((m): m is RegExpExecArray => !!m).sort((a, b) => a.index - b.index);
+    if (!hits.length) break;
+    const d = findDate(hits[0][0], ref);
+    if (d) out.push(d);
+    rest = rest.slice(hits[0].index + hits[0][0].length);
+  }
+  return out;
+}
+
 /** "₹8,400.50", "INR 8,400", "-₹1,200", "₹ 8 400" → 8400.5. 0 when there's no amount. */
 export function findAmount(s: string): number {
   // Digit groups: 8,400 / 1,00,000 (Indian) / 8 400.
@@ -162,32 +180,57 @@ export function parseMail(m: MailIn): ParsedMail {
   const looksAirbnb = isDomain(host, "airbnb.com") || /airbnb/i.test(all) || /\bHM[A-Z0-9]{8}\b/.test(all);
   if (!looksAirbnb) return { ...EMPTY };
 
-  const s = subject.replace(/^(fwd?|fw|re):\s*/i, "");
+  // Airbnb's subjects: "Reservation confirmed - Riya Sharma arrives Dec 1", "Pending: Reservation Request at <listing> for
+  // Nov 28 – 30, 2026", "Canceled: Reservation HM… for Nov 29 – Dec 8, 2026", "Reservation updated". Message digests
+  // ("Reservation for <listing>, Nov 28 – 30") and reminders aren't booking changes.
+  const s = subject.replace(/^((fwd?|fw|re):\s*)+/i, "");
   const kind: MailKind =
-    /cancel/i.test(s) ? "cancelled"
-      : /(alter|chang|updat|modif)/i.test(s) ? "changed"
-        : /(request|inquiry|enquiry|pending|pre-?approv)/i.test(s) ? "request"
-          : /(confirm|new booking|booked|reservation for)/i.test(s) ? "confirmed"
-            : "other";
+    /reminder|reimbursement|payout|review/i.test(s) ? "other"
+      : /cancel/i.test(s) ? "cancelled"
+        : /(alter|chang|updat|modif)/i.test(s) ? "changed"
+          : /(request|inquiry|enquiry|pending|pre-?approv)/i.test(s) ? "request"
+            : /(confirmed|new booking|booked)/i.test(s) ? "confirmed"
+              : "other";
 
   const code = /\b(HM[A-Z0-9]{8})\b/.exec(all)?.[1] ?? "";
+  const roomId = /airbnb\.[a-z.]+\/(?:rooms|hosting\/listings)\/(\d{6,25})/i.exec(all)?.[1] ?? /\blisting #(\d{6,25})\b/i.exec(all)?.[1] ?? "";
 
+  const title = (n: string) => n.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase());
   const guestName = (
     /[-–:!]\s*([A-Z][\p{L}'.-]*(?:\s+[A-Z][\p{L}'.-]*){0,3})\s+(?:arrives|is coming|will arrive|has (?:booked|requested|cancel))/u.exec(s)?.[1] ??
-    /(?:^|\n)\s*([A-Z][\p{L}'.-]*(?:\s+[A-Z][\p{L}'.-]*){0,3})\s+(?:arrives|is coming|will arrive)\b/u.exec(body)?.[1] ??
+    (() => { const r = /respond to ([\p{L}'-]+(?:\s+[\p{L}'-]+)?)[’']s (?:request|inquiry|enquiry)/iu.exec(body)?.[1]; return r ? title(r) : undefined; })() ??
     ""
   ).trim();
 
-  const dateOf = (re: RegExp) => after(lines, re, (x) => findDate(x, ref), 3) as string;
-  let start = dateOf(/\bcheck[- ]?in\b:?/i);
-  let end = dateOf(/\bcheck[- ]?out\b:?/i);
+  // "Check-in Checkout" on one line, both dates on a following line: "Tue, Dec 1 Thu, Dec 3" / "Thu, 26 Feb Fri, 27 Feb" /
+  // "November 28, 2026 November 30, 2026" (with a line of weekday names in between).
+  let start = "", end = "";
+  for (let i = 0; i < lines.length && !start; i++) {
+    if (!/\bcheck[- ]?in\b/i.test(lines[i]) || !/\bcheck[- ]?out\b/i.test(lines[i])) continue;
+    for (let j = i + 1; j <= i + 3 && j < lines.length; j++) {
+      const two = findDates(lines[j], ref);
+      if (two.length >= 2) { [start, end] = two; break; }
+    }
+  }
   if (!start || !end) {
-    // "Dec 12 – 15, 2026" / "Dec 12 - Dec 15"
-    const range = new RegExp(`${MON}\\s+(\\d{1,2})\\s*[–-]\\s*(?:${MON}\\s+)?(\\d{1,2})(?:,?\\s+(\\d{4}))?`, "i").exec(all);
-    if (range) {
-      const y = range[5] ? `, ${range[5]}` : "";
-      start ||= findDate(`${range[1]} ${range[2]}${y}`, ref);
-      end ||= findDate(`${range[3] ?? range[1]} ${range[4]}${y}`, ref);
+    const dateOf = (re: RegExp) => after(lines, re, (x) => findDate(x, ref), 3) as string;
+    start = dateOf(/\bcheck[- ]?in\b:?/i);
+    end = dateOf(/\bcheck[- ]?out\b:?/i);
+    if (start && end && start === end) end = "";
+  }
+  if (!start || !end) {
+    // Ranges in the subject or text: "Nov 28 – 30, 2026", "Nov 29 – Dec 8, 2026", "12–30 Mar 2026", "14–15 Dec 2025".
+    const monFirst = new RegExp(`${MON}\\s+(\\d{1,2})\\s*[–-]\\s*(?:${MON}\\s+)?(\\d{1,2})(?:,?\\s+(\\d{4}))?`, "i").exec(all);
+    const dayFirst = new RegExp(`\\b(\\d{1,2})\\s*[–-]\\s*(\\d{1,2})\\s+${MON}(?:,?\\s+(\\d{4}))?`, "i").exec(all);
+    const pick = [monFirst, dayFirst].filter(Boolean).sort((a, b) => a!.index - b!.index)[0];
+    if (pick === monFirst && monFirst) {
+      const y = monFirst[5] ? `, ${monFirst[5]}` : "";
+      start = findDate(`${monFirst[1]} ${monFirst[2]}${y}`, ref);
+      end = findDate(`${monFirst[3] ?? monFirst[1]} ${monFirst[4]}${y}`, ref);
+    } else if (dayFirst) {
+      const y = dayFirst[4] ? ` ${dayFirst[4]}` : "";
+      start = findDate(`${dayFirst[1]} ${dayFirst[3]}${y}`, ref);
+      end = findDate(`${dayFirst[2]} ${dayFirst[3]}${y}`, ref);
     }
   }
   if (start && end && end <= start) {
@@ -217,8 +260,9 @@ export function parseMail(m: MailIn): ParsedMail {
   const cleaningFee = money(/\bcleaning fee\b/i);
   const platformFee = money(/\bhost service fee\b/i, /\bairbnb service fee\b/i);
   const taxes = money(/\b(occupancy tax(?:es)?|taxes)\b/i);
+  const potentialPayout = findAmount(/potential payout[\s\S]{0,80}?((?:₹|inr|rs\.?)\s*[\d,]+(?:\.\d{1,2})?)/i.exec(body)?.[1] ?? "");
 
-  return { ...EMPTY, source: "Airbnb", kind, code, guestName, start, end, adults, children, infants, gross, payout, platformFee, cleaningFee, taxes };
+  return { ...EMPTY, source: "Airbnb", kind, code, guestName, start, end, adults, children, infants, gross, payout, platformFee, cleaningFee, taxes, roomId, potentialPayout };
 }
 
 /** Booking fields an email can fill, in the names the booking record uses. */
@@ -237,7 +281,8 @@ export function mailUpdate(booking: Record<string, unknown>, p: ParsedMail): { s
     guestName: p.guestName, adults: p.adults, children: p.children + p.infants, gross: p.gross, payout: p.payout,
     platformFee: p.platformFee, cleaningFee: p.cleaningFee, taxes: p.taxes,
   };
-  for (const f of MAIL_FIELDS) {
+  // A cancellation only cancels ("3 guests" in it shouldn't change anything else).
+  for (const f of p.kind === "cancelled" ? [] : MAIL_FIELDS) {
     const v = val[f];
     if (!v) continue;
     const cur = booking[f];

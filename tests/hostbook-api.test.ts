@@ -669,6 +669,21 @@ describe("HostBook booking emails", () => {
     expect((await as(owner).get("mail")).json.log.find((x: any) => x.id === row.id).result).toBe("ignored");
   });
 
+  it("puts a new booking on the listing whose Airbnb calendar link has the email's listing number", async () => {
+    const { address } = (await as(owner).get("mail")).json;
+    const studio = ((await as(owner).get("items")).json.items as any[]).find((x) => x.kind === "listing" && x.name === "Studio" && !x.archived);
+    await as(owner).save("listing", { ical: [{ source: "Airbnb", url: "https://www.airbnb.co.in/calendar/ical/5555555555555555555.ics?s=x" }] }, studio.id);
+    const s1 = addDays(today, 60), e1 = addDays(today, 62);
+    const r = await inbound(email(address, {
+      subject: "Reservation confirmed - Kabir Rao arrives " + d(s1),
+      text: ["https://www.airbnb.co.in/rooms/5555555555555555555", "COSY STUDIO NEAR THE LAKE", "Check-in Checkout", `${d(s1)} ${d(e1)}`, "GUESTS", "2 adults", "CONFIRMATION CODE", "HMTEST7777", "YOU EARN ₹4,000.00"].join("\n"),
+    }));
+    expect(r.json.result).toBe("created");
+    const b = ((await as(owner).get("items")).json.items as any[]).find((x) => x.kind === "booking" && x.ref === "HMTEST7777");
+    expect(b).toMatchObject({ listingId: studio.id, start: s1, end: e1, guestName: "Kabir Rao", payout: 4000 });
+    await as(owner).save("listing", { ical: [] }, studio.id);
+  });
+
   it("shows Gmail's forwarding code to the host", async () => {
     const { address } = (await as(owner).get("mail")).json;
     await inbound({ to: address, from: "forwarding-noreply@google.com", subject: "(#987654321) Gmail Forwarding Confirmation - Receive Mail from host@gmail.com", text: "Confirmation code: 987654321" });

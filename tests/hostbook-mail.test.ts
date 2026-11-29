@@ -1,5 +1,7 @@
+import { readFileSync } from "fs";
+import { join } from "path";
 import { describe, expect, it } from "vitest";
-import { findAmount, findDate, fromAirbnb, htmlToText, icalCode, mailAddress, mailUpdate, parseMail, tokenFromAddress } from "../lib/hostbook/mail";
+import { findAmount, findDate, findDates, fromAirbnb, htmlToText, icalCode, mailAddress, mailUpdate, parseMail, tokenFromAddress } from "../lib/hostbook/mail";
 
 // Sample emails written in Airbnb's usual wording (labels, confirmation code). Not copies of real emails.
 const confirmed = {
@@ -25,6 +27,61 @@ const confirmed = {
   ].join("\n"),
   dmarcPass: true,
 };
+
+// Real Airbnb email layouts (from a host's inbox, Nov 2026), with names, codes, listing numbers and messages replaced.
+const fx = (f: string) => readFileSync(join(__dirname, "fixtures", "airbnb", f), "utf8");
+const real = (file: string, subject: string, date = "2026-11-27T15:26:57Z") => ({ to: "b-k2m9x7q4ab12@in.pandoratemplates.com", from: "Airbnb <automated@airbnb.com>", subject, date, text: fx(file), dmarcPass: true });
+
+describe("reading Airbnb's real booking emails", () => {
+  it("confirmation (2026 layout)", () => {
+    expect(parseMail(real("confirmed.txt", "Reservation confirmed - Riya Sharma arrives Dec 1"))).toMatchObject({
+      source: "Airbnb", kind: "confirmed", code: "HMTEST0001", roomId: "1111111111111111111", guestName: "Riya Sharma",
+      start: "2026-12-01", end: "2026-12-03", adults: 5, children: 2,
+      gross: 12512.44, taxes: 595.84, platformFee: 1847.07, payout: 10069.53, cleaningFee: 0,
+    });
+  });
+
+  it("confirmation (day-first dates, whole rupees, occupancy taxes)", () => {
+    expect(parseMail(real("confirmed-2025.txt", "Reservation confirmed - Vikram Mehta arrives 26 Feb", "2026-02-26T15:38:11Z"))).toMatchObject({
+      kind: "confirmed", code: "HMTEST0002", roomId: "2222222222222222222", guestName: "Vikram Mehta", start: "2026-02-26", end: "2026-02-27",
+      adults: 1, gross: 1000.64, taxes: 47.64, platformFee: 147.72, payout: 805.28,
+    });
+  });
+
+  it("booking request", () => {
+    expect(parseMail(real("request.txt", "Pending: Reservation Request at The Calm Stay - A Peaceful 2 BHK Only for families for Nov 28 – 30, 2026", "2026-11-28T15:06:15Z"))).toMatchObject({
+      kind: "request", code: "HMTEST0003", guestName: "Ananya", start: "2026-11-28", end: "2026-11-30", adults: 4, potentialPayout: 4740, payout: 0,
+    });
+  });
+
+  it("cancellation", () => {
+    expect(parseMail(real("canceled.txt", "Canceled: Reservation HMTEST0004 for Nov 29 – Dec 8, 2026", "2026-07-25T06:09:31Z"))).toMatchObject({
+      kind: "cancelled", code: "HMTEST0004", roomId: "4444444444444444444", start: "2026-11-29", end: "2026-12-08",
+    });
+    // Older wording and day-first ranges.
+    expect(parseMail({ ...real("canceled.txt", "Cancelled: Reservation HMTEST0004 for 12–30 Mar 2026"), text: "Reservation HMTEST0004" })).toMatchObject({ kind: "cancelled", start: "2026-03-12", end: "2026-03-30" });
+  });
+
+  it("a request across two months, and an older cancellation layout", () => {
+    const req = fx("request.txt").replace("Sat, Nov 28 Mon, Nov 30", "Sat, Oct 31 Sun, Nov 1");
+    expect(parseMail({ ...real("request.txt", "Pending: Reservation Request at The Calm Stay for Oct 31 – Nov 1, 2026", "2026-10-30T14:44:26Z"), text: req })).toMatchObject({ start: "2026-10-31", end: "2026-11-01" });
+    const old = "RESERVATION CANCELLED\nhttps://www.airbnb.co.in/hosting/reservations/canceled?confirmationCode=HMTEST0006&email_cta=x The Calm Stay\nListing #6666666666666666666\n14–15 Dec, 2 guests";
+    expect(parseMail({ ...real("canceled.txt", "Cancelled: Reservation HMTEST0006 for 14–15 Dec 2025", "2025-12-09T04:56:03Z"), text: old })).toMatchObject({
+      kind: "cancelled", code: "HMTEST0006", roomId: "6666666666666666666", start: "2025-12-14", end: "2025-12-15",
+    });
+  });
+
+  it("'Reservation updated' carries only the code", () => {
+    expect(parseMail(real("updated.txt", "Reservation updated", "2026-06-26T07:24:34Z"))).toMatchObject({ kind: "changed", code: "HMTEST0005", start: "", end: "" });
+  });
+
+  it("guest-chat digests and reminders aren't booking changes", () => {
+    const digest = parseMail({ ...real("message-digest.txt", "RE: Reservation for The Calm Stay - A Peaceful 2 BHK Only for families, Nov 28 – 30"), from: "Airbnb <express@airbnb.com>" });
+    expect(digest).toMatchObject({ kind: "other", code: "" });
+    expect(parseMail(real("confirmed.txt", "Reservation reminder: Riya is coming soon!")).kind).toBe("other");
+    expect(parseMail({ ...real("updated.txt", "Manav has cancelled their ₹10,000 INR reimbursement request"), text: "No code here" }).kind).toBe("other");
+  });
+});
 
 describe("reading Airbnb booking emails", () => {
   it("reads a confirmation: guest, dates, guests, money, code", () => {
@@ -68,6 +125,8 @@ describe("reading Airbnb booking emails", () => {
     expect(findDate("Sat, Dec 12", ref)).toBe("2026-12-12");
     expect(findDate("12 January 2027", ref)).toBe("2027-01-12");
     expect(findDate("Jan 3", ref)).toBe("2027-01-03"); // no year: the next Jan 3
+    expect(findDates("Tue, Dec 1 Thu, Dec 3", ref)).toEqual(["2026-12-01", "2026-12-03"]);
+    expect(findDates("November 28, 2026 November 30, 2026", ref)).toEqual(["2026-11-28", "2026-11-30"]);
     expect(findAmount("You earn ₹10,908.38")).toBe(10908.38);
     expect(findAmount("-₹391.62")).toBe(391.62);
     expect(findAmount("INR 8,400")).toBe(8400);

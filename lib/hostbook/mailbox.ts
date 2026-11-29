@@ -77,6 +77,8 @@ export async function mailResolve(payload: Payload, ctx: Ctx, b: Doc) {
   const r = await apply(payload, acctId, ctx.access.features.includes("checkin"), log.parsed as ParsedMail, { listingId: listing ? String(listing._id) : undefined, trusted: true });
   await c.updateOne({ _id: log._id }, { $set: { result: r.result, note: r.note, bookingId: r.bookingId ?? "", ...(r.result === "review" ? {} : { parsed: null }) } });
   if (r.result === "review") throw new HostBookError(r.note);
+  // Remember which HostBook listing this Airbnb listing is, so its next emails go straight there.
+  if (listing && (log.parsed as ParsedMail).roomId) await c.updateOne({ _id: listing._id }, { $set: { airbnbRoomId: (log.parsed as ParsedMail).roomId } });
   return { ok: true, result: r.result, bookingId: r.bookingId };
 }
 
@@ -101,7 +103,7 @@ async function apply(payload: Payload, acctId: string, checkin: boolean, p: Pars
     await notify(payload, acctId, {
       to: "bookings", link: "bookings",
       title: `Airbnb booking request${p.guestName ? `: ${p.guestName}` : ""}`,
-      text: [p.start && p.end ? `${p.start} to ${p.end}` : "", p.adults ? plural(p.adults, "guest") : "", p.payout ? `you'd earn ${inr(p.payout)}` : ""].filter(Boolean).join(" · ") || "Open Airbnb to accept or decline.",
+      text: [p.start && p.end ? `${p.start} to ${p.end}` : "", p.adults ? plural(p.adults + p.children, "guest") : "", p.potentialPayout || p.payout ? `you'd earn about ${inr(p.potentialPayout || p.payout)}` : ""].filter(Boolean).join(" · ") || "Open Airbnb to accept or decline.",
     });
     return { result: "request", note: "Booking request: accept or decline it on Airbnb", bookingId: b ? String(b._id) : undefined };
   }
@@ -110,7 +112,10 @@ async function apply(payload: Payload, acctId: string, checkin: boolean, p: Pars
 
   if (b) {
     const { set, filled } = mailUpdate(b, p);
-    if (!Object.keys(set).length) return { result: "ignored", note: "Nothing new in this email", bookingId: String(b._id) };
+    if (!Object.keys(set).length) {
+      const note = p.kind === "changed" ? "Airbnb changed this booking: calendar sync brings in new dates" : "Nothing new in this email";
+      return { result: "ignored", note, bookingId: String(b._id) };
+    }
     await c.updateOne({ _id: b._id }, { $set: { ...set, mailFilled: filled, updatedAt: now } });
     const who = String(set.guestName ?? b.guestName ?? "") || "Guest";
     if (set.status === "cancelled") {
@@ -123,16 +128,21 @@ async function apply(payload: Payload, acctId: string, checkin: boolean, p: Pars
   }
 
   if (p.kind === "cancelled") return { result: "ignored", note: "No booking with this confirmation code" };
+  // Only a confirmation adds a booking; an update or reminder for one we don't have waits for calendar sync.
+  if (p.kind !== "confirmed") return { result: "ignored", note: "No booking with this confirmation code yet" };
   if (!(p.start && p.end && p.end > p.start)) return { result: "review", note: "Couldn't read the dates from this email" };
 
-  // A new booking: which listing? The one the host picked, one whose name is in the email, or the only Airbnb-linked one.
+  // A new booking: which listing? The one the host picked; the one with Airbnb's listing number (in its calendar link, or
+  // remembered from before); one whose name is in the email; or the only Airbnb-linked one.
   let listingId = opts.listingId;
   if (!listingId) {
     const listings: Doc[] = await c.find({ acct: acctId, kind: "listing", deleted: { $ne: true }, archived: { $ne: true } }).toArray();
+    const feeds = (l: Doc) => (Array.isArray(l.ical) ? l.ical : []).map((f: Doc) => String(f?.url ?? "") + " " + String(f?.source ?? ""));
+    const byRoom = p.roomId ? listings.filter((l) => l.airbnbRoomId === p.roomId || feeds(l).some((u) => new RegExp(`\\b${p.roomId}\\b`).test(u))) : [];
     const text = (opts.text ?? "").toLowerCase();
     const named = listings.filter((l) => String(l.name ?? "").length >= 4 && text.includes(String(l.name).toLowerCase()));
-    const airbnbLinked = listings.filter((l) => (Array.isArray(l.ical) ? l.ical : []).some((f: Doc) => /airbnb/i.test(String(f?.url ?? "") + String(f?.source ?? ""))));
-    const pick = named.length === 1 ? named : airbnbLinked.length === 1 ? airbnbLinked : listings.length === 1 ? listings : [];
+    const airbnbLinked = listings.filter((l) => feeds(l).some((u) => /airbnb/i.test(u)));
+    const pick = byRoom.length === 1 ? byRoom : named.length === 1 ? named : airbnbLinked.length === 1 ? airbnbLinked : listings.length === 1 ? listings : [];
     if (pick.length !== 1) return { result: "review", note: "Pick which listing this booking is for" };
     listingId = String(pick[0]._id);
   }
@@ -178,7 +188,9 @@ export async function receiveMail(payload: Payload, m: MailIn) {
   }
   if (p.source !== "Airbnb") return log({ result: "ignored", note: "Not an Airbnb booking email" });
   if (access.locked || !access.features.includes("emailImport")) return log({ result: "ignored", note: "Booking emails aren't on your plan" });
-  if (p.kind === "other" && !p.code) return log({ result: "ignored", note: "Not a booking email (no confirmation code)" });
+  // Every Airbnb booking email (confirmed, request, updated, canceled) carries the HM… code; messages, reminders without one,
+  // payouts and reimbursement emails don't.
+  if (!p.code) return log({ result: "ignored", note: "Not a booking email (no confirmation code)" });
 
   const trusted = fromAirbnb(m);
   const r = await apply(payload, acctId, access.features.includes("checkin"), p, { trusted, text: `${m.subject}\n${m.text ?? ""}\n${m.html ?? ""}` });
