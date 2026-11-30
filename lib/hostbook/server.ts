@@ -15,7 +15,7 @@ import { approxCoords } from "@/lib/stays/core";
 import { icalCode } from "./mail";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
-  CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, isIndian, type CheckinField,
+  CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, cleanIdGuests, idNeeded, isIndian, type CheckinField,
   HostBookError, addDays, cleanRecord, icalIsBlock, icalPhoneLast4, isDay, istDay, maskId, monthOf, nextDue, parseIcal, planQuote,
   type PlanLite, type Rec,
 } from "./core";
@@ -286,7 +286,7 @@ export async function teams(payload: Payload, email: string) {
 const accountView = (ctx: Ctx) => ({
   id: String(ctx.acct.id), business: ctx.acct.business ?? "", phone: ctx.acct.phone ?? "", city: ctx.acct.city ?? "", ownerEmail: ctx.role === "owner" ? ctx.acct.ownerEmail : "",
   logoUrl: ctx.acct.logoUrl ?? "", idDays: ctx.access.idDays, digestOn: ctx.acct.digestOn === true, extraListings: ctx.acct.extraListings ?? 0,
-  checkinRequired: checkinRules(ctx.acct).required, checkinAllGuests: checkinRules(ctx.acct).all,
+  checkinRequired: checkinRules(ctx.acct).required, checkinAllGuests: checkinRules(ctx.acct).all, checkinIdGuests: checkinRules(ctx.acct).idGuests,
   staff: ctx.role === "owner" ? (ctx.acct.staff ?? []).map((s: Doc) => ({ email: s.email, name: s.name ?? "", phone: s.phone ?? "", perms: s.perms ?? [], listings: s.listings ?? [] })) : [],
   staysLinked: Boolean(ctx.acct.staysHostId),
   siteSlug: ctx.acct.siteSlug ?? "", site: { ...EMPTY_SITE, ...((ctx.acct.site as Doc) ?? {}) },
@@ -489,6 +489,7 @@ export async function updateAccount(payload: Payload, ctx: Ctx, b: Doc) {
   if (typeof b.digestOn === "boolean") data.digestOn = b.digestOn;
   if (Array.isArray(b.checkinRequired)) data.checkinRequired = b.checkinRequired.filter((k: string) => (CHECKIN_FIELD_KEYS as string[]).includes(k));
   if (typeof b.checkinAllGuests === "boolean") data.checkinAllGuests = b.checkinAllGuests;
+  if (b.checkinIdGuests !== undefined) data.checkinIdGuests = cleanIdGuests(b.checkinIdGuests);
   if (b.idDays !== undefined && ctx.access.plan.hostChoosesIdDays) data.idDays = Math.min(ctx.access.plan.idDays, Math.max(1, Math.round(Number(b.idDays) || ctx.access.plan.idDays)));
   if (typeof b.logoUrl === "string" && ctx.has("branding")) data.logoUrl = /^https:\/\/[^\s"'<>]{5,500}$/.test(b.logoUrl.trim()) ? b.logoUrl.trim() : "";
   if (Array.isArray(b.staff)) {
@@ -627,6 +628,8 @@ const shortDay = (d: string) => (isDay(d) ? `${Number(d.slice(8))} ${MON[Number(
 const checkinRules = (acct: Doc) => ({
   required: (Array.isArray(acct.checkinRequired) ? acct.checkinRequired : DEFAULT_REQUIRED).filter((k: string) => (CHECKIN_FIELD_KEYS as string[]).includes(k)) as CheckinField[],
   all: acct.checkinAllGuests === true,
+  // 0 (the default) = every guest must give an ID; otherwise only the first N.
+  idGuests: cleanIdGuests(acct.checkinIdGuests),
 });
 /** Guest details as the guest may see them again on their own link: ID numbers stay masked, photos only as "uploaded". */
 const guestForLink = (g: Doc) => ({
@@ -657,7 +660,7 @@ export async function checkinView(payload: Payload, code: unknown) {
     changeRequest: status === "changes" ? { fields: b.changeRequest?.fields ?? [], note: b.changeRequest?.note ?? "" } : null,
     // Details already on file (typed by the host, or sent earlier) so the guest only fixes or adds what's missing.
     guests: guests.sort((x, y) => ids.indexOf(String(x._id)) - ids.indexOf(String(y._id))).map(guestForLink),
-    required: rules.required, requiredForAll: rules.all,
+    required: rules.required, requiredForAll: rules.all, idGuests: rules.idGuests,
     idDays: access.idDays,
     foreignFields: has("formC"),
   };
@@ -699,7 +702,7 @@ export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) 
       .filter((p: Doc) => typeof p?.publicId === "string" && p.publicId.startsWith(`${idPrefix(b.acct)}ci-${b._id}-`) && /^[\w/-]+$/.test(p.publicId))
       .map((p: Doc) => ({ publicId: p.publicId, side: p.side === "back" ? "back" : p.side === "visa" ? "visa" : "front", deleteAt: now + access.idDays * 864e5, at: now }));
     const errors = checkGuest({ ...data, idNumber: data.idNumber ?? "" }, {
-      required: rules.required, all: rules.all, main: i === 0, photos: photos.map((p: Doc) => p.side),
+      required: rules.required, all: rules.all, main: i === 0, idRequired: idNeeded(i, rules.idGuests), photos: photos.map((p: Doc) => p.side),
       hadPhotos: prev ? (prev.idPhotos ?? []).map((p: Doc) => p.side) : [], hadId: Boolean(prev?.idNumber && prev?.idType && (!data.idType || data.idType === prev.idType)),
     });
     if (data.idNumber) data.idNumber = checkId(String(data.idType || "Other"), data.idNumber, { indian: isIndian(data.nationality) }).value;
