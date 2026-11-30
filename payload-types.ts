@@ -2106,6 +2106,10 @@ export interface HostbookAccount {
   checkinRequired?:
     ('phone' | 'email' | 'address' | 'city' | 'nationality' | 'gender' | 'age' | 'id' | 'idFront' | 'idBack')[] | null;
   checkinAllGuests?: boolean | null;
+  /**
+   * 0 = every guest. Otherwise only the first N guests (main guest first); IDs for the rest are optional.
+   */
+  checkinIdGuests?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3455,6 +3459,7 @@ export interface HostbookAccountsSelect<T extends boolean = true> {
   digestOn?: T;
   checkinRequired?: T;
   checkinAllGuests?: T;
+  checkinIdGuests?: T;
   updatedAt?: T;
   createdAt?: T;
 }
