@@ -356,6 +356,15 @@ export const MAX_ID_GUESTS = 10;
 /** `idGuests` 0 = every guest must give an ID; otherwise only the first N (main guest first), the rest are optional. */
 export const idNeeded = (index: number, idGuests: number) => !(idGuests > 0) || index < idGuests;
 export const cleanIdGuests = (n: unknown) => { const v = Math.round(Number(n)); return Number.isFinite(v) && v > 0 ? Math.min(MAX_ID_GUESTS, v) : 0; };
+/** A booking's own choice (set on the booking screen) wins; blank = the account's default from Settings. */
+export const bookingIdGuests = (booking: unknown, account: unknown) => (String(booking ?? "").trim() === "" ? cleanIdGuests(account) : cleanIdGuests(booking));
+/** Choices for "Guest IDs needed": value is the number as text, "0" = all guests. */
+export const ID_GUEST_OPTIONS = [
+  { value: "0", label: "All guests" },
+  { value: "1", label: "Main guest only" },
+  ...Array.from({ length: MAX_ID_GUESTS - 1 }, (_, n) => ({ value: String(n + 2), label: `First ${n + 2} guests` })),
+];
+export const idGuestsLabel = (n: number) => ID_GUEST_OPTIONS.find((o) => o.value === String(cleanIdGuests(n)))?.label ?? "All guests";
 
 /**
  * Checks one guest on the check-in form. `main` = the first guest; `all` = rules apply to every guest (otherwise only
