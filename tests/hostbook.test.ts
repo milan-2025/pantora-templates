@@ -3,7 +3,7 @@ import {
   addMonths, buildReport, cleanRecord, fillTemplate, icalIsBlock, icalPhoneLast4, maskId, nextDue, nights, nightsIn, ownerStatement, parseIcal, planQuote, toCsv, waLink,
   type PlanLite, type Rec,
 } from "@/lib/hostbook/core";
-import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone } from "@/lib/hostbook/core";
+import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone, cleanIdGuests, idNeeded } from "@/lib/hostbook/core";
 import { DEFAULT_HOSTBOOK_PLANS, FEATURE_KEYS } from "@/lib/hostbook/features";
 import { dealFor } from "@/lib/coupons";
 
@@ -173,6 +173,13 @@ describe("ID and phone checks", () => {
     expect(checkGuest(g, { required: ["phone", "id", "idFront"], all: false, main: false })).toEqual({});
     expect(Object.keys(checkGuest(g, { required: ["phone", "id", "address"], all: true, main: false }))).toEqual(["address", "idNumber"]);
     expect(checkGuest(g, { required: ["id", "idFront"], all: false, main: true, hadId: true, hadPhotos: ["front"] })).toEqual({});
+    // The host's ID count decides the ID fields on their own: needed for guest 2 when IDs are needed from all guests…
+    expect(Object.keys(checkGuest(g, { required: ["phone", "id", "idFront", "address"], all: false, main: false, idRequired: idNeeded(1, 0) }))).toEqual(["idNumber", "idFront"]);
+    // …optional for guest 3 when only the first 2 must give one (formats are still checked).
+    expect(checkGuest(g, { required: ["id", "idFront"], all: true, main: false, idRequired: idNeeded(2, 2) })).toEqual({});
+    expect(Object.keys(checkGuest({ ...g, idType: "Aadhaar", idNumber: "1234" }, { required: ["id"], all: true, main: false, idRequired: false }))).toEqual(["idNumber"]);
+    expect([idNeeded(5, 0), idNeeded(0, 1), idNeeded(1, 1), idNeeded(1, 2)]).toEqual([true, true, false, true]);
+    expect([cleanIdGuests(undefined), cleanIdGuests(-3), cleanIdGuests("2"), cleanIdGuests(99)]).toEqual([0, 0, 2, 10]);
   });
 });
 
