@@ -349,14 +349,24 @@ export const CHECKIN_FIELDS = [
 export type CheckinField = (typeof CHECKIN_FIELDS)[number]["key"];
 export const DEFAULT_REQUIRED: CheckinField[] = ["phone", "id", "idFront"];
 export const CHECKIN_FIELD_KEYS = CHECKIN_FIELDS.map((f) => f.key) as CheckinField[];
+/** The ID fields. How many guests must give them is set separately (`checkinIdGuests`). */
+export const ID_FIELDS: CheckinField[] = ["id", "idFront", "idBack"];
+/** Most guests a host can ask IDs from by number; above this it's "all guests". */
+export const MAX_ID_GUESTS = 10;
+/** `idGuests` 0 = every guest must give an ID; otherwise only the first N (main guest first), the rest are optional. */
+export const idNeeded = (index: number, idGuests: number) => !(idGuests > 0) || index < idGuests;
+export const cleanIdGuests = (n: unknown) => { const v = Math.round(Number(n)); return Number.isFinite(v) && v > 0 ? Math.min(MAX_ID_GUESTS, v) : 0; };
 
 /**
  * Checks one guest on the check-in form. `main` = the first guest; `all` = rules apply to every guest (otherwise only
- * the main guest gets the required checks; formats are always checked). Returns field → error.
+ * the main guest gets the required checks; formats are always checked). `idRequired`, when given, decides the ID
+ * fields on their own (see `idNeeded`). Returns field → error.
  */
-export function checkGuest(g: Record<string, unknown>, opts: { required: CheckinField[]; all: boolean; main: boolean; photos?: string[]; hadPhotos?: string[]; hadId?: boolean }) {
+export function checkGuest(g: Record<string, unknown>, opts: { required: CheckinField[]; all: boolean; main: boolean; idRequired?: boolean; photos?: string[]; hadPhotos?: string[]; hadId?: boolean }) {
   const err: Record<string, string> = {};
-  const req = new Set(opts.main || opts.all ? opts.required : []);
+  const others = opts.main || opts.all;
+  const ids = opts.idRequired ?? others;
+  const req = new Set(opts.required.filter((k) => (ID_FIELDS.includes(k) ? ids : others)));
   if (!String(g.name ?? "").trim()) err.name = "Name is needed";
   const phone = checkPhone(g.phone); if (phone.error) err.phone = phone.error;
   const email = checkEmail(g.email); if (email.error) err.email = email.error;
