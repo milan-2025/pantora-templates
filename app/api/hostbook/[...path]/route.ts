@@ -76,7 +76,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
     const code = path.split("/")[1];
     const sub = path.split("/")[2] ?? "";
     if (m === "GET" && !sub) { limit(req, "ci-view", 120, 15 * 60_000); return checkinView(payload, code); }
-    if (m === "POST" && sub === "sign") { limit(req, "ci-sign", 40, 60 * 60_000); return checkinSign(payload, code); }
+    if (m === "POST" && sub === "sign") { limit(req, "ci-sign", 40, 60 * 60_000); return checkinSign(payload, code, b.kind); }
     if (m === "POST" && sub === "submit") { limit(req, "ci-submit", 15, 60 * 60_000); return checkinSubmit(payload, code, b); }
   }
   // Booking emails: the Cloudflare Email Worker posts each email sent to b-<token>@in.pandoratemplates.com.
@@ -132,8 +132,8 @@ async function handle(req: NextRequest, ctx: Ctx) {
     case "GET mail": return mailStatus(payload, c);
     case "POST mail/rotate": limit(req, "mail-rotate", 5, 60 * 60_000); return mailRotate(payload, c);
     case "POST mail/resolve": limit(req, "mail-resolve", 60, 60_000); return mailResolve(payload, c, b);
-    case "POST ids/sign": limit(req, "id-sign", 60, 60 * 60_000); return signIdUpload(payload, c, b.guestId);
-    case "POST ids/add": return { item: await addIdPhoto(payload, c, b.guestId, b.publicId, b.side) };
+    case "POST ids/sign": limit(req, "id-sign", 60, 60 * 60_000); return signIdUpload(payload, c, b.guestId, b.kind);
+    case "POST ids/add": return { item: await addIdPhoto(payload, c, b.guestId, b.publicId, b.side, b.format) };
     case "POST ids/remove": return { item: await removeIdPhoto(payload, c, b.guestId, b.publicId) };
     case "POST ids/links": limit(req, "id-view", 120, 15 * 60_000); return idLinks(payload, c, b.guestId);
     case "POST files/sign": limit(req, "file-sign", 60, 60 * 60_000); return signFile(payload, c, b.kind);

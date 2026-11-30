@@ -56,14 +56,28 @@ export async function shrink(file: File, max = 1600): Promise<Blob> {
   return new Promise((ok) => canvas.toBlob((b) => ok(b ?? file), "image/jpeg", 0.82));
 }
 
-/** Uploads straight to Cloudinary with fields the server signed. */
+/** What the ID upload buttons take: photos, PDFs and Word documents. */
+export const ID_ACCEPT = "image/*,application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+/** What kind of file this is, as the upload signing expects it. */
+export function fileKind(file: File): "pdf" | "doc" | "docx" | "image" {
+  const ext = (file.name.match(/\.(\w+)$/)?.[1] ?? "").toLowerCase();
+  if (file.type === "application/pdf" || ext === "pdf") return "pdf";
+  if (ext === "docx" || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") return "docx";
+  if (ext === "doc" || file.type === "application/msword") return "doc";
+  return "image";
+}
+const MAX_UPLOAD_MB = 10;
+
+/** Uploads straight to Cloudinary with fields the server signed. Photos are shrunk first; PDFs and documents go as they are. */
 export async function uploadSigned(sig: { url: string; fields: Record<string, string | number> }, file: File) {
-  const blob = await shrink(file);
+  const photo = fileKind(file) === "image";
+  const blob = photo ? await shrink(file) : file;
+  if (blob.size > MAX_UPLOAD_MB * 1024 * 1024) throw new ApiError(`That file is over ${MAX_UPLOAD_MB} MB. Please upload a smaller one or a photo.`, 413);
   const fd = new FormData();
   for (const [k, v] of Object.entries(sig.fields)) fd.append(k, String(v));
-  fd.append("file", blob, file.name.replace(/\.\w+$/, "") + ".jpg");
+  fd.append("file", blob, photo && blob !== file ? file.name.replace(/\.\w+$/, "") + ".jpg" : file.name);
   const res = await fetch(sig.url, { method: "POST", body: fd });
-  if (!res.ok) throw new ApiError("Upload failed. Please try again.", res.status);
+  if (!res.ok) throw new ApiError(res.status === 400 ? "That file type can't be uploaded. Please use a photo, PDF or Word file." : "Upload failed. Please try again.", res.status);
   return res.json();
 }
 

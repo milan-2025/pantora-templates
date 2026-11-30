@@ -1,9 +1,9 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Camera, Eye, Loader2, MessageCircle, Pencil, Plus, Search, Star, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Camera, Download, Eye, FileText, Loader2, MessageCircle, Pencil, Plus, Search, Star, Trash2, Users } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
 import { ID_RULES, checkEmail, checkId, checkPhone, isIndian, waLink, type Rec } from "@/lib/hostbook/core";
-import { api, uploadSigned } from "../api";
+import { ID_ACCEPT, api, fileKind, uploadSigned } from "../api";
 import { useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay } from "../ui";
 import { BookingRow } from "./Bookings";
@@ -124,19 +124,20 @@ export function GuestEditor({ guest, onClose, onSaved }: { guest: Rec | null; on
 
 function IdPhotos({ g }: { g: Rec }) {
   const s = useStore();
-  const [links, setLinks] = useState<{ side: string; url: string; publicId: string; deleteAt: number }[] | null>(null);
+  const [links, setLinks] = useState<{ side: string; url: string; publicId: string; format?: string; deleteAt: number }[] | null>(null);
   const [busy, setBusy] = useState("");
-  const photos = (g.idPhotos ?? []) as { side: string; deleteAt: number; publicId: string }[];
+  const photos = (g.idPhotos ?? []) as { side: string; deleteAt: number; publicId: string; format?: string }[];
   // eslint-disable-next-line react-hooks/set-state-in-effect -- hide old links when the photos change
   useEffect(() => { setLinks(null); }, [g.idPhotos]);
   const view = async () => { setBusy("view"); try { setLinks((await api("ids/links", { body: { guestId: g.id } })).photos); } catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(""); } };
   const upload = async (file: File, side: string) => {
     setBusy(side);
     try {
-      const sig = await api("ids/sign", { body: { guestId: g.id } });
+      const kind = fileKind(file);
+      const sig = await api("ids/sign", { body: { guestId: g.id, kind } });
       await uploadSigned(sig, file);
-      const r = await api("ids/add", { body: { guestId: g.id, publicId: sig.publicId, side } });
-      s.put(r.item); s.toast("ID photo saved");
+      const r = await api("ids/add", { body: { guestId: g.id, publicId: sig.publicId, side, format: kind === "image" ? "jpg" : kind } });
+      s.put(r.item); s.toast(kind === "image" ? "ID photo saved" : "ID document saved");
     } catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(""); }
   };
   const remove = async (publicId: string) => {
@@ -152,15 +153,22 @@ function IdPhotos({ g }: { g: Rec }) {
         <div className="grid grid-cols-2 gap-2">
           {links.map((p) => (
             <div key={p.publicId} className="overflow-hidden rounded-xl border border-line">
-              {/* eslint-disable-next-line @next/next/no-img-element -- short-lived private link, not for the image optimiser */}
-              <img src={p.url} alt={`ID ${p.side}`} className="aspect-[4/3] w-full bg-sand object-contain" />
+              {p.format && p.format !== "jpg" ? (
+                <a href={p.url} target="_blank" rel="noreferrer" className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-sand text-sm font-semibold text-teal">
+                  <FileText className="size-8" />{p.format.toUpperCase()} document
+                  <span className="inline-flex items-center gap-1 text-xs font-medium">{p.format === "pdf" ? <><Eye className="size-3.5" /> Open</> : <><Download className="size-3.5" /> Download</>}</span>
+                </a>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- short-lived private link, not for the image optimiser
+                <img src={p.url} alt={`ID ${p.side}`} className="aspect-[4/3] w-full bg-sand object-contain" />
+              )}
               <div className="flex items-center justify-between px-2 py-1 text-[11px]"><span className="capitalize">{p.side} · deletes in {days(p.deleteAt)}d</span><button onClick={() => remove(p.publicId)} className="text-rust">Delete</button></div>
             </div>
           ))}
           <p className="col-span-2 text-[11px] text-muted">These links stop working in a few minutes.</p>
         </div>
       ) : photos.length ? (
-        <ul className="text-sm">{photos.map((p, i) => <li key={i} className="flex justify-between py-0.5"><span className="capitalize">{p.side}</span><span className="text-xs text-muted">auto-deletes in {days(p.deleteAt)} days</span></li>)}</ul>
+        <ul className="text-sm">{photos.map((p, i) => <li key={i} className="flex justify-between py-0.5"><span className="capitalize">{p.side}{p.format && p.format !== "jpg" ? ` (${p.format.toUpperCase()})` : ""}</span><span className="text-xs text-muted">auto-deletes in {days(p.deleteAt)} days</span></li>)}</ul>
       ) : (
         <p className="text-sm text-muted">{g.idsDeletedAt ? `Photos were deleted on ${new Date(g.idsDeletedAt).toLocaleDateString("en-IN")} as planned. The written details stay.` : "No ID photos yet."}</p>
       )}
@@ -168,7 +176,7 @@ function IdPhotos({ g }: { g: Rec }) {
         {["front", "back", ...(isForeign(g) ? ["visa"] : [])].map((side) => (
           <label key={side} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-xs font-semibold capitalize text-teal">
             {busy === side ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />} {side}
-            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, side); e.target.value = ""; }} />
+            <input type="file" accept={ID_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, side); e.target.value = ""; }} />
           </label>
         ))}
       </div>}
