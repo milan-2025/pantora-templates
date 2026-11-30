@@ -80,7 +80,7 @@ export const KINDS = {
     fields: {
       listingId: "ref", start: "date", end: "date", status: "text", source: "text", guestId: "ref", guestIds: "list", guestName: "text", phone: "phone",
       adults: "num", children: "num", payout: "num", platformFee: "num", cleaningFee: "num", taxes: "num", gross: "num", deposit: "num", depositStatus: "text",
-      depositBack: "num", notes: "long", icalUid: "text", icalFeed: "text", ref: "text", checkinCode: "text", checkinStatus: "text", rating: "num", reviewAsked: "bool",
+      depositBack: "num", notes: "long", icalUid: "text", icalFeed: "text", ref: "text", checkinCode: "text", checkinStatus: "text", idGuests: "text", rating: "num", reviewAsked: "bool",
     },
   },
   guest: {
