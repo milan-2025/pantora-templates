@@ -114,7 +114,17 @@ describe("HostBook API", () => {
     const noAgree = await call(`checkin/${code}/submit`, { body: { guests: [{ name: "Riya Mehta" }] } });
     expect(noAgree.status).toBe(400);
     const forged = "hostbook-ids/other/ci-x-y";
-    const done = await call(`checkin/${code}/submit`, { body: { agree: true, guests: [{ name: "Riya Mehta", phone: "98765 43210", idType: "Aadhaar", idNumber: "2341 2341 2346", nationality: "Indian", photos: [{ publicId: sig.json.publicId, side: "front" }, { publicId: forged, side: "back" }] }, { name: "John Smith", nationality: "British", passport: "X1234567" }] } });
+    const two = { agree: true, guests: [{ name: "Riya Mehta", phone: "98765 43210", idType: "Aadhaar", idNumber: "2341 2341 2346", nationality: "Indian", photos: [{ publicId: sig.json.publicId, side: "front" }, { publicId: forged, side: "back" }] }, { name: "John Smith", nationality: "British", passport: "X1234567" }] };
+    // By default every guest must give an ID, so guest 2 can't be sent without one.
+    expect(v.json.idGuests).toBe(0);
+    const needId = await call(`checkin/${code}/submit`, { body: two });
+    expect(needId.status).toBe(400);
+    expect(needId.json.error).toMatch(/^Guest 2: ID number is needed/);
+    // The host only needs the main guest's ID; the rest become optional.
+    await as(owner).post("account", { checkinIdGuests: 1 });
+    expect((await as(owner).get("me")).json.account.checkinIdGuests).toBe(1);
+    expect((await call(`checkin/${code}`)).json.idGuests).toBe(1);
+    const done = await call(`checkin/${code}/submit`, { body: two });
     expect(done.status).toBe(200);
     expect(done.json.status).toBe("submitted");
     expect(done.json.listing.address).toBe("Sector 20, Panchkula");

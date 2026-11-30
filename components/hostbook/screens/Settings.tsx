@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { BellRing, Download, LogOut } from "lucide-react";
-import { CHECKIN_FIELDS, toCsv, type CheckinField } from "@/lib/hostbook/core";
+import { CHECKIN_FIELDS, ID_FIELDS, MAX_ID_GUESTS, toCsv, type CheckinField } from "@/lib/hostbook/core";
 import { api, session } from "../api";
 import { useStore } from "../store";
 import { Badge, Button, Card, Field, Input, Locked, PageHead, Select, download } from "../ui";
@@ -52,8 +52,10 @@ function CheckinForm() {
   const a = s.me.account;
   const [req, setReq] = useState<CheckinField[]>(a.checkinRequired);
   const [all, setAll] = useState(a.checkinAllGuests);
+  const [idGuests, setIdGuests] = useState(String(a.checkinIdGuests ?? 0));
+  const asksId = req.some((k) => ID_FIELDS.includes(k));
   const toggle = (k: CheckinField) => setReq((r) => (r.includes(k) ? r.filter((x) => x !== k) : [...r, k]));
-  const save = async () => { try { await api("account", { body: { checkinRequired: req, checkinAllGuests: all } }); await s.reloadMe(); s.toast("Check-in form saved"); } catch (e) { s.toast((e as Error).message, "bad"); } };
+  const save = async () => { try { await api("account", { body: { checkinRequired: req, checkinAllGuests: all, checkinIdGuests: Number(idGuests) } }); await s.reloadMe(); s.toast("Check-in form saved"); } catch (e) { s.toast((e as Error).message, "bad"); } };
   return (
     <Card className="mb-4 space-y-2">
       <h2 className="font-semibold">Check-in form</h2>
@@ -62,7 +64,10 @@ function CheckinForm() {
         <div className="grid grid-cols-2 gap-x-4">
           {CHECKIN_FIELDS.map((f) => <label key={f.key} className="flex items-center gap-2 py-1 text-sm"><input type="checkbox" checked={req.includes(f.key)} onChange={() => toggle(f.key)} />{f.label}</label>)}
         </div>
-        <label className="flex items-center gap-2 pt-1 text-sm"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Apply to every adult, not just the main guest (phone stays main guest only)</label>
+        {asksId && <Field label="Guest IDs needed before the form can be sent" hint="Guests after this number can still add their ID, but don't have to.">
+          <Select value={idGuests} onChange={(e) => setIdGuests(e.target.value)} options={[{ value: "0", label: "All guests" }, { value: "1", label: "Main guest only" }, ...Array.from({ length: MAX_ID_GUESTS - 1 }, (_, n) => ({ value: String(n + 2), label: `First ${n + 2} guests` }))]} />
+        </Field>}
+        <label className="flex items-center gap-2 pt-1 text-sm"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Apply the other fields to every adult, not just the main guest (phone stays main guest only)</label>
         <Button onClick={save}>Save</Button>
       </> : <Locked feature="checkin" />}
     </Card>

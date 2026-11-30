@@ -158,6 +158,15 @@ export const HostBookAccounts: CollectionConfig = {
       admin: { description: "Name is always required. The host changes this in the app under Settings → Check-in form." },
     },
     { name: "checkinAllGuests", type: "checkbox", defaultValue: false, label: "Required fields apply to every adult (not just the main guest)" },
+    {
+      name: "checkinIdGuests",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      max: 10,
+      label: "Check-in form: guests who must give an ID",
+      admin: { description: "0 = every guest. Otherwise only the first N guests (main guest first); IDs for the rest are optional." },
+    },
   ],
 };
 
