@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, BedDouble, Check, Copy, MessageCircle, Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
 import { BOOKING_SOURCES } from "@/lib/hostbook/features";
-import { addDays, bookingIncome, fillTemplate, istDay, nights, overlaps, waLink, type Rec } from "@/lib/hostbook/core";
+import { ID_FIELDS, ID_GUEST_OPTIONS, addDays, bookingIncome, fillTemplate, idGuestsLabel, istDay, nights, overlaps, waLink, type Rec } from "@/lib/hostbook/core";
 import { api } from "../api";
 import { useLookups, useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay, money } from "../ui";
@@ -219,6 +219,10 @@ export function BookingDetail({ id }: { id: string }) {
   const clean = s.of("clean").find((c) => c.bookingId === b.id);
   const del = async () => { if (!confirm("Delete this booking?")) return; try { await s.remove(b.id); go("bookings"); } catch (e) { s.toast((e as Error).message, "bad"); } };
   const approve = async () => { try { await s.save("booking", { checkinStatus: "approved" }, b.id); s.toast("Guest details approved"); } catch (e) { s.toast((e as Error).message, "bad"); } };
+  // How many guests must give an ID on this booking's link; blank = the default from Settings.
+  const asksId = s.me.account.checkinRequired.some((k) => ID_FIELDS.includes(k));
+  const idGuests = String(b.idGuests ?? "");
+  const setIdGuests = async (v: string) => { try { await s.save("booking", { idGuests: v }, b.id); s.toast(v === "" ? "Using your default from Settings" : `IDs needed: ${ID_GUEST_OPTIONS.find((o) => o.value === v)?.label ?? v}`); } catch (e) { s.toast((e as Error).message, "bad"); } };
   return (
     <div>
       <button onClick={() => history.length > 1 ? history.back() : go("bookings")} className="mb-3 flex items-center gap-1 text-sm text-muted"><ArrowLeft className="size-4" /> Back</button>
@@ -247,6 +251,9 @@ export function BookingDetail({ id }: { id: string }) {
             <div className="mt-3 rounded-xl border border-dashed border-line p-3">
               <p className="text-xs font-semibold">Online check-in link</p>
               <p className="mt-0.5 break-all text-xs text-muted">{link}</p>
+              {asksId && <Field label="Guest IDs needed before the guest can send" className="mt-2" hint="The rest can still add their ID, but don't have to.">
+                <Select value={idGuests} disabled={b.checkinStatus === "approved" || !s.can("bookings")} onChange={(e) => setIdGuests(e.target.value)} options={[{ value: "", label: `Default: ${idGuestsLabel(s.me.account.checkinIdGuests)}` }, ...ID_GUEST_OPTIONS]} />
+              </Field>}
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button size="sm" tone="soft" onClick={() => { navigator.clipboard?.writeText(link); s.toast("Link copied"); }}><Copy className="size-3.5" /> Copy</Button>
                 <Button size="sm" tone="soft" onClick={() => setWa(true)}><MessageCircle className="size-3.5" /> Send</Button>

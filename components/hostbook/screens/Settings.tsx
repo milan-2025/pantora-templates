@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { BellRing, Download, LogOut } from "lucide-react";
-import { CHECKIN_FIELDS, ID_FIELDS, MAX_ID_GUESTS, toCsv, type CheckinField } from "@/lib/hostbook/core";
+import { CHECKIN_FIELDS, ID_FIELDS, ID_GUEST_OPTIONS, toCsv, type CheckinField } from "@/lib/hostbook/core";
 import { api, session } from "../api";
 import { useStore } from "../store";
 import { Badge, Button, Card, Field, Input, Locked, PageHead, Select, download } from "../ui";
@@ -64,8 +64,8 @@ function CheckinForm() {
         <div className="grid grid-cols-2 gap-x-4">
           {CHECKIN_FIELDS.map((f) => <label key={f.key} className="flex items-center gap-2 py-1 text-sm"><input type="checkbox" checked={req.includes(f.key)} onChange={() => toggle(f.key)} />{f.label}</label>)}
         </div>
-        {asksId && <Field label="Guest IDs needed before the form can be sent" hint="Guests after this number can still add their ID, but don't have to.">
-          <Select value={idGuests} onChange={(e) => setIdGuests(e.target.value)} options={[{ value: "0", label: "All guests" }, { value: "1", label: "Main guest only" }, ...Array.from({ length: MAX_ID_GUESTS - 1 }, (_, n) => ({ value: String(n + 2), label: `First ${n + 2} guests` }))]} />
+        {asksId && <Field label="Guest IDs needed before the form can be sent (default)" hint="Guests after this number can still add their ID, but don't have to. You can change it for one booking next to its check-in link.">
+          <Select value={idGuests} onChange={(e) => setIdGuests(e.target.value)} options={ID_GUEST_OPTIONS} />
         </Field>}
         <label className="flex items-center gap-2 pt-1 text-sm"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Apply the other fields to every adult, not just the main guest (phone stays main guest only)</label>
         <Button onClick={save}>Save</Button>

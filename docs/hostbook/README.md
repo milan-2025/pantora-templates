@@ -37,7 +37,7 @@ Paid plans (feature `emailImport`). The host forwards Airbnb's emails to a priva
 
 ## Check-in form
 - **Required fields**: the host picks them in the app (Settings → Check-in form): phone, email, address, city, nationality, gender, age, ID type & number, ID photo front/back; for the main guest or every adult. Default: phone, ID number, ID front photo. Name is always required. Stored on the host account (`checkinRequired`, `checkinAllGuests`).
-- **How many guest IDs are needed**: Settings → Check-in form → "Guest IDs needed before the form can be sent": All guests (default), Main guest only, or First 2–10 guests. It covers the ID fields (ID type & number, ID photos); guests after that number see "ID optional" and can send the form without one (any ID they do type is still checked). Stored as `checkinIdGuests` (0 = all guests).
+- **How many guest IDs are needed**: Settings → Check-in form → "Guest IDs needed before the form can be sent": All guests (default), Main guest only, or First 2–10 guests. It covers the ID fields (ID type & number, ID photos); guests after that number see "ID optional" and can send the form without one (any ID they do type is still checked). Stored as `checkinIdGuests` (0 = all guests). This is the default; the booking screen has the same choice next to the check-in link for that one booking (booking field `idGuests`, blank = use the default).
 - **Format checks** (`lib/hostbook/core.ts` → `checkId`, `checkPhone`, `checkEmail`, `checkGuest`), the same on the guest form, the host's guest editor and the server:
   - Aadhaar: 12 digits, can't start with 0/1, Verhoeff check digit; saved as `1234 5678 9012`.
   - PAN: `ABCDE1234F`. Voter ID (EPIC): `ABC1234567`. Driving licence: state code + 2 digits + 9–14 characters.
