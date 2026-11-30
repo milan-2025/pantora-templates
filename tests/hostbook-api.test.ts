@@ -120,6 +120,11 @@ describe("HostBook API", () => {
     const needId = await call(`checkin/${code}/submit`, { body: two });
     expect(needId.status).toBe(400);
     expect(needId.json.error).toMatch(/^Guest 2: ID number is needed/);
+    // Set on this booking only (booking screen), then back to the default from Settings.
+    expect((await as(owner).save("booking", { idGuests: "1" }, booking.id)).status).toBe(200);
+    expect((await call(`checkin/${code}`)).json.idGuests).toBe(1);
+    await as(owner).save("booking", { idGuests: "" }, booking.id);
+    expect((await call(`checkin/${code}`)).json.idGuests).toBe(0);
     // The host only needs the main guest's ID; the rest become optional.
     await as(owner).post("account", { checkinIdGuests: 1 });
     expect((await as(owner).get("me")).json.account.checkinIdGuests).toBe(1);
