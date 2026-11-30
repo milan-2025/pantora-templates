@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, Camera, CheckCircle2, Loader2, MapPin, Pencil, Plus, ShieldCheck, Trash2, Wifi } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
-import { ID_RULES, checkGuest, isIndian, type CheckinField } from "@/lib/hostbook/core";
+import { ID_FIELDS, ID_RULES, checkGuest, idNeeded, isIndian, type CheckinField } from "@/lib/hostbook/core";
 import { uploadSigned } from "./api";
 import { Button, Card, Field, Input, Select, Textarea, cx, fmtDay } from "./ui";
 
@@ -16,7 +16,7 @@ type View = {
   listing: { name: string; city: string; rules: string; checkIn: string; checkOut: string; address?: string; mapUrl?: string; wifiName?: string; wifiPass?: string; guidebook?: string } | null;
   stay: { start: string; end: string; adults: number; children: number };
   status: string; canEdit: boolean; changeRequest: { fields: string[]; note: string } | null; guests: Saved[];
-  required: CheckinField[]; requiredForAll: boolean; idDays: number; foreignFields: boolean;
+  required: CheckinField[]; requiredForAll: boolean; idGuests?: number; idDays: number; foreignFields: boolean;
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- form values are strings, plus the uploaded photos
 type Person = Record<string, any>;
@@ -61,7 +61,7 @@ export function CheckinPage({ code }: { code: string }) {
     if (!v) return;
     setMsg("");
     // Same checks as the server, so mistakes show next to the field straight away.
-    const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, photos: (p.photos as { side: string }[]).map((x) => x.side), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
+    const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, idRequired: idNeeded(i, v.idGuests ?? 0), photos: (p.photos as { side: string }[]).map((x) => x.side), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
     setErrors(found);
     const first = found.findIndex((e) => Object.values(e).some(Boolean));
     if (first >= 0) { setMsg(`Please check ${first === 0 ? "the main guest" : `guest ${first + 1}`}: ${Object.values(found[first]).find(Boolean)}`); return; }
@@ -83,7 +83,9 @@ export function CheckinPage({ code }: { code: string }) {
   const sent = v.status === "submitted" || v.status === "approved";
   const showForm = !sent || editing;
   const ask = new Set(v.changeRequest?.fields ?? []);
-  const req = (i: number, k: CheckinField) => (i === 0 || v.requiredForAll) && v.required.includes(k) && !(k === "phone" && i > 0);
+  const req = (i: number, k: CheckinField) => v.required.includes(k) && (ID_FIELDS.includes(k) ? idNeeded(i, v.idGuests ?? 0) : (i === 0 || v.requiredForAll) && !(k === "phone" && i > 0));
+  // This guest's ID is optional (the host only needs IDs from the first few guests).
+  const idOptional = (i: number) => v.required.some((k) => ID_FIELDS.includes(k)) && !idNeeded(i, v.idGuests ?? 0);
   const label = (text: string, i: number, k?: CheckinField) => `${text}${k && req(i, k) ? " *" : ""}`;
   const flag = (k: string) => (ask.has(k) ? "ring-2 ring-rust/60 rounded-xl" : "");
   const hint = (i: number, k: string, extra?: string) => (errors[i]?.[k] ? <span className="text-rust">{errors[i][k]}</span> : extra);
@@ -127,7 +129,7 @@ export function CheckinPage({ code }: { code: string }) {
             const has = (side: string) => (p.photos as { side: string }[]).some((x) => x.side === side) || (p.had as string[]).includes(side);
             return (
               <Card key={p.id ?? `n${i}`} className="mb-3">
-                <div className="mb-2 flex items-center justify-between"><b>{i === 0 ? "Main guest" : `Guest ${i + 1}`}</b>{i > 0 && <button onClick={() => { setPeople(people.filter((_, j) => j !== i)); setErrors(errors.filter((_, j) => j !== i)); }} className="text-rust" aria-label="Remove guest"><Trash2 className="size-4" /></button>}</div>
+                <div className="mb-2 flex items-center justify-between"><b>{i === 0 ? "Main guest" : `Guest ${i + 1}`}{idOptional(i) && <span className="ml-2 text-xs font-normal text-muted">ID optional</span>}</b>{i > 0 && <button onClick={() => { setPeople(people.filter((_, j) => j !== i)); setErrors(errors.filter((_, j) => j !== i)); }} className="text-rust" aria-label="Remove guest"><Trash2 className="size-4" /></button>}</div>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Full name (as on ID) *" className={cx("col-span-2", flag("name"))} hint={hint(i, "name")}><Input value={p.name} onChange={(e) => set(i, "name", e.target.value)} autoComplete={i === 0 ? "name" : "off"} /></Field>
                   <Field label={label("Phone", i, "phone")} className={flag("phone")} hint={hint(i, "phone")}><Input inputMode="tel" value={p.phone} onChange={(e) => set(i, "phone", e.target.value)} placeholder="98765 43210" /></Field>
