@@ -3,7 +3,7 @@ import {
   addMonths, buildReport, cleanRecord, fillTemplate, icalIsBlock, icalPhoneLast4, maskId, nextDue, nights, nightsIn, ownerStatement, parseIcal, planQuote, toCsv, waLink,
   type PlanLite, type Rec,
 } from "@/lib/hostbook/core";
-import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone, cleanIdGuests, idNeeded } from "@/lib/hostbook/core";
+import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone, bookingIdGuests, cleanIdGuests, idGuestsLabel, idNeeded } from "@/lib/hostbook/core";
 import { DEFAULT_HOSTBOOK_PLANS, FEATURE_KEYS } from "@/lib/hostbook/features";
 import { dealFor } from "@/lib/coupons";
 
@@ -180,6 +180,9 @@ describe("ID and phone checks", () => {
     expect(Object.keys(checkGuest({ ...g, idType: "Aadhaar", idNumber: "1234" }, { required: ["id"], all: true, main: false, idRequired: false }))).toEqual(["idNumber"]);
     expect([idNeeded(5, 0), idNeeded(0, 1), idNeeded(1, 1), idNeeded(1, 2)]).toEqual([true, true, false, true]);
     expect([cleanIdGuests(undefined), cleanIdGuests(-3), cleanIdGuests("2"), cleanIdGuests(99)]).toEqual([0, 0, 2, 10]);
+    // A booking's own choice wins over the account default; blank uses the default.
+    expect([bookingIdGuests("", 2), bookingIdGuests(undefined, 2), bookingIdGuests("0", 2), bookingIdGuests("3", 0)]).toEqual([2, 2, 0, 3]);
+    expect([idGuestsLabel(0), idGuestsLabel(1), idGuestsLabel(4)]).toEqual(["All guests", "Main guest only", "First 4 guests"]);
   });
 });
 
