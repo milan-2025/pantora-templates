@@ -1,10 +1,10 @@
 "use client";
 /** Guest online check-in (/hostbook/c/<code>): guests fill in their details and upload IDs before arrival, and can fix them later. */
 import { useEffect, useState } from "react";
-import { AlertCircle, Camera, CheckCircle2, Loader2, MapPin, Pencil, Plus, ShieldCheck, Trash2, Wifi } from "lucide-react";
+import { AlertCircle, Camera, CheckCircle2, FileText, Loader2, MapPin, Pencil, Plus, ShieldCheck, Trash2, Wifi } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
-import { ID_FIELDS, ID_RULES, checkGuest, idNeeded, isIndian, type CheckinField } from "@/lib/hostbook/core";
-import { uploadSigned } from "./api";
+import { ID_FIELDS, ID_RULES, checkGuest, idNeeded, idSides, isIndian, type CheckinField } from "@/lib/hostbook/core";
+import { ID_ACCEPT, fileKind, uploadSigned } from "./api";
 import { Button, Card, Field, Input, Select, Textarea, cx, fmtDay } from "./ui";
 
 type Saved = {
@@ -51,9 +51,10 @@ export function CheckinPage({ code }: { code: string }) {
   const upload = async (i: number, side: string, file: File) => {
     set(i, "_busy", side);
     try {
-      const sig = await call<{ publicId: string; url: string; fields: Record<string, string> }>(`${code}/sign`, {});
+      const kind = fileKind(file);
+      const sig = await call<{ publicId: string; url: string; fields: Record<string, string> }>(`${code}/sign`, { kind });
       await uploadSigned(sig, file);
-      setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, _busy: "", photos: [...(p.photos as { side: string }[]).filter((x) => x.side !== side), { publicId: sig.publicId, side }] } : p)));
+      setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, _busy: "", photos: [...(p.photos as { side: string }[]).filter((x) => x.side !== side), { publicId: sig.publicId, side, format: kind === "image" ? "jpg" : kind, name: file.name }] } : p)));
       setErrors((es) => es.map((e, j) => (j === i ? { ...e, [side === "back" ? "idBack" : "idFront"]: "" } : e)));
     } catch (e) { setMsg((e as Error).message); set(i, "_busy", ""); }
   };
@@ -61,7 +62,7 @@ export function CheckinPage({ code }: { code: string }) {
     if (!v) return;
     setMsg("");
     // Same checks as the server, so mistakes show next to the field straight away.
-    const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, idRequired: idNeeded(i, v.idGuests ?? 0), photos: (p.photos as { side: string }[]).map((x) => x.side), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
+    const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, idRequired: idNeeded(i, v.idGuests ?? 0), photos: idSides(p.photos as { side: string; format?: string }[]), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
     setErrors(found);
     const first = found.findIndex((e) => Object.values(e).some(Boolean));
     if (first >= 0) { setMsg(`Please check ${first === 0 ? "the main guest" : `guest ${first + 1}`}: ${Object.values(found[first]).find(Boolean)}`); return; }
@@ -159,14 +160,16 @@ export function CheckinPage({ code }: { code: string }) {
                     const k = side === "back" ? "idBack" : side === "front" ? "idFront" : "visa";
                     const ok = has(side);
                     const saved = ok && (p.had as string[]).includes(side) && !(p.photos as { side: string }[]).some((x) => x.side === side);
+                    const doc = (p.photos as { side: string; format?: string }[]).find((x) => x.side === side && x.format && x.format !== "jpg");
                     return (
                       <label key={side} className={cx("inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold", ok ? "bg-leaf/15 text-leaf" : errors[i]?.[k] ? "bg-rust/10 text-rust" : "bg-mist text-teal", ask.has(k) && "ring-2 ring-rust/60")}>
-                        {p._busy === side ? <Loader2 className="size-3.5 animate-spin" /> : ok ? <CheckCircle2 className="size-3.5" /> : <Camera className="size-3.5" />} ID {side === "visa" ? "visa page" : side}{side !== "visa" && req(i, k as CheckinField) ? " *" : ""}{saved ? " (saved, tap to replace)" : ""}
-                        <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(i, side, f); e.target.value = ""; }} />
+                        {p._busy === side ? <Loader2 className="size-3.5 animate-spin" /> : doc ? <FileText className="size-3.5" /> : ok ? <CheckCircle2 className="size-3.5" /> : <Camera className="size-3.5" />} ID {side === "visa" ? "visa page" : side}{side !== "visa" && req(i, k as CheckinField) ? " *" : ""}{doc ? ` (${(doc.format ?? "").toUpperCase()} added)` : saved ? " (saved, tap to replace)" : ""}
+                        <input type="file" accept={ID_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(i, side, f); e.target.value = ""; }} />
                       </label>
                     );
                   })}
                 </div>
+                <p className="mt-1.5 text-[11px] text-muted">Take a photo, or upload a PDF or Word file (up to 10 MB). A PDF with both sides can go under &ldquo;front&rdquo;.</p>
                 {(errors[i]?.idFront || errors[i]?.idBack) && <p className="mt-1 text-xs text-rust">{errors[i].idFront || errors[i].idBack}</p>}
               </Card>
             );
@@ -174,7 +177,7 @@ export function CheckinPage({ code }: { code: string }) {
           {people.length < 12 && <Button tone="soft" className={cx("mb-4", ask.has("addGuests") && "ring-2 ring-rust/60")} onClick={() => setPeople([...people, blank()])}><Plus className="size-4" /> Add another guest</Button>}
           {l?.rules && <Card className="mb-3"><p className="mb-1 font-semibold">House rules</p><p className="whitespace-pre-line text-sm">{l.rules}</p></Card>}
           <label className="mb-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I agree to the house rules{l?.rules ? " above" : ""}, and the details I&apos;ve given are correct.</label>
-          <p className="mb-4 flex items-start gap-2 text-xs text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal" />Your ID photos are shared only with your host, kept privately, and deleted automatically after {v.idDays} days.</p>
+          <p className="mb-4 flex items-start gap-2 text-xs text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal" />Your ID photos and documents are shared only with your host, kept privately, and deleted automatically after {v.idDays} days.</p>
           {msg && <p className="mb-3 rounded-xl bg-rust/10 px-3 py-2 text-sm text-rust">{msg}</p>}
           <div className="flex gap-2">
             {editing && <Button tone="ghost" onClick={() => { setEditing(false); setPeople(formFor(v)); setErrors([]); setMsg(""); }}>Cancel</Button>}

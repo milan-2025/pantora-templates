@@ -16,7 +16,7 @@ import { icalCode } from "./mail";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
   CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, bookingIdGuests, cleanIdGuests, idNeeded, isIndian, type CheckinField,
-  HostBookError, addDays, cleanRecord, icalIsBlock, icalPhoneLast4, isDay, istDay, maskId, monthOf, nextDue, parseIcal, planQuote,
+  HostBookError, addDays, cleanRecord, icalIsBlock, idSides, icalPhoneLast4, isDay, istDay, maskId, monthOf, nextDue, parseIcal, planQuote,
   type PlanLite, type Rec,
 } from "./core";
 
@@ -316,7 +316,7 @@ function shape(ctx: Ctx, d: Doc): Rec {
   if (r.kind === "guest") {
     const seeIds = ctx.can("ids");
     r.idMasked = maskId(r.idNumber);
-    r.idPhotos = (r.idPhotos ?? []).map((p: Doc) => ({ side: p.side, deleteAt: p.deleteAt, publicId: seeIds ? p.publicId : "" }));
+    r.idPhotos = (r.idPhotos ?? []).map((p: Doc) => ({ side: p.side, format: p.format ?? "jpg", deleteAt: p.deleteAt, publicId: seeIds ? p.publicId : "" }));
     if (!seeIds) { r.idNumber = ""; r.passport = r.passport ? maskId(r.passport) : ""; }
   }
   if (r.kind === "booking" && !ctx.can("money")) for (const f of MONEY_FIELDS) delete r[f];
@@ -519,7 +519,9 @@ type Cloud = {
   utils: { api_sign_request: (p: Doc, s: string) => string; private_download_url: (id: string, format: string, o: Doc) => string };
   uploader: { destroy: (id: string, o: Doc) => Promise<unknown> };
 };
-async function cloud(): Promise<Cloud> { const { v2 } = await import("cloudinary"); return v2 as unknown as Cloud; }
+let cloudMod: Promise<Cloud> | null = null;
+/** Cloudinary, loaded once (only when a file is first handled). */
+const cloud = (): Promise<Cloud> => (cloudMod ??= import("cloudinary").then((m) => m.v2 as unknown as Cloud).catch((e) => { cloudMod = null; throw e; }));
 async function cloudCfg() {
   const c = await cloud();
   const cfg = c.config();
@@ -527,22 +529,38 @@ async function cloudCfg() {
   return { c, cfg };
 }
 const acctFolder = (acct: string) => createHash("sha1").update(`hb:${acct}`).digest("hex").slice(0, 14);
-async function signUpload(publicId: string) {
+/**
+ * Files people upload: photos and PDFs go to Cloudinary as images (a PDF keeps all its pages);
+ * Word documents can't be images, so they're stored as "raw" files whose id ends in .doc / .docx.
+ */
+const DOC_EXTS = ["doc", "docx"] as const;
+const docExt = (publicId: string) => DOC_EXTS.find((x) => publicId.endsWith(`.${x}`)) ?? null;
+/** What kind of file the uploader says it is: "pdf", "doc", "docx", or a photo. */
+export const uploadKind = (v: unknown): "pdf" | "doc" | "docx" | "image" => (v === "pdf" || v === "doc" || v === "docx" ? v : "image");
+async function signUpload(publicId: string, kind: ReturnType<typeof uploadKind> = "image") {
   const { c, cfg } = await cloudCfg();
   const timestamp = Math.floor(Date.now() / 1000);
-  const params = { allowed_formats: "jpg,jpeg,png,webp,heic,pdf", public_id: publicId, timestamp, type: "authenticated" };
-  return { publicId, url: `https://api.cloudinary.com/v1_1/${cfg.cloud_name}/image/upload`, fields: { ...params, api_key: cfg.api_key, signature: c.utils.api_sign_request(params, cfg.api_secret!) } };
+  const raw = kind === "doc" || kind === "docx";
+  const id = raw ? `${publicId}.${kind}` : publicId;
+  const params = { allowed_formats: raw ? kind : "jpg,jpeg,png,webp,heic,pdf", public_id: id, timestamp, type: "authenticated" };
+  return { publicId: id, url: `https://api.cloudinary.com/v1_1/${cfg.cloud_name}/${raw ? "raw" : "image"}/upload`, fields: { ...params, api_key: cfg.api_key, signature: c.utils.api_sign_request(params, cfg.api_secret!) } };
 }
 async function destroyFile(publicId: unknown) {
   if (typeof publicId !== "string" || !publicId.startsWith("hostbook-")) return;
-  try { const c = await cloud(); if (c.config().cloud_name) await c.uploader.destroy(publicId, { type: "authenticated", resource_type: "image", invalidate: true }); }
+  try { const c = await cloud(); if (c.config().cloud_name) await c.uploader.destroy(publicId, { type: "authenticated", resource_type: docExt(publicId) ? "raw" : "image", invalidate: true }); }
   catch (e) { console.error("[hostbook] delete file", publicId, e); }
 }
-/** A download link that stops working after a few minutes (Cloudinary signs the expiry). */
-async function tempLink(publicId: string) {
+/** A download link that stops working after a few minutes (Cloudinary signs the expiry). PDFs open as PDFs; Word files download. */
+async function tempLink(publicId: string, format?: string) {
   const { c } = await cloudCfg();
-  return c.utils.private_download_url(publicId, "jpg", { type: "authenticated", resource_type: "image", expires_at: Math.floor(Date.now() / 1000) + ID_LINK_MINUTES * 60, attachment: false });
+  const o = { type: "authenticated", expires_at: Math.floor(Date.now() / 1000) + ID_LINK_MINUTES * 60 };
+  if (docExt(publicId)) return c.utils.private_download_url(publicId, "", { ...o, resource_type: "raw", attachment: true });
+  return c.utils.private_download_url(publicId, format === "pdf" ? "pdf" : "jpg", { ...o, resource_type: "image", attachment: false });
 }
+/** The stored format of an ID file: from its id for Word files, else "pdf" when the uploader said so, else a photo. */
+const idFormat = (publicId: string, said: unknown) => docExt(publicId) ?? (said === "pdf" ? "pdf" : "jpg");
+const validFileId = (publicId: unknown, prefix: string): publicId is string =>
+  typeof publicId === "string" && publicId.startsWith(prefix) && /^[\w/-]+(\.(doc|docx))?$/.test(publicId);
 const idPrefix = (acct: string) => `hostbook-ids/${acctFolder(acct)}/`;
 const filePrefix = (acct: string) => `hostbook-files/${acctFolder(acct)}/`;
 
@@ -553,17 +571,17 @@ async function ownGuest(payload: Payload, ctx: Ctx, guestId: unknown) {
   return { c, g };
 }
 
-export async function signIdUpload(payload: Payload, ctx: Ctx, guestId: unknown) {
+export async function signIdUpload(payload: Payload, ctx: Ctx, guestId: unknown, kind?: unknown) {
   if (!ctx.can("ids") && !ctx.can("guests")) throw new HostBookError("You don't have access to guest IDs", 403);
   await ownGuest(payload, ctx, guestId);
-  return signUpload(`${idPrefix(String(ctx.acct.id))}${rid(12)}`);
+  return signUpload(`${idPrefix(String(ctx.acct.id))}${rid(12)}`, uploadKind(kind));
 }
-export async function addIdPhoto(payload: Payload, ctx: Ctx, guestId: unknown, publicId: unknown, side: unknown) {
+export async function addIdPhoto(payload: Payload, ctx: Ctx, guestId: unknown, publicId: unknown, side: unknown, format?: unknown) {
   if (!ctx.can("guests")) throw new HostBookError("You don't have access to guests", 403);
   const { c, g } = await ownGuest(payload, ctx, guestId);
   const acct = String(ctx.acct.id);
-  if (typeof publicId !== "string" || !publicId.startsWith(idPrefix(acct)) || !/^[\w/-]+$/.test(publicId)) throw new HostBookError("Invalid photo");
-  const photo = { publicId, side: side === "back" ? "back" : side === "visa" ? "visa" : "front", deleteAt: Date.now() + ctx.access.idDays * 864e5, at: Date.now() };
+  if (!validFileId(publicId, idPrefix(acct))) throw new HostBookError("Invalid photo");
+  const photo = { publicId, format: idFormat(publicId, format), side: side === "back" ? "back" : side === "visa" ? "visa" : "front", deleteAt: Date.now() + ctx.access.idDays * 864e5, at: Date.now() };
   const photos = [...(g.idPhotos ?? []).filter((p: Doc) => p.publicId !== publicId), photo].slice(-6);
   await c.updateOne({ _id: g._id, acct }, { $set: { idPhotos: photos, updatedAt: Date.now() } });
   return shape(ctx, { ...g, idPhotos: photos });
@@ -571,7 +589,7 @@ export async function addIdPhoto(payload: Payload, ctx: Ctx, guestId: unknown, p
 export async function idLinks(payload: Payload, ctx: Ctx, guestId: unknown) {
   if (!ctx.can("ids")) throw new HostBookError("You don't have access to guest ID photos", 403);
   const { g } = await ownGuest(payload, ctx, guestId);
-  return { minutes: ID_LINK_MINUTES, photos: await Promise.all((g.idPhotos ?? []).map(async (p: Doc) => ({ side: p.side, publicId: p.publicId, deleteAt: p.deleteAt, url: await tempLink(p.publicId) }))) };
+  return { minutes: ID_LINK_MINUTES, photos: await Promise.all((g.idPhotos ?? []).map(async (p: Doc) => ({ side: p.side, publicId: p.publicId, format: p.format ?? "jpg", deleteAt: p.deleteAt, url: await tempLink(p.publicId, p.format) }))) };
 }
 export async function removeIdPhoto(payload: Payload, ctx: Ctx, guestId: unknown, publicId: unknown) {
   if (!ctx.can("ids")) throw new HostBookError("You don't have access to guest ID photos", 403);
@@ -666,10 +684,10 @@ export async function checkinView(payload: Payload, code: unknown) {
   };
 }
 
-export async function checkinSign(payload: Payload, code: unknown) {
+export async function checkinSign(payload: Payload, code: unknown, kind?: unknown) {
   const { b } = await bookingByCode(payload, code);
   if (!editable(b.checkinStatus)) throw new HostBookError("Your host has already confirmed your details.", 409);
-  return signUpload(`${idPrefix(b.acct)}ci-${b._id}-${rid(10)}`);
+  return signUpload(`${idPrefix(b.acct)}ci-${b._id}-${rid(10)}`, uploadKind(kind));
 }
 
 export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) {
@@ -699,11 +717,11 @@ export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) 
     if (prev && !String(data.idNumber ?? "").trim()) delete data.idNumber;
     if (prev && !String(data.passport ?? "").trim()) delete data.passport;
     const photos = (Array.isArray(raw?.photos) ? raw.photos : []).slice(0, 4)
-      .filter((p: Doc) => typeof p?.publicId === "string" && p.publicId.startsWith(`${idPrefix(b.acct)}ci-${b._id}-`) && /^[\w/-]+$/.test(p.publicId))
-      .map((p: Doc) => ({ publicId: p.publicId, side: p.side === "back" ? "back" : p.side === "visa" ? "visa" : "front", deleteAt: now + access.idDays * 864e5, at: now }));
+      .filter((p: Doc) => validFileId(p?.publicId, `${idPrefix(b.acct)}ci-${b._id}-`))
+      .map((p: Doc) => ({ publicId: p.publicId, format: idFormat(p.publicId, p.format), side: p.side === "back" ? "back" : p.side === "visa" ? "visa" : "front", deleteAt: now + access.idDays * 864e5, at: now }));
     const errors = checkGuest({ ...data, idNumber: data.idNumber ?? "" }, {
-      required: rules.required, all: rules.all, main: i === 0, idRequired: idNeeded(i, rules.idGuests), photos: photos.map((p: Doc) => p.side),
-      hadPhotos: prev ? (prev.idPhotos ?? []).map((p: Doc) => p.side) : [], hadId: Boolean(prev?.idNumber && prev?.idType && (!data.idType || data.idType === prev.idType)),
+      required: rules.required, all: rules.all, main: i === 0, idRequired: idNeeded(i, rules.idGuests), photos: idSides(photos),
+      hadPhotos: prev ? idSides(prev.idPhotos ?? []) : [], hadId: Boolean(prev?.idNumber && prev?.idType && (!data.idType || data.idType === prev.idType)),
     });
     if (data.idNumber) data.idNumber = checkId(String(data.idType || "Other"), data.idNumber, { indian: isIndian(data.nationality) }).value;
     if (data.passport) data.passport = checkId("Passport", data.passport, { indian: isIndian(data.nationality) }).value;

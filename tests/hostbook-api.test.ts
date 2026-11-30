@@ -7,7 +7,7 @@ const destroyed: string[] = [];
 vi.mock("cloudinary", () => ({
   v2: {
     config: () => ({ cloud_name: "c", api_key: "k", api_secret: "s" }),
-    utils: { api_sign_request: () => "sig", private_download_url: (id: string, _f: string, o: any) => `https://api.cloudinary.com/dl/${id}?exp=${o.expires_at}` },
+    utils: { api_sign_request: () => "sig", private_download_url: (id: string, f: string, o: any) => `https://api.cloudinary.com/dl/${id}?exp=${o.expires_at}&f=${f}&rt=${o.resource_type}&dl=${o.attachment ? 1 : 0}` },
     url: (id: string) => `https://res/${id}`,
     uploader: { destroy: async (id: string) => { destroyed.push(id); return {}; } },
   },
@@ -734,5 +734,47 @@ describe("HostBook booking emails", () => {
     const fresh = (await as(owner).post("mail/rotate", {})).json.address;
     expect(fresh).not.toBe(old);
     expect((await inbound(email(old))).json).toMatchObject({ ok: false });
+  });
+});
+
+describe("HostBook ID documents (PDF and Word)", () => {
+  it("lets guests and hosts upload a PDF or Word file as an ID, and the host can open it", async () => {
+    const h = as(await signIn("docs-host@example.com"));
+    await h.post("account", { checkinRequired: ["phone", "id"] });
+    const l = (await h.save("listing", { name: "Docs Villa" })).json.item.id;
+    const b = (await h.save("booking", { listingId: l, start: addDays(today, 3), end: addDays(today, 5), guestName: "Meera" })).json.item;
+
+    // A PDF is signed for Cloudinary's image upload, so every page is kept.
+    const pdf = await call(`checkin/${b.checkinCode}/sign`, { body: { kind: "pdf" } });
+    expect(pdf.json.url).toMatch(/\/image\/upload$/);
+    expect(pdf.json.fields.allowed_formats).toContain("pdf");
+    // A Word file goes up as a raw file, with its extension in the id.
+    const docx = await call(`checkin/${b.checkinCode}/sign`, { body: { kind: "docx" } });
+    expect(docx.json.url).toMatch(/\/raw\/upload$/);
+    expect(docx.json.publicId).toMatch(/\.docx$/);
+    expect(docx.json.fields.allowed_formats).toBe("docx");
+
+    // One PDF under "front" covers the back of the ID too.
+    const sent1 = await call(`checkin/${b.checkinCode}/submit`, { body: { agree: true, guests: [
+      { name: "Meera Rao", phone: "98765 43210", idType: "Aadhaar", idNumber: "2341 2341 2346", nationality: "Indian", photos: [{ publicId: pdf.json.publicId, side: "front", format: "pdf" }] },
+    ] } });
+    expect(sent1.status).toBe(200);
+
+    const guest = (await h.get("items")).json.items.find((x: any) => x.kind === "guest" && x.name === "Meera Rao");
+    expect(guest.idPhotos).toEqual([expect.objectContaining({ side: "front", format: "pdf" })]);
+
+    // The host adds a Word file as the visa page from the app.
+    const hs = await h.post("ids/sign", { guestId: guest.id, kind: "docx" });
+    expect(hs.json.publicId).toMatch(/\.docx$/);
+    expect((await h.post("ids/add", { guestId: guest.id, publicId: hs.json.publicId, side: "visa", format: "docx" })).status).toBe(200);
+    // Ids that don't look like ours are still refused.
+    expect((await h.post("ids/add", { guestId: guest.id, publicId: `${hs.json.publicId}.exe`, side: "back" })).status).toBe(400);
+
+    const links = (await h.post("ids/links", { guestId: guest.id })).json.photos;
+    const front = links.find((p: any) => p.side === "front"), visa = links.find((p: any) => p.side === "visa");
+    expect(front).toMatchObject({ format: "pdf" });
+    expect(front.url).toContain("f=pdf&rt=image&dl=0");
+    expect(visa).toMatchObject({ format: "docx" });
+    expect(visa.url).toContain("rt=raw&dl=1");
   });
 });
