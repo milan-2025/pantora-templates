@@ -15,7 +15,7 @@ import { approxCoords } from "@/lib/stays/core";
 import { icalCode } from "./mail";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
-  CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, cleanIdGuests, idNeeded, isIndian, type CheckinField,
+  CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, bookingIdGuests, cleanIdGuests, idNeeded, isIndian, type CheckinField,
   HostBookError, addDays, cleanRecord, icalIsBlock, icalPhoneLast4, isDay, istDay, maskId, monthOf, nextDue, parseIcal, planQuote,
   type PlanLite, type Rec,
 } from "./core";
@@ -647,7 +647,7 @@ export async function checkinView(payload: Payload, code: unknown) {
   const status = b.checkinStatus || "pending";
   const ids: string[] = b.guestIds?.length ? b.guestIds : b.guestId ? [b.guestId] : [];
   const guests: Doc[] = ids.length ? await c.find({ _id: { $in: ids }, acct: b.acct, kind: "guest", deleted: { $ne: true } }).toArray() : [];
-  const rules = checkinRules(acct);
+  const rules = { ...checkinRules(acct), idGuests: bookingIdGuests(b.idGuests, acct.checkinIdGuests) };
   return {
     host: { name: acct.business || "Your host", logoUrl: has("branding") ? acct.logoUrl ?? "" : "" },
     listing: listing ? {
@@ -680,7 +680,7 @@ export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) 
   if (!people.length) throw new HostBookError("Add at least one guest");
   const has = (f: FeatureKey) => access.features.includes(f);
   const now = Date.now();
-  const rules = checkinRules(acct);
+  const rules = { ...checkinRules(acct), idGuests: bookingIdGuests(b.idGuests, acct.checkinIdGuests) };
   const linked: string[] = b.guestIds?.length ? b.guestIds : b.guestId ? [b.guestId] : [];
   const onFile = new Map<string, Doc>((linked.length ? await c.find({ _id: { $in: linked }, acct: b.acct, kind: "guest", deleted: { $ne: true } }).toArray() : []).map((g: Doc) => [String(g._id), g]));
 
