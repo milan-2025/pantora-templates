@@ -13,6 +13,7 @@ import {
 import { makeVapidKeys, sendPush, validSub, type PushSub, type VapidKeys } from "@/lib/workout/push";
 import { approxCoords } from "@/lib/stays/core";
 import { icalCode } from "./mail";
+import { makeZip } from "./zip";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
   CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, bookingIdGuests, cleanIdGuests, idNeeded, isIndian, type CheckinField,
@@ -316,7 +317,7 @@ function shape(ctx: Ctx, d: Doc): Rec {
   if (r.kind === "guest") {
     const seeIds = ctx.can("ids");
     r.idMasked = maskId(r.idNumber);
-    r.idPhotos = (r.idPhotos ?? []).map((p: Doc) => ({ side: p.side, format: p.format ?? "jpg", deleteAt: p.deleteAt, publicId: seeIds ? p.publicId : "" }));
+    r.idPhotos = (r.idPhotos ?? []).map((p: Doc) => ({ side: p.side, format: p.format ?? "jpg", ...(p.both ? { both: true } : {}), deleteAt: p.deleteAt, publicId: seeIds ? p.publicId : "" }));
     if (!seeIds) { r.idNumber = ""; r.passport = r.passport ? maskId(r.passport) : ""; }
   }
   if (r.kind === "booking" && !ctx.can("money")) for (const f of MONEY_FIELDS) delete r[f];
@@ -551,11 +552,11 @@ async function destroyFile(publicId: unknown) {
   catch (e) { console.error("[hostbook] delete file", publicId, e); }
 }
 /** A download link that stops working after a few minutes (Cloudinary signs the expiry). PDFs open as PDFs; Word files download. */
-async function tempLink(publicId: string, format?: string) {
+async function tempLink(publicId: string, format?: string, attachment = false) {
   const { c } = await cloudCfg();
   const o = { type: "authenticated", expires_at: Math.floor(Date.now() / 1000) + ID_LINK_MINUTES * 60 };
   if (docExt(publicId)) return c.utils.private_download_url(publicId, "", { ...o, resource_type: "raw", attachment: true });
-  return c.utils.private_download_url(publicId, format === "pdf" ? "pdf" : "jpg", { ...o, resource_type: "image", attachment: false });
+  return c.utils.private_download_url(publicId, format === "pdf" ? "pdf" : "jpg", { ...o, resource_type: "image", attachment });
 }
 /** The stored format of an ID file: from its id for Word files, else "pdf" when the uploader said so, else a photo. */
 const idFormat = (publicId: string, said: unknown) => docExt(publicId) ?? (said === "pdf" ? "pdf" : "jpg");
@@ -576,20 +577,86 @@ export async function signIdUpload(payload: Payload, ctx: Ctx, guestId: unknown,
   await ownGuest(payload, ctx, guestId);
   return signUpload(`${idPrefix(String(ctx.acct.id))}${rid(12)}`, uploadKind(kind));
 }
-export async function addIdPhoto(payload: Payload, ctx: Ctx, guestId: unknown, publicId: unknown, side: unknown, format?: unknown) {
+export async function addIdPhoto(payload: Payload, ctx: Ctx, guestId: unknown, publicId: unknown, side: unknown, format?: unknown, both?: unknown) {
   if (!ctx.can("guests")) throw new HostBookError("You don't have access to guests", 403);
   const { c, g } = await ownGuest(payload, ctx, guestId);
   const acct = String(ctx.acct.id);
   if (!validFileId(publicId, idPrefix(acct))) throw new HostBookError("Invalid photo");
-  const photo = { publicId, format: idFormat(publicId, format), side: side === "back" ? "back" : side === "visa" ? "visa" : "front", deleteAt: Date.now() + ctx.access.idDays * 864e5, at: Date.now() };
+  const s = side === "back" ? "back" : side === "visa" ? "visa" : "front";
+  const photo = { publicId, format: idFormat(publicId, format), side: s, ...(s === "front" && both === true ? { both: true } : {}), deleteAt: Date.now() + ctx.access.idDays * 864e5, at: Date.now() };
   const photos = [...(g.idPhotos ?? []).filter((p: Doc) => p.publicId !== publicId), photo].slice(-6);
   await c.updateOne({ _id: g._id, acct }, { $set: { idPhotos: photos, updatedAt: Date.now() } });
   return shape(ctx, { ...g, idPhotos: photos });
 }
+const photoLinks = (g: Doc) => Promise.all((g.idPhotos ?? []).map(async (p: Doc) => ({
+  side: p.side, publicId: p.publicId, format: p.format ?? "jpg", both: Boolean(p.both), deleteAt: p.deleteAt,
+  url: await tempLink(p.publicId, p.format), download: await tempLink(p.publicId, p.format, true),
+})));
 export async function idLinks(payload: Payload, ctx: Ctx, guestId: unknown) {
   if (!ctx.can("ids")) throw new HostBookError("You don't have access to guest ID photos", 403);
   const { g } = await ownGuest(payload, ctx, guestId);
-  return { minutes: ID_LINK_MINUTES, photos: await Promise.all((g.idPhotos ?? []).map(async (p: Doc) => ({ side: p.side, publicId: p.publicId, format: p.format ?? "jpg", deleteAt: p.deleteAt, url: await tempLink(p.publicId, p.format) }))) };
+  return { minutes: ID_LINK_MINUTES, photos: await photoLinks(g) };
+}
+
+/** Most guests one bulk ID view, download or delete takes at a time. */
+export const ID_BULK_MAX = 50;
+async function ownGuests(payload: Payload, ctx: Ctx, guestIds: unknown) {
+  const ids = [...new Set((Array.isArray(guestIds) ? guestIds : []).map(String).filter(Boolean))];
+  if (!ids.length) throw new HostBookError("Choose at least one guest");
+  if (ids.length > ID_BULK_MAX) throw new HostBookError(`Choose up to ${ID_BULK_MAX} guests at a time`);
+  const c = await items(payload);
+  const list: Doc[] = await c.find({ _id: { $in: ids }, acct: String(ctx.acct.id), kind: "guest", deleted: { $ne: true } }).toArray();
+  return { c, list: ids.map((id) => list.find((g) => String(g._id) === id)).filter(Boolean) as Doc[] };
+}
+/** ID links for several guests at once (the guest list's "View IDs"). */
+export async function idLinksMany(payload: Payload, ctx: Ctx, guestIds: unknown) {
+  if (!ctx.can("ids")) throw new HostBookError("You don't have access to guest ID photos", 403);
+  const { list } = await ownGuests(payload, ctx, guestIds);
+  return { minutes: ID_LINK_MINUTES, guests: await Promise.all(list.map(async (g) => ({ id: String(g._id), name: String(g.name ?? "Guest"), photos: await photoLinks(g) }))) };
+}
+const safeName = (s: unknown) => String(s ?? "").replace(/[\\/:*?"<>|\x00-\x1f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Guest";
+/** One .zip with every ID file of these guests, one folder per guest ("Asha Rao/front.jpg"). */
+export async function idZip(payload: Payload, ctx: Ctx, guestIds: unknown) {
+  if (!ctx.can("ids")) throw new HostBookError("You don't have access to guest ID photos", 403);
+  const { list } = await ownGuests(payload, ctx, guestIds);
+  const files: { name: string; data: Uint8Array }[] = [];
+  let failed = 0;
+  for (const g of list) {
+    const folder = list.length > 1 ? `${safeName(g.name)}/` : "";
+    const photos = (g.idPhotos ?? []) as Doc[];
+    await Promise.all(photos.map(async (p, i) => {
+      const ext = docExt(p.publicId) ?? (p.format === "pdf" ? "pdf" : "jpg");
+      try {
+        const res = await fetch(await tempLink(p.publicId, p.format, true), { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const label = p.side === "front" && p.both ? "front and back" : p.side;
+        files.push({ name: `${folder}${list.length > 1 ? "" : `${safeName(g.name)} - `}ID ${label}${photos.length > 1 ? ` ${i + 1}` : ""}.${ext}`, data: new Uint8Array(await res.arrayBuffer()) });
+      } catch (e) { failed++; console.error("[hostbook] zip file", p.publicId, e); }
+    }));
+  }
+  if (!files.length) throw new HostBookError(failed ? "Couldn't fetch the ID files. Please try again." : "These guests have no ID files", failed ? 502 : 404);
+  files.sort((a, b) => a.name.localeCompare(b.name));
+  const name = list.length === 1 ? `${safeName(list[0].name)} - ID.zip` : `Guest IDs ${istDay()}.zip`;
+  return new Response(Buffer.from(makeZip(files)), {
+    headers: {
+      "content-type": "application/zip", "cache-control": "no-store",
+      "content-disposition": `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+      "x-hb-missing": String(failed),
+    },
+  });
+}
+/** Deletes every ID file of these guests now (the written ID details stay). */
+export async function removeIdsMany(payload: Payload, ctx: Ctx, guestIds: unknown) {
+  if (!ctx.can("ids")) throw new HostBookError("You don't have access to guest ID photos", 403);
+  const { c, list } = await ownGuests(payload, ctx, guestIds);
+  const out: Rec[] = [];
+  let files = 0;
+  for (const g of list) {
+    for (const p of (g.idPhotos ?? []) as Doc[]) { await destroyFile(p.publicId); files++; }
+    await c.updateOne({ _id: g._id, acct: String(ctx.acct.id) }, { $set: { idPhotos: [], updatedAt: Date.now() } });
+    out.push(shape(ctx, { ...g, idPhotos: [] }));
+  }
+  return { items: out, files };
 }
 export async function removeIdPhoto(payload: Payload, ctx: Ctx, guestId: unknown, publicId: unknown) {
   if (!ctx.can("ids")) throw new HostBookError("You don't have access to guest ID photos", 403);
@@ -655,7 +722,7 @@ const guestForLink = (g: Doc) => ({
   gender: g.gender ?? "", age: g.age || "", idType: g.idType ?? "", idMasked: maskId(g.idNumber), hasId: Boolean(g.idNumber),
   passportMasked: g.passport ? maskId(g.passport) : "", passportExpiry: g.passportExpiry ?? "", visa: g.visa ?? "", visaType: g.visaType ?? "", visaExpiry: g.visaExpiry ?? "",
   arrivalInIndia: g.arrivalInIndia ?? "", arrivedFrom: g.arrivedFrom ?? "", nextDestination: g.nextDestination ?? "",
-  photos: [...new Set((g.idPhotos ?? []).map((p: Doc) => p.side))],
+  photos: idSides(g.idPhotos ?? []),
 });
 const editable = (status: string) => status !== "approved";
 
@@ -718,7 +785,10 @@ export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) 
     if (prev && !String(data.passport ?? "").trim()) delete data.passport;
     const photos = (Array.isArray(raw?.photos) ? raw.photos : []).slice(0, 4)
       .filter((p: Doc) => validFileId(p?.publicId, `${idPrefix(b.acct)}ci-${b._id}-`))
-      .map((p: Doc) => ({ publicId: p.publicId, format: idFormat(p.publicId, p.format), side: p.side === "back" ? "back" : p.side === "visa" ? "visa" : "front", deleteAt: now + access.idDays * 864e5, at: now }));
+      .map((p: Doc) => {
+        const side = p.side === "back" ? "back" : p.side === "visa" ? "visa" : "front";
+        return { publicId: p.publicId, format: idFormat(p.publicId, p.format), side, ...(side === "front" && p.both === true ? { both: true } : {}), deleteAt: now + access.idDays * 864e5, at: now };
+      });
     const errors = checkGuest({ ...data, idNumber: data.idNumber ?? "" }, {
       required: rules.required, all: rules.all, main: i === 0, idRequired: idNeeded(i, rules.idGuests), photos: idSides(photos),
       hadPhotos: prev ? idSides(prev.idPhotos ?? []) : [], hadId: Boolean(prev?.idNumber && prev?.idType && (!data.idType || data.idType === prev.idType)),
@@ -743,7 +813,8 @@ export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) 
     if (existing) {
       // Only what they filled in this time, so blanks don't wipe what the host already has. A new photo of a side replaces the old one.
       const fresh = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== "" && v !== 0 && v !== null));
-      const sides = new Set(photos.map((p: Doc) => p.side));
+      // A front photo holding both sides replaces an old back photo too.
+      const sides = new Set(photos.flatMap((p: Doc) => (p.both ? [p.side, "back"] : [p.side])));
       const old = (existing.idPhotos ?? []) as Doc[];
       replaced.push(...old.filter((p) => sides.has(p.side)).map((p) => p.publicId));
       await c.updateOne({ _id: existing._id }, { $set: { ...fresh, idPhotos: [...old.filter((p) => !sides.has(p.side)), ...photos], updatedAt: now } });

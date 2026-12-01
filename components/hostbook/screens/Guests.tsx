@@ -1,9 +1,9 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Camera, Download, Eye, FileText, Loader2, MessageCircle, Pencil, Plus, Search, Star, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Camera, CheckSquare, ChevronLeft, ChevronRight, Download, Eye, FileText, Loader2, Maximize2, MessageCircle, Pencil, Plus, Search, Square, Star, Trash2, Users, X } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
 import { ID_RULES, checkEmail, checkId, checkPhone, isIndian, waLink, type Rec } from "@/lib/hostbook/core";
-import { ID_ACCEPT, api, fileKind, uploadSigned } from "../api";
+import { ID_ACCEPT, api, apiDownload, fileKind, uploadSigned } from "../api";
 import { useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay } from "../ui";
 import { BookingRow } from "./Bookings";
@@ -30,6 +30,29 @@ export function Guests({ query = "" }: { query?: string }) {
     if (tab === "noid") return !g.idPhotos?.length && !g.idMasked;
     return true;
   }).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+  // Bulk ID actions: pick guests, then view, download (.zip) or delete their IDs at once.
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkView, setBulkView] = useState<string[] | null>(null);
+  const [bulkBusy, setBulkBusy] = useState("");
+  const hasId = (g: Rec) => Boolean(g.idPhotos?.length);
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const chosen = [...picked].filter((id) => { const g = s.byId.get(id); return Boolean(g && hasId(g)); });
+  const tooMany = () => { if (chosen.length <= 50) return false; s.toast("Choose up to 50 guests at a time", "bad"); return true; };
+  const bulkZip = async () => {
+    if (!chosen.length || tooMany()) return;
+    setBulkBusy("zip");
+    try { const r = await apiDownload("ids/zip", { guestIds: chosen }, "guest-ids.zip"); s.toast(r.missing ? `${r.missing} file(s) couldn't be added` : "Download started", r.missing ? "bad" : undefined); }
+    catch (e) { s.toast((e as Error).message, "bad"); } finally { setBulkBusy(""); }
+  };
+  const bulkDelete = async () => {
+    if (!chosen.length || tooMany()) return;
+    const files = chosen.reduce((n, id) => n + (s.byId.get(id)?.idPhotos?.length ?? 0), 0);
+    if (!confirm(`Delete ${files} ID file(s) of ${chosen.length} guest(s) now? This can't be undone. The guests and their written ID details stay.`)) return;
+    setBulkBusy("del");
+    try { const r = await api("ids/remove-many", { body: { guestIds: chosen } }); (r.items as Rec[]).forEach((it) => s.put(it)); setPicked(new Set()); s.toast(`${r.files} ID file(s) deleted`); }
+    catch (e) { s.toast((e as Error).message, "bad"); } finally { setBulkBusy(""); }
+  };
   const onSaved = async (g: Rec) => {
     if (addFor) {
       const b = s.byId.get(addFor);
@@ -41,21 +64,39 @@ export function Guests({ query = "" }: { query?: string }) {
     <div>
       <PageHead title="Guests" sub={`${s.of("guest").length} in your guest register`} action={<Button onClick={() => setEdit("new")}><Plus className="size-4" /> Guest</Button>} />
       <Tabs value={tab} onChange={setTab} tabs={[{ value: "all", label: "All" }, { value: "repeat", label: "Returning" }, ...(s.has("guestFlags") ? [{ value: "flagged" as const, label: "Flagged" }] : []), { value: "noid", label: "No ID yet" }]} />
-      <div className="relative mb-3"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input className="pl-9" placeholder="Search name, phone, email, ID" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      <div className="mb-3 flex gap-2">
+        <div className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input className="pl-9" placeholder="Search name, phone, email, ID" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        {s.can("ids") && <Button tone={picking ? "primary" : "soft"} onClick={() => { setPicking(!picking); setPicked(new Set()); }} title="Select guests to view, download or delete their IDs together"><CheckSquare className="size-4" /> {picking ? "Done" : "Select"}</Button>}
+      </div>
+      {picking && (
+        <div className="sticky top-0 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white px-3 py-2 text-sm shadow-sm">
+          <span className="font-semibold">{picked.size} selected</span>
+          <span className="text-xs text-muted">{chosen.length} with ID files</span>
+          <button className="text-xs font-semibold text-teal" onClick={() => setPicked(new Set(list.filter(hasId).map((g) => g.id)))}>Select all with ID</button>
+          {picked.size > 0 && <button className="text-xs text-muted" onClick={() => setPicked(new Set())}>Clear</button>}
+          <span className="flex-1" />
+          <Button size="sm" tone="soft" disabled={!chosen.length} onClick={() => { if (!tooMany()) setBulkView(chosen); }}><Eye className="size-3.5" /> View IDs</Button>
+          <Button size="sm" tone="soft" disabled={!chosen.length || bulkBusy === "zip"} onClick={bulkZip}>{bulkBusy === "zip" ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Download</Button>
+          <Button size="sm" tone="danger" disabled={!chosen.length || bulkBusy === "del"} onClick={bulkDelete}>{bulkBusy === "del" ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Delete IDs</Button>
+        </div>
+      )}
       {list.length ? (
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
           {list.map((g) => (
-            <a key={g.id} href={`#guest/${g.id}`} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-ink/[.02]">
+            <a key={g.id} href={`#guest/${g.id}`} onClick={(e) => { if (picking) { e.preventDefault(); toggle(g.id); } }} className={`flex items-center gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-ink/[.02] ${picking && picked.has(g.id) ? "bg-mist/60" : ""}`}>
+              {picking && (picked.has(g.id) ? <CheckSquare className="size-5 shrink-0 text-teal" /> : <Square className="size-5 shrink-0 text-muted" />)}
               <div className="grid size-10 shrink-0 place-items-center rounded-full bg-mist font-semibold text-teal">{String(g.name || "?").slice(0, 1).toUpperCase()}</div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5"><b className="truncate">{g.name}</b>{flagBadge(g)}{isForeign(g) && <Badge>{g.nationality}</Badge>}{(stays.get(g.id) ?? 0) > 1 && <Badge tone="teal">{stays.get(g.id)} stays</Badge>}</div>
                 <div className="truncate text-xs text-muted">{[g.phone, g.city, g.idType && `${g.idType} ${g.idMasked ?? ""}`].filter(Boolean).join(" · ")}</div>
               </div>
+              {picking && (hasId(g) ? <Badge tone="ok">ID</Badge> : <Badge>No ID</Badge>)}
               {g.rating ? <span className="flex items-center gap-0.5 text-xs text-sun"><Star className="size-3.5 fill-current" />{g.rating}</span> : null}
             </a>
           ))}
         </div>
       ) : <Empty icon={<Users />} title={q ? "No guests match" : "No guests yet"} text="Guests are added when you create a booking, or when guests fill in your online check-in link." />}
+      {bulkView && <BulkIdView ids={bulkView} onClose={() => setBulkView(null)} />}
       {edit && <GuestEditor guest={edit === "new" ? null : edit} onClose={() => { setEdit(null); if (addFor) go(`booking/${addFor}`); }} onSaved={onSaved} />}
     </div>
   );
@@ -122,21 +163,90 @@ export function GuestEditor({ guest, onClose, onSaved }: { guest: Rec | null; on
   );
 }
 
+type IdLink = { side: string; url: string; download?: string; publicId: string; format?: string; both?: boolean; deleteAt: number };
+const sideLabel = (p: { side: string; both?: boolean }) => (p.side === "front" && p.both ? "Front & back" : p.side === "visa" ? "Visa" : p.side === "back" ? "Back" : "Front");
+const isPhoto = (p: { format?: string }) => !p.format || p.format === "jpg";
+
+/** Full-screen view of ID photos, with download and previous / next (arrow keys work too). */
+function IdLightbox({ items, start, onClose }: { items: (IdLink & { who?: string })[]; start: number; onClose: () => void }) {
+  const [i, setI] = useState(start);
+  const p = items[i];
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") setI((n) => Math.min(items.length - 1, n + 1));
+      if (e.key === "ArrowLeft") setI((n) => Math.max(0, n - 1));
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [items.length, onClose]);
+  if (!p) return null;
+  return (
+    <div className="fixed inset-0 z-[80] flex flex-col bg-black/95 text-white" role="dialog" aria-modal="true" aria-label="ID photo">
+      <div className="flex items-center gap-2 px-3 py-2 text-sm">
+        <span className="min-w-0 flex-1 truncate">{p.who ? `${p.who} · ` : ""}{sideLabel(p)}{items.length > 1 ? ` · ${i + 1} of ${items.length}` : ""}</span>
+        {p.download && <a href={p.download} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/25"><Download className="size-3.5" /> Download</a>}
+        <a href={p.url} target="_blank" rel="noreferrer" className="hidden items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/25 sm:inline-flex"><Maximize2 className="size-3.5" /> Open</a>
+        <button onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-full bg-white/15 hover:bg-white/25"><X className="size-4" /></button>
+      </div>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center p-2" onClick={onClose}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- short-lived private link, not for the image optimiser */}
+        <img src={p.url} alt={`ID ${sideLabel(p)}`} className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
+        {i > 0 && <button onClick={(e) => { e.stopPropagation(); setI(i - 1); }} aria-label="Previous" className="absolute left-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/15 hover:bg-white/25"><ChevronLeft className="size-5" /></button>}
+        {i < items.length - 1 && <button onClick={(e) => { e.stopPropagation(); setI(i + 1); }} aria-label="Next" className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/15 hover:bg-white/25"><ChevronRight className="size-5" /></button>}
+      </div>
+    </div>
+  );
+}
+
+/** One ID file: a photo opens full screen; a PDF or Word file opens or downloads. */
+function IdTile({ p, now, onOpen, onRemove }: { p: IdLink; now: number; onOpen: () => void; onRemove?: () => void }) {
+  const days = Math.max(0, Math.ceil((p.deleteAt - now) / 864e5));
+  return (
+    <div className="overflow-hidden rounded-xl border border-line">
+      {isPhoto(p) ? (
+        <button onClick={onOpen} className="group relative block w-full" title="View full size">
+          {/* eslint-disable-next-line @next/next/no-img-element -- short-lived private link, not for the image optimiser */}
+          <img src={p.url} alt={`ID ${sideLabel(p)}`} className="aspect-[4/3] w-full bg-sand object-contain" />
+          <span className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-black/50 text-white opacity-80 group-hover:opacity-100"><Maximize2 className="size-3.5" /></span>
+        </button>
+      ) : (
+        <a href={p.url} target="_blank" rel="noreferrer" className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-sand text-sm font-semibold text-teal">
+          <FileText className="size-8" />{(p.format ?? "").toUpperCase()} document
+          <span className="inline-flex items-center gap-1 text-xs font-medium">{p.format === "pdf" ? <><Eye className="size-3.5" /> Open</> : <><Download className="size-3.5" /> Download</>}</span>
+        </a>
+      )}
+      <div className="flex items-center gap-2 px-2 py-1 text-[11px]">
+        <span className="min-w-0 flex-1 truncate">{sideLabel(p)} · deletes in {days}d</span>
+        {isPhoto(p) && <button onClick={onOpen} className="text-teal" title="View full size"><Eye className="size-3.5" /></button>}
+        <a href={p.download ?? p.url} className="text-teal" title="Download"><Download className="size-3.5" /></a>
+        {onRemove && <button onClick={onRemove} className="text-rust" title="Delete"><Trash2 className="size-3.5" /></button>}
+      </div>
+    </div>
+  );
+}
+
 function IdPhotos({ g }: { g: Rec }) {
   const s = useStore();
-  const [links, setLinks] = useState<{ side: string; url: string; publicId: string; format?: string; deleteAt: number }[] | null>(null);
+  const [links, setLinks] = useState<IdLink[] | null>(null);
   const [busy, setBusy] = useState("");
-  const photos = (g.idPhotos ?? []) as { side: string; deleteAt: number; publicId: string; format?: string }[];
+  const [both, setBoth] = useState(false);
+  const [full, setFull] = useState<number | null>(null);
+  const photos = (g.idPhotos ?? []) as { side: string; deleteAt: number; publicId: string; format?: string; both?: boolean }[];
   // eslint-disable-next-line react-hooks/set-state-in-effect -- hide old links when the photos change
-  useEffect(() => { setLinks(null); }, [g.idPhotos]);
-  const view = async () => { setBusy("view"); try { setLinks((await api("ids/links", { body: { guestId: g.id } })).photos); } catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(""); } };
+  useEffect(() => { setLinks(null); setFull(null); }, [g.idPhotos]);
+  const view = async (open?: number) => {
+    setBusy("view");
+    try { const ps = (await api("ids/links", { body: { guestId: g.id } })).photos as IdLink[]; setLinks(ps); if (open !== undefined) setFull(open); }
+    catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(""); }
+  };
   const upload = async (file: File, side: string) => {
     setBusy(side);
     try {
       const kind = fileKind(file);
       const sig = await api("ids/sign", { body: { guestId: g.id, kind } });
       await uploadSigned(sig, file);
-      const r = await api("ids/add", { body: { guestId: g.id, publicId: sig.publicId, side, format: kind === "image" ? "jpg" : kind } });
+      const r = await api("ids/add", { body: { guestId: g.id, publicId: sig.publicId, side, format: kind === "image" ? "jpg" : kind, both: side === "front" && both } });
       s.put(r.item); s.toast(kind === "image" ? "ID photo saved" : "ID document saved");
     } catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(""); }
   };
@@ -144,44 +254,89 @@ function IdPhotos({ g }: { g: Rec }) {
     if (!confirm("Delete this ID photo now?")) return;
     try { const r = await api("ids/remove", { body: { guestId: g.id, publicId } }); s.put(r.item); setLinks(null); } catch (e) { s.toast((e as Error).message, "bad"); }
   };
+  const downloadAll = async () => {
+    setBusy("zip");
+    try { const r = await apiDownload("ids/zip", { guestIds: [g.id] }, "guest-id.zip"); if (r.missing) s.toast(`${r.missing} file(s) couldn't be added`, "bad"); }
+    catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(""); }
+  };
+  const removeAll = async () => {
+    if (!confirm(`Delete all ${photos.length} ID file(s) of ${g.name} now? The written ID details stay.`)) return;
+    setBusy("del");
+    try { const r = await api("ids/remove-many", { body: { guestIds: [g.id] } }); (r.items as Rec[]).forEach((it) => s.put(it)); s.toast("ID files deleted"); }
+    catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(""); }
+  };
   const [now] = useState(() => Date.now());
   const days = (t: number) => Math.max(0, Math.ceil((t - now) / 864e5));
+  const shots = (links ?? []).filter(isPhoto);
+  const sides = both ? ["front", ...(isForeign(g) ? ["visa"] : [])] : ["front", "back", ...(isForeign(g) ? ["visa"] : [])];
   return (
     <Card>
-      <div className="mb-2 flex items-center justify-between"><h2 className="font-semibold">ID photos</h2>{photos.length > 0 && s.can("ids") && !links && <Button size="sm" tone="soft" onClick={view} disabled={busy === "view"}>{busy === "view" ? <Loader2 className="size-3.5 animate-spin" /> : <Eye className="size-3.5" />} View</Button>}</div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">ID photos</h2>
+        {photos.length > 0 && s.can("ids") && <div className="flex flex-wrap gap-1.5">
+          {!links && <Button size="sm" tone="soft" onClick={() => view()} disabled={busy === "view"}>{busy === "view" ? <Loader2 className="size-3.5 animate-spin" /> : <Eye className="size-3.5" />} View</Button>}
+          <Button size="sm" tone="soft" onClick={downloadAll} disabled={busy === "zip"} title="Download every ID file of this guest as a .zip">{busy === "zip" ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Download all</Button>
+          {photos.length > 1 && <Button size="sm" tone="ghost" className="text-rust" onClick={removeAll} disabled={busy === "del"}>{busy === "del" ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Delete all</Button>}
+        </div>}
+      </div>
       {links ? (
         <div className="grid grid-cols-2 gap-2">
-          {links.map((p) => (
-            <div key={p.publicId} className="overflow-hidden rounded-xl border border-line">
-              {p.format && p.format !== "jpg" ? (
-                <a href={p.url} target="_blank" rel="noreferrer" className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-sand text-sm font-semibold text-teal">
-                  <FileText className="size-8" />{p.format.toUpperCase()} document
-                  <span className="inline-flex items-center gap-1 text-xs font-medium">{p.format === "pdf" ? <><Eye className="size-3.5" /> Open</> : <><Download className="size-3.5" /> Download</>}</span>
-                </a>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- short-lived private link, not for the image optimiser
-                <img src={p.url} alt={`ID ${p.side}`} className="aspect-[4/3] w-full bg-sand object-contain" />
-              )}
-              <div className="flex items-center justify-between px-2 py-1 text-[11px]"><span className="capitalize">{p.side} · deletes in {days(p.deleteAt)}d</span><button onClick={() => remove(p.publicId)} className="text-rust">Delete</button></div>
-            </div>
-          ))}
-          <p className="col-span-2 text-[11px] text-muted">These links stop working in a few minutes.</p>
+          {links.map((p) => <IdTile key={p.publicId} p={p} now={now} onOpen={() => setFull(shots.indexOf(p))} onRemove={() => remove(p.publicId)} />)}
+          <p className="col-span-2 text-[11px] text-muted">Tap a photo to see it full size. These links stop working in a few minutes.</p>
         </div>
       ) : photos.length ? (
-        <ul className="text-sm">{photos.map((p, i) => <li key={i} className="flex justify-between py-0.5"><span className="capitalize">{p.side}{p.format && p.format !== "jpg" ? ` (${p.format.toUpperCase()})` : ""}</span><span className="text-xs text-muted">auto-deletes in {days(p.deleteAt)} days</span></li>)}</ul>
+        <ul className="text-sm">{photos.map((p, i) => <li key={i} className="flex justify-between py-0.5"><span>{sideLabel(p)}{p.format && p.format !== "jpg" ? ` (${p.format.toUpperCase()})` : ""}</span><span className="text-xs text-muted">auto-deletes in {days(p.deleteAt)} days</span></li>)}</ul>
       ) : (
         <p className="text-sm text-muted">{g.idsDeletedAt ? `Photos were deleted on ${new Date(g.idsDeletedAt).toLocaleDateString("en-IN")} as planned. The written details stay.` : "No ID photos yet."}</p>
       )}
-      {s.can("guests") && <div className="mt-3 flex flex-wrap gap-2">
-        {["front", "back", ...(isForeign(g) ? ["visa"] : [])].map((side) => (
-          <label key={side} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-xs font-semibold capitalize text-teal">
-            {busy === side ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />} {side}
-            <input type="file" accept={ID_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, side); e.target.value = ""; }} />
-          </label>
-        ))}
-      </div>}
+      {full !== null && shots.length > 0 && <IdLightbox items={shots} start={Math.max(0, full)} onClose={() => setFull(null)} />}
+      {s.can("guests") && <>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {sides.map((side) => (
+            <label key={side} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-xs font-semibold capitalize text-teal">
+              {busy === side ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />} {side === "front" && both ? "Front & back" : side}
+              <input type="file" accept={ID_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, side); e.target.value = ""; }} />
+            </label>
+          ))}
+        </div>
+        <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" className="size-4 accent-teal" checked={both} onChange={(e) => setBoth(e.target.checked)} /> Front and back of the ID are in one image</label>
+      </>}
       <p className="mt-2 text-[11px] text-muted">Kept privately for {s.me.access.idDays} days, then deleted automatically.</p>
     </Card>
+  );
+}
+
+/** The guest list's "View IDs": every ID of the chosen guests on one sheet. */
+function BulkIdView({ ids, onClose }: { ids: string[]; onClose: () => void }) {
+  const s = useStore();
+  const [guests, setGuests] = useState<{ id: string; name: string; photos: IdLink[] }[] | null>(null);
+  const [full, setFull] = useState<number | null>(null);
+  const [now] = useState(() => Date.now());
+  useEffect(() => {
+    let live = true;
+    api("ids/links-many", { body: { guestIds: ids } }).then((r) => { if (live) setGuests(r.guests); }).catch((e) => { s.toast((e as Error).message, "bad"); onClose(); });
+    return () => { live = false; };
+  }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps -- load once per selection
+  const shots = (guests ?? []).flatMap((g) => g.photos.filter(isPhoto).map((p) => ({ ...p, who: g.name })));
+  return (
+    <Sheet open onClose={onClose} title={`IDs of ${ids.length} guest${ids.length === 1 ? "" : "s"}`} wide>
+      {!guests ? <p className="flex items-center gap-2 text-sm text-muted"><Loader2 className="size-4 animate-spin" /> Loading…</p> : (
+        <div className="space-y-4">
+          {guests.map((g) => (
+            <div key={g.id}>
+              <a href={`#guest/${g.id}`} onClick={onClose} className="mb-1.5 block font-semibold hover:underline">{g.name}</a>
+              {g.photos.length ? (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {g.photos.map((p) => <IdTile key={p.publicId} p={p} now={now} onOpen={() => setFull(shots.findIndex((x) => x.publicId === p.publicId))} />)}
+                </div>
+              ) : <p className="text-sm text-muted">No ID files.</p>}
+            </div>
+          ))}
+          <p className="text-[11px] text-muted">Tap a photo to see it full size. These links stop working in a few minutes.</p>
+        </div>
+      )}
+      {full !== null && full >= 0 && <IdLightbox items={shots} start={full} onClose={() => setFull(null)} />}
+    </Sheet>
   );
 }
 

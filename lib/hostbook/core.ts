@@ -366,10 +366,13 @@ export const ID_GUEST_OPTIONS = [
 ];
 export const idGuestsLabel = (n: number) => ID_GUEST_OPTIONS.find((o) => o.value === String(cleanIdGuests(n)))?.label ?? "All guests";
 
-/** ID sides a guest has covered. A PDF or Word file under "front" usually holds the whole ID, so it counts for the back too. */
-export function idSides(photos: { side: string; format?: string }[]): string[] {
+/**
+ * ID sides a guest has covered. A PDF or Word file under "front" usually holds the whole ID, so it counts for the back too;
+ * so does a photo ticked "front and back in one image" (`both`).
+ */
+export function idSides(photos: { side: string; format?: string; both?: boolean }[]): string[] {
   const sides = photos.map((p) => p.side);
-  if (photos.some((p) => p.side === "front" && p.format && p.format !== "jpg")) sides.push("back");
+  if (photos.some((p) => p.side === "front" && (p.both || (p.format && p.format !== "jpg")))) sides.push("back");
   return [...new Set(sides)];
 }
 
