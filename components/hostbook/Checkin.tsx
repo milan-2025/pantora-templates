@@ -54,22 +54,27 @@ export function CheckinPage({ code }: { code: string }) {
       const kind = fileKind(file);
       const sig = await call<{ publicId: string; url: string; fields: Record<string, string> }>(`${code}/sign`, { kind });
       await uploadSigned(sig, file);
-      setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, _busy: "", photos: [...(p.photos as { side: string }[]).filter((x) => x.side !== side), { publicId: sig.publicId, side, format: kind === "image" ? "jpg" : kind, name: file.name }] } : p)));
-      setErrors((es) => es.map((e, j) => (j === i ? { ...e, [side === "back" ? "idBack" : "idFront"]: "" } : e)));
+      setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, _busy: "", photos: [...(p.photos as { side: string }[]).filter((x) => x.side !== side), { publicId: sig.publicId, side, format: kind === "image" ? "jpg" : kind, name: file.name, ...(side === "front" && p._both ? { both: true } : {}) }] } : p)));
+      setErrors((es) => es.map((e, j) => (j === i ? { ...e, [side === "back" ? "idBack" : "idFront"]: "", ...(side === "front" && people[i]?._both ? { idBack: "" } : {}) } : e)));
     } catch (e) { setMsg((e as Error).message); set(i, "_busy", ""); }
+  };
+  /** "Front and back are in one image": the front photo then counts for the back too, and the back button goes away. */
+  const setBoth = (i: number, on: boolean) => {
+    setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, _both: on, photos: (p.photos as { side: string; both?: boolean }[]).map((x) => (x.side === "front" ? { ...x, both: on || undefined } : x)) } : p)));
+    if (on) setErrors((es) => es.map((e, j) => (j === i ? { ...e, idBack: "" } : e)));
   };
   const submit = async () => {
     if (!v) return;
     setMsg("");
     // Same checks as the server, so mistakes show next to the field straight away.
-    const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, idRequired: idNeeded(i, v.idGuests ?? 0), photos: idSides(p.photos as { side: string; format?: string }[]), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
+    const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, idRequired: idNeeded(i, v.idGuests ?? 0), photos: idSides(p.photos as { side: string; format?: string; both?: boolean }[]), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
     setErrors(found);
     const first = found.findIndex((e) => Object.values(e).some(Boolean));
     if (first >= 0) { setMsg(`Please check ${first === 0 ? "the main guest" : `guest ${first + 1}`}: ${Object.values(found[first]).find(Boolean)}`); return; }
     if (!agree) return setMsg("Please tick that you agree to the house rules.");
     setBusy(true);
     try {
-      const out = await call<View>(`${code}/submit`, { guests: people.map(({ _busy: _b, had: _h, idMasked: _m, hasId: _x, passportMasked: _pm, ...p }) => { void _b; void _h; void _m; void _x; void _pm; return p; }), agree });
+      const out = await call<View>(`${code}/submit`, { guests: people.map(({ _busy: _b, _both: _bo, had: _h, idMasked: _m, hasId: _x, passportMasked: _pm, ...p }) => { void _b; void _bo; void _h; void _m; void _x; void _pm; return p; }), agree });
       setV(out); setPeople(formFor(out)); setEditing(false); setAgree(false); window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       const d = (e as { data?: { errors?: Record<string, string>[] } }).data;
@@ -128,6 +133,7 @@ export function CheckinPage({ code }: { code: string }) {
             const foreign = !isIndian(p.nationality);
             const rule = ID_RULES[p.idType] ?? ID_RULES.Other;
             const has = (side: string) => (p.photos as { side: string }[]).some((x) => x.side === side) || (p.had as string[]).includes(side);
+            const both = Boolean(p._both);
             return (
               <Card key={p.id ?? `n${i}`} className="mb-3">
                 <div className="mb-2 flex items-center justify-between"><b>{i === 0 ? "Main guest" : `Guest ${i + 1}`}{idOptional(i) && <span className="ml-2 text-xs font-normal text-muted">ID optional</span>}</b>{i > 0 && <button onClick={() => { setPeople(people.filter((_, j) => j !== i)); setErrors(errors.filter((_, j) => j !== i)); }} className="text-rust" aria-label="Remove guest"><Trash2 className="size-4" /></button>}</div>
@@ -156,19 +162,20 @@ export function CheckinPage({ code }: { code: string }) {
                   </div>}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {["front", "back", ...(foreign ? ["visa"] : [])].map((side) => {
+                  {["front", ...(both ? [] : ["back"]), ...(foreign ? ["visa"] : [])].map((side) => {
                     const k = side === "back" ? "idBack" : side === "front" ? "idFront" : "visa";
                     const ok = has(side);
                     const saved = ok && (p.had as string[]).includes(side) && !(p.photos as { side: string }[]).some((x) => x.side === side);
                     const doc = (p.photos as { side: string; format?: string }[]).find((x) => x.side === side && x.format && x.format !== "jpg");
                     return (
                       <label key={side} className={cx("inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold", ok ? "bg-leaf/15 text-leaf" : errors[i]?.[k] ? "bg-rust/10 text-rust" : "bg-mist text-teal", ask.has(k) && "ring-2 ring-rust/60")}>
-                        {p._busy === side ? <Loader2 className="size-3.5 animate-spin" /> : doc ? <FileText className="size-3.5" /> : ok ? <CheckCircle2 className="size-3.5" /> : <Camera className="size-3.5" />} ID {side === "visa" ? "visa page" : side}{side !== "visa" && req(i, k as CheckinField) ? " *" : ""}{doc ? ` (${(doc.format ?? "").toUpperCase()} added)` : saved ? " (saved, tap to replace)" : ""}
+                        {p._busy === side ? <Loader2 className="size-3.5 animate-spin" /> : doc ? <FileText className="size-3.5" /> : ok ? <CheckCircle2 className="size-3.5" /> : <Camera className="size-3.5" />} ID {side === "visa" ? "visa page" : side === "front" && both ? "front & back" : side}{side !== "visa" && req(i, k as CheckinField) ? " *" : ""}{doc ? ` (${(doc.format ?? "").toUpperCase()} added)` : saved ? " (saved, tap to replace)" : ""}
                         <input type="file" accept={ID_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(i, side, f); e.target.value = ""; }} />
                       </label>
                     );
                   })}
                 </div>
+                <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" className="size-4 accent-teal" checked={both} onChange={(e) => setBoth(i, e.target.checked)} /> My photo shows the front and back of the ID together</label>
                 <p className="mt-1.5 text-[11px] text-muted">Take a photo, or upload a PDF or Word file (up to 10 MB). A PDF with both sides can go under &ldquo;front&rdquo;.</p>
                 {(errors[i]?.idFront || errors[i]?.idBack) && <p className="mt-1 text-xs text-rust">{errors[i].idFront || errors[i].idBack}</p>}
               </Card>

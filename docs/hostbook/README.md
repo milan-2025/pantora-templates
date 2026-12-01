@@ -60,6 +60,8 @@ Money → Statement: every booking payout (on its check-in date), other income, 
 - Plans, accounts and sign-in codes: Payload collections `hostbook-plans`, `hostbook-accounts`, `hostbook-logins`.
 - Everything a host enters (listings, bookings, guests, expenses, tasks…): MongoDB collection `hb_items` (one document per record, `acct` = account id). Deleted records leave a small `deleted: true` marker so other devices drop them on sync.
 - **Guest ID photos**: existing Cloudinary account, folder `hostbook-ids/<hash>/`, uploaded as `type: authenticated` (no public URL). They're opened only through `private_download_url` links that expire after 10 minutes, and deleted by the daily job after the plan's keep time. Receipts and damage photos go to `hostbook-files/<hash>/`. No new env vars.
+- **Viewing, downloading and deleting IDs**: on a guest, "View" shows the files; tap a photo for full screen (arrow keys move between photos), and each file has its own download. "Download all" gives one .zip (built on the server from the private links, `POST ids/zip`), "Delete all" removes every ID file now. On the Guests list, "Select" lets the host pick up to 50 guests and View IDs (`POST ids/links-many`), Download them as one .zip (one folder per guest), or Delete their ID files (`POST ids/remove-many`); the guests and their written ID details stay.
+- **Front and back in one image**: a tick under the ID upload buttons (host app and guest check-in form). The photo is saved under "front" with `both: true` and counts for the back too, so a required back photo isn't asked for again.
 
 ## Scheduled job (Hostinger cron)
 **Status: set up on Hostinger (29 Nov 2026), every 5 minutes.**

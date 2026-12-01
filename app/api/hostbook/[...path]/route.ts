@@ -3,7 +3,7 @@ import { getPayloadClient } from "@/lib/cms/queries";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import {
   HostBookError, addIdPhoto, attachFile, bootstrap, checkinSign, checkinSubmit, checkinView, checkout, completeTask, ctxFor, deleteRecord, emailOf, fileLink,
-  idLinks, latestNotice, linkStaysHost, markNoticesRead, meView, pushKey, pushSubscribe, requestChanges, ownAccount, passwordLogin, publicPlans, quote, refreshedToken, removeIdPhoto, runCron, saveRecord, setMyPassword,
+  idLinks, idLinksMany, idZip, latestNotice, linkStaysHost, markNoticesRead, meView, pushKey, pushSubscribe, requestChanges, ownAccount, passwordLogin, publicPlans, quote, refreshedToken, removeIdPhoto, removeIdsMany, runCron, saveRecord, setMyPassword,
   signFile, signIdUpload, startLogin, syncNow, updateAccount, verifyCheckout, verifyLogin, saveSite, signSitePhoto, siteEnquiry,
 } from "@/lib/hostbook/server";
 import { dbs, hostFrom } from "@/lib/stays/server";
@@ -133,9 +133,13 @@ async function handle(req: NextRequest, ctx: Ctx) {
     case "POST mail/rotate": limit(req, "mail-rotate", 5, 60 * 60_000); return mailRotate(payload, c);
     case "POST mail/resolve": limit(req, "mail-resolve", 60, 60_000); return mailResolve(payload, c, b);
     case "POST ids/sign": limit(req, "id-sign", 60, 60 * 60_000); return signIdUpload(payload, c, b.guestId, b.kind);
-    case "POST ids/add": return { item: await addIdPhoto(payload, c, b.guestId, b.publicId, b.side, b.format) };
+    case "POST ids/add": return { item: await addIdPhoto(payload, c, b.guestId, b.publicId, b.side, b.format, b.both) };
     case "POST ids/remove": return { item: await removeIdPhoto(payload, c, b.guestId, b.publicId) };
     case "POST ids/links": limit(req, "id-view", 120, 15 * 60_000); return idLinks(payload, c, b.guestId);
+    // Bulk, from the guest list: view, download (.zip) or delete the IDs of up to 50 guests at once.
+    case "POST ids/links-many": limit(req, "id-view-many", 30, 15 * 60_000); return idLinksMany(payload, c, b.guestIds);
+    case "POST ids/zip": limit(req, "id-zip", 20, 15 * 60_000); return idZip(payload, c, b.guestIds);
+    case "POST ids/remove-many": limit(req, "id-del-many", 20, 15 * 60_000); return removeIdsMany(payload, c, b.guestIds);
     case "POST files/sign": limit(req, "file-sign", 60, 60 * 60_000); return signFile(payload, c, b.kind);
     case "POST files/add": return { item: await attachFile(payload, c, b.id, b.publicId, b.name) };
     case "POST files/link": limit(req, "file-view", 120, 15 * 60_000); return fileLink(payload, c, b.id, b.publicId);

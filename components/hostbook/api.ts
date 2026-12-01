@@ -44,6 +44,30 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return data as T;
 }
 
+/** Calls an endpoint that answers with a file (like a .zip) and saves it on this device. */
+export async function apiDownload(path: string, body: unknown, fallbackName = "download") {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  const t = session.token(), a = session.account();
+  if (t) headers.authorization = `Bearer ${t}`;
+  if (a) headers["x-hb-account"] = a;
+  let res: Response;
+  try { res = await fetch(`/api/hostbook/${path}`, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store" }); }
+  catch { throw new ApiError("You're offline. Downloads need an internet connection.", 0); }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) window.dispatchEvent(new Event("hb-signed-out"));
+    throw new ApiError(data.error || "Something went wrong", res.status, data);
+  }
+  const cd = res.headers.get("content-disposition") ?? "";
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(cd)?.[1];
+  const name = star ? decodeURIComponent(star) : /filename="([^"]+)"/i.exec(cd)?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const el = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(el); el.click(); el.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return { name, missing: Number(res.headers.get("x-hb-missing") ?? 0) };
+}
+
 /** Shrinks a photo in the browser (JPEG, longest side `max` px) before uploading, to save data and Cloudinary credits. */
 export async function shrink(file: File, max = 1600): Promise<Blob> {
   if (!file.type.startsWith("image/") || file.type === "image/heic") return file;
