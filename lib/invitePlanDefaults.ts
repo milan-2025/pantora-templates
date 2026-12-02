@@ -8,7 +8,7 @@ export const DEFAULT_PLANS: PlanDefault[] = [
   {
     planId: "basic",
     name: "Basic",
-    price: 799,
+    price: 499,
     tagline: "Everything to share a beautiful invite",
     badge: "",
     features: [
@@ -22,7 +22,7 @@ export const DEFAULT_PLANS: PlanDefault[] = [
   {
     planId: "premium",
     name: "Premium",
-    price: 1999,
+    price: 999,
     tagline: "Know who is coming",
     badge: "Most chosen",
     features: [
@@ -36,7 +36,7 @@ export const DEFAULT_PLANS: PlanDefault[] = [
   {
     planId: "royal",
     name: "Royal",
-    price: 3999,
+    price: 2999,
     tagline: "The full experience",
     badge: "",
     features: [
