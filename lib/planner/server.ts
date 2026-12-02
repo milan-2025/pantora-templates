@@ -42,13 +42,13 @@ export const DEFAULT_PLANNER_PLANS = [
     limits: { guests: 30, vendors: 25, payments: 25, hotels: 5, vehicles: 5, shopping: 20, shagun: 20, runsheet: 20 },
   },
   {
-    name: "Family", planId: "family", isTrial: false, active: true, price: 1499, durationDays: 365, collaborators: 3, sortOrder: 10,
+    name: "Family", planId: "family", isTrial: false, active: true, price: 2999, durationDays: 365, collaborators: 3, sortOrder: 10,
     tagline: "Everything for one wedding", badge: "Most chosen",
     features: [{ text: "Up to 500 guests" }, { text: "Unlimited vendors, payments and tasks" }, { text: "Invite 3 family members to plan with you" }, { text: "Activity log and restore" }, { text: "Valid for 1 year" }],
     limits: { guests: 500 },
   },
   {
-    name: "Grand", planId: "grand", isTrial: false, active: true, price: 2999, durationDays: 365, collaborators: 10, sortOrder: 20,
+    name: "Grand", planId: "grand", isTrial: false, active: true, price: 4999, durationDays: 365, collaborators: 10, sortOrder: 20,
     tagline: "For big families and big weddings", badge: "",
     features: [{ text: "Unlimited guests" }, { text: "Invite 10 family members or your planner" }, { text: "Everything in Family" }, { text: "Valid for 1 year" }],
     limits: {},

@@ -76,7 +76,7 @@ await upsert("products", "wedding_planner_sheet", {
   name: "The Wedding Planner Sheet",
   slug: "wedding_planner_sheet",
   tagline: "Plan your wedding without losing your mind. One connected sheet for budget, guests, vendors and payments.",
-  price: 2100,
+  price: 6499,
   formats: ["Excel", "Google Sheets"],
   includes: [
     "Budget tracker with auto-totals",
