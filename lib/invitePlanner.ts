@@ -40,7 +40,7 @@ export async function bundleInfo(payload: Payload) {
 /** Shaadi pack (Planner Family + Invite Premium + a photo gallery plan), set in Admin → Planner landing page & promo codes. */
 export async function packInfo(payload: Payload) {
   const g = (await payload.findGlobal({ slug: "planner-landing" as never, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
-  const price = Math.max(1, Math.round(Number(g?.packPrice) || 4999));
+  const price = Math.max(1, Math.round(Number(g?.packPrice) || 5999));
   const photoPlan = ["basic", "premium", "royal"].includes(String(g?.packPhotoPlan)) ? String(g?.packPhotoPlan) : "premium";
   return { on: g?.packOn !== false, price, photoPlan };
 }
