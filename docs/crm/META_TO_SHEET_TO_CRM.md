@@ -30,7 +30,7 @@ Without step 3 the sheet is still read while someone has the CRM open and with "
 
 ## Company setup (each CRM admin)
 
-In the CRM: **Menu → 🔗 Meta leads & Google Sheet**.
+In the CRM: **Menu → 🔗 Meta leads & Google Sheet**. Customers get the full click-by-click version (Zapier, Make/Pabbly, the free script with how to get a Page ID and token, testing, troubleshooting, FAQ) at `/CRM/meta-sheet-guide.html`, linked from that screen.
 
 1. **Get the Meta leads into a sheet** (skip if you already have one that fills itself). Pick one:
    - **No code:** Zapier, Make or Pabbly Connect. Trigger *Facebook Lead Ads → New Lead*, action *Google Sheets → Create Spreadsheet Row*. Map the form fields to columns.

@@ -223,4 +223,11 @@ describe("Meta -> Sheet Apps Script", () => {
     const m = html.match(/<script type="text\/plain" id="metaGs">\n([\s\S]*?)<\/script>/);
     expect(m?.[1]).toBe(gs);
   });
+  it("the customer guide shows the same script and is cached for offline use", () => {
+    const html = fs.readFileSync(path.join(__dirname, "../public/CRM/meta-sheet-guide.html"), "utf8");
+    const gs = fs.readFileSync(path.join(__dirname, "../docs/crm/meta-to-sheet.gs"), "utf8");
+    expect(html.match(/<script type="text\/plain" id="metaGs">\n([\s\S]*?)<\/script>/)?.[1]).toBe(gs);
+    expect(fs.readFileSync(path.join(__dirname, "../public/CRM/sw.js"), "utf8")).toContain('"meta-sheet-guide.html"');
+    expect(fs.readFileSync(path.join(__dirname, "../public/CRM/index.html"), "utf8")).toContain('href="meta-sheet-guide.html"');
+  });
 });

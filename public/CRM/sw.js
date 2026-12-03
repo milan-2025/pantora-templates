@@ -8,10 +8,10 @@
  * - Signing out wipes the saved data and any unsent changes.
  * Bump VERSION when CRM pages change so phones fetch the new ones.
  */
-const VERSION = "crm-v5";
+const VERSION = "crm-v6";
 const SHELL = VERSION + "-shell";
 const DATA = "crm-data";
-const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html"];
+const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html", "meta-sheet-guide.html"];
 const FILES = PAGES.concat(["shim.js", "offline.js", "re.css", "manifest.json", "icon-192.png", "icon-512.png"]);
 const BASE = new URL("./", self.location).pathname; // "/CRM/"
 
