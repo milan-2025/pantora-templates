@@ -185,6 +185,34 @@ export function runSheetView(state: State | null | undefined): SharedRunSheet | 
 /* ---------- sign-in ---------- */
 
 export const normEmail = (e: unknown) => String(e ?? "").trim().toLowerCase();
+
+/* ---------- Photos and Invite pages: who may edit ---------- */
+
+/** Planner pages that open another app (the photo gallery dashboard, the invite editor). */
+export const SECTIONS = ["photos", "invite"] as const;
+export type Section = (typeof SECTIONS)[number];
+/** photos / invite: "yes" or "no" once the couple has chosen (stored as text, so an untouched person stays "not chosen"). */
+export type Collaborator = { email?: string | null; role?: string | null; photos?: string | boolean | null; invite?: string | boolean | null };
+
+/**
+ * May this family member edit the photos / the invite? The couple chooses per person in Sharing. Until they do,
+ * people who "can edit" the planner may edit both and "view only" people may edit neither.
+ */
+export function sectionAccess(c: Collaborator | null | undefined, section: Section) {
+  if (!c) return false;
+  const v = c[section];
+  if (v === "yes" || v === true) return true;
+  if (v === "no" || v === false) return false;
+  return c.role !== "viewer";
+}
+
+/** The same, for whoever is signed in: the owner always may, support never edits. */
+export function canEditSection(p: { ownerEmail?: string | null; collaborators?: Collaborator[] | null }, subject: string, section: Section) {
+  const email = normEmail(subject);
+  if (!email || email.startsWith("support:")) return false;
+  if (normEmail(p.ownerEmail) === email) return true;
+  return sectionAccess((p.collaborators ?? []).find((c) => normEmail(c.email) === email), section);
+}
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 160;
 
 const b64 = (s: string) => Buffer.from(s).toString("base64url");

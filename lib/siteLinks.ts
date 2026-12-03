@@ -89,7 +89,7 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     key: "planner",
     label: "Online Wedding Planner",
     url: "/planner",
-    description: "Guests and RSVPs, budget, vendors, payments, stay and shagun in one app your whole family can share.",
+    description: "Guests and RSVPs, budget, vendors, payments, stay and shagun in one app your whole family can share, with a free photo gallery and the invite editor built in.",
     cta: "Start free trial",
     icon: "CalendarHeart",
     category: "weddings",

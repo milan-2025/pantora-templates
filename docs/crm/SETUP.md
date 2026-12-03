@@ -38,4 +38,4 @@ Billing is manual in this stage: when a customer pays you (UPI/bank/Razorpay lin
 ## NOT built yet (needed before a public launch)
 - Terms of Service, Privacy Policy and consent wording (have these written/reviewed; the app stores customers' leads' personal data).
 - Email verification and "forgot password" emails (until then a company admin resets staff passwords under Manage users).
-- Automatic subscriptions and GST invoices (Razorpay), per-customer Meta Lead Ads connection, per-customer WhatsApp, white-label branding.
+- Automatic subscriptions (Razorpay), per-customer Meta Lead Ads connection, per-customer WhatsApp, white-label branding.

@@ -59,10 +59,17 @@ export async function grantPack(payload: Payload, planner: Doc) {
     slug: planner.photoGallery || null,
     planId: photoPlan,
     note: "Shaadi pack",
+    planner: String(planner.id),
   });
-  if (planner.photoGallery !== gallery.slug) {
-    await payload.update({ collection: "planners", id: planner.id, data: { photoGallery: gallery.slug } as never, depth: 0, overrideAccess: true });
-  }
+  // One payment, everything unlocked: the gallery (even a free one already in use) is now the pack's paid plan and is
+  // shown on the planner's Photos page; the invite is live on Premium on its Invite page.
+  await payload.update({
+    collection: "planners",
+    id: planner.id,
+    data: { photoGallery: gallery.slug, packAt: new Date().toISOString() } as never,
+    depth: 0,
+    overrideAccess: true,
+  });
   return { invite, gallery };
 }
 
@@ -230,8 +237,15 @@ export async function reviewReply(payload: Payload, planner: Doc, by: string, ro
 
 export async function inviteSummary(payload: Payload, planner: Doc) {
   const [bundle, pk] = await Promise.all([bundleInfo(payload), packInfo(payload)]);
-  // The Shaadi pack is offered until it's bought; the photo gallery that came with it is shown on the invite card.
-  const pack = { on: pk.on && !planner.photoGallery, price: pk.price, photoPlan: pk.photoPlan };
+  // The Shaadi pack is offered until it's bought. Every planner can have a (free) gallery on its Photos page now, so a
+  // linked gallery alone doesn't mean the pack was bought: packAt does (older pack orders left "Shaadi pack" on the gallery).
+  let packBought = Boolean(planner.packAt);
+  if (!packBought && planner.photoGallery) {
+    const { findGallery } = await import("@/lib/photos/server");
+    const g = await findGallery(payload, String(planner.photoGallery)).catch(() => null);
+    packBought = String(g?.manualNote ?? "").includes("Shaadi pack");
+  }
+  const pack = { on: pk.on && !packBought, price: pk.price, photoPlan: pk.photoPlan };
   const photos = planner.photoGallery ? { url: `${siteUrl()}/p/${planner.photoGallery}` } : null;
   const invite = await linkedInvite(payload, planner);
   if (!invite) return { linked: false as const, bundle: { on: bundle.on, price: bundle.price }, pack, photos };

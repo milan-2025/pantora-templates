@@ -42,7 +42,7 @@ export const PhotoGalleries: CollectionConfig = {
     defaultColumns: ["names", "slug", "plan", "paymentStatus", "photoCount", "storageMb", "expiresAt", "contactEmail"],
     listSearchableFields: ["names", "slug", "contactEmail", "orderId"],
     description:
-      "Guests open pandoratemplates.com/p/<link>. To give a couple a plan without an online payment: open the gallery, set Payment status to Paid, choose the plan and save. Deleting a gallery deletes its files too.",
+      "Guests open pandoratemplates.com/p/<link>. A Free gallery's days start with its first photo. When a gallery goes offline its photos are kept for 14 days (free) or 31 days (paid), then deleted; change these in Photo gallery plans & prices. To give a couple a plan without an online payment: open the gallery, set Payment status to Paid, choose the plan and save. Deleting a gallery deletes its files too.",
   },
   defaultSort: "-createdAt",
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
@@ -146,9 +146,13 @@ export const PhotoGalleries: CollectionConfig = {
       admin: { initCollapsed: true },
       fields: [
         { name: "editToken", type: "text", index: true, admin: { readOnly: true, description: "The couple's private key. Never share it." } },
+        { name: "freeStartedAt", type: "date", label: "Free days started", admin: { readOnly: true, description: "Free galleries: set when the couple adds their first photo. The free days count from here." } },
         { name: "reminderSentAt", type: "date", admin: { readOnly: true } },
+        { name: "offlineMailAt", type: "date", label: "'Gallery offline' email sent", admin: { readOnly: true } },
+        { name: "deleteWarnAt", type: "date", label: "Last deletion warning sent", admin: { readOnly: true } },
         { name: "purgedAt", type: "date", admin: { readOnly: true } },
         { name: "source", type: "text", admin: { readOnly: true } },
+        { name: "planner", type: "text", index: true, label: "Wedding planner (id)", admin: { readOnly: true, description: "Set when the gallery is used from a wedding planner's Photos page." } },
       ],
     },
   ],

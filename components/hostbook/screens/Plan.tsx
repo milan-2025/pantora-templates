@@ -87,7 +87,7 @@ function Checkout({ plan, onClose }: { plan: PlanV; onClose: () => void }) {
           {q.kind === "renew" && <p className="mb-2 text-xs text-muted">Renewing: one more year is added on top of your current end date.</p>}
           <div className="flex justify-between"><span>Price</span><span>{money(q.amount)}</span></div>
           {q.discount > 0 && <div className="flex justify-between text-leaf"><span>{applied} ({q.label})</span><span>−{money(q.discount)}</span></div>}
-          <div className="mt-1 flex justify-between border-t border-line pt-1 font-semibold"><span>Total (incl. GST)</span><span>{money(q.total)}</span></div>
+          <div className="mt-1 flex justify-between border-t border-line pt-1 font-semibold"><span>Total</span><span>{money(q.total)}</span></div>
           <p className="mt-2 text-xs text-muted">Runs until {new Date(q.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. One-time payment, no auto-renewal.</p>
         </Card>}
         {err && <p className="rounded-xl bg-rust/10 px-3 py-2 text-rust">{err}</p>}

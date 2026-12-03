@@ -46,7 +46,7 @@ export const HostBookPlans: CollectionConfig = {
     {
       type: "row",
       fields: [
-        { name: "price", type: "number", min: 0, defaultValue: 0, label: "Price (₹ a year, incl. GST)", admin: { width: "25%" } },
+        { name: "price", type: "number", min: 0, defaultValue: 0, label: "Price (₹ a year)", admin: { width: "25%" } },
         { name: "listings", type: "number", min: 1, defaultValue: 1, label: "Listings included", admin: { width: "25%" } },
         { name: "staff", type: "number", min: 0, defaultValue: 1, label: "Staff / caretakers", admin: { width: "25%" } },
         { name: "idDays", type: "number", min: 1, max: 3650, defaultValue: 30, label: "Keep ID photos (days)", admin: { width: "25%", description: "Then they're deleted automatically." } },

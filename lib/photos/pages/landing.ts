@@ -6,25 +6,28 @@ import { pickVariant } from "@/lib/adVariants";
 import type { PhotoPlan } from "@/lib/photos/core";
 import { esc, inr, jsonScript, page } from "@/lib/photos/pages/shared";
 
-const FAQ: [string, string][] = [
+const faq = (o: { freeDays: number; freeGrace: number; paidGrace: number }): [string, string][] => [
+  ["When do the free days start?", `When you add your first photo, not when you sign up. Then the Free plan is online for ${o.freeDays} days, and you can upgrade any time; every photo you added stays.`],
   ["Do guests need an app?", "No. Guests open a link (or scan the QR code at the venue) and see every photo in their browser. No app, no sign-up."],
   ["Will my photos lose quality?", "Guests see sharp, fast-loading copies sized for phones and laptops. On the Royal plan, the full-size camera originals are kept for download too."],
   ["Can I keep it private?", "Yes. Add a PIN and only people who know it can open the gallery. Nobody can find your photos by searching."],
   ["Can guests add their own photos?", "On Premium and Royal, guests can send their photos to the gallery. They appear only after you approve them."],
-  ["What happens when my plan ends?", "We email you two weeks before. You can renew for another year in one tap. If you don't, we keep the photos safe for a while longer and then delete them for good."],
+  ["What happens when my plan ends?", `We email you two weeks before. You can renew or upgrade in one tap. If you don't, guests can't open the gallery any more, and we keep your photos for ${o.freeGrace} more days on the Free plan (${o.paidGrace} days on a paid plan), with a warning on your dashboard and by email, then delete them for good.`],
   ["Can my photographer upload the photos?", "Yes. Share your private dashboard link with your photographer and they can upload straight into your albums."],
+  ["I use the Pandora wedding planner. Do I need this separately?", "No. Every wedding planner (free trial or paid) includes this gallery on its Photo Gallery page, with the same features and plans, and you choose which family members can edit it. If you made a gallery here first with the same email, the planner connects it with all its photos."],
 ];
 
 /** /photos: the landing page, with sign-up and sign-in. */
-export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; site: string; source: string; reviews?: Review[]; v?: string | null }) {
+export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number }) {
   const hero = pickVariant("photos", o.v).headline;
   const paid = o.plans.filter((p) => p.id !== "free");
   const free = o.plans.find((p) => p.id === "free")!;
+  const FAQ = faq({ freeDays: free.freeDays, freeGrace: o.freeGraceDays ?? 14, paidGrace: o.paidGraceDays ?? 31 });
   const cards = o.plans
     .map(
       (p) => `<section class="plan${p.badge ? " pick" : ""}">
   <h3>${esc(p.name)}</h3>${p.badge ? `<p class="badge">${esc(p.badge)}</p>` : ""}
-  <p class="price">${p.id === "free" ? "Free" : inr(p.price)}<small>${p.id === "free" ? ` for ${p.freeDays} days` : " one time"}</small></p>
+  <p class="price">${p.id === "free" ? "Free" : inr(p.price)}<small>${p.id === "free" ? ` for ${p.freeDays} days from your first photo` : " one time"}</small></p>
   <p class="tag">${esc(p.tagline)}</p>
   <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
 </section>`,
@@ -45,7 +48,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
   <h1>${esc(hero.h)}</h1>
   <p class="lead">${esc(hero.p)}</p>
   <div class="ctas"><a class="btn btn-p" href="#start">Create my gallery, free</a><a class="btn btn-g" href="#plans">See plans</a></div>
-  <p class="small">Free for ${free.freeDays} days with up to ${free.maxPhotos} photos. No card needed.</p>
+  <p class="small">Free for ${free.freeDays} days from your first photo, with up to ${free.maxPhotos} photos. No card needed. Included free in the <a href="/planner">Pandora wedding planner</a>.</p>
  </div>
  <div class="mock" aria-hidden="true">
   <div class="mock-top"><b>Aditi & Kabir</b><span>12 Feb 2027</span></div>
@@ -73,7 +76,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 </section>
 
 <section id="plans" class="band"><div class="w">
- <h2>Plans</h2><p class="small">One-time payment, prices include GST. Keep it online longer for ${inr(o.renewalPrice)} a year.</p>
+ <h2>Plans</h2><p class="small">One-time payment. Keep it online longer for ${inr(o.renewalPrice)} a year.</p>
  <div class="plans">${cards}</div>
 </div></section>
 

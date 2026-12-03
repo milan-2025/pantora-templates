@@ -6,11 +6,13 @@ import { codesMatch, hashCode, normEmail, validEmail } from "@/lib/planner/core"
 import { quoteWithCode } from "@/lib/pricing";
 import { bunnyDelete, bunnyEmbedUrl, bunnyEnabled, bunnyFetch, bunnyFind, bunnyStatus } from "@/lib/photos/bunny";
 import {
-  DEFAULT_ALBUMS, GUEST_ALBUM, MAX, PhotosError, VIDEO_TYPES, afterPayment, checkRoom, cleanAlbums, cleanUpload, graceDays, isOnline, orderBase, slugify,
+  DEFAULT_ALBUMS, GUEST_ALBUM, MAX, PhotosError, VIDEO_TYPES, afterPayment, checkRoom, cleanAlbums, cleanUpload, deleteAt, freeClockStarts, graceDays, isOnline, orderBase,
+  slugify,
   type Album, type CleanUpload,
 } from "@/lib/photos/core";
 import { getPhotoPlans, planOf } from "@/lib/photos/plans";
 import { deleteObjects, objectSize, publicUrl, readUrl, uploadUrl } from "@/lib/photos/s3";
+import { passValid } from "@/lib/embedPass";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload docs are read field by field
 type Doc = Record<string, any>;
@@ -34,10 +36,15 @@ export async function findGallery(payload: Payload, slug: string) {
   return (r.docs[0] as Doc | undefined) ?? null;
 }
 
-/** The gallery, if the request carries its private key (header x-edit-token). */
+/**
+ * The gallery, if the request carries its private key (header x-edit-token), or a short-lived pass from the wedding
+ * planner (lib/embedPass), which opens this dashboard inside its Photos page.
+ */
 export async function authorize(req: Request, payload: Payload, slug: string) {
   const g = await findGallery(payload, slug);
-  const given = Buffer.from(req.headers.get("x-edit-token") ?? "");
+  const raw = req.headers.get("x-edit-token") ?? "";
+  if (g && passValid("photos", String(g.slug), raw)) return g;
+  const given = Buffer.from(raw);
   const real = Buffer.from(g?.editToken ?? "");
   if (!g || real.length === 0 || given.length !== real.length || !timingSafeEqual(given, real)) throw new PhotosError("This link isn't valid any more. Open the link from your email, or sign in with your email.", 403);
   return g;
@@ -45,13 +52,15 @@ export async function authorize(req: Request, payload: Payload, slug: string) {
 
 /* ---------------- creating a gallery ---------------- */
 
-export async function createGallery(payload: Payload, b: Doc) {
+/**
+ * A new gallery starts on the Free plan with no end date: its free days start with the first photo the couple adds
+ * (see finishUploads). `opts.quiet` skips the welcome email (the wedding planner shows the dashboard itself).
+ */
+export async function createGallery(payload: Payload, b: Doc, opts: { quiet?: boolean } = {}) {
   const names = str(b.names, 80);
   const email = normEmail(b.email);
   if (names.length < 2) throw new PhotosError("Please enter your names, e.g. Aditi & Kabir");
   if (!validEmail(email)) throw new PhotosError("Please enter a valid email");
-  const cfg = await getPhotoPlans(payload);
-  const free = planOf(cfg, "free");
   const base = slugify(names) || "wedding";
   let slug = `${base}-${rand(2)}`;
   while (await findGallery(payload, slug)) slug = `${base}-${rand(3)}`;
@@ -67,7 +76,6 @@ export async function createGallery(payload: Payload, b: Doc) {
       plan: "free",
       paymentStatus: "unpaid",
       state: "active",
-      expiresAt: new Date(Date.now() + free.freeDays * 864e5).toISOString(),
       albums: DEFAULT_ALBUMS,
       editToken: rand(16),
       allowDownload: true,
@@ -77,8 +85,8 @@ export async function createGallery(payload: Payload, b: Doc) {
     } as never,
     overrideAccess: true,
   })) as Doc;
-  await sendWelcome(g).catch((e) => console.error("[photos] welcome email", e));
-  return { slug: g.slug, token: g.editToken };
+  if (!opts.quiet) await sendWelcome(g).catch((e) => console.error("[photos] welcome email", e));
+  return { slug: g.slug as string, token: g.editToken as string, gallery: g };
 }
 
 /* ---------------- usage ---------------- */
@@ -158,8 +166,14 @@ export async function manageView(payload: Payload, g: Doc) {
       paid: g.paymentStatus === "paid",
       expiresAt: g.expiresAt ?? null,
       online: isOnline(g),
+      state: g.state ?? "active",
+      /** Free galleries: when the free days started (first photo). Null = not started yet. */
+      freeStartedAt: g.freeStartedAt ?? null,
+      /** When the photos of an offline gallery are deleted for good. */
+      deleteAt: isOnline(g) ? null : deleteAt(g, cfg),
       inviteSlug: g.inviteSlug ?? "",
     },
+    grace: { free: graceDays("unpaid", cfg), paid: graceDays("paid", cfg) },
     plan,
     plans: cfg.plans,
     renewalPrice: cfg.renewalPrice,
@@ -305,6 +319,14 @@ export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, g
     }
   }
   await saveCounts(payload, String(g.id));
+  // A free gallery's days start with the couple's first photo.
+  if (done.length && guestTicketGiven === undefined && freeClockStarts(g)) {
+    const at = new Date();
+    const exp = new Date(at.getTime() + plan.freeDays * 864e5).toISOString();
+    await payload.update({ collection: G, id: g.id, data: { freeStartedAt: at.toISOString(), expiresAt: exp } as never, overrideAccess: true, depth: 0 });
+    g.freeStartedAt = at.toISOString();
+    g.expiresAt = exp;
+  }
   if (!g.cover && done.length) {
     const first = docs.find((d) => d.kind === "photo" && done.includes(String(d.id)) && d.by !== "guest");
     if (first) await payload.update({ collection: G, id: g.id, data: { cover: String(first.id) } as never, overrideAccess: true, depth: 0 });
@@ -450,6 +472,8 @@ export async function markPhotosPaid(payload: Payload, orderId: string, paymentI
       paidAt: new Date().toISOString(),
       lastPaidOrder: orderId,
       reminderSentAt: null,
+      offlineMailAt: null,
+      deleteWarnAt: null,
       ...(plan.guestUploads ? {} : { guestUploads: false }),
       ...(paymentId ? { paymentId } : {}),
     } as never,
@@ -469,7 +493,7 @@ export async function markPhotosPaid(payload: Payload, orderId: string, paymentI
  */
 export async function grantPackGallery(
   payload: Payload,
-  o: { email: string; names: string; weddingDate?: string; inviteSlug?: string; slug?: string | null; planId: string; note: string },
+  o: { email: string; names: string; weddingDate?: string; inviteSlug?: string; slug?: string | null; planId: string; note: string; planner?: string },
 ) {
   const cfg = await getPhotoPlans(payload);
   const plan = cfg.plans.find((p) => p.id === o.planId && p.price > 0) ?? planOf(cfg, "premium");
@@ -506,7 +530,10 @@ export async function grantPackGallery(
     state: "active",
     paidAt: new Date().toISOString(),
     reminderSentAt: null,
+    offlineMailAt: null,
+    deleteWarnAt: null,
     ...(g.inviteSlug || !o.inviteSlug ? {} : { inviteSlug: str(o.inviteSlug, 80) }),
+    ...(o.planner ? { planner: o.planner } : {}),
     manualNote: [g.manualNote, o.note].filter(Boolean).join(" · "),
   };
   const done = (await payload.update({ collection: G, id: g.id, data: data as never, overrideAccess: true, depth: 0 })) as Doc;
@@ -566,18 +593,23 @@ export async function purgeGalleryFiles(payload: Payload, galleryId: string) {
   }
 }
 
+/** Days before deleting an offline gallery's photos that the couple gets a last warning. */
+export const LAST_WARNING_DAYS = 3;
+
 /**
  * Run once a day (GET /api/photos/cron with Authorization: Bearer CRON_SECRET):
- * expiry reminders, hiding expired galleries, deleting files after the grace period, and clearing uploads that never finished.
+ * expiry reminders, taking expired galleries offline (with an email giving the deletion date), a last warning a few
+ * days before deleting, deleting files after the waiting period (14 days free / 31 days paid by default), and
+ * clearing uploads that never finished.
  */
 export async function dailyCron(payload: Payload, now = new Date()) {
   const cfg = await getPhotoPlans(payload);
-  const out = { reminded: 0, expired: 0, purged: 0, stale: 0 };
+  const out = { reminded: 0, expired: 0, warned: 0, purged: 0, stale: 0 };
   const soon = new Date(now.getTime() + cfg.reminderDays * 864e5).toISOString();
 
   const remind = (await payload.find({ collection: G, where: { state: { equals: "active" }, expiresAt: { less_than: soon, greater_than: now.toISOString() }, reminderSentAt: { exists: false } }, limit: 200, depth: 0, overrideAccess: true })).docs as Doc[];
   for (const g of remind) {
-    await sendReminder(g, cfg.renewalPrice).catch((e) => console.error("[photos] reminder", e));
+    await sendReminder(g, cfg.renewalPrice, graceDays(g.paymentStatus, cfg)).catch((e) => console.error("[photos] reminder", e));
     await payload.update({ collection: G, id: g.id, data: { reminderSentAt: now.toISOString() } as never, overrideAccess: true, depth: 0 });
     out.reminded++;
   }
@@ -587,8 +619,20 @@ export async function dailyCron(payload: Payload, now = new Date()) {
 
   const old = (await payload.find({ collection: G, where: { state: { equals: "expired" } }, limit: 100, depth: 0, overrideAccess: true })).docs as Doc[];
   for (const g of old) {
-    const end = new Date(g.expiresAt ?? now).getTime() + graceDays(g.paymentStatus) * 864e5;
-    if (end > now.getTime()) continue;
+    const end = new Date(g.expiresAt ?? now).getTime() + graceDays(g.paymentStatus, cfg) * 864e5;
+    if (end > now.getTime()) {
+      const when = new Date(end).toISOString();
+      if (!g.offlineMailAt) {
+        await sendOffline(g, when, cfg.renewalPrice, false).catch((e) => console.error("[photos] offline email", e));
+        await payload.update({ collection: G, id: g.id, data: { offlineMailAt: now.toISOString() } as never, overrideAccess: true, depth: 0 });
+        out.warned++;
+      } else if (!g.deleteWarnAt && end - now.getTime() <= LAST_WARNING_DAYS * 864e5) {
+        await sendOffline(g, when, cfg.renewalPrice, true).catch((e) => console.error("[photos] last warning email", e));
+        await payload.update({ collection: G, id: g.id, data: { deleteWarnAt: now.toISOString() } as never, overrideAccess: true, depth: 0 });
+        out.warned++;
+      }
+      continue;
+    }
     await purgeGalleryFiles(payload, String(g.id));
     await payload.update({ collection: G, id: g.id, data: { state: "purged", purgedAt: now.toISOString(), photoCount: 0, videoCount: 0, storageMb: 0, videoMb: 0, cover: "" } as never, overrideAccess: true, depth: 0 });
     out.purged++;
@@ -613,6 +657,7 @@ async function sendWelcome(g: Doc) {
     subject: "Your wedding photo gallery is ready 📸",
     html: shell(`<h2 style="margin:0 0 8px">Congratulations, ${esc(g.names)}!</h2>
       <p>Your gallery is ready. Add photos from your dashboard:</p>${button(manageLink(g), "Open my dashboard")}
+      ${freeClockStarts(g) ? "<p>Your free days start when you add your first photo, not today, so there is no rush.</p>" : ""}
       <p>Keep this email: the button above is your private link. Anyone with it can change your gallery.</p>
       <p>Guests will open: <a href="${guestLink(g)}">${guestLink(g)}</a></p>`),
   });
@@ -630,7 +675,7 @@ async function sendPaid(g: Doc, planName: string, renewal: boolean) {
   });
 }
 
-async function sendReminder(g: Doc, renewalPrice: number) {
+async function sendReminder(g: Doc, renewalPrice: number, keepDays: number) {
   if (!g.contactEmail) return;
   const until = new Date(g.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
   const paid = g.paymentStatus === "paid";
@@ -641,7 +686,24 @@ async function sendReminder(g: Doc, renewalPrice: number) {
       <p>Your gallery (${esc(g.names)}) goes offline on <b>${until}</b>. ${
         paid ? `Keep it for another year for ₹${renewalPrice.toLocaleString("en-IN")}.` : "Choose a plan to keep it and add all your photos."
       }</p>
-      <p>After it goes offline we keep your photos for ${graceDays(g.paymentStatus)} more days, then delete them for good.</p>
+      <p>After it goes offline we keep your photos for ${keepDays} more days, then delete them for good.</p>
       ${button(manageLink(g), paid ? "Renew my gallery" : "Choose a plan")}`),
+  });
+}
+
+/** The gallery has gone offline (or is about to be deleted): the date its photos are deleted for good, and how to keep them. */
+async function sendOffline(g: Doc, deleteOn: string, renewalPrice: number, last: boolean) {
+  if (!g.contactEmail) return;
+  const on = new Date(deleteOn).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const paid = g.paymentStatus === "paid";
+  await sendWithBrevo({
+    to: [{ email: g.contactEmail }],
+    subject: last ? `Last reminder: your wedding photos will be deleted on ${on}` : "Your wedding photo gallery is offline",
+    html: shell(`<h2 style="margin:0 0 8px">${last ? "Your photos are about to be deleted" : "Your gallery is offline"}</h2>
+      <p>${last ? "" : "Guests can't open your gallery (" + esc(g.names) + ") any more. "}Your photos will be <b>deleted forever on ${on}</b>. ${
+        paid ? `Renew for ₹${renewalPrice.toLocaleString("en-IN")} a year to keep every photo.` : "Choose a plan before then to keep every photo."
+      }</p>
+      ${button(manageLink(g), paid ? "Renew my gallery" : "Choose a plan")}
+      <p style="font-size:13px;color:#666">Using the wedding planner? Open its Photos page to do the same.</p>`),
   });
 }

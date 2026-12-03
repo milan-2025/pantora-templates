@@ -9,7 +9,7 @@ export const PhotoPlans: GlobalConfig = {
   admin: {
     group: "Wedding photos",
     description:
-      "Names, prices (₹, incl. GST), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.",
+      "Names, prices (₹), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.",
   },
   access: { read: anyone, update: authenticated },
   fields: [
@@ -19,6 +19,29 @@ export const PhotoPlans: GlobalConfig = {
       fields: [
         { name: "renewalPrice", type: "number", min: 1, defaultValue: DEFAULT_RENEWAL_PRICE, label: "Renewal price (₹ per extra year)", admin: { width: "50%", description: "What a couple pays to keep a paid gallery online one more year." } },
         { name: "reminderDays", type: "number", min: 1, max: 60, defaultValue: 14, label: "Remind couples this many days before it expires", admin: { width: "50%" } },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "freeGraceDays",
+          type: "number",
+          min: 1,
+          max: 90,
+          defaultValue: 14,
+          label: "Free galleries: keep photos this many days after they go offline",
+          admin: { width: "50%", description: "Then they are deleted for good. The couple sees a red warning with the date, and gets emails." },
+        },
+        {
+          name: "paidGraceDays",
+          type: "number",
+          min: 1,
+          max: 180,
+          defaultValue: 31,
+          label: "Paid galleries: keep photos this many days after they go offline",
+          admin: { width: "50%", description: "Renewing any time before then keeps every photo." },
+        },
       ],
     },
     {
@@ -47,7 +70,7 @@ export const PhotoPlans: GlobalConfig = {
               admin: { width: "34%" },
             },
             { name: "name", type: "text", required: true, label: "Name shown to customers", admin: { width: "33%" } },
-            { name: "price", type: "number", min: 0, label: "Price (₹, incl. GST)", admin: { width: "33%", description: "Ignored for Free." } },
+            { name: "price", type: "number", min: 0, label: "Price (₹)", admin: { width: "33%", description: "Ignored for Free." } },
           ],
         },
         {

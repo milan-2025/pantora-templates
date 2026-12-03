@@ -24,7 +24,7 @@ const FAQ: [string, string][] = [
   ["Can I change things after sending it?", "Yes. Change a venue, a time or a photo whenever you like. Everyone who opens the link sees the latest version."],
   ["Can some guests see only some functions?", "On Premium and Royal, yes. Keep the Haldi for family only and send everyone else the Sangeet and the wedding."],
   ["Is it in Hindi?", "Every invite can be in Hindi or English, and guests can switch between them."],
-  ["Can I use it with the wedding planner?", "Yes. Connect the invite to your Pandora wedding planner and RSVPs land straight in your guest list."],
+  ["Can I use it with the wedding planner?", "Yes. Every Pandora wedding planner has a Wedding Invite page with this same editor inside it. Design it there for free, choose which family members may edit it, and RSVPs land straight in your guest list. Publishing still needs a plan, or the Shaadi Pack."],
 ];
 
 /** The wedding invite maker's landing page (/shaadi). `qs` is the visitor's query string, passed on to the editor links. */

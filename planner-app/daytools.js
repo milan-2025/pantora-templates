@@ -19,7 +19,7 @@ VIEWS.features = function () {
   wrap.addEventListener('change', e => { const k = e.target.dataset.f; if (!k) return; setFeature(k, e.target.checked); renderNav(); draw(); toast(FEAT[k].label + (e.target.checked ? ' switched on' : ' switched off')); });
   wrap.addEventListener('click', async e => {
     const p = e.target.closest('[data-pre]'); if (!p || RO()) return;
-    const pre = p.dataset.pre, msg = { simple: 'Keep the essentials (guests, tasks, functions, budget, vendors, payments, contacts, handout) and hide the rest?', std: 'Go back to the standard set: every page on, wedding-day tools off?', all: 'Switch everything on, including the wedding-day tools?' }[pre];
+    const pre = p.dataset.pre, msg = { simple: 'Keep the essentials (guests, tasks, functions, budget, vendors, payments, contacts, handout, photo gallery, invite) and hide the rest?', std: 'Go back to the standard set: every page on, wedding-day tools off?', all: 'Switch everything on, including the wedding-day tools?' }[pre];
     if (!(await ask('Change features?', msg + ' Nothing is deleted.', 'Yes, change'))) return;
     const f = {}; FEATURES.forEach(x => { f[x.k] = pre === 'all' ? true : pre === 'simple' ? !!x.simple : !!x.def; });
     if (!f.sharelink && CLOUD.on && CLOUD.meta && CLOUD.meta.shareToken) shareLink(false).catch(() => null);

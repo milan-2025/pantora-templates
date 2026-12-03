@@ -473,6 +473,21 @@ input.badp{color:var(--coral)!important;text-decoration:underline wavy var(--cor
 /* Quick taps on buttons must not zoom the page on phones. Pinch zoom still works. */
 html{touch-action:manipulation}
 button,a,label,input,select,.btn{touch-action:manipulation}
+/* Photo Gallery and Wedding Invite pages: the dashboard / editor frame under the status card (apps.js) */
+.mainwrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.appdock{padding:0 28px 40px;max-width:1760px;margin-top:-44px}
+.appdock[hidden]{display:none}
+.appframe{display:block;width:100%;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.appframe[hidden]{display:none}
+.appdock .dockx{display:none}
+.appdock.full{position:fixed;inset:0;z-index:300;background:var(--cream);padding:44px 0 0;margin:0;max-width:none}
+.appdock.full .appframe{height:100%;min-height:0;border:0;border-radius:0}
+.appdock.full .dockx{display:inline-block;position:absolute;top:8px;right:12px}
+html.dock-full{overflow:hidden}
+.banner.info{background:#fff;border-color:var(--line)}
+@media (max-width:900px){.appdock{padding:0 12px 40px;margin-top:-44px}.appframe{height:calc(100vh - 70px)}}
+@media print{.appdock{display:none!important}}
+.secs{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:12.5px}.secs label{display:flex;gap:6px;align-items:center;cursor:pointer}.secs input{width:auto;margin:0}
 
 /* ===== landing page (/planner before sign-in) ===== */
 #lp{display:none}
@@ -777,7 +792,7 @@ a.lp-link{font-weight:600}
     <div class="foot"><button id="install" class="btn sm" type="button" hidden>📲 Install the app</button><div id="sync" class="sync"></div>Indian Wedding Planner<br>Open the box. Everything’s ready.<br><a href="/" style="color:#F2A93B">pandoratemplates.com</a></div>
   </aside>
   <div class="scrim" id="side-scrim" aria-hidden="true"></div>
-  <main class="main" id="main"></main>
+  <div class="mainwrap"><main class="main" id="main"></main></div>
 </div>
 <div id="lp"></div>
 <div id="gate"></div>
@@ -2050,12 +2065,19 @@ VIEWS.sharing = function () {
   const draw = () => {
     const ls = CLOUD.meta.collaborators || [];
     wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? ls.length + ' of ' + max + ' invites used' : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
-      ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + '</small></div>' + (owner ? '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button>' : '') + '</li>').join('') + '</ul>' +
+      ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + ' the planner</small>' +
+        (owner ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label></div>' : '') +
+        '</div>' + (owner ? '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button>' : '') + '</li>').join('') + '</ul>' +
+      (owner && ls.length ? '<p class="note">Tick who may edit the <b>photo gallery</b> and the <b>wedding invite</b>. Everyone else can still see them.</p>' : '') +
       (!owner ? '<p class="note">' + (m.role === 'support' ? 'Support view.' : 'You were invited by ' + esc(m.owner) + '.') + '</p>' + (m.role !== 'support' ? '<button class="btn danger keep" data-leave>Leave this planner</button>' : '') : '') + '</div>' +
       (owner ? '<div class="card" style="margin-top:14px"><h3>Invite a family member</h3>' + (max === 0 ? '<p>Planning together comes with a paid plan. Family members sign in with their own email and see changes live.</p><button class="btn pri keep" data-upgrade>See plans</button>' :
         '<p class="note" style="margin-top:0">They get an email and sign in with their own address. “View only” is good for elders who just want to look.</p><form class="row2" style="align-items:flex-end" data-inv><label class="field" style="flex:2;min-width:200px">Email<input class="inp" type="email" name="email" required data-free></label><label class="field">Access<select class="sel" name="role" data-free><option value="editor">Can edit</option><option value="viewer">View only</option></select></label><button class="btn pri keep">Send invite</button></form>') + '</div>' : '');
     const f = $('[data-inv]', wrap);
     if (f) f.onsubmit = async e => { e.preventDefault(); try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'POST', body: { email: f.email.value, role: f.role.value } }); CLOUD.meta.collaborators = r.collaborators; toast('Invite sent to ' + f.email.value); draw(); } catch (err) { if (err.status === 402) upgradeModal(err.message); else toast(err.message); } };
+    $$('[data-sec]', wrap).forEach(b => b.onchange = async () => {
+      try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'PATCH', body: { email: b.dataset.em, [b.dataset.sec]: b.checked } }); CLOUD.meta.collaborators = r.collaborators; toast(b.dataset.em + (b.checked ? ' can now edit the ' : ' can no longer edit the ') + (b.dataset.sec === 'photos' ? 'photo gallery' : 'invite')); draw(); }
+      catch (err) { b.checked = !b.checked; toast(err.message); }
+    });
     $$('[data-rm]', wrap).forEach(b => b.onclick = async () => { if (!(await ask('Remove ' + b.dataset.rm + '?', 'They will lose access to this planner straight away.', 'Remove'))) return; try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: b.dataset.rm } }); CLOUD.meta.collaborators = r.collaborators; draw(); } catch (err) { toast(err.message); } });
     const lv = $('[data-leave]', wrap); if (lv) lv.onclick = async () => { if (!(await ask('Leave this planner?', 'You will need a new invite from the owner to come back.', 'Leave'))) return; try { await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: CLOUD.email } }); store.del('pp_last'); startCloud(true); } catch (err) { toast(err.message); } };
   };
@@ -2238,16 +2260,29 @@ function landingScreen() {
 
     // WEDDING INVITE (connected to the invite maker)
     '<section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2>' +
-      '<p>Make a beautiful digital invite from your planner in one tap. Names, date, functions and venues are already filled in from your plan.</p><ul class="lp-ticks">' +
+      '<p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks">' +
       '<li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li>' +
       '<li>Send it from the Guest List on WhatsApp. The planner remembers who got it</li>' +
       '<li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li>' +
       '<li>Blessings from guests are saved, with a thank-you message ready to send</li>' +
-      '<li>Change a function’s date or venue in the planner, and the invite updates too</li></ul>' +
+      '<li>Change a function’s date or venue in the planner, and the invite updates too</li>' +
+      '<li>You choose which family members may edit it</li></ul>' +
       '<div class="lp-bundle" data-lp-bundle hidden></div>' +
       '<div class="lp-ctas">' + lpCta('Plan & invite, free', '', 'invite') + '<a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div>' +
       '<div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family 🙏</em></div>' +
         '<div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74">✓</i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B">🙏</i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">💌</i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div>' +
+    '</div></section>' +
+
+    // PHOTO GALLERY (the gallery from /photos, inside the planner)
+    '<section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2>' +
+      '<p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks">' +
+      '<li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. Your <span data-photo-free-days>30</span> free days start when you add your <b>first photo</b>, not when you sign up</li>' +
+      '<li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li>' +
+      '<li>Guests can add their own photos (you approve them), with an optional PIN</li>' +
+      '<li>You choose which family members may add and edit photos</li>' +
+      '<li>If a gallery ends, we keep the photos for <span data-photo-grace-free>14</span> days (free) or <span data-photo-grace-paid>31</span> days (paid) and remind you before anything is deleted</li></ul>' +
+      '<div class="lp-ctas">' + lpCta('Start planning, free', '', 'photos') + '<a class="lp-link" href="/photos" target="_blank" rel="noopener">See the photo gallery →</a></div></div>' +
+      '<div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A">📸</i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">✓</i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69">🔗</i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div>' +
     '</div></section>' +
 
     // SHAADI KE DIN BHI / everyday tools
@@ -2375,6 +2410,12 @@ function lpFill(root, c) {
   $$('[data-trial-days]', root).forEach(e => { e.textContent = days; });
   $$('[data-trial-guests]', root).forEach(e => { e.textContent = tg == null ? 'unlimited' : tg; });
   const maxCol = paid.reduce((m, p) => Math.max(m, p.collaborators || 0), 0);
+  const ph = c.photos || {}, photoFreeMax = Number(ph.freeMax || 300).toLocaleString('en-IN'), photoFreeDays = ph.freeDays || 30;
+  const fillText = (sel, v) => Array.from(root.querySelectorAll(sel)).forEach(e => { e.textContent = v; });
+  fillText('[data-photo-free-max]', photoFreeMax);
+  fillText('[data-photo-free-days]', photoFreeDays);
+  fillText('[data-photo-grace-free]', ph.freeGraceDays || 14);
+  fillText('[data-photo-grace-paid]', ph.paidGraceDays || 31);
   const fc = $('[data-fam-count]', root);
   if (fc) { if (maxCol) fc.textContent = 'Paid plans include up to ' + maxCol + ' family members (the free trial is just you)'; else fc.remove(); }
   const valid = p => p.durationDays % 365 === 0 ? (p.durationDays / 365) + ' year' + (p.durationDays > 365 ? 's' : '') : p.durationDays + ' days';
@@ -2419,11 +2460,15 @@ function lpFill(root, c) {
     ['Can my family use it on their phones?', maxCol ? 'Yes. On a paid plan you can invite up to ' + maxCol + ' family members by email. Each one signs in on their own phone, and you choose who can edit and who can only view.' : 'Yes. On a paid plan you can invite family members by email, with edit or view-only access.'],
     ['Do I need to install an app?', 'No. It runs in the browser on any phone or laptop. On your phone, tap “Add to Home screen” (or “Install app”) and it opens like an app, even without internet.'],
     ['Does it work without internet?', 'Yes. Open it once with internet on your phone and it keeps a copy. After that it opens and works offline, even at a venue with no signal, and your changes sync when you’re back online.'],
-    ['Can I send digital invites from it?', 'Yes. Make a wedding invite from the planner in one tap, with your names, date and functions already filled in. Each family gets its own link, and their RSVPs fill in your Guest List automatically.' + (c.bundle && c.bundle.on ? ' The Planner + Invite bundle is ' + inr(c.bundle.price) + ', one-time.' : '')],
+    ['Can I send digital invites from it?', 'Yes. Design your wedding invite inside the planner, with your names, date and functions already filled in; editing is free. To publish it, choose an invite plan (or the Planner + Invite bundle). Each family gets its own link, and their RSVPs fill in your Guest List automatically.' + (c.bundle && c.bundle.on ? ' The Planner + Invite bundle is ' + inr(c.bundle.price) + ', one-time.' : '')],
+    ['Is there a photo gallery?', 'Yes. Every planner, on the free trial or paid, includes a free wedding photo gallery on its Photo Gallery page: up to ' + photoFreeMax + ' photos, with your ' + photoFreeDays + ' free days starting from the first photo you add. Upgrade any time for more photos, videos and guest uploads. The gallery has its own plan, so it keeps working even if your planner plan ends.'],
+    ['What happens to my photos when a gallery ends?', 'Guests can’t open it any more, but we keep your photos for ' + (ph.freeGraceDays || 14) + ' more days on the Free plan, or ' + (ph.paidGraceDays || 31) + ' days on a paid plan, and remind you by email and in the planner. Upgrade or renew in that time and every photo stays.'],
+    ['Who in my family can change the photos and the invite?', 'You choose. In Sharing, tick who may edit the photo gallery and who may edit the invite. Everyone else on your planner can still see them.'],
     ['Who can see my wedding details?', 'Only you and the people you invite. Your planner is saved to your account and opens only after signing in with an invited email. If you ask us for help, our support team can view it (read-only) to sort things out.'],
     ['I already have the Pandora Excel planner. Can I use it?', 'Yes. When you start, choose “Import my Pandora Excel” and your guests, budget, vendors and the rest come across. You can export back to Excel any time.'],
     ['How do I pay?', 'Inside the planner, with Razorpay: UPI, cards, netbanking and wallets. If you have a promo code, enter it there.'],
   ];
+  if (pack && pack.on) faq.push(['What does the Shaadi pack include?', 'Everything in one payment: the planner on the Family plan, your invite published on Premium, and your photo gallery on a paid plan. If you already started the free gallery, it is upgraded with all its photos.']);
   if (c.whatsapp) faq.push(['Still have a question?', 'Message us on WhatsApp with the green button, and we’ll help.']);
   $('.lp-faq', root).innerHTML = faq.map((f, i) => '<details' + (i ? '' : ' open') + '><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join('');
 
@@ -2967,7 +3012,7 @@ VIEWS.features = function () {
   wrap.addEventListener('change', e => { const k = e.target.dataset.f; if (!k) return; setFeature(k, e.target.checked); renderNav(); draw(); toast(FEAT[k].label + (e.target.checked ? ' switched on' : ' switched off')); });
   wrap.addEventListener('click', async e => {
     const p = e.target.closest('[data-pre]'); if (!p || RO()) return;
-    const pre = p.dataset.pre, msg = { simple: 'Keep the essentials (guests, tasks, functions, budget, vendors, payments, contacts, handout) and hide the rest?', std: 'Go back to the standard set: every page on, wedding-day tools off?', all: 'Switch everything on, including the wedding-day tools?' }[pre];
+    const pre = p.dataset.pre, msg = { simple: 'Keep the essentials (guests, tasks, functions, budget, vendors, payments, contacts, handout, photo gallery, invite) and hide the rest?', std: 'Go back to the standard set: every page on, wedding-day tools off?', all: 'Switch everything on, including the wedding-day tools?' }[pre];
     if (!(await ask('Change features?', msg + ' Nothing is deleted.', 'Yes, change'))) return;
     const f = {}; FEATURES.forEach(x => { f[x.k] = pre === 'all' ? true : pre === 'simple' ? !!x.simple : !!x.def; });
     if (!f.sharelink && CLOUD.on && CLOUD.meta && CLOUD.meta.shareToken) shareLink(false).catch(() => null);
@@ -3270,7 +3315,8 @@ function profileAction(e) {
 var INV = { linked: false, loaded: false }; // var: read by core.js helpers before this file runs
 let INV_AT = 0, INV_BUSY = null;
 const invCloud = () => CLOUD.on && CLOUD.id && CLOUD.meta && CLOUD.meta.role !== 'support';
-const invCanEdit = () => invCloud() && (CLOUD.meta.role === 'owner' || CLOUD.meta.role === 'editor');
+// Who may edit the invite: the owner, and the family members the owner chose in Sharing (meta.sections).
+const invCanEdit = () => invCloud() && (CLOUD.meta.sections ? !!CLOUD.meta.sections.invite : (CLOUD.meta.role === 'owner' || CLOUD.meta.role === 'editor'));
 
 function invLoad(force) {
   if (!invCloud()) return Promise.resolve(INV);
@@ -3278,7 +3324,8 @@ function invLoad(force) {
   if (INV_BUSY) return INV_BUSY;
   INV_BUSY = api('/planners/' + CLOUD.id + '/invite').then(r => {
     const was = JSON.stringify(INV); INV = Object.assign({ loaded: true }, r); INV_AT = Date.now();
-    if (JSON.stringify(INV) !== was && (route === 'dash' || route === 'guests')) requestRender();
+    const same = JSON.stringify(Object.assign({}, JSON.parse(was), { embed: null })) === JSON.stringify(Object.assign({}, INV, { embed: null }));
+    if (!same && (route === 'dash' || route === 'guests' || route === 'invite')) requestRender(); else if (route === 'invite' && typeof dockSync === 'function') dockSync();
     return INV;
   }).catch(() => INV).finally(() => { INV_BUSY = null; });
   return INV_BUSY;
@@ -3300,16 +3347,14 @@ function invReplies() {
   return out.sort((a, b) => String(b.ir.at || '') < String(a.ir.at || '') ? -1 : 1);
 }
 
-/* opening the editor (a tab opened straight away, so pop-up blockers allow it) */
+/* opening the editor: it opens inside the planner, on the Wedding Invite page (apps.js) */
 async function invOpen(op) {
-  if (!invCanEdit()) { toast('Only the owner or family members who can edit can open the invite editor.'); return; }
-  const w = window.open('', '_blank');
+  if (!invCanEdit()) { toast('Ask the planner’s owner to let you edit the invite (Sharing).'); return; }
+  if (op !== 'create' && INV.linked) { go('invite'); return; }
   try {
-    if (w) w.document.body.innerHTML = '<p style="font-family:sans-serif;padding:24px">Opening your invite…</p>';
     const r = await api('/planners/' + CLOUD.id + '/invite', { method: 'POST', body: { op: op || 'open' } });
-    if (w) w.location.href = r.editUrl; else location.href = r.editUrl;
-    invSet(r); track('InviteOpen');
-  } catch (e) { if (w) w.close(); toast(e.message); }
+    invSet(r); track('InviteOpen'); go('invite');
+  } catch (e) { toast(e.message); }
 }
 
 function invConnectModal() {
@@ -3373,8 +3418,10 @@ function invStatusLine() {
   if (!INV.premium) return '✅ <b>Live</b> (Basic: one link for everyone). Upgrade to Premium in the editor so each family gets its own link with only its functions, and RSVPs match automatically.';
   return '✅ <b>Live on ' + esc(INV.plan === 'royal' ? 'Royal' : 'Premium') + '.</b> Each family has its own link showing only its functions.';
 }
-function invCard() {
+/** The invite's card: on the dashboard, and (onPage) at the top of the Wedding Invite page, above the editor. */
+function invCard(onPage) {
   if (!invCloud() || (!INV.loaded && !INV.linked)) return null;
+  if (!onPage && !on('invite')) return null;
   const card = el('<div class="card" id="invc" style="margin-bottom:14px"></div>');
   if (!INV.linked) {
     if (!invCanEdit()) return null;
@@ -3393,8 +3440,7 @@ function invCard() {
       (INV.note ? '<div class="banner" style="margin:8px 0"><span>📋 Planner changes waiting in the invite draft: <b>' + esc(INV.note) + '</b>. Open the editor to check them and press <b>Save &amp; publish</b>.</span></div>' : '') +
       (rv ? '<div class="banner" style="margin:8px 0"><span>📨 <b>' + rv + ' new RSVP' + (rv > 1 ? 's' : '') + '</b> from the general link need matching to a family.</span><span class="sp"></span><button class="btn sm pri" data-inv="review">Review</button></div>' : '') +
       (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + x.members.length + ' listed').join(' · ') + '</p>' : '') +
-      '<div class="bar" style="margin-top:10px">' + (invCanEdit() ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (INV.photos ? '<a class="btn" href="' + esc(INV.photos.url) + '" target="_blank" rel="noopener">📸 Photo gallery</a>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>' +
-      (INV.photos ? '<p class="note" style="margin-top:6px">📸 Your Shaadi pack photo gallery: add photos from its dashboard (the link is in your email, or sign in at <a href="/photos" target="_blank" rel="noopener">pandoratemplates.com/photos</a> with ' + esc(CLOUD.meta.owner || 'your email') + ').</p>' : '');
+      '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
   }
   card.onclick = e => {
     const pg = e.target.closest('[data-pg]'); if (pg) { openProfile('guest', pg.dataset.pg); return; }
@@ -3406,7 +3452,7 @@ function invCard() {
 }
 /* the Guest List: a slim banner */
 function invBanner() {
-  if (!invCloud() || !INV.loaded) return null;
+  if (!invCloud() || !INV.loaded || !on('invite')) return null;
   if (!INV.linked) {
     if (!invCanEdit()) return null;
     return el('<div class="banner noprint" id="invb"><span>💌 <b>Turn this list into invites:</b> a digital wedding invite with a personal link for every family, and RSVPs back in this list automatically.</span><span class="sp"></span><button class="btn sm pri keep" data-inv="create">Make my invite</button><button class="btn sm keep" data-inv="connect">Connect an existing invite</button></div>');
@@ -3492,6 +3538,173 @@ function invAfterOpen() {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
   }
 })();
+
+/* ===== apps.js ===== */
+/* ---------- Photo Gallery and Wedding Invite pages: the photo gallery (/photos) and the invite maker (/shaadi) inside the planner ----------
+ * Each page has a status card drawn here (plan, photos used, days left, deletion warnings, upgrade and publish), and
+ * below it the full gallery dashboard / invite editor in a frame. The frames live in #appdock, outside #main, so they
+ * stay loaded while the planner re-renders. They open with a pass that runs out after a few hours; when it does, the
+ * frame asks for a new one (postMessage) and we fetch it. Who may edit each one is set by the owner in Sharing.
+ */
+NAV.splice(1, 0, ['Wedding apps', [['photos', '📸', 'Photo Gallery'], ['invite', '💌', 'Wedding Invite']]]);
+[
+  { k: 'photos', g: 'Wedding apps', icon: '📸', label: 'Photo gallery', desc: 'Your wedding photo gallery: albums for every function, QR code, guest uploads and videos. Free to start (the free days start with your first photo); upgrade any time.', def: 1, simple: 1 },
+  { k: 'invite', g: 'Wedding apps', icon: '💌', label: 'Wedding invite', desc: 'Design your digital invite here; names, functions and families come from this planner and RSVPs come back to the Guest List. Publishing needs an invite plan.', def: 1, simple: 1 }
+].forEach(f => { FEATURES.push(f); FEAT[f.k] = f; ROUTE_FEAT[f.k] = f.k; });
+
+/** May the signed-in person edit the gallery / the invite? (The owner always; family members as the owner chose in Sharing.) */
+const secCanEdit = s => !!(CLOUD.on && CLOUD.meta && CLOUD.meta.role !== 'support' && (CLOUD.meta.sections ? CLOUD.meta.sections[s] : (CLOUD.meta.role === 'owner' || CLOUD.meta.role === 'editor')));
+const keyOf = u => ((u || '').match(/[#&]k=([a-f0-9]+)/) || [])[1] || '';
+const sameBut = (a, b) => JSON.stringify(Object.assign({}, a, { embed: null })) === JSON.stringify(Object.assign({}, b, { embed: null }));
+
+/* ---------- the gallery's status (GET /planners/<id>/photos) ---------- */
+let PH = { loaded: false }, PH_AT = 0, PH_BUSY = null;
+function phLoad(force) {
+  if (!(CLOUD.on && CLOUD.id)) return Promise.resolve(PH);
+  if (PH.pid !== CLOUD.id) { PH = { loaded: false, pid: CLOUD.id }; PH_AT = 0; }
+  if (!force && Date.now() - PH_AT < 30000) return Promise.resolve(PH);
+  if (PH_BUSY) return PH_BUSY;
+  const pid = CLOUD.id;
+  PH_BUSY = api('/planners/' + pid + '/photos').then(r => phSet(r, pid)).catch(e => { if (!PH.loaded) { PH = { loaded: true, pid, error: e.message }; if (route === 'photos') requestRender(); } return PH; }).finally(() => { PH_BUSY = null; });
+  return PH_BUSY;
+}
+function phSet(r, pid) {
+  const was = PH; PH = Object.assign({ loaded: true, pid: pid || CLOUD.id }, r); PH_AT = Date.now();
+  if ((route === 'photos' || route === 'dash') && !sameBut(was, PH)) requestRender(); else if (route === 'photos') dockSync();
+  return PH;
+}
+async function phOpen() {
+  try { const r = await api('/planners/' + CLOUD.id + '/photos', { method: 'POST', body: { op: 'open' } }); phSet(r); track('PhotosStart'); toast('Your free gallery is ready. Add your first photo below.'); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------- frames ---------- */
+const DOCK = {};
+function dockEl() {
+  let d = $('#appdock');
+  if (!d) { d = el('<div id="appdock" class="appdock" hidden><button type="button" class="btn sm dockx" data-dockx>✕ Exit full screen</button></div>'); $('#main').after(d); d.querySelector('[data-dockx]').onclick = () => dockFull(false); }
+  return d;
+}
+function dockFull(onOff) { const d = dockEl(); d.classList.toggle('full', onOff); document.documentElement.classList.toggle('dock-full', onOff); }
+function dockShow(sec, url) {
+  const d = dockEl();
+  Object.keys(DOCK).forEach(s => { if (s !== sec && DOCK[s]) DOCK[s].frame.hidden = true; });
+  if (!url) { if (DOCK[sec]) DOCK[sec].frame.hidden = true; d.hidden = true; dockFull(false); return; }
+  const base = url.split('#')[0];
+  if (!DOCK[sec] || DOCK[sec].base !== base || DOCK[sec].pid !== CLOUD.id) {
+    if (DOCK[sec]) DOCK[sec].frame.remove();
+    const f = document.createElement('iframe');
+    f.className = 'appframe'; f.src = url; f.title = sec === 'photos' ? 'Photo gallery dashboard' : 'Invite editor';
+    f.setAttribute('allow', 'clipboard-write; fullscreen; web-share; payment');
+    d.appendChild(f);
+    DOCK[sec] = { base, frame: f, pid: CLOUD.id };
+  }
+  DOCK[sec].frame.hidden = false; d.hidden = false;
+}
+function dockHide() { const d = $('#appdock'); if (!d) return; d.hidden = true; dockFull(false); Object.keys(DOCK).forEach(s => { if (DOCK[s]) DOCK[s].frame.hidden = true; }); }
+/** Show the frame that belongs to the page on screen (called after every render). */
+function dockSync() {
+  if (route === 'photos' && routeOn('photos') && CLOUD.on && PH.loaded && PH.linked && PH.embed) dockShow('photos', PH.embed);
+  else if (route === 'invite' && routeOn('invite') && CLOUD.on && INV.loaded && INV.linked && INV.embed) dockShow('invite', INV.embed);
+  else dockHide();
+}
+const _appsRenderAll = renderAll;
+renderAll = function () { _appsRenderAll(); dockSync(); };
+const toFrame = (sec, msg) => { const f = DOCK[sec] && DOCK[sec].frame; if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin); };
+
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || typeof e.data.type !== 'string') return;
+  const from = Object.keys(DOCK).find(s => DOCK[s] && DOCK[s].frame.contentWindow === e.source); if (!from) return;
+  const t = e.data.type;
+  if (t === 'pt-photos-pass') phLoad(true).then(() => toFrame('photos', { type: 'pt-photos-key', key: keyOf(PH.embed) }));
+  else if (t === 'pt-photos-changed') { if (Date.now() - PH_AT > 3000) phLoad(true); }
+  else if (t === 'pt-invite-pass') invLoad(true).then(() => toFrame('invite', { type: 'pt-invite-key', key: keyOf(INV.embed) }));
+  else if (t === 'pt-invite-changed') { invLoad(true); track('InvitePublish'); }
+});
+
+/* ---------- the Photo Gallery page ---------- */
+const phDate = s => s ? fdt(s) : '';
+function phPlansNote() {
+  const paid = (PH.plans || []).filter(p => p.id !== 'free');
+  if (!paid.length) return '';
+  return '<div class="grid g3" style="margin-top:10px">' + paid.map(p => '<div class="kpi"><div class="l">' + esc(p.name) + (p.badge ? ' · ' + esc(p.badge) : '') + '</div><div class="v">' + inr(p.price) + '</div><div class="s">' + p.maxPhotos.toLocaleString('en-IN') + ' photos' + (p.videoGb ? ', ' + p.videoGb + ' GB video' : '') + (p.guestUploads ? ', guest uploads' : '') + (p.originals ? ', full-size originals' : '') + ' · ' + (p.months >= 12 ? (p.months / 12) + ' yr' + (p.months > 12 ? 's' : '') : p.months + ' months') + '</div></div>').join('') + '</div>';
+}
+VIEWS.photos = function () {
+  const head = el('<div>' + ph('Photo Gallery', 'All your wedding photos in one private link: albums for every function, a QR code for the venue, guest uploads and videos. It has its own plan, separate from the planner’s.') + '</div>').firstChild;
+  if (!CLOUD.on) return needCloud('Photo Gallery', 'the photo gallery');
+  phLoad();
+  if (!PH.loaded) return [head, el('<div class="card"><p class="note">Loading your gallery…</p></div>')];
+  if (PH.error) return [head, el('<div class="card"><p>' + esc(PH.error) + '</p><button class="btn" data-ph="retry">Try again</button></div>')];
+  const can = secCanEdit('photos'), owner = CLOUD.meta.owner || '';
+  const card = el('<div class="card" id="phc"></div>');
+  let top = '';
+  if (!PH.linked) {
+    card.innerHTML = can
+      ? '<h3>📸 Your wedding photo gallery <small>free with your planner</small></h3>' + (PH.purged ? '<div class="banner bad" style="margin:6px 0"><span>Your earlier gallery went offline and its photos were deleted. You can start a new one.</span></div>' : '') +
+        '<p>Start on the <b>Free plan</b>: up to <b>' + Number(PH.freeMax || 0).toLocaleString('en-IN') + ' photos</b>, albums for every function, a QR code and WhatsApp sharing. <b>Your ' + PH.freeDays + ' free days start when you add your first photo.</b> Upgrade any time for more photos, videos, guest uploads and years online.</p>' +
+        phPlansNote() + '<div class="bar" style="margin-top:12px"><button class="btn pri" data-ph="open">✨ Start my free gallery</button></div>' +
+        '<p class="note" style="margin-top:8px">Already made a gallery at pandoratemplates.com/photos with ' + esc(owner) + '? It is connected instead, with all its photos.</p>'
+      : '<h3>📸 Photo gallery</h3><p>' + esc(owner) + ' hasn’t started the wedding photo gallery yet' + (CLOUD.meta.role === 'support' ? '.' : ', or hasn’t given you access to it. They can change this in <b>Sharing</b>.') + '</p>';
+  } else {
+    const off = !PH.online, paid = PH.paid;
+    if (off) top = '<div class="banner bad"><span>⚠️ <b>Your gallery is offline for guests, and your photos will be deleted forever on ' + phDate(PH.deleteAt) + '.</b> ' + (paid ? 'Renew' : 'Upgrade') + ' before then to keep every photo.</span><span class="sp"></span>' + (can ? '<button class="btn pri sm keep" data-ph="plan">' + (paid ? 'Renew now' : 'Upgrade now') + '</button>' : '') + '</div>';
+    else if (PH.daysLeft != null && PH.daysLeft <= 7) top = '<div class="banner"><span>⏳ Your gallery goes offline in <b>' + PH.daysLeft + ' day' + (PH.daysLeft === 1 ? '' : 's') + '</b> (' + phDate(PH.expiresAt) + '). After that, photos are kept for ' + (paid ? PH.grace.paid : PH.grace.free) + ' days and then deleted.</span><span class="sp"></span>' + (can ? '<button class="btn pri sm keep" data-ph="plan">' + (paid ? 'Renew' : 'Upgrade') + '</button>' : '') + '</div>';
+    const online = off ? 'Offline' : paid ? 'Until ' + phDate(PH.expiresAt) : PH.freeStarted ? PH.daysLeft + ' day' + (PH.daysLeft === 1 ? '' : 's') + ' left' : 'Not started';
+    const onlineSub = off ? 'Deleted on ' + phDate(PH.deleteAt) : paid ? 'Paid plan' : PH.freeStarted ? 'Free until ' + phDate(PH.expiresAt) : 'Free days start with your first photo';
+    card.innerHTML = '<h3>📸 ' + esc(PH.names || 'Photo gallery') + ' <small>' + esc(PH.url.replace(/^https?:\/\//, '')) + '</small></h3>' +
+      '<div class="grid g4" style="margin:6px 0 10px">' + kpi('Plan', esc(PH.planName), paid ? 'Paid' : 'Free plan', paid ? 't' : '') + kpi('Photos', Number(PH.photos).toLocaleString('en-IN') + ' <small>/ ' + Number(PH.maxPhotos).toLocaleString('en-IN') + '</small>', PH.videos ? PH.videos + ' videos' : (PH.videoGb ? 'Videos up to ' + PH.videoGb + ' GB' : 'Videos on Premium and Royal'), 'm') + kpi('Online', online, onlineSub, off ? 'c' : '') + kpi('Guest link', '<a href="' + esc(PH.url) + '" target="_blank" rel="noopener">Open</a>', 'Share it on WhatsApp or as a QR code') + '</div>' +
+      (!paid && !off ? '<p class="note">' + (PH.freeStarted ? 'You are on the Free plan.' : 'You are on the Free plan: your ' + PH.freeDays + ' free days start with your first photo.') + ' Upgrade any time; photos you add now stay.</p>' : '') +
+      '<div class="bar" style="margin-top:10px">' +
+      (can ? '<button class="btn pri" data-ph="plan">' + (paid ? (PH.plan === 'royal' ? '⭐ Add a year' : '⭐ Upgrade or renew') : '⭐ Upgrade') + '</button><button class="btn" data-ph="share">📲 Share &amp; QR code</button><button class="btn" data-ph="full">⛶ Full screen</button>' : '') +
+      '<a class="btn" href="' + esc(PH.url) + '" target="_blank" rel="noopener">👁 View as a guest</a></div>' +
+      (can ? '' : '<p class="note" style="margin-top:8px">View only: ' + esc(owner) + ' chooses who can edit the gallery, in Sharing.</p>');
+  }
+  card.onclick = e => {
+    const b = e.target.closest('[data-ph]'); if (!b) return;
+    const a = b.dataset.ph;
+    if (a === 'open') phOpen(); else if (a === 'retry') phLoad(true);
+    else if (a === 'plan' || a === 'share') { dockSync(); toFrame('photos', { type: 'pt-photos-tab', tab: a }); const d = $('#appdock'); if (d) d.scrollIntoView({ behavior: 'smooth' }); }
+    else if (a === 'full') dockFull(true);
+  };
+  const out = [head];
+  if (top) { const t = el(top); t.onclick = card.onclick; out.push(t); }
+  out.push(card);
+  return out;
+};
+
+/* ---------- the Wedding Invite page ---------- */
+VIEWS.invite = function () {
+  const head = el('<div>' + ph('Wedding Invite', 'Your digital invite, made from this planner: names, date, functions and families are filled in, and RSVPs come back to the Guest List. Editing is free; publishing needs an invite plan.') + '</div>').firstChild;
+  if (!CLOUD.on) return needCloud('Wedding Invite', 'the wedding invite');
+  invLoad();
+  if (!INV.loaded) return [head, el('<div class="card"><p class="note">Loading your invite…</p></div>')];
+  const card = invCard(true) || el('<div class="card"><h3>💌 Wedding invite</h3><p>' + esc(CLOUD.meta.owner || '') + ' hasn’t made the invite yet, or hasn’t given you access to edit it. They can change this in <b>Sharing</b>.</p></div>');
+  const out = [head, card];
+  if (INV.linked && secCanEdit('invite')) {
+    out.push(el('<div class="bar noprint" style="margin:10px 0 0"><span class="note">' + (INV.live ? 'Changes go live when you press <b>Save &amp; publish</b> in the editor.' : 'When the design is ready, choose a plan in the editor to publish it.') + '</span><span class="sp"></span><button class="btn sm" data-dockfull>⛶ Full screen</button></div>'));
+    out[out.length - 1].querySelector('[data-dockfull]').onclick = () => dockFull(true);
+  }
+  return out;
+};
+
+/* ---------- the dashboard: the gallery at a glance, and a red alert while its photos wait to be deleted ---------- */
+function phDashCard() {
+  if (!CLOUD.on || !on('photos') || !PH.loaded || PH.error || PH.pid !== CLOUD.id) return null;
+  const can = secCanEdit('photos');
+  if (!PH.linked) {
+    if (!can || PH.purged) return null;
+    return el('<div class="card noprint" style="margin-bottom:14px"><h3>📸 Wedding photo gallery <small>free with your planner</small></h3><p style="margin-top:0">One private link for all your wedding photos, with albums for every function and a QR code for the venue. Free for ' + PH.freeDays + ' days from your first photo; upgrade any time.</p><button class="btn pri" data-go="photos">Start my free gallery</button></div>');
+  }
+  if (!PH.online) return el('<div class="banner bad noprint"><span>⚠️ <b>Your photo gallery is offline, and its photos will be deleted forever on ' + phDate(PH.deleteAt) + '.</b> ' + (PH.paid ? 'Renew' : 'Upgrade') + ' to keep them.</span><span class="sp"></span><button class="btn pri sm keep" data-go="photos">' + (can ? (PH.paid ? 'Renew now' : 'Upgrade now') : 'Open') + '</button></div>');
+  const left = PH.paid ? 'online until ' + phDate(PH.expiresAt) : PH.freeStarted ? PH.daysLeft + ' free day' + (PH.daysLeft === 1 ? '' : 's') + ' left' : 'free days start with your first photo';
+  return el('<div class="banner noprint' + (PH.daysLeft != null && PH.daysLeft <= 7 ? '' : ' info') + '"><span>📸 <b>Photo gallery</b> (' + esc(PH.planName) + '): ' + Number(PH.photos).toLocaleString('en-IN') + ' of ' + Number(PH.maxPhotos).toLocaleString('en-IN') + ' photos, ' + left + '.</span><span class="sp"></span><button class="btn sm keep" data-go="photos">Open</button></div>');
+}
+const _appsDash = VIEWS.dash;
+VIEWS.dash = function () {
+  const v = _appsDash(); if (CLOUD.on) phLoad();
+  const c = phDashCard(); if (c) v.splice(Math.min(2, v.length), 0, c);
+  return v;
+};
 
 /* ===== tour.js ===== */
 /* ---------- quick start tour: shown once per person on each device, skippable, can be replayed ---------- */

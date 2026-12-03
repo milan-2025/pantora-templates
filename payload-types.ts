@@ -769,7 +769,7 @@ export interface Affiliate {
    */
   productDeals?:
     | {
-        kind: 'shop' | 'planner' | 'bundle' | 'invite' | 'workout' | 'photos' | 'hostbook';
+        kind: 'shop' | 'planner' | 'bundle' | 'pack' | 'invite' | 'workout' | 'photos' | 'hostbook';
         /**
          * Empty = every shop product
          */
@@ -1129,6 +1129,14 @@ export interface Planner {
         email: string;
         role?: ('editor' | 'viewer') | null;
         addedAt?: string | null;
+        /**
+         * The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'.
+         */
+        photos?: ('yes' | 'no') | null;
+        /**
+         * The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'.
+         */
+        invite?: ('yes' | 'no') | null;
         id?: string | null;
       }[]
     | null;
@@ -1153,6 +1161,15 @@ export interface Planner {
    * Planner + Invite bundle: paying also unlocks the linked invite on Premium.
    */
   orderBundle?: boolean | null;
+  /**
+   * Shaadi pack: paying also unlocks the invite on Premium and a wedding photo gallery.
+   */
+  orderPack?: boolean | null;
+  packAt?: string | null;
+  /**
+   * The wedding photo gallery used from the planner's Photos page (or that came with the Shaadi pack). Opens at /p/<this>.
+   */
+  photoGallery?: string | null;
   /**
    * Set when the couple shares their run sheet by link (pandoratemplates.com/planner/share/<code>). Empty = no link. The couple turns it on or off in the planner.
    */
@@ -1267,7 +1284,7 @@ export interface AppPassword {
   createdAt: string;
 }
 /**
- * Guests open pandoratemplates.com/p/<link>. To give a couple a plan without an online payment: open the gallery, set Payment status to Paid, choose the plan and save. Deleting a gallery deletes its files too.
+ * Guests open pandoratemplates.com/p/<link>. A Free gallery's days start with its first photo. When a gallery goes offline its photos are kept for 14 days (free) or 31 days (paid), then deleted; change these in Photo gallery plans & prices. To give a couple a plan without an online payment: open the gallery, set Payment status to Paid, choose the plan and save. Deleting a gallery deletes its files too.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "photo-galleries".
@@ -1313,6 +1330,10 @@ export interface PhotoGallery {
    * The plan (or 'renew') being paid for in the last order.
    */
   orderPlan?: string | null;
+  /**
+   * Optional, only you see it. "Shaadi pack" is added when the gallery came with a wedding planner Shaadi pack.
+   */
+  manualNote?: string | null;
   amount?: number | null;
   promoCode?: string | null;
   paymentId?: string | null;
@@ -1322,9 +1343,19 @@ export interface PhotoGallery {
    * The couple's private key. Never share it.
    */
   editToken?: string | null;
+  /**
+   * Free galleries: set when the couple adds their first photo. The free days count from here.
+   */
+  freeStartedAt?: string | null;
   reminderSentAt?: string | null;
+  offlineMailAt?: string | null;
+  deleteWarnAt?: string | null;
   purgedAt?: string | null;
   source?: string | null;
+  /**
+   * Set when the gallery is used from a wedding planner's Photos page.
+   */
+  planner?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2692,6 +2723,8 @@ export interface PlannersSelect<T extends boolean = true> {
         email?: T;
         role?: T;
         addedAt?: T;
+        photos?: T;
+        invite?: T;
         id?: T;
       };
   guestCount?: T;
@@ -2703,6 +2736,9 @@ export interface PlannersSelect<T extends boolean = true> {
   paymentId?: T;
   orderPaid?: T;
   orderBundle?: T;
+  orderPack?: T;
+  packAt?: T;
+  photoGallery?: T;
   shareToken?: T;
   invite?: T;
   crossSellAt?: T;
@@ -2817,15 +2853,20 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   inviteSlug?: T;
   orderId?: T;
   orderPlan?: T;
+  manualNote?: T;
   amount?: T;
   promoCode?: T;
   paymentId?: T;
   lastPaidOrder?: T;
   paidAt?: T;
   editToken?: T;
+  freeStartedAt?: T;
   reminderSentAt?: T;
+  offlineMailAt?: T;
+  deleteWarnAt?: T;
   purgedAt?: T;
   source?: T;
+  planner?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3583,7 +3624,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * Edit the names, prices (₹, incl. GST) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).
+ * Edit the names, prices (₹) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "invite-plans".
@@ -3685,6 +3726,15 @@ export interface PlannerLanding {
    */
   bundlePrice?: number | null;
   /**
+   * Planner + Invite + Photo gallery in one payment. Shown on /shaadi-pack, the planner page and its upgrade window.
+   */
+  packOn?: boolean | null;
+  /**
+   * Planner Family plan + Invite Premium + the photo plan below. Coupon codes can target "Shaadi pack".
+   */
+  packPrice?: number | null;
+  packPhotoPlan?: ('basic' | 'premium' | 'royal') | null;
+  /**
    * Two days after someone buys a planner plan (and has no invite) or an invite (and has no planner), email them about the other one. Sent once, by the daily reminders job (/api/shaadi/cron/reminders).
    */
   crossSellOn?: boolean | null;
@@ -3774,7 +3824,7 @@ export interface WorkoutSetting {
   createdAt?: string | null;
 }
 /**
- * Names, prices (₹, incl. GST), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.
+ * Names, prices (₹), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "photo-plans".
@@ -3790,6 +3840,14 @@ export interface PhotoPlan {
    */
   renewalPrice?: number | null;
   reminderDays?: number | null;
+  /**
+   * Then they are deleted for good. The couple sees a red warning with the date, and gets emails.
+   */
+  freeGraceDays?: number | null;
+  /**
+   * Renewing any time before then keeps every photo.
+   */
+  paidGraceDays?: number | null;
   plans?:
     | {
         planId: 'free' | 'basic' | 'premium' | 'royal';
@@ -3841,6 +3899,9 @@ export interface HostbookSetting {
   offerText?: string | null;
   vapidPublic?: string | null;
   vapidPrivate?: string | null;
+  /**
+   * Set each time /api/hostbook/cron runs (it should be every 5 minutes). If this is old or empty, the Hostinger cron job is missing or failing: see docs/hostbook/README.md → Scheduled job.
+   */
   lastCronAt?: string | null;
   featuresGranted?: string | null;
   updatedAt?: string | null;
@@ -3980,6 +4041,9 @@ export interface PlannerLandingSelect<T extends boolean = true> {
       };
   bundleOn?: T;
   bundlePrice?: T;
+  packOn?: T;
+  packPrice?: T;
+  packPhotoPlan?: T;
   crossSellOn?: T;
   seededAt?: T;
   updatedAt?: T;
@@ -4058,6 +4122,8 @@ export interface PhotoPlansSelect<T extends boolean = true> {
   banner?: T;
   renewalPrice?: T;
   reminderDays?: T;
+  freeGraceDays?: T;
+  paidGraceDays?: T;
   plans?:
     | T
     | {

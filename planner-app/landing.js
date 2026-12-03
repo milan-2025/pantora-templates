@@ -121,16 +121,29 @@ function landingScreen() {
 
     // WEDDING INVITE (connected to the invite maker)
     '<section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2>' +
-      '<p>Make a beautiful digital invite from your planner in one tap. Names, date, functions and venues are already filled in from your plan.</p><ul class="lp-ticks">' +
+      '<p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks">' +
       '<li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li>' +
       '<li>Send it from the Guest List on WhatsApp. The planner remembers who got it</li>' +
       '<li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li>' +
       '<li>Blessings from guests are saved, with a thank-you message ready to send</li>' +
-      '<li>Change a function’s date or venue in the planner, and the invite updates too</li></ul>' +
+      '<li>Change a function’s date or venue in the planner, and the invite updates too</li>' +
+      '<li>You choose which family members may edit it</li></ul>' +
       '<div class="lp-bundle" data-lp-bundle hidden></div>' +
       '<div class="lp-ctas">' + lpCta('Plan & invite, free', '', 'invite') + '<a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div>' +
       '<div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family 🙏</em></div>' +
         '<div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74">✓</i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B">🙏</i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">💌</i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div>' +
+    '</div></section>' +
+
+    // PHOTO GALLERY (the gallery from /photos, inside the planner)
+    '<section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2>' +
+      '<p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks">' +
+      '<li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. Your <span data-photo-free-days>30</span> free days start when you add your <b>first photo</b>, not when you sign up</li>' +
+      '<li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li>' +
+      '<li>Guests can add their own photos (you approve them), with an optional PIN</li>' +
+      '<li>You choose which family members may add and edit photos</li>' +
+      '<li>If a gallery ends, we keep the photos for <span data-photo-grace-free>14</span> days (free) or <span data-photo-grace-paid>31</span> days (paid) and remind you before anything is deleted</li></ul>' +
+      '<div class="lp-ctas">' + lpCta('Start planning, free', '', 'photos') + '<a class="lp-link" href="/photos" target="_blank" rel="noopener">See the photo gallery →</a></div></div>' +
+      '<div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A">📸</i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">✓</i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69">🔗</i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div>' +
     '</div></section>' +
 
     // SHAADI KE DIN BHI / everyday tools
@@ -258,6 +271,12 @@ function lpFill(root, c) {
   $$('[data-trial-days]', root).forEach(e => { e.textContent = days; });
   $$('[data-trial-guests]', root).forEach(e => { e.textContent = tg == null ? 'unlimited' : tg; });
   const maxCol = paid.reduce((m, p) => Math.max(m, p.collaborators || 0), 0);
+  const ph = c.photos || {}, photoFreeMax = Number(ph.freeMax || 300).toLocaleString('en-IN'), photoFreeDays = ph.freeDays || 30;
+  const fillText = (sel, v) => Array.from(root.querySelectorAll(sel)).forEach(e => { e.textContent = v; });
+  fillText('[data-photo-free-max]', photoFreeMax);
+  fillText('[data-photo-free-days]', photoFreeDays);
+  fillText('[data-photo-grace-free]', ph.freeGraceDays || 14);
+  fillText('[data-photo-grace-paid]', ph.paidGraceDays || 31);
   const fc = $('[data-fam-count]', root);
   if (fc) { if (maxCol) fc.textContent = 'Paid plans include up to ' + maxCol + ' family members (the free trial is just you)'; else fc.remove(); }
   const valid = p => p.durationDays % 365 === 0 ? (p.durationDays / 365) + ' year' + (p.durationDays > 365 ? 's' : '') : p.durationDays + ' days';
@@ -302,11 +321,15 @@ function lpFill(root, c) {
     ['Can my family use it on their phones?', maxCol ? 'Yes. On a paid plan you can invite up to ' + maxCol + ' family members by email. Each one signs in on their own phone, and you choose who can edit and who can only view.' : 'Yes. On a paid plan you can invite family members by email, with edit or view-only access.'],
     ['Do I need to install an app?', 'No. It runs in the browser on any phone or laptop. On your phone, tap “Add to Home screen” (or “Install app”) and it opens like an app, even without internet.'],
     ['Does it work without internet?', 'Yes. Open it once with internet on your phone and it keeps a copy. After that it opens and works offline, even at a venue with no signal, and your changes sync when you’re back online.'],
-    ['Can I send digital invites from it?', 'Yes. Make a wedding invite from the planner in one tap, with your names, date and functions already filled in. Each family gets its own link, and their RSVPs fill in your Guest List automatically.' + (c.bundle && c.bundle.on ? ' The Planner + Invite bundle is ' + inr(c.bundle.price) + ', one-time.' : '')],
+    ['Can I send digital invites from it?', 'Yes. Design your wedding invite inside the planner, with your names, date and functions already filled in; editing is free. To publish it, choose an invite plan (or the Planner + Invite bundle). Each family gets its own link, and their RSVPs fill in your Guest List automatically.' + (c.bundle && c.bundle.on ? ' The Planner + Invite bundle is ' + inr(c.bundle.price) + ', one-time.' : '')],
+    ['Is there a photo gallery?', 'Yes. Every planner, on the free trial or paid, includes a free wedding photo gallery on its Photo Gallery page: up to ' + photoFreeMax + ' photos, with your ' + photoFreeDays + ' free days starting from the first photo you add. Upgrade any time for more photos, videos and guest uploads. The gallery has its own plan, so it keeps working even if your planner plan ends.'],
+    ['What happens to my photos when a gallery ends?', 'Guests can’t open it any more, but we keep your photos for ' + (ph.freeGraceDays || 14) + ' more days on the Free plan, or ' + (ph.paidGraceDays || 31) + ' days on a paid plan, and remind you by email and in the planner. Upgrade or renew in that time and every photo stays.'],
+    ['Who in my family can change the photos and the invite?', 'You choose. In Sharing, tick who may edit the photo gallery and who may edit the invite. Everyone else on your planner can still see them.'],
     ['Who can see my wedding details?', 'Only you and the people you invite. Your planner is saved to your account and opens only after signing in with an invited email. If you ask us for help, our support team can view it (read-only) to sort things out.'],
     ['I already have the Pandora Excel planner. Can I use it?', 'Yes. When you start, choose “Import my Pandora Excel” and your guests, budget, vendors and the rest come across. You can export back to Excel any time.'],
     ['How do I pay?', 'Inside the planner, with Razorpay: UPI, cards, netbanking and wallets. If you have a promo code, enter it there.'],
   ];
+  if (pack && pack.on) faq.push(['What does the Shaadi pack include?', 'Everything in one payment: the planner on the Family plan, your invite published on Premium, and your photo gallery on a paid plan. If you already started the free gallery, it is upgraded with all its photos.']);
   if (c.whatsapp) faq.push(['Still have a question?', 'Message us on WhatsApp with the green button, and we’ll help.']);
   $('.lp-faq', root).innerHTML = faq.map((f, i) => '<details' + (i ? '' : ' open') + '><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join('');
 

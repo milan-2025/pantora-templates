@@ -75,6 +75,13 @@ First-time visitors to `/planner` (and every ad click) see a landing page: hero,
 15. **Guest and vendor details**: tap a guest's or vendor's name (or › next to it, or "All details" on phones) on any screen: Guest List, rooming and pickup lists, Shagun, Payments, Run Sheet, Contacts, Arrivals, search. A guest shows their number, RSVP, functions they're invited to, stay, pickup, family and shagun; a vendor shows quoted / negotiated / paid / left to pay, every payment, their run-sheet jobs and tasks, and the other quotes for the same job.
 16. **Quick start tour**: a skippable tour the first time someone opens a planner on a device (remembered per email on that device). Replay it from Setup & Data or Account.
 17. **Works offline and installs like an app**: once the planner has opened on a device, it opens there without internet and syncs changes when back online ("Install the app" in the sidebar, or Add to Home Screen).
+18. **Photo Gallery** (sidebar, "Wedding apps"): every planner, on the free trial or a paid plan, includes a free `/photos` gallery. "Start my free gallery" makes it (or connects a gallery they already made on `/photos` with the same email). The full gallery dashboard opens inside the page (upload, albums, guest photos, share & QR, PIN, plan & payment), with the planner's own status card, Upgrade, Share & QR, Full screen and "View as a guest" buttons above it. The free days start with the **first photo**, not at sign-up. They can upgrade any time; payment runs in the dashboard's Plan tab.
+19. **Wedding Invite** (sidebar, "Wedding apps"): the invite editor (`/shaadi`) opens inside the page. Designing and editing are free; publishing still needs an invite plan or the Shaadi Pack.
+20. **Who can edit photos and the invite**: the couple (the planner owner) always can. Under **Sharing**, each family member has two ticks, "📸 Can edit photos" and "💌 Can edit the invite". Unset, editors get both and viewers neither. Others see a read-only summary.
+21. **When a gallery ends**: guests can't open it, and the photos are kept **14 days on Free, 31 days on a paid plan**, then deleted for good. The planner shows a red alert on the dashboard and the Photo Gallery page with the deletion date, and the couple gets an email when it goes offline and a last reminder 3 days before deletion. Upgrading or renewing in that time keeps everything.
+22. **Shaadi Pack**: one payment unlocks the planner plan, publishes the invite and upgrades the photo gallery (the free one they already started, or a new one).
+
+The photo gallery and the invite each keep their own validity: they keep working when the planner's trial or plan ends, and the planner's pages for them keep working too.
 
 When a trial or plan ends, the planner turns **read-only**: nothing is deleted, it can still be viewed and exported, and editing resumes the moment they upgrade or renew. "Explore the sample planner" works without an account and stays on that device.
 
@@ -87,6 +94,9 @@ When a trial or plan ends, the planner turns **read-only**: nothing is deleted, 
 | Change a customer's plan | **Customer planners → (customer)** → pick the plan → Save. Validity restarts from today unless you also type a "Valid until" date. |
 | Extend or shorten validity | Same page → change **Valid until** → Save. |
 | Give someone extra family seats | Add them under **Collaborators** on that customer's planner. |
+| Let a family member edit (or stop editing) the photos or the invite | Same list: **Can edit the photo gallery** / **Can edit the wedding invite** (empty = editors yes, viewers no). Customers change this themselves under **Sharing**. A change takes effect within 6 hours for someone who already has the page open. |
+| Change how long ended galleries are kept | **Photo gallery plans & prices**: "Free galleries: keep photos this many days after they go offline" (14) and "Paid galleries: …" (31). |
+| Find a planner's photo gallery | **Customer planners → (customer) → Photo gallery**, or **Photo galleries** filtered by the planner id. |
 | Pause a customer | Set **Status** to Suspended (read-only). |
 | See a customer's planner (support) | **Customer planners → View** (opens it read-only for 2 hours). |
 | See who changed what | **Planner activity**. |
@@ -106,7 +116,10 @@ No new environment variables: the planner uses `PAYLOAD_SECRET`, `BREVO_API_KEY`
 - Server: `lib/planner/core.ts` (merge, limits, tokens; pure and unit-tested), `lib/planner/server.ts` (Payload), routes in `app/api/planner/*`.
 - Collections: `planners`, `planner-plans`, `planner-history`, `planner-logins` (hidden).
 - Sync model: the app sends row-level changes (`{c, id, r}` / `{k, v}` / `{replace}`) with each save; the server applies them under an optimistic lock on `rev` and logs them, so other devices fetch just the changes since their last `rev` (polling every 7 s while visible). Plan limits and read-only states are enforced on the server.
-- Tests: `tests/planner.test.ts` (`npm test`).
+- Photo Gallery and Wedding Invite pages: `planner-app/apps.js` (built after `invite.js`; see `scripts/build-planner.mjs`). The real `/p/<slug>/manage` and `/i/<slug>/edit` pages run in an iframe (`#appdock`, kept outside `#main` so re-renders don't reload it) with `#k=<pass>&em=1`. In embed mode those pages hide their own header, keep no key in `localStorage`, and talk to the planner with `postMessage` (`pt-photos-pass/key/changed/tab`, `pt-invite-pass/key/changed`).
+- Passes: `lib/embedPass.ts`. A pass is 64 hex characters (expiry + HMAC of `kind:slug:expiry` with `PAYLOAD_SECRET`), valid 6 hours, accepted by the photos and invite APIs in `x-edit-token` like an edit key. The planner hands one out only to people with access to that section; the permanent invite key is shown to the owner only.
+- Routes: `GET/POST /api/planner/planners/:id/photos` (summary; `{op:"open"}` makes or links the gallery and returns a pass), `GET/POST …/invite` (now with `canEdit` and `embed`), `PATCH …/collaborators` (`{email, photos, invite}`, owner only). Linking and the summary: `lib/plannerPhotos.ts`; access rules: `sectionAccess`/`canEditSection` in `lib/planner/core.ts`.
+- Tests: `tests/planner.test.ts`, `tests/planner-apps.test.ts` (`npm test`).
 
 ---
 

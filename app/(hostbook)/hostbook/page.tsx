@@ -107,7 +107,7 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
 
       <section id="plans" data-pt-final className="mx-auto max-w-6xl px-5 py-16">
         <h2 className="font-serif text-4xl">Simple yearly plans</h2>
-        <p className="mt-2 text-ink/65">Prices include GST. Need more listings? Add them for {inr(extraListingPrice)} each a year on any paid plan.</p>
+        <p className="mt-2 text-ink/65">Need more listings? Add them for {inr(extraListingPrice)} each a year on any paid plan.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {plans.map((p) => (
             <div key={p.id} className={`flex flex-col rounded-3xl border bg-white p-5 ${p.badge ? "border-teal ring-2 ring-teal" : "border-line"}`}>

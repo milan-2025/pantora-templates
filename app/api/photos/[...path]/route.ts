@@ -60,7 +60,8 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
   }
   if (path === "create" && m === "POST") {
     limit(req, "create", 6, 60 * 60_000);
-    return json(await createGallery(payload, b));
+    const made = await createGallery(payload, b);
+    return json({ slug: made.slug, token: made.token });
   }
   if (path === "auth/start" && m === "POST") {
     limit(req, "code", 8, 15 * 60_000);

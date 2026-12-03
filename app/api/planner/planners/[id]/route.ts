@@ -10,9 +10,9 @@ import { clientIp, rateLimit } from "@/lib/rateLimit";
  */
 export const GET = route(async (req, { id }) => {
   const payload = await getPayloadClient();
-  const { doc, role } = await openPlanner(req, payload, id);
+  const { doc, role, subject } = await openPlanner(req, payload, id);
   const sinceRaw = new URL(req.url).searchParams.get("since");
-  const m = await meta(payload, doc, role);
+  const m = await meta(payload, doc, role, subject);
   if (sinceRaw === null) return { meta: m, rev: doc.rev ?? 0, state: doc.state ?? null };
   return { meta: m, ...(await changesSince(payload, doc, Number(sinceRaw))) };
 });

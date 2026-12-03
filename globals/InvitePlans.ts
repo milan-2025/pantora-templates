@@ -9,7 +9,7 @@ export const InvitePlans: GlobalConfig = {
   admin: {
     group: "Wedding invites",
     description:
-      "Edit the names, prices (₹, incl. GST) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).",
+      "Edit the names, prices (₹) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).",
   },
   access: { read: anyone, update: authenticated },
   fields: [
@@ -54,7 +54,7 @@ export const InvitePlans: GlobalConfig = {
           ],
         },
         { name: "name", type: "text", required: true, label: "Name shown to customers" },
-        { name: "price", type: "number", required: true, min: 1, label: "Price (₹, incl. GST)" },
+        { name: "price", type: "number", required: true, min: 1, label: "Price (₹)" },
         { name: "tagline", type: "text", label: "Short line under the name" },
         { name: "badge", type: "text", label: "Badge (optional)", admin: { description: "Small label on the card, e.g. “Most chosen”." } },
         {
