@@ -498,7 +498,7 @@ async function handle(req: NextRequest) {
     case "leads": {
       // Keeps the Google Sheet flowing in while anyone has the CRM open, even without the scheduled job.
       if (W.sheetSync?.id && !st.ro && !(W.sheetSync.lock > Date.now()) && Date.now() - (W.sheetSync.at || 0) > SHEET_EVERY) later(() => syncSheet(c, W));
-      const docs =await c.leads.find(admin ? { ws } : partner ? { ws, "data.partnerId": U._id } : { ws, "data.owner": U.name }).sort({ created: -1 }).limit(5000).toArray();
+      const docs = await c.leads.find(admin ? { ws } : partner ? { ws, "data.partnerId": U._id } : { ws, "data.owner": U.name }).sort({ created: -1 }).limit(5000).toArray();
       return json(docs.map(row));
     }
     case "leads_add": {
@@ -571,6 +571,8 @@ async function handle(req: NextRequest) {
       if (!rateLimit(`crm-sheet:${ws}`, 30, 3600_000)) return json({ error: "Too many tries. Please wait a little and try again." }, 429);
       const p = parseSheetUrl(body.url);
       if (!p) return json({ error: "Paste the link of your Google Sheet (it looks like docs.google.com/spreadsheets/d/…)." }, 400);
+      // Every company shares one Google reading account, so a sheet may only feed one company: nobody can pull in another company's leads.
+      if (await c.ws.findOne({ _id: { $ne: ws }, "sheetSync.id": p.id })) return json({ error: "This sheet is already connected to another LeadFlow account. Please use your own sheet (or make a copy of it)." }, 409);
       let sh;
       try { sh = await readSheet(p.id, p.gid); } catch (e) { return json({ error: e instanceof SheetError ? e.message : "Could not open the sheet. Please try again." }, 400); }
       const hdr = headerKeys(sh.values[0] || []).filter(Boolean);

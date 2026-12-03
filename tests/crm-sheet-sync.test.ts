@@ -90,6 +90,7 @@ describe("sheet helpers", () => {
 
 // ---------- the CRM API against a stubbed Google Sheets API ----------
 const SHEET_ID = "1MetaLeadsSheetIdForTestsOnly_abcdefghij";
+const SHEET_ID2 = "1PushCoOwnLeadsSheetForTestsOnly_klmnopq";
 let values: string[][] = [];
 let googleDenied = false;
 const realFetch = globalThis.fetch;
@@ -97,7 +98,7 @@ const reply = (j: unknown, status = 200) => new Response(JSON.stringify(j), { st
 function googleFetch(input: RequestInfo | URL): Promise<Response> {
   const u = String(input);
   if (u.startsWith("https://oauth2.googleapis.com/token")) return Promise.resolve(reply({ access_token: "ya29.test", expires_in: 3600 }));
-  if (u.startsWith(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}`)) {
+  if ([SHEET_ID, SHEET_ID2].some((id) => u.startsWith(`https://sheets.googleapis.com/v4/spreadsheets/${id}`))) {
     if (googleDenied) return Promise.resolve(reply({ error: { code: 403, message: "The caller does not have permission" } }, 403));
     if (u.includes("/values/")) {
       expect(decodeURIComponent(u)).toContain("'Leads'");
@@ -124,6 +125,7 @@ let A = "", B = "";
 const get = (ck: string, r: string) => call(r, { cookie: ck });
 const post = (ck: string, r: string, body: unknown = {}) => call(r, { cookie: ck, body });
 const URL_ = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit#gid=77`;
+const URL2 = `https://docs.google.com/spreadsheets/d/${SHEET_ID2}/edit#gid=77`;
 
 beforeAll(async () => {
   vi.stubGlobal("fetch", googleFetch);
@@ -181,12 +183,18 @@ describe("Google Sheet auto-sync API", () => {
   });
   it("'only new rows' starts after what is in the sheet now, for that company only", async () => {
     values = sheet(5);
-    const r = await post(B, "sheet_connect", { url: URL_, mode: "new" });
+    const r = await post(B, "sheet_connect", { url: URL2, mode: "new" });
     expect(r.json).toMatchObject({ added: 0, sheet: { row: 6 } });
     expect((await get(B, "leads")).json).toHaveLength(0);
     values = [...sheet(5), lead(6)];
     expect((await post(B, "sheet_sync")).json).toMatchObject({ added: 1 });
     expect((await get(B, "leads")).json.map((x: any) => x.name)).toEqual(["Person 6"]);
+  });
+  it("a sheet connected to one company can't be connected by another", async () => {
+    const r = await post(A, "sheet_connect", { url: URL2, mode: "new" });
+    expect(r.status).toBe(409);
+    expect(r.json.error).toMatch(/already connected to another LeadFlow account/);
+    expect((await get(A, "sheet_status")).json.sheet).toMatchObject({ id: SHEET_ID }); // A keeps its own connection
   });
   it("the scheduled job needs the cron secret and reads every connected sheet", async () => {
     expect((await call("sheet_cron")).status).toBe(401);
