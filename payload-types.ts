@@ -3624,7 +3624,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * Edit the names, prices (₹, incl. GST) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).
+ * Edit the names, prices (₹) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "invite-plans".
@@ -3824,7 +3824,7 @@ export interface WorkoutSetting {
   createdAt?: string | null;
 }
 /**
- * Names, prices (₹, incl. GST), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.
+ * Names, prices (₹), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "photo-plans".

@@ -9,7 +9,7 @@ export const PhotoPlans: GlobalConfig = {
   admin: {
     group: "Wedding photos",
     description:
-      "Names, prices (₹, incl. GST), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.",
+      "Names, prices (₹), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.",
   },
   access: { read: anyone, update: authenticated },
   fields: [
@@ -70,7 +70,7 @@ export const PhotoPlans: GlobalConfig = {
               admin: { width: "34%" },
             },
             { name: "name", type: "text", required: true, label: "Name shown to customers", admin: { width: "33%" } },
-            { name: "price", type: "number", min: 0, label: "Price (₹, incl. GST)", admin: { width: "33%", description: "Ignored for Free." } },
+            { name: "price", type: "number", min: 0, label: "Price (₹)", admin: { width: "33%", description: "Ignored for Free." } },
           ],
         },
         {

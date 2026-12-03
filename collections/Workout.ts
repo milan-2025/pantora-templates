@@ -46,7 +46,7 @@ export const WorkoutPlans: CollectionConfig = {
     {
       type: "row",
       fields: [
-        { name: "price", type: "number", min: 0, defaultValue: 0, label: "Price (₹, incl. GST)", admin: { width: "25%" } },
+        { name: "price", type: "number", min: 0, defaultValue: 0, label: "Price (₹)", admin: { width: "25%" } },
         { name: "durationDays", type: "number", min: 1, defaultValue: 365, label: "Valid for (days)", admin: { width: "25%", description: "Length of the free challenge for the free plan (e.g. 14)." } },
         { name: "seats", type: "number", min: 0, defaultValue: 3, label: "Friends/family included", admin: { width: "25%", description: "People the buyer can add on their plan, besides themselves." } },
         { name: "photosPerWeek", type: "number", min: 0, defaultValue: 1, label: "Progress photos a week", admin: { width: "25%", description: "Per person. Unused photos don't carry over." } },

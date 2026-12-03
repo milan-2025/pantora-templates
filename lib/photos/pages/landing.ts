@@ -76,7 +76,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 </section>
 
 <section id="plans" class="band"><div class="w">
- <h2>Plans</h2><p class="small">One-time payment, prices include GST. Keep it online longer for ${inr(o.renewalPrice)} a year.</p>
+ <h2>Plans</h2><p class="small">One-time payment. Keep it online longer for ${inr(o.renewalPrice)} a year.</p>
  <div class="plans">${cards}</div>
 </div></section>
 

@@ -53,7 +53,7 @@ export const PlannerPlans: CollectionConfig = {
     {
       type: "row",
       fields: [
-        { name: "price", type: "number", min: 0, defaultValue: 0, label: "Price (₹, incl. GST)", admin: { width: "33%" } },
+        { name: "price", type: "number", min: 0, defaultValue: 0, label: "Price (₹)", admin: { width: "33%" } },
         { name: "durationDays", type: "number", required: true, min: 1, defaultValue: 365, label: "Valid for (days)", admin: { width: "33%", description: "Trial length for the trial plan, e.g. 7 or 14." } },
         { name: "collaborators", type: "number", min: 0, defaultValue: 0, label: "Collaborators allowed", admin: { width: "33%", description: "Extra family emails the owner can invite (0 = none)." } },
       ],
