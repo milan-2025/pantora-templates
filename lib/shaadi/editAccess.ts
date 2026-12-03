@@ -3,13 +3,13 @@ import { randomInt } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { findInvite } from "@/lib/invites";
-import { codesMatch, hashCode, normEmail, validEmail } from "@/lib/planner/core";
+import { codesMatch, hashCode, normEmail, sectionAccess, validEmail } from "@/lib/planner/core";
 
 /**
  * "Edit this invite" from the guest page: the couple types their email, gets a 6-digit code,
  * and the code opens the editor (by handing back the invite's private edit key).
  * Emails that may edit: the invite's contact email, and, if it is connected to a wedding planner,
- * the planner's owner and its "can edit" family members.
+ * the planner's owner and the family members the couple lets edit the invite (Sharing in the planner).
  * Codes live in the planner's sign-in code table under "invite:<invite id>:<email>", valid 15 minutes, 5 tries.
  */
 
@@ -30,7 +30,7 @@ async function editorsOf(payload: Payload, invite: Doc) {
   if (pid) {
     const p = (await payload.findByID({ collection: "planners", id: String(pid), depth: 0, overrideAccess: true, select: { ownerEmail: true, collaborators: true } }).catch(() => null)) as Doc | null;
     if (p?.ownerEmail) out.add(normEmail(p.ownerEmail));
-    for (const c of p?.collaborators ?? []) if (c?.email && c.role !== "viewer") out.add(normEmail(c.email));
+    for (const c of p?.collaborators ?? []) if (c?.email && sectionAccess(c, "invite")) out.add(normEmail(c.email));
   }
   return out;
 }

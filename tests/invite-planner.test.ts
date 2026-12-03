@@ -199,7 +199,7 @@ describe("planner ↔ invite through the server", () => {
     const p = await server.createPlanner(fakePayload, "o@x.in", PS);
     const fam = (await server.getPlans(fakePayload)).find((x) => x.planId === "family")!;
     const before = await ip.inviteSummary(fakePayload, planner(p.id));
-    expect(before).toMatchObject({ pack: { on: true, price: 4999, photoPlan: "premium" }, photos: null });
+    expect(before).toMatchObject({ pack: { on: true, price: 5999, photoPlan: "premium" }, photos: null });
     // A free gallery the couple made earlier with the same email
     await fakePayload.create({ collection: "photo-galleries", data: { slug: "aanya-rohan-1a", names: "Aanya & Rohan", contactEmail: "o@x.in", plan: "free", paymentStatus: "unpaid", state: "active", editToken: "e".repeat(32), expiresAt: new Date().toISOString() } });
     await fakePayload.update({ collection: "planners", id: p.id, data: { orderId: "ord_p", orderPlan: fam.id, orderAmount: 4999, orderBundle: true, orderPack: true } });

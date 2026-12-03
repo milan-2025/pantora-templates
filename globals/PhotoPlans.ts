@@ -22,6 +22,29 @@ export const PhotoPlans: GlobalConfig = {
       ],
     },
     {
+      type: "row",
+      fields: [
+        {
+          name: "freeGraceDays",
+          type: "number",
+          min: 1,
+          max: 90,
+          defaultValue: 14,
+          label: "Free galleries: keep photos this many days after they go offline",
+          admin: { width: "50%", description: "Then they are deleted for good. The couple sees a red warning with the date, and gets emails." },
+        },
+        {
+          name: "paidGraceDays",
+          type: "number",
+          min: 1,
+          max: 180,
+          defaultValue: 31,
+          label: "Paid galleries: keep photos this many days after they go offline",
+          admin: { width: "50%", description: "Renewing any time before then keeps every photo." },
+        },
+      ],
+    },
+    {
       name: "plans",
       type: "array",
       minRows: 4,

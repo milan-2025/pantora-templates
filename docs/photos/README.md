@@ -23,12 +23,14 @@ Coupon codes: add a product deal of type *Wedding photo gallery plan* (or leave 
 
 | Plan | Price | Photos | Video | Online for | Guest uploads | Originals |
 |---|---|---|---|---|---|---|
-| Free | ₹0 | 300 | none | 30 days | no | no |
+| Free | ₹0 | 300 | none | 30 days from the first photo | no | no |
 | Basic | ₹1,299 | 3,000 | none | 1 year | no | no |
 | Premium | ₹2,999 | 8,000 | 5 GB | 2 years | yes | no |
 | Royal | ₹5,999 | 20,000 | 25 GB | 5 years | yes | yes |
 
 Renewal: ₹399 per extra year. Upgrades pay the difference. Paying never shortens how long a gallery stays online.
+
+A Free gallery's days start when the couple adds their first photo (`freeStartedAt`), not when it is made. After any gallery ends, its photos are kept 14 days (Free) or 31 days (paid), then deleted; both numbers are in **Photo gallery plans & prices**. Every online wedding planner includes a free gallery on its Photo Gallery page (`lib/plannerPhotos.ts`; the gallery's `planner` field links it).
 
 ## Set up storage: Cloudflare R2 (recommended)
 
@@ -69,7 +71,7 @@ Once a day, call:
 GET https://pandoratemplates.com/api/photos/cron
 Authorization: Bearer <CRON_SECRET>
 ```
-It emails couples before their gallery expires, hides expired galleries, deletes files of galleries that stayed expired (7 days for Free, 60 days for paid), and clears uploads that never finished. Use the same `CRON_SECRET` as the planner/workout jobs (e.g. cron-job.org, free).
+It emails couples before their gallery expires, hides expired galleries, emails again when a gallery goes offline (with the deletion date) and 3 days before deletion, deletes files of galleries that stayed expired (14 days for Free, 31 days for paid), and clears uploads that never finished. Use the same `CRON_SECRET` as the planner/workout jobs (e.g. cron-job.org, free).
 
 ## Optional: Bunny Stream for smoother video
 

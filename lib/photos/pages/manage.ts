@@ -84,6 +84,8 @@ export function manageHtml(o: { slug: string; names: string }) {
 .nav button[aria-selected=true]{color:var(--sindoor);border-color:var(--sindoor)}
 main{padding-top:20px;padding-bottom:80px}main .card{margin-bottom:16px}h2{font-size:28px;margin-bottom:6px}
 .notice{background:#fff4dc;border:1px solid #f0d58a;border-radius:14px;padding:12px 16px;margin-top:14px}
+.notice.bad{background:#fdecea;border-color:#e57373;color:#7a1424;font-weight:600}
+html.emb .logo{display:none}html.emb .bar{top:0}
 .meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 8px}.meter i{display:block;height:100%;width:0;background:var(--sindoor);transition:width .3s}
 .upl.drag{outline:3px dashed var(--sindoor);outline-offset:4px}.upl-row{align-items:flex-end;margin-top:6px}
 .chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0}.chk input{width:auto}
@@ -109,10 +111,16 @@ main{padding-top:20px;padding-bottom:80px}main .card{margin-bottom:16px}h2{font-
 `;
 
   const js = `
-var SLUG=${jsonScript(o.slug)},TK="pt-photos:"+SLUG,token="",M=null,filter="all",sel=new Set(),albEdit=[],stop=false;
-(function(){var h=location.hash.match(/k=([a-f0-9]{16,64})/);if(h){token=h[1];lsSet(TK,token);history.replaceState(null,"",location.pathname+location.search)}else token=lsGet(TK)||""})();
+var SLUG=${jsonScript(o.slug)},TK="pt-photos:"+SLUG,token="",M=null,filter="all",sel=new Set(),albEdit=[],stop=false,EMB=false;
+/* Inside the wedding planner's Photos page (#em=1) the key is a short-lived pass: it isn't kept, and when it runs out the planner sends a new one. */
+(function(){var h=location.hash.match(/k=([a-f0-9]{16,64})/);EMB=/(^|[#&])em=1/.test(location.hash)&&window.parent!==window;if(EMB)document.documentElement.classList.add("emb");
+ if(h){token=h[1];if(!EMB)lsSet(TK,token);history.replaceState(null,"",location.pathname+location.search)}else token=lsGet(TK)||""})();
+function tell(t,d){if(EMB)try{window.parent.postMessage({type:"pt-photos-"+t,slug:SLUG,data:d||null},location.origin)}catch(e){}}
+window.addEventListener("message",function(e){if(!EMB||e.origin!==location.origin||!e.data)return;
+ if(e.data.type==="pt-photos-key"&&e.data.key){token=e.data.key;boot()}
+ else if(e.data.type==="pt-photos-tab"&&M&&/^(photos|share|settings|plan)$/.test(e.data.tab))tab(e.data.tab)});
 function A(p,body){return api("manage/"+encodeURIComponent(SLUG)+(p?"/"+p:""),{headers:{"x-edit-token":token},body:body})}
-function boot(){if(!token){gate();return}A("").then(function(r){M=r;$("gate").hidden=true;$("app").hidden=false;render()}).catch(function(e){if(e.status===403){lsDel(TK);token="";gate()}else toast(e.message)})}
+function boot(){if(!token){if(EMB)tell("pass");else gate();return}A("").then(function(r){M=r;$("gate").hidden=true;$("app").hidden=false;render();tell("changed",{plan:r.gallery.plan,paid:r.gallery.paid,photos:r.usage.photos,expiresAt:r.gallery.expiresAt,online:r.gallery.online})}).catch(function(e){if(e.status===403){if(EMB){token="";tell("pass");return}lsDel(TK);token="";gate()}else toast(e.message)})}
 function gate(){$("gate").hidden=false;$("app").hidden=true}
 $("gSend").onclick=function(){$("gErr").textContent="";api("auth/start",{body:{email:$("gEmail").value}}).then(function(r){$("g1").hidden=true;$("g2").hidden=false;if(r.devCode)$("gCode").value=r.devCode}).catch(function(e){$("gErr").textContent=e.message})};
 $("gVerify").onclick=function(){$("gErr2").textContent="";api("auth/verify",{body:{email:$("gEmail").value,code:$("gCode").value}}).then(function(r){r.galleries.forEach(function(g){lsSet("pt-photos:"+g.slug,g.token)});
@@ -122,12 +130,17 @@ document.querySelectorAll(".nav button").forEach(function(b){b.onclick=function(
  ["photos","share","settings","plan"].forEach(function(t){$("tab-"+t).hidden=t!==b.dataset.tab});if(b.dataset.tab==="share")drawQr()}});
 function tab(t){document.querySelector('.nav button[data-tab="'+t+'"]').click()}
 
+function fmtDay(d){return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
 function render(){var g=M.gallery,p=M.plan,u=M.usage;$("tNames").textContent=g.names;document.title=g.names+" · Gallery dashboard";
  var until=g.expiresAt?new Date(g.expiresAt).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
  $("tPlan").textContent=p.name+" plan"+(until?(g.online?" · online until ":" · expired on ")+until:"");$("viewBtn").href="/p/"+g.slug;
  var days=g.expiresAt?Math.ceil((new Date(g.expiresAt)-Date.now())/864e5):999;
- $("notice").hidden=!( !g.online || days<=14 || !g.paid);
- $("notice").innerHTML=!g.online?'Your gallery is offline for guests. <a href="#" data-go="plan">'+(g.paid?"Renew it":"Choose a plan")+"</a> to bring it back.":days<=14?"Your gallery goes offline in "+days+' day'+(days===1?"":"s")+'. <a href="#" data-go="plan">'+(g.paid?"Renew":"Choose a plan")+"</a>":'You are on the free trial ('+p.maxPhotos+' photos, '+days+' days left). <a href="#" data-go="plan">See plans</a>';
+ var free=M.plans.find(function(x){return x.id==="free"})||p,notStarted=!g.paid&&!g.expiresAt;
+ $("notice").hidden=!( !g.online || days<=14 || !g.paid);$("notice").classList.toggle("bad",!g.online);
+ $("notice").innerHTML=!g.online?(g.deleteAt?'Your gallery is offline for guests, and <u>your photos will be deleted forever on '+fmtDay(g.deleteAt)+'</u>. <a href="#" data-go="plan">'+(g.paid?"Renew now":"Upgrade now")+"</a> to keep every photo.":'Your gallery is offline for guests. <a href="#" data-go="plan">'+(g.paid?"Renew it":"Choose a plan")+"</a> to bring it back.")
+  :notStarted?'You are on the Free plan: up to '+p.maxPhotos.toLocaleString("en-IN")+' photos. Your '+free.freeDays+' free days start when you add your first photo. <a href="#" data-go="plan">See plans</a> (upgrade any time)'
+  :days<=14?"Your gallery goes offline in "+days+' day'+(days===1?"":"s")+'. <a href="#" data-go="plan">'+(g.paid?"Renew":"Choose a plan")+"</a>"
+  :'You are on the Free plan ('+p.maxPhotos+' photos, '+days+' days left). <a href="#" data-go="plan">Upgrade any time</a>';
  $("notice").querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();tab(a.dataset.go)}});
  $("useText").textContent=u.photos.toLocaleString("en-IN")+" of "+p.maxPhotos.toLocaleString("en-IN")+" photos used";$("useBar").style.width=Math.min(100,u.photos/p.maxPhotos*100)+"%";
  $("vidText").textContent=p.videoGb>0?"Video: "+fmtBytes(u.videoBytes)+" of "+p.videoGb+" GB":"Videos: available on Premium and Royal";
@@ -231,7 +244,7 @@ function buy(plan){var coupon=$("coupon").value.trim();
   if(o.provider==="mock"){return A("verify",{}).then(paid)}
   return loadRzp().then(function(){return new Promise(function(res,rej){var r=new Razorpay(Object.assign({},o.clientData,{order_id:o.orderId,name:"Pandora Templates",theme:{color:"#7a1424"},handler:res,modal:{ondismiss:function(){rej(new Error("Payment cancelled"))}}}));r.open()})})
    .then(function(pay){return A("verify",pay)}).then(paid)}).catch(function(e){toast(e.message)})}
-function paid(){toast("Payment received. Thank you!");return A("").then(function(r){M=r;render()})}
+function paid(){toast("Payment received. Thank you!");return A("").then(function(r){M=r;render();tell("changed",{plan:r.gallery.plan,paid:true})})}
 
 boot();
 `;

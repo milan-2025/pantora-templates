@@ -5,7 +5,8 @@
 var INV = { linked: false, loaded: false }; // var: read by core.js helpers before this file runs
 let INV_AT = 0, INV_BUSY = null;
 const invCloud = () => CLOUD.on && CLOUD.id && CLOUD.meta && CLOUD.meta.role !== 'support';
-const invCanEdit = () => invCloud() && (CLOUD.meta.role === 'owner' || CLOUD.meta.role === 'editor');
+// Who may edit the invite: the owner, and the family members the owner chose in Sharing (meta.sections).
+const invCanEdit = () => invCloud() && (CLOUD.meta.sections ? !!CLOUD.meta.sections.invite : (CLOUD.meta.role === 'owner' || CLOUD.meta.role === 'editor'));
 
 function invLoad(force) {
   if (!invCloud()) return Promise.resolve(INV);
@@ -13,7 +14,8 @@ function invLoad(force) {
   if (INV_BUSY) return INV_BUSY;
   INV_BUSY = api('/planners/' + CLOUD.id + '/invite').then(r => {
     const was = JSON.stringify(INV); INV = Object.assign({ loaded: true }, r); INV_AT = Date.now();
-    if (JSON.stringify(INV) !== was && (route === 'dash' || route === 'guests')) requestRender();
+    const same = JSON.stringify(Object.assign({}, JSON.parse(was), { embed: null })) === JSON.stringify(Object.assign({}, INV, { embed: null }));
+    if (!same && (route === 'dash' || route === 'guests' || route === 'invite')) requestRender(); else if (route === 'invite' && typeof dockSync === 'function') dockSync();
     return INV;
   }).catch(() => INV).finally(() => { INV_BUSY = null; });
   return INV_BUSY;
@@ -35,16 +37,14 @@ function invReplies() {
   return out.sort((a, b) => String(b.ir.at || '') < String(a.ir.at || '') ? -1 : 1);
 }
 
-/* opening the editor (a tab opened straight away, so pop-up blockers allow it) */
+/* opening the editor: it opens inside the planner, on the Wedding Invite page (apps.js) */
 async function invOpen(op) {
-  if (!invCanEdit()) { toast('Only the owner or family members who can edit can open the invite editor.'); return; }
-  const w = window.open('', '_blank');
+  if (!invCanEdit()) { toast('Ask the planner’s owner to let you edit the invite (Sharing).'); return; }
+  if (op !== 'create' && INV.linked) { go('invite'); return; }
   try {
-    if (w) w.document.body.innerHTML = '<p style="font-family:sans-serif;padding:24px">Opening your invite…</p>';
     const r = await api('/planners/' + CLOUD.id + '/invite', { method: 'POST', body: { op: op || 'open' } });
-    if (w) w.location.href = r.editUrl; else location.href = r.editUrl;
-    invSet(r); track('InviteOpen');
-  } catch (e) { if (w) w.close(); toast(e.message); }
+    invSet(r); track('InviteOpen'); go('invite');
+  } catch (e) { toast(e.message); }
 }
 
 function invConnectModal() {
@@ -108,8 +108,10 @@ function invStatusLine() {
   if (!INV.premium) return '✅ <b>Live</b> (Basic: one link for everyone). Upgrade to Premium in the editor so each family gets its own link with only its functions, and RSVPs match automatically.';
   return '✅ <b>Live on ' + esc(INV.plan === 'royal' ? 'Royal' : 'Premium') + '.</b> Each family has its own link showing only its functions.';
 }
-function invCard() {
+/** The invite's card: on the dashboard, and (onPage) at the top of the Wedding Invite page, above the editor. */
+function invCard(onPage) {
   if (!invCloud() || (!INV.loaded && !INV.linked)) return null;
+  if (!onPage && !on('invite')) return null;
   const card = el('<div class="card" id="invc" style="margin-bottom:14px"></div>');
   if (!INV.linked) {
     if (!invCanEdit()) return null;
@@ -128,8 +130,7 @@ function invCard() {
       (INV.note ? '<div class="banner" style="margin:8px 0"><span>📋 Planner changes waiting in the invite draft: <b>' + esc(INV.note) + '</b>. Open the editor to check them and press <b>Save &amp; publish</b>.</span></div>' : '') +
       (rv ? '<div class="banner" style="margin:8px 0"><span>📨 <b>' + rv + ' new RSVP' + (rv > 1 ? 's' : '') + '</b> from the general link need matching to a family.</span><span class="sp"></span><button class="btn sm pri" data-inv="review">Review</button></div>' : '') +
       (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + x.members.length + ' listed').join(' · ') + '</p>' : '') +
-      '<div class="bar" style="margin-top:10px">' + (invCanEdit() ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (INV.photos ? '<a class="btn" href="' + esc(INV.photos.url) + '" target="_blank" rel="noopener">📸 Photo gallery</a>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>' +
-      (INV.photos ? '<p class="note" style="margin-top:6px">📸 Your Shaadi pack photo gallery: add photos from its dashboard (the link is in your email, or sign in at <a href="/photos" target="_blank" rel="noopener">pandoratemplates.com/photos</a> with ' + esc(CLOUD.meta.owner || 'your email') + ').</p>' : '');
+      '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
   }
   card.onclick = e => {
     const pg = e.target.closest('[data-pg]'); if (pg) { openProfile('guest', pg.dataset.pg); return; }
@@ -141,7 +142,7 @@ function invCard() {
 }
 /* the Guest List: a slim banner */
 function invBanner() {
-  if (!invCloud() || !INV.loaded) return null;
+  if (!invCloud() || !INV.loaded || !on('invite')) return null;
   if (!INV.linked) {
     if (!invCanEdit()) return null;
     return el('<div class="banner noprint" id="invb"><span>💌 <b>Turn this list into invites:</b> a digital wedding invite with a personal link for every family, and RSVPs back in this list automatically.</span><span class="sp"></span><button class="btn sm pri keep" data-inv="create">Make my invite</button><button class="btn sm keep" data-inv="connect">Connect an existing invite</button></div>');

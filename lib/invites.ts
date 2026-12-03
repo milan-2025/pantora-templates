@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes, timingSafeEqual } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
+import { passValid } from "@/lib/embedPass";
 import { quoteWithCode } from "@/lib/pricing";
 import type { Invite } from "@/payload-types";
 
@@ -240,10 +241,15 @@ export async function findInvite(payload: Payload, slug: string) {
 export const isLive = (i: Pick<Invite, "paymentStatus" | "expiresAt"> | null | undefined) =>
   Boolean(i && i.paymentStatus === "paid" && (!i.expiresAt || new Date(i.expiresAt) > new Date()));
 
-/** The invite, if the request carries its private edit token. */
+/**
+ * The invite, if the request carries its private edit token, or a short-lived pass from the wedding planner
+ * (lib/embedPass), which shows the editor inside its Invite page.
+ */
 export async function authorize(req: Request, payload: Payload, slug: string) {
   const invite = await findInvite(payload, slug);
-  const given = Buffer.from(req.headers.get("x-edit-token") ?? "");
+  const raw = req.headers.get("x-edit-token") ?? "";
+  if (invite && passValid("invite", String(invite.slug), raw)) return invite;
+  const given = Buffer.from(raw);
   const real = Buffer.from(invite?.editToken ?? "");
   if (!invite || real.length === 0 || given.length !== real.length || !timingSafeEqual(given, real)) return null;
   return invite;

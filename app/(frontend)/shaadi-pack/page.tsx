@@ -182,7 +182,7 @@ export default async function Page() {
             {[
               ["Start the planner free", "Sign up with your email. Add your names, date, functions and guest list. The trial is 14 days, no card needed."],
               ["Choose the Shaadi Pack", "When you're ready, open Plan & billing in the planner and pick the Shaadi Pack. One payment by UPI or card."],
-              ["The invite and gallery are made for you", "Your invite goes live on Premium with your planner's details filled in, and your photo gallery is ready for the wedding. Both links come by email too."],
+              ["Everything unlocks at once", "Your invite goes live on Premium with your planner's details filled in, and your photo gallery is upgraded (or made, if you hadn't started one). Both open on their own pages inside the planner, and the links come by email too."],
             ].map(([h, t], i) => (
               <li key={h} className="rounded-3xl bg-paper p-6">
                 <span className="grid size-9 place-items-center rounded-full font-semibold text-cream" style={{ background: ACCENT }}>
@@ -202,7 +202,8 @@ export default async function Page() {
         items={[
           { question: "What is in the Shaadi Pack?", answer: `The Online Wedding Planner on the ${p?.family?.name ?? "Family"} plan, the digital wedding invite on ${p?.invite?.name ?? "Premium"}, and a wedding photo gallery on the ${p?.photo.name ?? "Premium"} plan, bought together in one payment.` },
           { question: "How long does it last?", answer: `The planner plan is valid for ${p?.family ? Math.round(p.family.durationDays / 365) || 1 : 1} year, the invite stays live for its plan period, and the photo gallery stays online for ${p ? (p.photo.months >= 12 ? `${p.photo.months / 12} year${p.photo.months > 12 ? "s" : ""}` : `${p.photo.months} months`) : "its plan period"} after you buy, so the photos are there long after the wedding.` },
-          { question: "I already made an invite or a photo gallery. Will I lose it?", answer: "No. Connect your existing invite from the planner first and the pack upgrades that one. A gallery made with the same email address is upgraded too, instead of making a new one." },
+          { question: "I already made an invite or a photo gallery. Will I lose it?", answer: "No. Every planner already includes a free photo gallery, and the pack upgrades that same gallery with every photo in it. A gallery made earlier on /photos with the same email address is upgraded too, and so is an invite you connected to the planner." },
+          { question: "Do I need to buy anything else?", answer: "No. One payment unlocks the planner plan, publishes the invite and upgrades the photo gallery. Each one keeps its own validity, so the invite and the gallery keep working even after the planner plan ends." },
           { question: "Can I use a coupon code?", answer: "Yes. Enter it in the plan window before you pay. Codes made for the Shaadi Pack, or for everything, work on it." },
           { question: "Do my guests need to sign up?", answer: "No. Guests open the invite and the photo gallery from a link on WhatsApp. Only you and the family members you add to the planner sign in." },
         ]}

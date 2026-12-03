@@ -776,7 +776,7 @@ function pay(){if(!LIVE)return payDemo();
  $("mc").innerHTML=SPIN;var c0=cred();
  var go=c0.slug?Promise.resolve(c0):api("POST","/invites",{state:stateOut(),want:S.sl}).then(function(x){setCred(x);S.fin=x.slug;return x});
  go.then(function(c){return api("PUT","/invites/"+c.slug,{state:stateOut()},c.token).then(function(){return api("POST","/checkout/"+c.slug,{plan:cur,coupon:cp,email:em,phone:ph},c.token)}).then(function(o){
-  var fin=function(p){return api("POST","/verify/"+c.slug,p,c.token).then(function(r){S.paid=true;S.plan=r.plan;done()}).catch(function(){mdo('<div class="cen"><h3>Payment received</h3><p class="ms">We are confirming it. Refresh in a minute. If your link is not live, contact support with your payment ID.</p></div>')})};
+  var fin=function(p){return api("POST","/verify/"+c.slug,p,c.token).then(function(r){S.paid=true;S.plan=r.plan;tellPlanner("changed",{paid:true,plan:r.plan});done()}).catch(function(){mdo('<div class="cen"><h3>Payment received</h3><p class="ms">We are confirming it. Refresh in a minute. If your link is not live, contact support with your payment ID.</p></div>')})};
   if(!o.clientData)return fin({razorpay_order_id:o.orderId});
   new Razorpay(Object.assign({},o.clientData,{order_id:o.orderId,name:"Pandora Templates",theme:{color:"#3B1F4A"},handler:fin,modal:{ondismiss:function(){plans()}}})).open()})}).catch(function(e){toast((e&&e.error)||"Couldn’t start payment. Please try again.");plans()})}
 function conf(){for(var i=0;i<60;i++){var d=document.createElement("i");d.style.cssText="position:fixed;z-index:300;left:50%;top:40%;width:8px;height:12px;border-radius:2px;background:"+["#e0b657","#ff7a1a","#e0357a","#1f8f4e","#fff"][i%5];document.body.appendChild(d);var a=Math.random()*6.28,r=150+Math.random()*350;d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+Math.cos(a)*r+"px,"+(Math.sin(a)*r+200)+"px) rotate("+Math.random()*900+"deg)",opacity:0}],{duration:1600+Math.random()*900,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=function(){this.effect.target.remove()}}}
@@ -814,11 +814,16 @@ var SID=(function(){var s;try{s=sessionStorage.getItem("shaadi.sid")}catch(e){}i
 var API="/api/shaadi",LIVE=false,VIEW=false,SLUGP=null,saveT=0,touched=false;
 function api(m,p,b,t){var h={"Content-Type":"application/json"};if(t){h["x-edit-token"]=t;h["x-edit-session"]=SID}return fetch(API+p,{method:m,headers:h,body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
 var EDK=null,PVH=false;
+/* Inside the wedding planner's Invite page (#em=1) the key is a short-lived pass (64 characters): it is never kept on
+   the device, and when it runs out the planner sends a fresh one. */
+var EMB=/(^|[#&])em=1/.test(location.hash)&&window.parent!==window;if(EMB)document.documentElement.className+=" inplanner";
+function tellPlanner(t,d){if(EMB)try{window.parent.postMessage({type:"pt-invite-"+t,data:d||null},location.origin)}catch(e){}}
+window.addEventListener("message",function(e){if(!EMB||e.origin!==location.origin||!e.data||e.data.type!=="pt-invite-key"||!e.data.key)return;location.hash="k="+e.data.key+"&em=1";location.reload()});
 function keys(){try{return JSON.parse(localStorage.getItem("shaadi.keys")||"{}")}catch(e){return{}}}
-function setKey(sl,t){var k=keys();if(t)k[sl]=t;else delete k[sl];try{localStorage.setItem("shaadi.keys",JSON.stringify(k))}catch(e){}}
+function setKey(sl,t){if(EMB||(t&&t.length==64))return;var k=keys();if(t)k[sl]=t;else delete k[sl];try{localStorage.setItem("shaadi.keys",JSON.stringify(k))}catch(e){}}
 function cred(){if(EDK)return EDK;if(EM)return{};try{return JSON.parse(localStorage.getItem("shaadi")||"{}")}catch(e){return{}}}
 /* Remembers the invite being edited and shows its edit address (/i/<link>/edit) in the address bar. */
-function setCred(o){try{localStorage.setItem("shaadi",JSON.stringify(o))}catch(e){}
+function setCred(o){if(!EMB&&!(o&&o.token&&o.token.length==64))try{localStorage.setItem("shaadi",JSON.stringify(o))}catch(e){}
  if(o&&o.slug&&o.token){setKey(o.slug,o.token);EDK={slug:o.slug,token:o.token};if(!VIEW){var q=new URLSearchParams(location.search);q.delete("edit");var qs=q.toString(),to="/i/"+o.slug+"/edit"+(qs?"?"+qs:"");if(location.pathname+location.search!==to)history.replaceState(null,"",to)}if(LIVE&&!VIEW)lockStart()}else EDK=null}
 function stateOut(){var o={};for(var k in S)if(["paid","plan","au","fin","code"].indexOf(k)<0)o[k]=S[k];if(/^https:\/\//.test(S.au||""))o.au=S.au;else if(o.pk=="custom")o.pk="raga";return o}
 function EDL(){var c=cred();return LIVE&&c.slug?'<p class="ms" style="margin-top:8px">Private edit link (keep it safe: anyone with it can edit). On this device you can also just open '+esc(location.host)+'/i/'+esc(c.slug)+'/edit</p><input readonly id="edl" value="'+esc(location.origin+"/i/"+c.slug+"/edit#k="+c.token)+'">':""}
@@ -1006,7 +1011,7 @@ function afterRender2(){$("inv").setAttribute("data-l",S.lang);if(VIEW&&S.gst&&$
 var _rd5=render;render=function(){_rd5();afterRender2()};
 /* ===== email capture + promo links ===== */
 var LASTEM="";
-function emailBox(){if(S.paid||!LIVE||$("dem")||!$("pubst"))return;var d=document.createElement("div");d.className="emb";d.innerHTML='<label for="dem">Save my draft: we email you a private link</label><div class="row"><input id="dem" type="email" placeholder="you@email.com" value="'+esc(LASTEM)+'"><button type="button" id="dbt" style="flex:none">Email me</button></div>';$("pubst").appendChild(d);
+function emailBox(){if(EMB||S.paid||!LIVE||$("dem")||!$("pubst"))return;var d=document.createElement("div");d.className="emb";d.innerHTML='<label for="dem">Save my draft: we email you a private link</label><div class="row"><input id="dem" type="email" placeholder="you@email.com" value="'+esc(LASTEM)+'"><button type="button" id="dbt" style="flex:none">Email me</button></div>';$("pubst").appendChild(d);
  $("dbt").onclick=function(){var em=$("dem").value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast("Please enter a valid email");return}LASTEM=em;ensureInvite().then(function(c){return api("PUT","/invites/"+c.slug,{state:stateOut()},c.token).then(function(){return api("PUT","/contact/"+c.slug,{email:em},c.token)})}).then(function(){toast("Check your inbox for your link")}).catch(function(e){toast((e&&e.error)||"Couldn’t send. Please try again.")})}}
 var _pu=payUI;payUI=function(){_pu();emailBox()};
 var _ck=checkout;checkout=function(id){_ck(id);if(LIVE&&LASTEM&&$("cem"))$("cem").value=LASTEM;if(LIVE&&cp&&$("cpa")){$("cpi").value=cp;$("cpa").click()}};
@@ -1300,7 +1305,7 @@ function edInit(){var h=new URLSearchParams(location.hash.slice(1)),k=h.get("k")
  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
  if(!EM)return true;var sl=decodeURIComponent(EM[1]),t=k||keys()[sl];
  if(!t){noKey(sl,false);return false}EDK={slug:sl,token:t};setKey(sl,t);return true}
-function noKey(sl,bad){clearInterval(lkT);document.body.className="";document.body.innerHTML='<div class="nl"><h1>'+(bad?"This edit link no longer works":"Open your private edit link")+'</h1><p style="max-width:440px;margin:10px auto;font-family:Inter,sans-serif;font-size:15px;line-height:1.5">'+(bad?"The invite may have moved, or the link is incomplete. Open the latest edit link from your email, or contact Pandora Templates.":"To edit this invite on this phone or computer, open the private edit link from your email once. After that, this page opens the editor directly.")+'</p><p><a style="color:#f0c04a" href="/i/'+encodeURIComponent(sl)+'">View the invite</a></p></div>'}
+function noKey(sl,bad){clearInterval(lkT);if(EMB){document.body.className="";document.body.innerHTML='<div class="nl"><h1>Opening your invite…</h1></div>';tellPlanner("pass");return}document.body.className="";document.body.innerHTML='<div class="nl"><h1>'+(bad?"This edit link no longer works":"Open your private edit link")+'</h1><p style="max-width:440px;margin:10px auto;font-family:Inter,sans-serif;font-size:15px;line-height:1.5">'+(bad?"The invite may have moved, or the link is incomplete. Open the latest edit link from your email, or contact Pandora Templates.":"To edit this invite on this phone or computer, open the private edit link from your email once. After that, this page opens the editor directly.")+'</p><p><a style="color:#f0c04a" href="/i/'+encodeURIComponent(sl)+'">View the invite</a></p></div>'}
 /* Save bar */
 function saveUI(){var b=$("svbar");if(!b)return;var c=cred(),on=LIVE&&!VIEW;b.style.display=on?"":"none";if(!on)return;
  var dirty=!c.slug||PUBK===null||dk()!==PUBK,btn=$("svp");b.classList.toggle("dirty",dirty);

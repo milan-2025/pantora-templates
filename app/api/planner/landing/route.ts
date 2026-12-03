@@ -23,11 +23,15 @@ export const GET = route(async () => {
   // The invite's own Premium price, so the page can show what the bundle saves.
   const premium = (await getPlanConfig(payload).catch(() => null))?.plans.find((p) => p.id === "premium");
   const pack = await packInfo(payload);
-  const photo = planOf(await getPhotoPlans(payload), pack.photoPlan);
+  const photoCfg = await getPhotoPlans(payload);
+  const photo = planOf(photoCfg, pack.photoPlan);
+  const freePhotos = planOf(photoCfg, "free");
   return {
     plans,
     bundle: { on: bundle.on, price: bundle.price, invitePremium: Number(premium?.price) || null },
     pack: { on: pack.on, price: pack.price, photoPlanName: photo.name, photoPrice: photo.price },
+    // Every planner includes a free photo gallery (its free days start with the first photo).
+    photos: { freeMax: freePhotos.maxPhotos, freeDays: freePhotos.freeDays, freeGraceDays: photoCfg.freeGraceDays, paidGraceDays: photoCfg.paidGraceDays },
     offerText: String(g.offerText ?? "").trim() || null,
     whatsapp: wa ? { number: wa, message: String(g.whatsappMessage ?? "") } : null,
     testimonials: (g.testimonials ?? [])

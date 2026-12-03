@@ -5,8 +5,8 @@ import { sendWithBrevo } from "@/lib/brevo";
 import { PasswordError, checkLogin, hasPassword, removePassword, setPassword } from "@/lib/auth/passwords";
 import { quoteWithCode } from "@/lib/pricing";
 import {
-  LIMIT_KEYS, PlannerError, applyOps, codesMatch, counts, daysLeft, describeOps, effectiveStatus, hashCode, makeToken,
-  newExpiry, normEmail, overLimit, readToken, runSheetView, validEmail,
+  LIMIT_KEYS, PlannerError, applyOps, canEditSection, codesMatch, counts, daysLeft, describeOps, effectiveStatus, hashCode, makeToken,
+  newExpiry, normEmail, overLimit, readToken, runSheetView, sectionAccess, validEmail,
   type Limits, type Op, type State,
 } from "./core";
 
@@ -207,7 +207,15 @@ export async function openPlanner(req: Request, payload: Payload, id: string) {
   return { doc, role, subject };
 }
 
-export async function meta(payload: Payload, doc: Doc, role: Role) {
+/** The signed-in email for meta(); the owner's when only the role is known. */
+const subjectFor = (doc: Doc, role: Role, subject = "") => subject || (role === "owner" ? String(doc.ownerEmail ?? "") : role === "support" ? `support:${doc.id}` : "");
+
+/** How a family member is shown to the owner in Sharing, with what they may edit on the Photos and Invite pages. */
+export const collabOut = (c: Doc) => ({ email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite") });
+/** What a family member keeps when the list is saved again. */
+const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null });
+
+export async function meta(payload: Payload, doc: Doc, role: Role, subject = "") {
   const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
   const status = effectiveStatus(doc);
   const canWrite = (role === "owner" || role === "editor") && (status === "trial" || status === "active");
@@ -223,7 +231,9 @@ export async function meta(payload: Payload, doc: Doc, role: Role) {
     plan: { id: plan.id, planId: plan.planId, name: plan.name, isTrial: plan.isTrial, price: plan.price, collaborators: plan.collaborators },
     limits: plan.limits,
     counts: counts(doc.state),
-    collaborators: role === "owner" || role === "support" ? (doc.collaborators ?? []).map((c: Doc) => ({ email: c.email, role: c.role ?? "editor" })) : [],
+    collaborators: role === "owner" || role === "support" ? (doc.collaborators ?? []).map(collabOut) : [],
+    /** May the signed-in person edit the photo gallery / the invite (Photos and Invite pages)? */
+    sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite") },
     shareToken: role === "owner" || role === "editor" ? doc.shareToken || null : null,
     rev: doc.rev ?? 0,
   };
@@ -376,7 +386,7 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
     );
   }
   const role = rawRole === "viewer" ? "viewer" : "editor";
-  const collaborators = [...list.map((c) => ({ email: c.email, role: c.role, addedAt: c.addedAt })), { email, role, addedAt: new Date().toISOString() }];
+  const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null }];
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
   const who = doc.names || "a wedding";
   await sendWithBrevo({
@@ -387,14 +397,28 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
       <p>${button(`${siteUrl()}/planner`, "Open the planner")}</p>
       <p style="font-size:13px;color:#666">Sign in with this email address (${esc(email)}). We'll send you a code, no password needed.</p>`),
   }).catch((e) => console.error("[planner-invite-email]", e));
-  return collaborators;
+  return collaborators.map(collabOut);
 }
 
 export async function removeCollaborator(payload: Payload, doc: Doc, rawEmail: unknown) {
   const email = normEmail(rawEmail);
-  const collaborators = ((doc.collaborators ?? []) as Doc[]).filter((c) => normEmail(c.email) !== email).map((c) => ({ email: c.email, role: c.role, addedAt: c.addedAt }));
+  const collaborators = ((doc.collaborators ?? []) as Doc[]).filter((c) => normEmail(c.email) !== email).map(collabKeep);
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
-  return collaborators;
+  return collaborators.map(collabOut);
+}
+
+/** The owner chooses who may edit the photo gallery and the invite (Sharing). Passes already handed out run out within hours. */
+export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail: unknown, b: { photos?: unknown; invite?: unknown }) {
+  const email = normEmail(rawEmail);
+  const list = (doc.collaborators ?? []) as Doc[];
+  if (!list.some((c) => normEmail(c.email) === email)) throw new PlannerError("That person isn't on this planner", 404);
+  const yn = (v: unknown, cur: unknown) => (typeof v === "boolean" ? (v ? "yes" : "no") : (cur ?? null));
+  const collaborators = list.map((c) => {
+    const k = collabKeep(c);
+    return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite) } : k;
+  });
+  await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
+  return collaborators.map(collabOut);
 }
 
 /* ---------- run sheet link ---------- */

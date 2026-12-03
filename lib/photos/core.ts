@@ -215,5 +215,20 @@ export function afterPayment(plans: PhotoPlan[], current: { plan?: string | null
 export const slugify = (s: unknown) =>
   String(s ?? "").toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 
-/** Days to keep files after a gallery expires, before deleting them (gives the couple time to renew). */
-export const graceDays = (paymentStatus?: string | null) => (paymentStatus === "paid" ? 60 : 7);
+/** Starting values for how long files are kept after a gallery goes offline. Editable in /admin → Photo gallery plans & prices. */
+export const DEFAULT_GRACE = { free: 14, paid: 31 } as const;
+export type Grace = { freeGraceDays?: number | null; paidGraceDays?: number | null };
+
+/** Days to keep files after a gallery goes offline, before deleting them for good (gives the couple time to upgrade or renew). */
+export const graceDays = (paymentStatus?: string | null, cfg?: Grace | null) => {
+  const v = paymentStatus === "paid" ? cfg?.paidGraceDays : cfg?.freeGraceDays;
+  return v && v > 0 ? Math.round(v) : paymentStatus === "paid" ? DEFAULT_GRACE.paid : DEFAULT_GRACE.free;
+};
+
+/** When an offline gallery's photos are deleted for good (null while it has no end date). */
+export const deleteAt = (g: { expiresAt?: string | null; paymentStatus?: string | null }, cfg?: Grace | null) =>
+  g.expiresAt ? new Date(new Date(g.expiresAt).getTime() + graceDays(g.paymentStatus, cfg) * 864e5).toISOString() : null;
+
+/** A free gallery's clock starts with its first photo: until then it has no end date. */
+export const freeClockStarts = (g: { plan?: string | null; paymentStatus?: string | null; expiresAt?: string | null; freeStartedAt?: string | null }) =>
+  g.paymentStatus !== "paid" && (g.plan ?? "free") === "free" && !g.freeStartedAt && !g.expiresAt;

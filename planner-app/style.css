@@ -451,3 +451,18 @@ input.badp{color:var(--coral)!important;text-decoration:underline wavy var(--cor
 /* Quick taps on buttons must not zoom the page on phones. Pinch zoom still works. */
 html{touch-action:manipulation}
 button,a,label,input,select,.btn{touch-action:manipulation}
+/* Photo Gallery and Wedding Invite pages: the dashboard / editor frame under the status card (apps.js) */
+.mainwrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.appdock{padding:0 28px 40px;max-width:1760px;margin-top:-44px}
+.appdock[hidden]{display:none}
+.appframe{display:block;width:100%;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.appframe[hidden]{display:none}
+.appdock .dockx{display:none}
+.appdock.full{position:fixed;inset:0;z-index:300;background:var(--cream);padding:44px 0 0;margin:0;max-width:none}
+.appdock.full .appframe{height:100%;min-height:0;border:0;border-radius:0}
+.appdock.full .dockx{display:inline-block;position:absolute;top:8px;right:12px}
+html.dock-full{overflow:hidden}
+.banner.info{background:#fff;border-color:var(--line)}
+@media (max-width:900px){.appdock{padding:0 12px 40px;margin-top:-44px}.appframe{height:calc(100vh - 70px)}}
+@media print{.appdock{display:none!important}}
+.secs{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:12.5px}.secs label{display:flex;gap:6px;align-items:center;cursor:pointer}.secs input{width:auto;margin:0}

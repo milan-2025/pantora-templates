@@ -104,6 +104,25 @@ export const Planners: CollectionConfig = {
             { name: "addedAt", type: "date", admin: { readOnly: true } },
           ],
         },
+        {
+          type: "row",
+          fields: [
+            {
+              name: "photos",
+              type: "select",
+              label: "Can edit the photo gallery",
+              options: [{ label: "Yes", value: "yes" }, { label: "No", value: "no" }],
+              admin: { width: "50%", description: "The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'." },
+            },
+            {
+              name: "invite",
+              type: "select",
+              label: "Can edit the wedding invite",
+              options: [{ label: "Yes", value: "yes" }, { label: "No", value: "no" }],
+              admin: { width: "50%", description: "The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'." },
+            },
+          ],
+        },
       ],
     },
     {
@@ -126,7 +145,8 @@ export const Planners: CollectionConfig = {
         { name: "orderPaid", type: "checkbox", defaultValue: false, admin: { readOnly: true, description: "Ticked once this order's payment was applied." } },
         { name: "orderBundle", type: "checkbox", defaultValue: false, label: "Order includes the wedding invite", admin: { readOnly: true, description: "Planner + Invite bundle: paying also unlocks the linked invite on Premium." } },
         { name: "orderPack", type: "checkbox", defaultValue: false, label: "Order is the Shaadi pack", admin: { readOnly: true, description: "Shaadi pack: paying also unlocks the invite on Premium and a wedding photo gallery." } },
-        { name: "photoGallery", type: "text", label: "Photo gallery (its link)", admin: { readOnly: true, description: "The wedding photo gallery that came with the Shaadi pack. Opens at /p/<this>." } },
+        { name: "packAt", type: "date", label: "Shaadi pack paid on", admin: { readOnly: true } },
+        { name: "photoGallery", type: "text", label: "Photo gallery (its link)", admin: { readOnly: true, description: "The wedding photo gallery used from the planner's Photos page (or that came with the Shaadi pack). Opens at /p/<this>." } },
       ],
     },
     {
