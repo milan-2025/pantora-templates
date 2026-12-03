@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Gallery Cost Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Mukta:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday money tool for a family planning a wedding: warm but exact
+   IDEA four wedding albums on a shelf, each filling with your photos; the price tag hangs on top
+   PICTURE four tall album vessels that fill as you move the sliders, overflow turns sindoor red
+   COLOUR maroon ground for the first screen, marigold accent, white panels, sindoor red for "won't fit"
+   TYPE Cormorant Garamond (the site's own display face) + Mukta (the site's text face)
+   LAYOUT laptop: controls left, shelf of four albums right; phone: title, albums 2x2, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a0d);--ink:light-dark(#21131a,#f6ece9);--mute:light-dark(#6d5a60,#b9a6aa);--maroon:light-dark(#6e1027,#3a0a16);--on:#fff6ee;--gold:#f2a516;--red:#d7263d;--panel:light-dark(#ffffff,#1f1015);--line:light-dark(#e8dcdc,#3b2a2f);--fill:light-dark(#f7d58a,#b9810f);--soft:light-dark(#fbf3e6,#26161b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.price{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;line-height:1.05}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--maroon);color:var(--on)}
+h1{font-size:clamp(34px,4.6vw,52px);margin:0 0 6px;text-wrap:balance}
+.lede{margin:0 0 24px;max-width:62ch;color:#f0d9d4}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.ctl{background:var(--panel);color:var(--ink);border-radius:14px;padding:20px}
+.f{margin-bottom:18px}
+.f label,.lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:500}
+.f output{font-weight:700;white-space:nowrap}
+.f small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--maroon);margin:0}
+:root[data-theme=dark] input[type=range]{accent-color:var(--gold)}
+input[type=number]{font:inherit;font-size:16px;width:7.5em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.seg button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:var(--on)}
+:root[data-theme=dark] .chips button[aria-pressed=true],:root[data-theme=dark] .seg button[aria-pressed=true]{background:var(--gold);color:#21131a;border-color:var(--gold)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--maroon)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.plan{background:var(--panel);color:var(--ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent;position:relative}
+.plan.best{border-color:var(--gold)}
+.plan.no{opacity:.78}
+.tag{position:absolute;top:-13px;left:12px;background:var(--gold);color:#21131a;font-size:13px;font-weight:700;padding:1px 10px;border-radius:99px;white-space:nowrap}
+.pn{font-weight:700;font-size:17px}
+.price{font-size:clamp(28px,3vw,40px);font-weight:700;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute);line-height:1.35}
+.vessel{position:relative;height:200px;border-radius:6px 10px 10px 6px;background:var(--soft);border:1px solid var(--line);border-left:8px solid var(--maroon);overflow:hidden}
+:root[data-theme=dark] .vessel{border-left-color:#7a2a3c}
+.lvl{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,var(--fill) 0 9px,color-mix(in srgb,var(--fill) 75%,#fff) 9px 11px);transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.plan.over .lvl{background:repeating-linear-gradient(0deg,var(--red) 0 9px,color-mix(in srgb,var(--red) 75%,#fff) 9px 11px)}
+.pct{position:absolute;inset:auto 0 8px 0;text-align:center;font-weight:700;font-size:15px;paint-order:stroke}
+.cap{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute)}
+.verdict{font-size:14px;font-weight:500;min-height:2.8em;line-height:1.35}
+.verdict.bad{color:var(--red)}
+.meter{height:8px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--maroon)}
+.meter.over i{background:var(--red)}
+:root[data-theme=dark] .meter i{background:var(--gold)}
+.ok{font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.sum{margin-top:18px;background:rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;color:var(--on)}
+.sum b{color:var(--gold)}
+h2{font-size:clamp(28px,3.2vw,38px);margin:0 0 14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.hl{background:var(--soft);font-weight:700}
+.find p{margin:0 0 12px}
+.find b{color:var(--maroon)}
+:root[data-theme=dark] .find b{color:var(--gold)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.grid .ctl{order:2}}
+@media(max-width:600px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.vessel{height:130px}table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){.lvl{transition:none}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1>What will your wedding gallery cost?</h1>
+<p class="lede">Pandora Templates' wedding photo sharing app, with the four plans and prices on pandoratemplates.com/photos today. Move the sliders: each album fills with your photos, and the price includes the renewals needed to keep it online as long as you choose.</p>
+<div class="grid">
+<form class="ctl" id="ctl" onsubmit="return false">
+ <div class="f"><label for="n">Photos uploaded <span><input type="number" id="nNum" min="1" max="30000" step="1" aria-label="Number of photos"></span></label>
+  <input type="range" id="n" min="50" max="25000" step="50">
+  <div class="chips" id="nP"></div></div>
+ <div class="f"><label for="sz">Size of each photo <output id="szO"></output></label>
+  <input type="range" id="sz" min="0.5" max="60" step="0.5">
+  <div class="chips" id="szP"></div>
+  <small id="szNote"></small></div>
+ <div class="f"><label for="vid">Wedding film and videos <output id="vidO"></output></label>
+  <input type="range" id="vid" min="0" max="30" step="0.5"></div>
+ <div class="f"><span class="lab">Keep it online for</span>
+  <div class="seg" id="yrs"></div></div>
+ <label class="chk"><input type="checkbox" id="guests"> Guests add their own photos</label>
+ <label class="chk"><input type="checkbox" id="orig"> Keep full-size originals to download</label>
+</form>
+<div>
+ <div class="shelf" id="shelf"></div>
+ <div class="sum" id="sum"></div>
+</div>
+</div></div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+ <h2>The plans side by side</h2>
+ <div class="scroll"><table id="tbl"></table></div>
+ <p class="note">Prices from the live page at pandoratemplates.com/photos on 3 Dec 2026: one-time payments, GST included. Renewal ₹499 adds 12 months to any paid plan. Upgrades pay only the difference.</p>
+</div>
+<div class="find">
+ <h2>What the plans tell you</h2>
+ <p><b>Plans are sold by photo count, not by storage.</b> Every photo is shrunk in the browser to a 2,560px display copy (JPEG quality 86) and a 640px thumbnail before upload, so a 4 MB phone photo and a 25 MB camera photo use the same one slot. Photo size only matters on Royal, which also stores the original (up to 60 MB each).</p>
+ <p><b>Basic is the cheapest only for short stays.</b> It is online for 6 months; a full year costs ₹1,299 + ₹499 = ₹1,798, and it has no video and no guest uploads.</p>
+ <p><b>Premium is the sweet spot for most weddings.</b> 8,000 photos covers a typical photographer's delivery (1,500 to 4,000) plus guest uploads, with 5 GB of film, about 37 paise a photo when full.</p>
+ <p><b>Royal costs ₹2,000 more than Premium</b> and gives 2.5x the photos, 5x the video and the camera originals, for the same one year online.</p>
+ <p><b>Over 20,000 photos or 25 GB of video, no plan fits.</b> Split into two galleries (for example, one for pre-wedding functions) or trim duplicates.</p>
+</div>
+</div></section>
+
+<script>
+{
+const PLANS=[
+ {id:"free",name:"Free",price:0,photos:300,video:0,months:1,guests:false,orig:false,life:"30 days, no renewal"},
+ {id:"basic",name:"Basic",price:1299,photos:3000,video:0,months:6,guests:false,orig:false,life:"6 months"},
+ {id:"premium",name:"Premium",price:2999,photos:8000,video:5,months:12,guests:true,orig:false,life:"1 year"},
+ {id:"royal",name:"Royal",price:4999,photos:20000,video:25,months:12,guests:true,orig:true,life:"1 year"}];
+const RENEW=499,ORIG_MAX=60;
+const YEARS=[{m:1,t:"30 days"},{m:6,t:"6 months"},{m:12,t:"1 year"},{m:24,t:"2 years"},{m:36,t:"3 years"},{m:60,t:"5 years"}];
+const NP=[300,1500,3000,6000,12000],SZP=[{v:3,t:"Phone 3 MB"},{v:8,t:"Mirrorless 8 MB"},{v:15,t:"DSLR 15 MB"},{v:30,t:"Large JPEG 30 MB"}];
+const $=id=>document.getElementById(id);
+const inr=v=>"₹"+Math.round(v).toLocaleString("en-IN");
+const num=v=>Math.round(v).toLocaleString("en-IN");
+const gb=mb=>mb>=1024?(mb/1024).toFixed(1)+" GB":Math.round(mb)+" MB";
+let st={n:2500,sz:8,vid:3,m:12,guests:true,orig:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem("ptCalc")||"{}"))}catch(e){}
+
+/* Display copy: long edge 2560px at q.86, roughly 0.25 MB per megapixel kept, never more than the file itself. */
+const dispMB=sz=>Math.min(sz,1.3);
+const thumbMB=0.09;
+
+function cost(p){
+ if(p.id==="free")return st.m<=1?0:null;
+ const extra=Math.max(0,st.m-p.months);
+ const renewals=Math.ceil(extra/12);
+ return {total:p.price+renewals*RENEW,renewals};
+}
+function check(p){
+ const why=[];
+ if(st.n>p.photos)why.push(num(st.n-p.photos)+" photos over");
+ if(st.vid>p.video)why.push(p.video?"video over by "+(st.vid-p.video).toFixed(1)+" GB":"no videos");
+ if(st.guests&&!p.guests)why.push("no guest uploads");
+ if(st.orig&&!p.orig)why.push("no originals");
+ if(p.id==="free"&&st.m>1)why.push("only 30 days");
+ return why;
+}
+function storage(p){
+ const keepOrig=p.orig&&st.orig;
+ return st.n*(dispMB(st.sz)+thumbMB+(keepOrig?st.sz:0))+st.vid*1024;
+}
+function render(){
+ $("n").value=Math.min(st.n,25000);$("nNum").value=st.n;$("sz").value=st.sz;$("vid").value=st.vid;
+ $("szO").textContent=st.sz+" MB";$("vidO").textContent=st.vid?st.vid+" GB":"None";
+ $("guests").checked=st.guests;$("orig").checked=st.orig;
+ $("nP").innerHTML=NP.map(v=>`<button type="button" data-n="${v}" aria-pressed="${st.n===v}">${num(v)}</button>`).join("");
+ $("szP").innerHTML=SZP.map(o=>`<button type="button" data-s="${o.v}" aria-pressed="${st.sz===o.v}">${o.t}</button>`).join("");
+ $("yrs").innerHTML=YEARS.map(y=>`<button type="button" data-m="${y.m}" aria-pressed="${st.m===y.m}">${y.t}</button>`).join("");
+ $("szNote").textContent=st.sz>ORIG_MAX?"Royal refuses originals over 60 MB: export these as smaller JPEGs.":`Uploaded as a ${dispMB(st.sz).toFixed(1)} MB display copy + thumbnail. Size doesn't change which plan you need${st.orig?", except Royal stores the original too":""}.`;
+
+ const rows=PLANS.map(p=>({p,why:check(p),c:cost(p)}));
+ const fits=rows.filter(r=>!r.why.length&&r.c!==null);
+ const best=fits.length?fits.reduce((a,b)=>(a.c.total??a.c)<=(b.c.total??b.c)?a:b):null;
+ const sizeBad=st.orig&&st.sz>ORIG_MAX;
+
+ $("shelf").innerHTML=rows.map(r=>{
+  const p=r.p,fill=st.n/p.photos,pct=Math.round(fill*100),over=fill>1,ok=!r.why.length;
+  const total=r.c===null?null:(typeof r.c==="number"?r.c:r.c.total);
+  const vf=p.video?Math.min(1,st.vid/p.video):(st.vid?1:0);
+  const price=total===null?"—":total===0?"Free":inr(total);
+  const sub=total===null?"Free stays online 30 days only":r.c&&r.c.renewals?`${inr(p.price)} + ${r.c.renewals} renewal${r.c.renewals>1?"s":""} × ${inr(RENEW)}`:`one time · online ${p.life}`;
+  const per=ok&&total?`₹${(total/st.n).toFixed(2)} a photo`:"";
+  return `<article class="plan${best===r?" best":""}${ok?"":" no"}${over?" over":""}">
+   ${best===r?'<span class="tag">Cheapest that fits</span>':""}
+   <div class="pn">${p.name}</div>
+   <div><div class="price">${price}</div><div class="sub">${sub}</div></div>
+   <div class="vessel" role="img" aria-label="${p.name} is ${pct}% full"><span class="cap">${num(p.photos)} photos</span><div class="lvl" style="height:${Math.min(100,fill*100)}%"></div><span class="pct">${over?"Overflows":pct+"% full"}</span></div>
+   <div class="ok"><span>Video ${p.video?p.video+" GB":"none"}</span><span>${p.guests?"Guests ✓":"Guests ✗"}</span></div>
+   <div class="meter${st.vid>p.video?" over":""}"><i style="width:${vf*100}%"></i></div>
+   <div class="verdict${ok?"":" bad"}">${ok?(per||"Fits"):"Won't fit: "+r.why.join(", ")}</div>
+  </article>`}).join("");
+
+ if(best){
+  const p=best.p,t=typeof best.c==="number"?best.c:best.c.total;
+  const sto=storage(p);
+  $("sum").innerHTML=`<b>${p.name}${t?" at "+inr(t):", free"}</b> covers ${num(st.n)} photos${st.vid?" and "+st.vid+" GB of video":""} for ${YEARS.find(y=>y.m===st.m).t}. About ${gb(sto)} goes up to the gallery${p.orig&&st.orig?", including "+gb(st.n*st.sz)+" of originals":""}; your ${gb(st.n*st.sz)} of camera files are shrunk first${p.orig&&st.orig?" for display":""}.${sizeBad?" Photos over 60 MB need exporting smaller before Royal will keep the original.":""}`;
+ }else{
+  $("sum").innerHTML=`<b>No single plan fits.</b> Royal holds up to 20,000 photos and 25 GB of video. Split the wedding into two galleries, or trim to fit.`;
+ }
+
+ $("tbl").innerHTML=`<thead><tr><th>Plan</th><th>Price</th><th>Photos</th><th>Video</th><th>Online</th><th>Your cost</th></tr></thead><tbody>`+
+  rows.map(r=>{const t=r.c===null?"—":typeof r.c==="number"?(r.why.length?"—":"Free"):(r.why.length?"—":inr(r.c.total));
+   return `<tr><td>${r.p.name}</td><td>${r.p.price?inr(r.p.price):"Free"}</td><td>${num(r.p.photos)}</td><td>${r.p.video?r.p.video+" GB":"—"}</td><td>${r.p.life.replace(", no renewal","")}</td><td class="${best===r?"hl":""}">${t}</td></tr>`}).join("")+"</tbody>";
+ try{localStorage.setItem("ptCalc",JSON.stringify(st))}catch(e){}
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+$("n").addEventListener("input",e=>{st.n=+e.target.value;render()});
+$("nNum").addEventListener("change",e=>{st.n=clamp(Math.round(+e.target.value)||1,1,30000);render()});
+$("sz").addEventListener("input",e=>{st.sz=+e.target.value;render()});
+$("vid").addEventListener("input",e=>{st.vid=+e.target.value;render()});
+$("guests").addEventListener("change",e=>{st.guests=e.target.checked;render()});
+$("orig").addEventListener("change",e=>{st.orig=e.target.checked;render()});
+$("ctl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.n)st.n=+b.dataset.n;if(b.dataset.s)st.sz=+b.dataset.s;if(b.dataset.m)st.m=+b.dataset.m;render()});
+render();
+}
+</script>
+</body>
+</html>
