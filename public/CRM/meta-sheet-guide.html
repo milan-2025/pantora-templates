@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Guide: Meta leads → Google Sheet → CRM · LeadFlow CRM</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="re.css">
+<script src="/CRM/offline.js" defer></script>
+<style>
+#app{max-width:820px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:19px;margin:28px 0 8px;padding-top:12px;border-top:1px solid var(--bd)}h3{font-size:16px;margin:18px 0 6px}
+p,li{line-height:1.55}ol,ul{padding-left:22px}li{margin:4px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}
+.tip{border-left:4px solid var(--ac)}.warn{border-left:4px solid var(--warn)}
+code,kbd{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:1px 5px;word-break:break-word}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.toc a{display:block;padding:3px 0}.mut{color:var(--mut);font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600}.flow span{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 12px}
+textarea{width:100%;font:12px ui-monospace,monospace;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--card);color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="app">
+<p><a href="./">← Back to LeadFlow</a></p>
+<h1>Meta lead form leads in your CRM, automatically</h1>
+<p class="mut">Step-by-step guide. Takes about 15 minutes once. After that, every new lead from your Facebook or Instagram lead form appears in LeadFlow within a few minutes, with nothing to copy by hand.</p>
+
+<div class="flow"><span>Facebook / Instagram lead form</span>→<span>Google Sheet</span>→<span>LeadFlow CRM</span></div>
+
+<div class="box toc"><b>On this page</b>
+<a href="#before">Before you start</a>
+<a href="#partA">Part A · Get your Meta leads into a Google Sheet</a>
+<a href="#partB">Part B · Connect the sheet to LeadFlow</a>
+<a href="#partC">Part C · Test it with a sample lead</a>
+<a href="#columns">Which columns LeadFlow understands</a>
+<a href="#trouble">If something doesn't work</a>
+<a href="#faq">Questions</a>
+</div>
+
+<h2 id="before">Before you start</h2>
+<p>You need:</p>
+<ul>
+<li>Admin access to the <b>Facebook Page</b> that runs your lead ads.</li>
+<li>At least one <b>Instant Form</b> (lead form) on that Page. It can be one you already use in an ad.</li>
+<li>A <b>Google account</b> (Gmail or Google Workspace) for the Google Sheet.</li>
+<li>An <b>Admin</b> login in LeadFlow. Agents can't see this setting.</li>
+</ul>
+<div class="box tip">Already have a Google Sheet that fills up with your Meta leads (from Zapier, Make, an agency or any other tool)? Skip Part A and go straight to <a href="#partB">Part B</a>.</div>
+
+<h2 id="partA">Part A · Get your Meta leads into a Google Sheet</h2>
+<p>Meta does not write leads to Google Sheets by itself, so something has to do it. Pick <b>one</b> of these options.</p>
+<table>
+<tr><th>Option</th><th>Cost</th><th>Effort</th><th>Good for</th></tr>
+<tr><td>1. Zapier</td><td>Free plan: 100 leads/month. Paid plans above that.</td><td>Easiest, no code</td><td>Most businesses</td></tr>
+<tr><td>2. Make or Pabbly Connect</td><td>Make: free plan for low volume. Pabbly: one-time or monthly plans.</td><td>Easy, no code</td><td>Higher volumes at lower cost</td></tr>
+<tr><td>3. Free Google Apps Script</td><td>Free, no limits</td><td>Needs a Meta access token (about 10 extra minutes)</td><td>Anyone comfortable following technical steps</td></tr>
+</table>
+
+<details open><summary>Option 1 · Zapier (no code)</summary>
+<ol>
+<li>Create a new, empty Google Sheet (go to <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>). Name it, for example, <i>Meta Leads</i>. In row 1 type these headings, one per column: <code>full_name</code> <code>phone_number</code> <code>email</code> <code>campaign_name</code> <code>adset_name</code> <code>ad_name</code> <code>form_name</code> <code>created_time</code>. Add a column for each extra question on your form (for example <code>city</code> or <code>budget</code>).</li>
+<li>Sign in at <a href="https://zapier.com" target="_blank" rel="noopener">zapier.com</a> and click <b>+ Create → Zaps</b>.</li>
+<li><b>Trigger:</b> search for <b>Facebook Lead Ads</b>, choose the event <b>New Lead</b>, and click <b>Continue</b>.</li>
+<li>Click <b>Sign in</b> and log in with the Facebook account that is admin of your Page. Allow every permission Zapier asks for; if you untick the Page or the leads permission, the Zap can't see your leads.</li>
+<li>Choose your <b>Page</b> and your <b>Form</b>. (To catch leads from several forms, make one Zap per form, or leave the form empty if Zapier offers "any form".)</li>
+<li>Click <b>Test trigger</b>. If your form has no leads yet, first send a test lead (see <a href="#partC">Part C</a>) and test again.</li>
+<li><b>Action:</b> search for <b>Google Sheets</b>, choose <b>Create Spreadsheet Row</b>, and sign in with your Google account.</li>
+<li>Choose the <b>Drive</b>, the <b>Spreadsheet</b> you made in step 1 and its <b>Worksheet</b>. Zapier now shows one box per heading.</li>
+<li>Fill each box from the Facebook lead: <code>full_name</code> → Full Name, <code>phone_number</code> → Phone Number, <code>email</code> → Email, <code>campaign_name</code> → Campaign Name, <code>adset_name</code> → Adset Name, <code>ad_name</code> → Ad Name, <code>form_name</code> → Form Name, <code>created_time</code> → Created Time, and your extra questions to their columns.</li>
+<li>Click <b>Test step</b>. A row should appear in your sheet. Then click <b>Publish</b> (turn the Zap on).</li>
+</ol>
+</details>
+
+<details><summary>Option 2 · Make or Pabbly Connect (no code)</summary>
+<p><b>Make</b> (<a href="https://www.make.com" target="_blank" rel="noopener">make.com</a>):</p>
+<ol>
+<li>Create the Google Sheet with headings exactly as in Option 1, step 1.</li>
+<li>In Make click <b>Create a new scenario</b>, add the module <b>Facebook Lead Ads → Watch Leads</b>, connect your Facebook account (allow all permissions) and pick your Page and Form.</li>
+<li>Add the module <b>Google Sheets → Add a Row</b>, connect your Google account, pick the spreadsheet and sheet, choose <b>Table contains headers: Yes</b> and map each column to the matching lead field.</li>
+<li>Click <b>Run once</b>, send a test lead (<a href="#partC">Part C</a>) and check that a row appears. Then switch the scenario <b>ON</b> and set it to run immediately or every 5 minutes.</li>
+</ol>
+<p><b>Pabbly Connect</b> works the same way: trigger <b>Facebook Lead Ads → New Lead</b>, action <b>Google Sheets → Add New Row</b>.</p>
+</details>
+
+<details><summary>Option 3 · Free Google Apps Script</summary>
+<p>This script runs inside your Google Sheet every 5 minutes, asks Meta for new leads, and adds each one as a row. It never adds the same lead twice and creates the headings itself.</p>
+<h3>Step 1. Create the sheet and paste the script</h3>
+<ol>
+<li>Create a new, empty Google Sheet (<a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>) and name it, for example, <i>Meta Leads</i>. Leave it empty: the script writes the headings.</li>
+<li>Click <b>Extensions → Apps Script</b>. A new tab opens with some sample code.</li>
+<li>Delete all of the sample code, then paste the script below (use the <b>Copy script</b> button).</li>
+<li>Click the save icon (💾) and name the project, for example <i>Meta leads</i>.</li>
+</ol>
+<textarea id="gs" rows="10" readonly></textarea>
+<p><button id="cpgs" class="btn">Copy script</button></p>
+
+<h3>Step 2. Find your Page ID</h3>
+<ol>
+<li>Open your Facebook Page, then <b>About → Page transparency</b>. The <b>Page ID</b> is the long number shown there.</li>
+<li>Or: open <a href="https://business.facebook.com/settings/pages" target="_blank" rel="noopener">Meta Business Settings → Accounts → Pages</a>, click your Page, and copy the ID under its name.</li>
+<li>In the script, replace <code>YOUR_PAGE_ID</code> with that number (keep the quotes), for example <code>const PAGE_ID = '102345678901234';</code></li>
+</ol>
+
+<h3>Step 3. Get a Page access token</h3>
+<p>The token lets the script read your leads. Treat it like a password: don't share it, and only paste it in your own Apps Script.</p>
+<ol>
+<li>Go to <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> and log in with the Facebook account that is admin of your Page. If asked, register as a developer (free).</li>
+<li>Click <b>Create app</b>. Choose the use case <b>Other</b>, then the type <b>Business</b>, give it any name (for example <i>My leads to sheet</i>) and create it. You don't need to publish the app or send it for review: you are its only user.</li>
+<li>Open the <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer</a>. At the top right, under <b>Meta App</b>, choose the app you just made.</li>
+<li>Under <b>Permissions</b>, add these four: <code>leads_retrieval</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>pages_manage_ads</code>.</li>
+<li>Click <b>Generate Access Token</b>. In the Facebook window that opens, choose your Page and allow everything.</li>
+<li>Make the token long-lived: copy the token, open the <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener">Access Token Debugger</a>, paste it, click <b>Debug</b>, then <b>Extend Access Token</b> at the bottom. Copy the new long token it shows.</li>
+<li>Back in the Graph API Explorer, paste that long token into the <b>Access Token</b> box, type <code>me/accounts</code> in the query box and click <b>Submit</b>. In the answer, find your Page and copy its <code>access_token</code>. This Page token does not expire.</li>
+<li>In the script, replace <code>YOUR_PAGE_ACCESS_TOKEN</code> with it (keep the quotes) and save.</li>
+</ol>
+<div class="box warn">If your business uses <b>Leads Access</b> (Meta Business Suite → Settings → Integrations → Leads access), make sure the person who made the token, and the app, are allowed to access leads. Otherwise Meta returns no leads.</div>
+
+<h3>Step 4. Run it once</h3>
+<ol>
+<li>In Apps Script, choose <b>pullMetaLeads</b> in the function list at the top and click <b>Run</b>.</li>
+<li>Google asks for permission. Click <b>Review permissions</b>, choose your Google account. If you see "Google hasn't verified this app", click <b>Advanced → Go to Meta leads (unsafe)</b>: it is your own script, so this is expected. Then click <b>Allow</b>.</li>
+<li>Go back to your sheet. The headings appear in row 1, followed by the leads Meta still keeps (about the last 90 days). If your form has no leads yet, only the headings appear.</li>
+<li>If you see a red error, check the <a href="#trouble">troubleshooting</a> list.</li>
+</ol>
+
+<h3>Step 5. Make it run every 5 minutes</h3>
+<ol>
+<li>In Apps Script, click the clock icon (<b>Triggers</b>) on the left, then <b>+ Add Trigger</b> (bottom right).</li>
+<li>Choose function <b>pullMetaLeads</b>, event source <b>Time-driven</b>, type <b>Minutes timer</b>, interval <b>Every 5 minutes</b>.</li>
+<li>Under failure notifications choose <b>Notify me daily</b>, so you get an email if it ever stops working. Click <b>Save</b>.</li>
+</ol>
+</details>
+
+<h2 id="partB">Part B · Connect the sheet to LeadFlow</h2>
+<ol>
+<li>In LeadFlow, open the <b>Menu</b> (top right) and tap <b>🔗 Meta leads &amp; Google Sheet</b>.</li>
+<li>Copy the email shown under <b>Step 2</b>. It is LeadFlow's reading account:
+ <div class="box" id="saBox"><span id="sa" class="mut">Open this guide from inside LeadFlow (as an admin) to see the email here.</span></div></li>
+<li>Open your Google Sheet and click <b>Share</b> (top right). Paste that email, set it to <b>Viewer</b>, untick <b>Notify people</b>, and click <b>Share</b>. If Google warns that the address is outside your organisation, click <b>Share anyway</b>.</li>
+<li>In the sheet, click the tab that holds the leads (at the bottom), then copy the address from your browser's address bar. It looks like <code>https://docs.google.com/spreadsheets/d/…/edit#gid=0</code>.</li>
+<li>Back in LeadFlow, paste the link under <b>Step 3</b>.</li>
+<li>Choose:
+ <ul><li><b>Also bring in the rows already in the sheet</b>: every lead already in the sheet comes in now (leads whose phone or email is already in LeadFlow are skipped).</li>
+ <li><b>Only rows added from now on</b>: leads already in the sheet are ignored.</li></ul></li>
+<li>Tap <b>Connect sheet</b>. LeadFlow shows the columns it found and how many leads it added.</li>
+</ol>
+<p>From now on LeadFlow checks the sheet every few minutes by itself. The same screen shows the last check, how many leads came in, and any problem. You can press <b>Sync now</b> any time, switch to another sheet with <b>Use another sheet</b>, or stop with <b>Stop syncing</b> (leads already brought in stay).</p>
+<div class="box tip">New leads are shared round-robin among your team, like other imports. Each connected sheet appears in <b>Menu → Import history &amp; undo</b>, so if you connected the wrong sheet you can remove everything it brought in, in one go.</div>
+
+<h2 id="partC">Part C · Test it with a sample lead</h2>
+<ol>
+<li>Open Meta's <a href="https://developers.facebook.com/tools/lead-ads-testing" target="_blank" rel="noopener">Lead Ads Testing Tool</a> and log in.</li>
+<li>Choose your <b>Page</b> and <b>Form</b>. If an older test lead exists, click <b>Delete lead</b> first (Meta allows one test lead per form at a time).</li>
+<li>Click <b>Preview form</b>, fill it in with test details (use a phone number and email that aren't already in LeadFlow) and submit.</li>
+<li>Within about 5 minutes the lead appears as a new row in your Google Sheet. (With Zapier on the free plan it can take up to 15 minutes.)</li>
+<li>Within a few more minutes it appears in LeadFlow with the source <b>Meta Lead Ads</b>. To see it at once, press <b>Sync now</b> in the Meta leads &amp; Google Sheet screen.</li>
+</ol>
+
+<h2 id="columns">Which columns LeadFlow understands</h2>
+<p>Row 1 of the sheet must be the headings. LeadFlow matches them by name; capital letters don't matter.</p>
+<table>
+<tr><th>LeadFlow field</th><th>Column headings it recognises</th></tr>
+<tr><td>Name</td><td><code>full_name</code>, <code>Full Name</code>, <code>Name</code>, <code>Customer Name</code>, or <code>first_name</code> + <code>last_name</code></td></tr>
+<tr><td>Phone</td><td><code>phone_number</code>, <code>Phone</code>, <code>Mobile</code>, <code>WhatsApp</code> (Meta's <code>p:+91…</code> format is fine)</td></tr>
+<tr><td>Email</td><td><code>email</code>, <code>E-mail</code>, any heading containing "mail"</td></tr>
+<tr><td>Campaign / Ad set / Ad</td><td><code>campaign_name</code>, <code>adset_name</code>, <code>ad_name</code></td></tr>
+<tr><td>Date</td><td><code>created_time</code>, <code>Timestamp</code>, <code>Date</code></td></tr>
+<tr><td>Everything else</td><td>Kept on the lead as extra details (for example <code>city</code>, <code>budget</code>, your form's custom questions)</td></tr>
+</table>
+<p class="mut">A row needs at least a name, phone or email. Empty rows are ignored.</p>
+
+<h2 id="trouble">If something doesn't work</h2>
+<details><summary>LeadFlow says "No access to this sheet"</summary><p>The sheet isn't shared with LeadFlow's reading account. Click <b>Share</b> in the sheet and add the email from Part B, step 2, as a <b>Viewer</b>. Check for typos and extra spaces. Then press <b>Connect sheet</b> again.</p></details>
+<details><summary>LeadFlow says "Sheet not found"</summary><p>The link is incomplete or the sheet was deleted. Open the sheet again and copy the full address from the address bar.</p></details>
+<details><summary>LeadFlow reads the wrong tab, or says the tab is empty</summary><p>Click the right tab at the bottom of the sheet before copying the link, so the link ends with that tab's <code>#gid=…</code>. Then use <b>Use another sheet</b> and paste the new link. Row 1 of that tab must hold the headings.</p></details>
+<details><summary>New rows are in the sheet but not in LeadFlow</summary><ul><li>Press <b>Sync now</b> and read the message it shows.</li><li>"Skipped (phone or email already in the CRM)": the lead was already in LeadFlow, so it isn't added twice.</li><li>"Your plan's lead limit is reached": upgrade in <b>Menu → Plan &amp; billing</b>; the waiting rows then come in by themselves.</li><li>Check you are looking at all leads (clear filters) and, as an agent, that the lead wasn't assigned to someone else.</li></ul></details>
+<details><summary>New leads are in Meta but not in the sheet</summary><ul><li><b>Zapier / Make / Pabbly:</b> check that the Zap or scenario is switched on, and look at its history for errors. Reconnect the Facebook account if it says the connection expired.</li><li><b>Apps Script:</b> open Apps Script → <b>Executions</b> (left menu) and look at the latest run. "Error validating access token" means the token expired or was revoked: repeat Option 3, step 3. "Meta: (#200) …permission" means a permission or Leads Access is missing: repeat step 3 with all four permissions and check Leads Access.</li><li>Make sure the time-driven trigger still exists (Apps Script → Triggers).</li></ul></details>
+<details><summary>Phone numbers lose the + or turn into numbers like 9.19E+11</summary><p>Select the phone column in the sheet, then <b>Format → Number → Plain text</b>. The free script already does this for the rows it writes. LeadFlow uses the last 10 digits to spot duplicates, so existing leads still match.</p></details>
+<details><summary>I sorted or deleted rows in the sheet</summary><p>That's fine. LeadFlow remembers the last lead it read and finds it again; if it can't, it checks every row once more and skips the ones already in the CRM. To keep things simple, add new leads at the bottom and use a filter view instead of sorting the sheet itself.</p></details>
+
+<h2 id="faq">Questions</h2>
+<details><summary>How quickly do leads appear?</summary><p>Usually within 5 to 10 minutes of the person submitting the form: a few minutes for the lead to reach the sheet, then a few minutes for LeadFlow to read it. Press <b>Sync now</b> to read the sheet at once.</p></details>
+<details><summary>Is my sheet safe?</summary><p>LeadFlow's reading account gets <b>Viewer</b> access only to the sheet you share with it. It can't change or delete anything in your sheet or see your other files. You can remove its access any time from the sheet's <b>Share</b> menu.</p></details>
+<details><summary>Can I use several forms or Pages?</summary><p>Yes. Send all of them to the same sheet (one Zap per form, or the free script, which reads every form on the Page). LeadFlow reads one sheet per company. For a second Page with the free script, make a copy of the script with that Page's ID and token, writing into the same sheet.</p></details>
+<details><summary>Does it work with Google Forms or my website form?</summary><p>Yes. Anything that adds rows to a Google Sheet works, including Google Forms (link the form to a sheet in its <b>Responses</b> tab).</p></details>
+<details><summary>If I delete a lead in LeadFlow, will it come back from the sheet?</summary><p>No. LeadFlow only reads rows that are new since its last check.</p></details>
+<details><summary>How do I stop it?</summary><p>In LeadFlow press <b>Stop syncing</b>. Leads already brought in stay. To stop leads reaching the sheet too, switch off the Zap or scenario, or delete the Apps Script trigger.</p></details>
+<p class="mut" style="margin:30px 0">Need help? Contact LeadFlow support from the website.</p>
+</div>
+<!-- The free script is the same as docs/crm/meta-to-sheet.gs; a test checks the copies match. -->
+<script type="text/plain" id="metaGs">
+// Meta Lead Ads -> this Google Sheet (free). Adds every new lead from your Facebook Page's lead forms as a new row.
+// 1. Fill in PAGE_ID and PAGE_TOKEN (a long-lived Page access token with the leads_retrieval permission).
+// 2. Choose pullMetaLeads and press Run once (approve the permissions). The first run copies the leads Meta still keeps (about 90 days).
+// 3. Triggers (clock icon) > Add trigger > pullMetaLeads > Time-driven > every 5 minutes.
+const PAGE_ID = 'YOUR_PAGE_ID';
+const PAGE_TOKEN = 'YOUR_PAGE_ACCESS_TOKEN';
+const GRAPH = 'https://graph.facebook.com/v23.0/';
+const FIRST_COLS = ['id', 'created_time', 'full_name', 'phone_number', 'email', 'campaign_name', 'adset_name', 'ad_name', 'form_name', 'platform'];
+
+function pullMetaLeads() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const sh = SpreadsheetApp.getActive().getSheets()[0];
+    if (sh.getLastRow() === 0) sh.appendRow(FIRST_COLS);
+    const hdr = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    if (hdr.indexOf('id') < 0) hdr.push('id');
+    const idCol = hdr.indexOf('id') + 1, n = sh.getLastRow() - 1;
+    const seen = new Set(n > 0 && idCol <= sh.getLastColumn() ? sh.getRange(2, idCol, n, 1).getValues().map(function (r) { return String(r[0]); }) : []);
+    const props = PropertiesService.getScriptProperties();
+    const since = Number(props.getProperty('since') || 0);
+    const filter = encodeURIComponent(JSON.stringify([{ field: 'time_created', operator: 'GREATER_THAN', value: Math.max(0, since - 3600) }]));
+    let newest = since;
+    const found = [];
+    graph_(PAGE_ID + '/leadgen_forms?fields=id,name&limit=100').forEach(function (f) {
+      graph_(f.id + '/leads?fields=id,created_time,campaign_name,adset_name,ad_name,platform,field_data&limit=100&filtering=' + filter).forEach(function (l) {
+        if (seen.has(String(l.id))) return;
+        seen.add(String(l.id));
+        const row = { id: l.id, created_time: l.created_time, campaign_name: l.campaign_name || '', adset_name: l.adset_name || '', ad_name: l.ad_name || '', form_name: f.name || '', platform: l.platform || '' };
+        (l.field_data || []).forEach(function (x) { row[x.name] = (x.values || []).join(', '); });
+        found.push(row);
+        newest = Math.max(newest, Math.floor(new Date(String(l.created_time).slice(0, 19) + 'Z').getTime() / 1000) || 0);
+      });
+    });
+    if (!found.length) return;
+    found.sort(function (a, b) { return String(a.created_time) < String(b.created_time) ? -1 : 1; });
+    found.forEach(function (r) { Object.keys(r).forEach(function (k) { if (hdr.indexOf(k) < 0) hdr.push(k); }); });
+    sh.getRange(1, 1, 1, hdr.length).setValues([hdr]);
+    const out = found.map(function (r) { return hdr.map(function (k) { return r[k] == null ? '' : String(r[k]); }); });
+    const range = sh.getRange(sh.getLastRow() + 1, 1, out.length, hdr.length);
+    range.setNumberFormat('@'); // keep phone numbers like +91... as text
+    range.setValues(out);
+    props.setProperty('since', String(newest));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function graph_(path) {
+  let url = GRAPH + path + '&access_token=' + encodeURIComponent(PAGE_TOKEN);
+  const all = [];
+  while (url) {
+    const j = JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText());
+    if (j.error) throw new Error('Meta: ' + j.error.message);
+    (j.data || []).forEach(function (x) { all.push(x); });
+    url = j.paging && j.paging.next;
+  }
+  return all;
+}
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const gs=$("#metaGs").textContent.trim();$("#gs").value=gs;
+$("#cpgs").onclick=async()=>{try{await navigator.clipboard.writeText(gs);$("#cpgs").textContent="Copied ✓"}catch(e){$("#gs").select()}};
+fetch("api.php?r=sheet_status",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(s=>{if(!s)return;const b=$("#saBox");
+ if(s.email){b.innerHTML="";const c=document.createElement("code");c.textContent=s.email;const btn=document.createElement("button");btn.className="btn";btn.style.marginLeft="8px";btn.textContent="Copy";btn.onclick=async()=>{try{await navigator.clipboard.writeText(s.email);btn.textContent="Copied ✓"}catch(e){}};b.append(c,btn)}
+ else $("#sa").textContent="Automatic reading isn't switched on for LeadFlow yet. Use the \"Other way\" in the Meta leads & Google Sheet screen for now."}).catch(()=>{});
+</script>
+</body></html>

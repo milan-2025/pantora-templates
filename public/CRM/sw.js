@@ -8,10 +8,10 @@
  * - Signing out wipes the saved data and any unsent changes.
  * Bump VERSION when CRM pages change so phones fetch the new ones.
  */
-const VERSION = "crm-v4";
+const VERSION = "crm-v6";
 const SHELL = VERSION + "-shell";
 const DATA = "crm-data";
-const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html"];
+const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html", "meta-sheet-guide.html"];
 const FILES = PAGES.concat(["shim.js", "offline.js", "re.css", "manifest.json", "icon-192.png", "icon-512.png"]);
 const BASE = new URL("./", self.location).pathname; // "/CRM/"
 
@@ -177,7 +177,7 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
   if (url.pathname === BASE + "api.php") {
     const r = route(url);
-    if (r === "sheet" || r === "webhook" || r === "enquiry" || r === "login" || r === "signup") return; // straight to the server
+    if (r === "sheet" || r === "sheet_cron" || r === "webhook" || r === "enquiry" || r === "login" || r === "signup") return; // straight to the server
     e.respondWith(req.method === "GET" ? read(req, url) : write(req, url));
     return;
   }
