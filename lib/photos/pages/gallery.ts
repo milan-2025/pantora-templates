@@ -103,7 +103,7 @@ addEventListener("popstate",close);
 addEventListener("keydown",function(e){if($("lb").hidden)return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Escape")history.back()});
 (function(){var x0=null,y0=0;$("lbStage").addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  $("lbStage").addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);else if(dy>90)history.back();x0=null},{passive:true})})();
-$("lbDl").onclick=function(){var it=items[cur];if(!it)return;var u=it.k==="video"?it.v:(it.o||it.d);download(u,(D.names||"wedding").replace(/[^a-z0-9]+/gi,"-")+"-"+(cur+1)+(it.k==="video"?".mp4":".jpg"))};
+$("lbDl").onclick=function(){var it=items[cur];if(!it)return;var u=it.k==="video"?it.v:(it.o||it.d);var ext=it.k==="video"?(u.split("?")[0].split(".").pop()||"mp4").toLowerCase():"jpg";download(u,(D.names||"wedding").replace(/[^a-z0-9]+/gi,"-")+"-"+(cur+1)+"."+ext)};
 function share(url){var data={title:D?D.names+" · Wedding photos":document.title,url:url};if(navigator.share)navigator.share(data).catch(function(){});else{navigator.clipboard.writeText(url).then(function(){toast("Link copied")})}}
 $("shareBtn").onclick=function(){share(location.origin+"/p/"+SLUG)};$("lbShare").onclick=function(){share(location.origin+"/p/"+SLUG)};
 $("pinGo").onclick=function(){$("pinErr").textContent="";var pin=$("pinIn").value;api("public/"+encodeURIComponent(SLUG)+"/pin",{body:{pin:pin}}).then(function(r){pass=r.pass;lsSet(PASSK,pass);page=1;load(true)}).catch(function(e){$("pinErr").textContent=e.message})};
