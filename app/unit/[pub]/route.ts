@@ -1,3 +1,4 @@
+import type { Db } from "mongodb";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { renderUnitPage } from "@/lib/crm/publicPage";
 import { html, isBot, notFound, refOf, validPub, wsLive } from "@/lib/crm/publicRoute";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request, ctx: { params: Promise<{ pub: string }> }) {
   const { pub } = await ctx.params;
   if (!validPub(pub)) return notFound("This unit link is not valid.");
-  const db = (await getPayloadClient()).db.connection.db as any;
+  const db = (await getPayloadClient()).db.connection.db as Db;
   const unit = await db.collection("crm_units").findOne({ pub });
   const proj = unit ? await db.collection("crm_projects").findOne({ _id: unit.project, ws: unit.ws, published: true }) : null;
   const w = proj ? await db.collection("crm_workspaces").findOne({ _id: proj.ws }) : null;

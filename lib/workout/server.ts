@@ -2,10 +2,9 @@ import "server-only";
 import { createHash, randomBytes, randomInt } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
-import { PasswordError, checkLogin, hasPassword, removePassword, setPassword } from "@/lib/auth/passwords";
+import { emailLogin } from "@/lib/auth/emailLogin";
 import { getPaymentProvider } from "@/lib/payments";
 import { quoteWithCode } from "@/lib/pricing";
-import { codesMatch, hashCode, makeToken, readToken } from "@/lib/planner/core";
 import {
   DEFAULT_MILESTONES, DEFAULT_MONEYBACK, WorkoutError, applyOps, bestStreak, countOnTime, firstName, istDate, levelOf, moneyBackProgress,
   newMilestones, normEmail, shiftDay, streakOf, validEmail, waNumber, weekStart, weekXp, xpOf, isComplete, isLogged, targetsOf, isoDay, dayDiff,
@@ -25,7 +24,6 @@ const P = "workout-profiles" as const, M = "workout-memberships" as const, PL = 
 const F = "workout-feed" as const, PH = "workout-photos" as const, CL = "workout-claims" as const, LG = "workout-logins" as const, PG = "workout-pledges" as const;
 
 export const SESSION_DAYS = 120;
-const CODE_MINUTES = 15;
 
 /* ---------- settings ---------- */
 
@@ -124,76 +122,26 @@ const shell = (body: string) =>
   `<!doctype html><html><body style="margin:0;background:#0F1420;font-family:Arial,Helvetica,sans-serif;color:#1d2433"><div style="max-width:520px;margin:0 auto;padding:32px 20px"><div style="background:#fff;border-radius:24px;padding:28px">${body}</div><p style="text-align:center;font-size:12px;color:#8892a6">Pandora Workout · Show up. Watch it add up.</p></div></body></html>`;
 const button = (href: string, text: string) => `<a href="${href}" style="display:inline-block;padding:12px 22px;background:#FF5A36;color:#fff;border-radius:999px;text-decoration:none;font-weight:700">${text}</a>`;
 
-export async function startLogin(payload: Payload, raw: unknown) {
-  const email = normEmail(raw);
-  if (!validEmail(email)) throw new WorkoutError("Please enter a valid email");
-  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  await payload.delete({ collection: LG, where: { email: { equals: email } }, overrideAccess: true }).catch(() => null);
-  await payload.create({ collection: LG, data: { email, codeHash: hashCode(secret(), email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(), attempts: 0 } as never, overrideAccess: true });
-  await sendWithBrevo({
-    to: [{ email }],
+const auth = emailLogin({
+  app: "workout",
+  secret,
+  sessionDays: SESSION_DAYS,
+  logins: LG,
+  fail: (message, status) => new WorkoutError(message, status),
+  codeMail: (code, minutes) => ({
     subject: `${code} is your Pandora Workout code`,
-    html: shell(`<h2 style="margin:0 0 8px">Your sign-in code</h2><p>Type this code in the app:</p><p style="font-size:34px;letter-spacing:8px;font-weight:700;color:#FF5A36;margin:14px 0">${code}</p><p style="font-size:13px;color:#666">It works for ${CODE_MINUTES} minutes.</p>`),
-    text: `Your Pandora Workout code is ${code}. It works for ${CODE_MINUTES} minutes.`,
-  });
-  return { email, devCode: process.env.BREVO_API_KEY || process.env.NODE_ENV === "production" ? undefined : code };
-}
-
-export async function verifyLogin(payload: Payload, raw: unknown, rawCode: unknown) {
-  const email = normEmail(raw);
-  const code = String(rawCode ?? "").replace(/\D/g, "");
-  const row = (await payload.find({ collection: LG, where: { email: { equals: email } }, limit: 1, sort: "-createdAt", depth: 0, overrideAccess: true })).docs[0] as Doc | undefined;
-  if (!row || new Date(row.expiresAt).getTime() < Date.now()) throw new WorkoutError("That code has expired. Ask for a new one.", 401);
-  if ((row.attempts ?? 0) >= 5) throw new WorkoutError("Too many wrong tries. Ask for a new code.", 429);
-  if (code.length !== 6 || !codesMatch(row.codeHash, hashCode(secret(), email, code))) {
-    await payload.update({ collection: LG, id: row.id, data: { attempts: (row.attempts ?? 0) + 1 } as never, overrideAccess: true });
-    throw new WorkoutError("That code isn't right. Check the latest email, or ask for a new code.", 401);
-  }
-  await payload.delete({ collection: LG, where: { email: { equals: email } }, overrideAccess: true });
-  return { email, token: makeToken(secret(), email, SESSION_DAYS * 864e5) };
-}
-
-/* ----- optional password (a code always works too) ----- */
-const asWorkoutError = (e: unknown) => (e instanceof PasswordError ? new WorkoutError(e.message, e.status) : e);
-
-export async function passwordLogin(payload: Payload, raw: unknown, password: unknown) {
-  const email = normEmail(raw);
-  if (!validEmail(email)) throw new WorkoutError("Please enter a valid email");
-  try { await checkLogin(payload, "workout", email, password); } catch (e) { throw asWorkoutError(e); }
-  return { email, token: makeToken(secret(), email, SESSION_DAYS * 864e5) };
-}
-
-export const workoutHasPassword = (payload: Payload, email: string) => hasPassword(payload, "workout", email);
-
-export async function setMyPassword(payload: Payload, email: string, password: unknown, remove = false) {
-  let changed = false;
-  try {
-    if (remove) await removePassword(payload, "workout", email);
-    else changed = (await setPassword(payload, "workout", email, password)).changed;
-  } catch (e) { throw asWorkoutError(e); }
-  const what = remove ? "removed" : changed ? "changed" : "set";
-  await sendWithBrevo({
-    to: [{ email }],
+    html: shell(`<h2 style="margin:0 0 8px">Your sign-in code</h2><p>Type this code in the app:</p><p style="font-size:34px;letter-spacing:8px;font-weight:700;color:#FF5A36;margin:14px 0">${code}</p><p style="font-size:13px;color:#666">It works for ${minutes} minutes.</p>`),
+    text: `Your Pandora Workout code is ${code}. It works for ${minutes} minutes.`,
+  }),
+  passwordMail: (email, what) => ({
     subject: `Your Pandora Workout password was ${what}`,
-    html: shell(`<h2 style="margin:0 0 8px">Password ${what}</h2><p>The password for your Pandora Workout account (${esc(email)}) was just ${what}.</p><p>${remove ? "You can still sign in any time with a code sent to this email." : "You can now sign in with your email and password, or with a code sent to this email."}</p><p style="font-size:13px;color:#666">Wasn't you? Sign in with a code, then set a new password under Me.</p>`),
-    text: `The password for your Pandora Workout account (${email}) was just ${what}. Wasn't you? Sign in with a code and set a new password under Me.`,
-  }).catch((e) => console.error("[workout-password-email]", e));
-  return { ok: true, hasPassword: !remove };
-}
+    html: shell(`<h2 style="margin:0 0 8px">Password ${what}</h2><p>The password for your Pandora Workout account (${esc(email)}) was just ${what}.</p><p>${what === "removed" ? "You can still sign in any time with a code sent to this email." : "You can now sign in with your email and password, or with a code sent to this email."} The app was signed out on your other phones and computers.</p><p style="font-size:13px;color:#666">Wasn't you? Sign in with a code, then set a new password under Me.</p>`),
+    text: `The password for your Pandora Workout account (${email}) was just ${what}, and the app was signed out on your other devices. Wasn't you? Sign in with a code and set a new password under Me.`,
+  }),
+});
 
-/** A fresh token for people who keep using the app (sent back by /me about once a day), so they stay signed in. */
-export function refreshedToken(req: Request, email: string) {
-  const h = req.headers.get("authorization") ?? "";
-  const exp = Number((h.startsWith("Bearer ") ? h.slice(7) : "").split(".")[1] ?? 0);
-  return exp && exp - Date.now() < (SESSION_DAYS - 1) * 864e5 ? tokenFor(email) : undefined;
-}
-
-export function emailOf(req: Request) {
-  const h = req.headers.get("authorization") ?? "";
-  const s = readToken(secret(), h.startsWith("Bearer ") ? h.slice(7) : null);
-  return s && validEmail(s) ? s : null;
-}
-export const tokenFor = (email: string) => makeToken(secret(), email, SESSION_DAYS * 864e5);
+export const { startLogin, verifyLogin, passwordLogin, setMyPassword, refreshedToken, tokenFor, emailOf } = auth;
+export const workoutHasPassword = auth.hasPassword;
 
 /* ---------- people ---------- */
 

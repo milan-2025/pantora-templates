@@ -2,7 +2,7 @@
  * - The planner page: network first (so updates arrive), the saved copy when there is no connection.
  * - Its own files, icons and fonts: served from the cache, refreshed in the background.
  * - /api/*: never cached here. The app keeps its own copy of the planner and syncs when back online. */
-const VERSION = '8f2cceba562e';
+const VERSION = '165373c145ef';
 const CACHE = 'pp-' + VERSION;
 const PAGE = '/planner';
 const PAGES = ['/planner', '/planner/', '/planner/signup', '/planner/login'];
@@ -49,6 +49,7 @@ self.addEventListener('fetch', (e) => {
     if (url.pathname.indexOf('/api/') === 0) return;
     if (req.mode === 'navigate' && PAGES.indexOf(url.pathname) >= 0) { e.respondWith(page(req)); return; }
     if (url.pathname.indexOf('/planner/') === 0 && /\.(js|png|jpg|jpeg|webp|svg|webmanifest|css)$/.test(url.pathname) && url.pathname !== '/planner/sw.js') e.respondWith(asset(req));
+    else if (url.pathname.indexOf('/fonts/') === 0 && /\.woff2$/.test(url.pathname)) e.respondWith(asset(req));
     return;
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') e.respondWith(asset(req));

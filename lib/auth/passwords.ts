@@ -64,8 +64,37 @@ export async function setPassword(payload: Payload, app: PasswordApp, email: str
   return { changed: Boolean(row?.hash) };
 }
 
+/** Takes the password away. The row stays (without a hash) so it can still record when the person last signed out everywhere. */
 export async function removePassword(payload: Payload, app: PasswordApp, email: string) {
-  await payload.delete({ collection: COLL, where: { and: [{ app: { equals: app } }, { email: { equals: email } }] }, overrideAccess: true }).catch(() => null);
+  const row = await rowOf(payload, app, email);
+  if (row) await payload.update({ collection: COLL, id: row.id, data: { hash: null, failed: 0, lockedUntil: null } as never, overrideAccess: true });
+}
+
+/* ---------- signing out other devices ---------- */
+
+// Sign-ins are signed tokens kept on the device, so the server doesn't list them. Instead each app + email can
+// have a "signed out at" time: a token made before it no longer works. Looked up at most once a minute per
+// person on each server process, so a busy app doesn't read the database on every request.
+const SIGNOUT_CACHE_MS = 60_000;
+const signouts = new Map<string, { at: number; read: number }>();
+
+/** When this person last signed out everywhere in this app (ms), or 0. */
+export async function signedOutAt(payload: Payload, app: PasswordApp, email: string, now = Date.now()) {
+  const key = `${app}:${email}`;
+  const hit = signouts.get(key);
+  if (hit && now - hit.read < SIGNOUT_CACHE_MS) return hit.at;
+  const at = new Date((await rowOf(payload, app, email))?.signedOutAt ?? 0).getTime() || 0;
+  signouts.set(key, { at, read: now });
+  return at;
+}
+
+/** Ends every sign-in made before `at` for this app + email. */
+export async function signOutEverywhere(payload: Payload, app: PasswordApp, email: string, at = Date.now()) {
+  const row = await rowOf(payload, app, email);
+  const data = { signedOutAt: new Date(at).toISOString() };
+  if (row) await payload.update({ collection: COLL, id: row.id, data: data as never, overrideAccess: true });
+  else await payload.create({ collection: COLL, data: { app, email, failed: 0, ...data } as never, overrideAccess: true });
+  signouts.set(`${app}:${email}`, { at, read: at });
 }
 
 const WRONG = "That email and password don't match. Check them, or sign in with a code instead.";

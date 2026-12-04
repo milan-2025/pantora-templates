@@ -17,14 +17,16 @@ export type RCommission = { partnerId: string; status: string; amount?: number; 
 const RANK: Record<string, number> = {
   New: 0, Contacted: 1, Qualified: 2, "Site visit scheduled": 3, "Site visit done": 4, Proposal: 5, Negotiation: 6, Booked: 7, Won: 8,
 };
-const visitsOf = (l: RLead) => (Array.isArray(l.appts) ? l.appts : []).filter((a: any) => a && a.type === "Site visit");
-const doneVisits = (l: RLead) => visitsOf(l).filter((a: any) => a.done && a.outcome !== "no_show").length;
+type RVisit = { type?: string; done?: boolean; outcome?: string };
+const visitsOf = (l: RLead): RVisit[] =>
+  (Array.isArray(l.appts) ? (l.appts as (RVisit | null)[]) : []).filter((a): a is RVisit => !!a && a.type === "Site visit");
+const doneVisits = (l: RLead) => visitsOf(l).filter((a) => a.done && a.outcome !== "no_show").length;
 
 /** Furthest stage reached (0 to 8), using visits as evidence too. */
 export function reached(l: RLead): number {
   const byStatus = l.status && l.status in RANK ? RANK[l.status] : 0;
   const v = visitsOf(l);
-  const byVisit = v.some((a: any) => a.done && a.outcome !== "no_show") ? 4 : v.length ? 3 : 0;
+  const byVisit = v.some((a) => a.done && a.outcome !== "no_show") ? 4 : v.length ? 3 : 0;
   return Math.max(byStatus, byVisit);
 }
 const isBooked = (l: RLead) => reached(l) >= 7 && l.status !== "Lost";

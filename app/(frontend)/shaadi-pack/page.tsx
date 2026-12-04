@@ -143,7 +143,7 @@ export default async function Page() {
               I already have a planner
             </SmartLink>
           </div>
-          <p className="mt-3 text-sm text-charcoal/60">14-day free trial, no card. Buy the pack from the planner when you&rsquo;re ready.</p>
+          <p className="mt-3 text-sm text-charcoal/70">14-day free trial, no card. Buy the pack from the planner when you&rsquo;re ready.</p>
         </div>
       </section>
 

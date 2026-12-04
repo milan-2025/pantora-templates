@@ -8,6 +8,9 @@ import { checkLogin, hashPassword, passwordMatches, setPassword } from "@/lib/au
 import * as P from "@/lib/planner/server";
 import * as W from "@/lib/workout/server";
 import { readToken } from "@/lib/planner/core";
+import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
+import { scryptSync } from "crypto";
+import * as H from "@/lib/hostbook/server";
 import { startEditAccess, verifyEditAccess } from "@/lib/shaadi/editAccess";
 
 const reset = () => { for (const k of Object.keys(fakePayload.db)) delete fakePayload.db[k]; };
@@ -54,6 +57,62 @@ describe("optional passwords", () => {
     const [s, , sig] = fresh.split(".");
     const old = `${s}.${Date.now() + 10 * 864e5}.${sig}`; // expiry only matters for the "is it old" check
     expect(W.refreshedToken(new Request("http://x", { headers: { authorization: `Bearer ${old}` } }), "c@x.in")).toBeTruthy();
+  });
+});
+
+describe("signing out other devices", () => {
+  beforeEach(reset);
+  const asReq = (token: string) => new Request("http://x", { headers: { authorization: `Bearer ${token}` } });
+  const later = () => new Promise((done) => setTimeout(done, 5));
+
+  it("a password change ends older sign-ins and keeps this device signed in", async () => {
+    const phone = W.tokenFor("d@x.in");
+    expect(await W.emailOf(asReq(phone), fakePayload)).toBe("d@x.in");
+    await later();
+    const r = await W.setMyPassword(fakePayload, "d@x.in", "new-password");
+    expect(await W.emailOf(asReq(phone), fakePayload)).toBeNull(); // the other device
+    expect(await W.emailOf(asReq(r.token), fakePayload)).toBe("d@x.in"); // the device that changed it
+    await later();
+    const again = await W.passwordLogin(fakePayload, "d@x.in", "new-password");
+    expect(await W.emailOf(asReq(again.token), fakePayload)).toBe("d@x.in"); // signing in afresh works
+  });
+
+  it("removing the password signs out other devices too, and a code still works afterwards", async () => {
+    await P.setMyPassword(fakePayload, "e@x.in", "first-pass");
+    await later();
+    const laptop = await P.passwordLogin(fakePayload, "e@x.in", "first-pass");
+    await later();
+    const r = await P.setMyPassword(fakePayload, "e@x.in", null, true);
+    expect(await P.plannerHasPassword(fakePayload, "e@x.in")).toBe(false);
+    expect(await P.subjectOf(asReq(laptop.token), fakePayload)).toBeNull();
+    expect(await P.subjectOf(asReq(r.token), fakePayload)).toBe("e@x.in");
+    await later();
+    const { devCode } = await P.startLogin(fakePayload, "e@x.in");
+    const v = await P.verifyLogin(fakePayload, "e@x.in", devCode);
+    expect(await P.subjectOf(asReq(v.token), fakePayload)).toBe("e@x.in");
+  });
+
+  it("is per app, and support views aren't affected", async () => {
+    const hb = H.tokenFor("f@x.in");
+    await later();
+    await W.setMyPassword(fakePayload, "f@x.in", "workout-pass");
+    expect(await H.emailOf(asReq(hb), fakePayload)).toBe("f@x.in");
+    expect(await W.emailOf(asReq(hb), fakePayload)).toBeNull(); // each app has its own secret
+    const support = P.supportToken("planner123");
+    expect(await P.subjectOf(asReq(support), fakePayload)).toBe("support:planner123");
+    expect(P.refreshedToken(asReq(support), "support:planner123")).toBeUndefined();
+  });
+});
+
+describe("CRM and Stays password hashes", () => {
+  it("still accept hashes made by the old code", () => {
+    const salt = "00112233445566778899aabbccddeeff";
+    const old = `scrypt$${salt}$${scryptSync("letmein123", salt, 64).toString("hex")}`;
+    expect(scryptMatches("letmein123", old)).toBe(true);
+    expect(scryptMatches("letmein124", old)).toBe(false);
+    expect(scryptMatches("letmein123", hashScrypt("letmein123"))).toBe(true);
+    expect(scryptMatches("x", "s1$abc$def")).toBe(false);
+    expect(scryptMatches("x", null)).toBe(false);
   });
 });
 

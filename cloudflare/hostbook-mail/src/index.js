@@ -4,7 +4,7 @@
  * No libraries, so it can be pasted straight into the Cloudflare dashboard editor. Setup: ../README.md.
  * Needs the secret HOSTBOOK_MAIL_SECRET (same value as on Hostinger; CRON_SECRET's value if that isn't set there).
  */
-export default {
+const worker = {
   async email(message, env) {
     if (message.rawSize > 5 * 1024 * 1024) { message.setReject("Message too large"); return; }
     const bytes = new Uint8Array(await new Response(message.raw).arrayBuffer());
@@ -24,3 +24,5 @@ export default {
     if (res.status >= 500) throw new Error(`HostBook returned ${res.status}`);
   },
 };
+
+export default worker;

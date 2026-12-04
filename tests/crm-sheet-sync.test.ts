@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Meta lead form -> Google Sheet -> CRM: the row planner (which rows are new), and the real CRM API reading a
  * company's sheet through a stubbed Google Sheets API (connect, sync now, scheduled job, background sync).

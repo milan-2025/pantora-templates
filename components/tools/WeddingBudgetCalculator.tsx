@@ -26,11 +26,11 @@ export function WeddingBudgetCalculator() {
       <div className="card grid content-start gap-6 rounded-3xl p-6 md:p-8">
         <Field label="Where is the wedding?">
           <Choices options={CITY_TIERS} value={v.city} onChange={(x) => set("city", x)} accent={ACCENT} tint={TINT} />
-          <span className="mt-1 block text-xs text-charcoal/60">{CITY_TIERS.find((c) => c.key === v.city)?.hint}</span>
+          <span className="mt-1 block text-xs text-charcoal/70">{CITY_TIERS.find((c) => c.key === v.city)?.hint}</span>
         </Field>
         <Field label="Style">
           <Choices options={STYLES} value={v.style} onChange={(x) => set("style", x)} accent={ACCENT} tint={TINT} />
-          <span className="mt-1 block text-xs text-charcoal/60">{STYLES.find((s) => s.key === v.style)?.hint}</span>
+          <span className="mt-1 block text-xs text-charcoal/70">{STYLES.find((s) => s.key === v.style)?.hint}</span>
         </Field>
         <Field label="Guests at the wedding" hint="Fewer usually come to Haldi and Mehendi; the calculator allows for that.">
           <Slider value={v.guests} onChange={(x) => set("guests", x)} min={50} max={1500} step={10} accent={ACCENT} />
@@ -69,7 +69,7 @@ export function WeddingBudgetCalculator() {
         <div className="card rounded-3xl p-6 md:p-8">
           <h2 className="mb-4 font-display text-2xl">Where the money goes</h2>
           <Bars rows={rows} accent={ACCENT} format={lakh} />
-          <p className="mt-5 text-xs text-charcoal/55">
+          <p className="mt-5 text-xs text-charcoal/70">
             Rough estimates from typical 2025–26 prices. Real quotes depend on your dates, vendors and how much you bargain, so use this to set a starting budget,
             then put the real numbers in a planner.
           </p>

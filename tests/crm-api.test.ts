@@ -215,3 +215,17 @@ describe("read-only (expired trial) companies", () => {
     expect((await as(B).get("units_list")).status).toBe(200);
   });
 });
+
+describe("password change", () => {
+  it("signs out the user's other devices and keeps this one signed in", async () => {
+    const first = await signup("Epsilon", "owner@epsilon.in");
+    const login = await call("login", { body: { email: "owner@epsilon.in", password: "password123" } });
+    const other = { cookie: login.setCookie.split(";")[0], email: first.email };
+    expect((await as(other).get("me")).status).toBe(200);
+    const r = await as(first).post("password", { old: "password123", new: "brand-new-pass" });
+    expect(r.status).toBe(200);
+    expect((await as(other).get("me")).status).toBe(401);
+    expect((await as({ cookie: r.setCookie.split(";")[0], email: first.email }).get("me")).status).toBe(200);
+    expect((await call("login", { body: { email: "owner@epsilon.in", password: "brand-new-pass" } })).status).toBe(200);
+  });
+});
