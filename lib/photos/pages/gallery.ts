@@ -1,22 +1,26 @@
 import "server-only";
 import { esc, jsonScript, page } from "@/lib/photos/pages/shared";
 
-/** /p/<link>: what guests see. The page is a shell; photos load from /api/photos/public/<link>. */
-export function galleryHtml(o: { slug: string; names: string; cover: string | null; site: string; dateText: string }) {
-  const title = `${o.names} · Wedding photos`;
-  const body = `
+/** What the public API returns for a gallery; the /photos/demo page passes one in so it needs no database. */
+export type DemoGallery = { names: string; message: string; cover: string; albums: { id: string; name: string }[]; items: { i: string; k: "photo"; a: string; t: string; d: string; w: number; h: number }[] };
+
+/** /p/<link>: what guests see. The page is a shell; photos load from /api/photos/public/<link> (or come from `demo`). */
+export function galleryHtml(o: { slug: string; names: string; cover: string | null; site: string; dateText: string; demo?: DemoGallery }) {
+  const title = o.demo ? "Sample wedding gallery · Pandora Templates" : `${o.names} · Wedding photos`;
+  const body = `${o.demo ? `
+<div class="demo-bar"><span>This is a sample gallery. Yours looks just like it, with your photos.</span><a class="btn btn-p btn-s" href="/photos#start">Make yours free</a></div>` : ""}
 <div id="pinScreen" class="screen" hidden><div class="card mini"><h1>${esc(o.names)}</h1><p class="hint">This gallery is private. Type the PIN the couple shared.</p>
  <div class="field"><input id="pinIn" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off"></div><p class="err" id="pinErr"></p><button class="btn btn-p" id="pinGo" type="button">Open gallery</button></div></div>
 <div id="expired" class="screen" hidden><div class="card mini"><h1>${esc(o.names)}</h1><p>This gallery is resting for now. Please ask the couple to renew it.</p></div></div>
 <div id="app" hidden>
  <header class="hero" id="hero"><div class="hero-in"><p class="kicker">Wedding photos</p><h1 id="hNames">${esc(o.names)}</h1><p id="hDate">${esc(o.dateText)}</p><p id="hMsg" class="msg"></p>
-  <div class="row hero-btns"><button class="btn btn-l btn-s" id="shareBtn" type="button">Share</button><button class="btn btn-l btn-s" id="addBtn" type="button" hidden>Add your photos</button></div></div></header>
- <nav class="tabs" id="tabs" aria-label="Albums"></nav>
+  <div class="row hero-btns"><button class="btn btn-l btn-s" id="shareBtn" type="button">Share</button><button class="btn btn-l btn-s" id="playBtn" type="button">▶ Slideshow</button><button class="btn btn-l btn-s" id="addBtn" type="button" hidden>Add your photos</button></div></div></header>
+ <nav class="tabs" id="tabs" role="tablist" aria-label="Albums"></nav>
  <main class="wrap"><div id="grid" class="grid"></div><div id="more" class="more"></div><p id="empty" class="empty" hidden>Photos are on their way. Check back soon!</p></main>
  <footer class="foot" id="foot"></footer>
 </div>
 <div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
- <div class="lb-top"><span id="lbCount"></span><span class="sp"></span><button class="lbb" id="lbDl" type="button" aria-label="Download">⤓</button><button class="lbb" id="lbShare" type="button" aria-label="Share">↗</button><button class="lbb" id="lbClose" type="button" aria-label="Close">✕</button></div>
+ <div class="lb-top"><span id="lbCount"></span><span class="sp"></span><button class="lbb" id="lbPlay" type="button" aria-label="Play slideshow">▶</button><button class="lbb" id="lbDl" type="button" aria-label="Download">⤓</button><button class="lbb" id="lbShare" type="button" aria-label="Share">↗</button><button class="lbb" id="lbClose" type="button" aria-label="Close">✕</button></div>
  <div class="lb-stage" id="lbStage"></div>
  <button class="lbn prev" id="lbPrev" type="button" aria-label="Previous">‹</button><button class="lbn next" id="lbNext" type="button" aria-label="Next">›</button>
 </div>
@@ -26,7 +30,7 @@ export function galleryHtml(o: { slug: string; names: string; cover: string | nu
   <div class="field"><label class="pick" for="upFiles">Choose photos</label><input id="upFiles" type="file" accept="image/*" multiple></div>
   <p class="err" id="upErr"></p><div class="row"><button class="btn btn-p" id="upGo" type="button">Send</button><button class="btn btn-x" type="button" data-close>Cancel</button></div></div>
  <div id="upProg" hidden><p id="upText">Preparing…</p><div class="bar"><i id="upBar"></i></div></div>
- <div id="upDone" hidden><p>Thank you! The couple will add your photos soon.</p><button class="btn btn-p" type="button" data-close>Done</button></div>
+ <div id="upDone" hidden><p id="upDoneText">Thank you! The couple will add your photos soon.</p><button class="btn btn-p" type="button" data-close>Done</button></div>
 </div></dialog>`;
 
   const css = `
@@ -53,20 +57,29 @@ export function galleryHtml(o: { slug: string; names: string; cover: string | nu
 .lb{position:fixed;inset:0;z-index:50;background:#0d0708;color:#fff;display:flex;flex-direction:column;touch-action:pan-y}
 .lb-top{display:flex;align-items:center;gap:6px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
 .lbb{background:#ffffff1a;color:#fff;border:0;border-radius:999px;width:42px;height:42px;font-size:20px;cursor:pointer}
-.lb-stage{flex:1;display:grid;place-items:center;min-height:0;padding:0 8px 16px}
-.lb-stage img,.lb-stage video{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
-.lb-stage iframe{width:min(100%,1200px);aspect-ratio:16/9;border:0;max-height:100%}
+.lb-stage{flex:1;position:relative;min-height:0}
+.lb-stage img,.lb-stage video{position:absolute;inset:0;margin:auto;max-width:calc(100% - 16px);max-height:calc(100% - 16px);object-fit:contain;border-radius:4px}
+.lb-stage iframe{position:absolute;inset:0;margin:auto;width:min(100%,1200px);aspect-ratio:16/9;border:0;max-height:100%}
 .lbn{position:absolute;top:50%;transform:translateY(-50%);background:#ffffff1f;color:#fff;border:0;width:48px;height:64px;font-size:36px;cursor:pointer;border-radius:12px}
 .lbn.prev{left:8px}.lbn.next{right:8px}@media (max-width:700px){.lbn{display:none}}
+.lbb:hover,.lbn:hover{background:#ffffff33}.lbn[disabled]{opacity:0;pointer-events:none}
+.demo-bar{position:relative;z-index:6;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--ink);color:#fff;padding:10px 16px;font-size:15px;text-align:center}
+.lb-stage img{animation:fade .35s ease}@keyframes fade{from{opacity:.4}to{opacity:1}}
 .pick{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;cursor:pointer;color:var(--sindoor)}
 .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sindoor);transition:width .2s}
 `;
 
   const js = `
+var DEMO=${jsonScript(o.demo ?? null)};
 var SLUG=${jsonScript(o.slug)},PASSK="pt-photos-pass:"+SLUG,pass=lsGet(PASSK)||"",D=null,items=[],album=null,page=1,loading=false,cur=-1;
 function hdr(){return pass?{"x-gallery-pass":pass}:{}}
+/* The sample gallery answers like the API would: one album at a time. */
+function fetchPage(){if(!DEMO)return api("public/"+encodeURIComponent(SLUG)+"?page="+page+(album?"&album="+encodeURIComponent(album):""),{headers:hdr()});
+ var albums=DEMO.albums.map(function(a){return{id:a.id,name:a.name,n:DEMO.items.filter(function(it){return it.a===a.id}).length}}).filter(function(a){return a.n});
+ var al=(albums.find(function(a){return a.id===album})||albums[0]).id;
+ return Promise.resolve({names:DEMO.names,message:DEMO.message,cover:DEMO.cover,albums:albums,album:al,page:1,more:false,download:true,guestUploads:true,branding:true,items:DEMO.items.filter(function(it){return it.a===al})})}
 function load(reset){if(loading)return;loading=true;
- api("public/"+encodeURIComponent(SLUG)+"?page="+page+(album?"&album="+encodeURIComponent(album):""),{headers:hdr()}).then(function(r){loading=false;
+ fetchPage().then(function(r){loading=false;
   if(r.expired){$("expired").hidden=false;return}
   if(r.needPin){lsDel(PASSK);pass="";$("pinScreen").hidden=false;$("pinIn").focus();return}
   D=r;$("pinScreen").hidden=true;$("app").hidden=false;if(!album)album=r.album;
@@ -90,32 +103,39 @@ function add(it){var b=document.createElement("button");b.type="button";b.classN
  b.appendChild(img);if(it.k==="video"){b.insertAdjacentHTML("beforeend",'<span class="play">▶</span>'+(it.dur?'<span class="dur">'+Math.floor(it.dur/60)+":"+String(Math.round(it.dur%60)).padStart(2,"0")+"</span>":""))}
  var idx=$("grid").children.length;b.onclick=function(){open(idx)};$("grid").appendChild(b)}
 function open(i){cur=i;$("lb").hidden=false;document.body.style.overflow="hidden";show();history.pushState({lb:1},"")}
-function close(){if($("lb").hidden)return;$("lb").hidden=true;$("lbStage").innerHTML="";document.body.style.overflow=""}
+function close(){if($("lb").hidden)return;play(false);$("lb").hidden=true;$("lbStage").innerHTML="";document.body.style.overflow=""}
+/* Slideshow: a new photo every 4 seconds (videos are skipped), and it stops at the end. */
+var timer=null;function play(on){clearInterval(timer);timer=null;$("lbPlay").textContent=on?"❚❚":"▶";$("lbPlay").setAttribute("aria-label",on?"Pause slideshow":"Play slideshow");
+ if(on)timer=setInterval(function(){var n=cur+1;while(items[n]&&items[n].k==="video")n++;if(n>=items.length){if(D.more)return next();return play(false)}cur=n;show()},4000)}
+$("lbPlay").onclick=function(){play(!timer)};
+$("playBtn").onclick=function(){if(!items.length)return;var i=0;while(items[i]&&items[i].k==="video")i++;open(i<items.length?i:0);play(true)};
 function show(){var it=items[cur];if(!it)return;$("lbCount").textContent=(cur+1)+" / "+(D.more?items.length+"+":items.length);
  var st=$("lbStage");st.innerHTML="";
  if(it.k==="video"){if(it.e){st.innerHTML='<iframe src="'+esc(it.e)+'" allow="autoplay;fullscreen;picture-in-picture" allowfullscreen></iframe>'}else{var v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.poster=it.t;v.src=it.v;st.appendChild(v)}}
  else{var im=document.createElement("img");im.alt="";im.src=it.t;st.appendChild(im);var full=new Image();full.onload=function(){if(items[cur]===it)im.src=it.d};full.src=it.d;
   var n=items[cur+1];if(n&&n.d){(new Image()).src=n.d}}
- $("lbDl").hidden=!D.download;if(cur>=items.length-3)next()}
+ $("lbDl").hidden=!D.download;$("lbPrev").disabled=cur<=0;$("lbNext").disabled=cur>=items.length-1&&!D.more;if(cur>=items.length-3)next()}
 function step(d){var n=cur+d;if(n<0||n>=items.length)return;cur=n;show()}
-$("lbPrev").onclick=function(){step(-1)};$("lbNext").onclick=function(){step(1)};$("lbClose").onclick=function(){history.back()};
+$("lbPrev").onclick=function(){play(false);step(-1)};$("lbNext").onclick=function(){play(false);step(1)};$("lbClose").onclick=function(){history.back()};
 addEventListener("popstate",close);
-addEventListener("keydown",function(e){if($("lb").hidden)return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Escape")history.back()});
+addEventListener("keydown",function(e){if($("lb").hidden)return;if(e.key==="ArrowRight"){play(false);step(1)}if(e.key==="ArrowLeft"){play(false);step(-1)}if(e.key===" "){e.preventDefault();play(!timer)}if(e.key==="Escape")history.back()});
 (function(){var x0=null,y0=0;$("lbStage").addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
- $("lbStage").addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);else if(dy>90)history.back();x0=null},{passive:true})})();
-$("lbDl").onclick=function(){var it=items[cur];if(!it)return;var u=it.k==="video"?it.v:(it.o||it.d);var ext=it.k==="video"?(u.split("?")[0].split(".").pop()||"mp4").toLowerCase():"jpg";download(u,(D.names||"wedding").replace(/[^a-z0-9]+/gi,"-")+"-"+(cur+1)+"."+ext)};
-function share(url){var data={title:D?D.names+" · Wedding photos":document.title,url:url};if(navigator.share)navigator.share(data).catch(function(){});else{navigator.clipboard.writeText(url).then(function(){toast("Link copied")})}}
-$("shareBtn").onclick=function(){share(location.origin+"/p/"+SLUG)};$("lbShare").onclick=function(){share(location.origin+"/p/"+SLUG)};
+ $("lbStage").addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){play(false);step(dx<0?1:-1)}else if(dy>90)history.back();x0=null},{passive:true})})();
+$("lbDl").onclick=function(){var it=items[cur];if(!it)return;var u=it.k==="video"?it.v:(it.o||it.d);var m=u.split("?")[0].match(/\\.([a-z0-9]{2,4})$/i),ext=m?m[1].toLowerCase():(it.k==="video"?"mp4":"jpg");download(u,(D.names||"wedding").replace(/[^a-z0-9]+/gi,"-")+"-"+(cur+1)+"."+ext)};
+function share(url){var data={title:D?D.names+" · Wedding photos":document.title,url:url};if(navigator.share)navigator.share(data).catch(function(){});else copyText(url,"Link copied")}
+function home(){return location.origin+(DEMO?"/photos/demo":"/p/"+SLUG)}
+$("shareBtn").onclick=function(){share(home())};$("lbShare").onclick=function(){share(home())};
 $("pinGo").onclick=function(){$("pinErr").textContent="";var pin=$("pinIn").value;api("public/"+encodeURIComponent(SLUG)+"/pin",{body:{pin:pin}}).then(function(r){pass=r.pass;lsSet(PASSK,pass);page=1;load(true)}).catch(function(e){$("pinErr").textContent=e.message})};
 $("pinIn").onkeydown=function(e){if(e.key==="Enter")$("pinGo").click()};
 document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest("dialog").close()}});
-$("addBtn").onclick=function(){$("upForm").hidden=false;$("upProg").hidden=true;$("upDone").hidden=true;$("upErr").textContent="";$("upName").value=lsGet("pt-guest-name")||"";$("up").showModal()};
+$("addBtn").onclick=function(){if(DEMO){toast("In your gallery, guests send their photos here. You approve them first.");return}
+ $("upFiles").value="";document.querySelector(".pick").textContent="Choose photos";$("upForm").hidden=false;$("upProg").hidden=true;$("upDone").hidden=true;$("upErr").textContent="";$("upName").value=lsGet("pt-guest-name")||"";$("up").showModal()};
 $("upFiles").onchange=function(){var n=$("upFiles").files.length;document.querySelector(".pick").textContent=n?n+" photo"+(n>1?"s":"")+" chosen":"Choose photos"};
 $("upGo").onclick=function(){var files=[].slice.call($("upFiles").files),name=$("upName").value.trim();$("upErr").textContent="";
  if(name.length<2){$("upErr").textContent="Please add your name";return}if(!files.length){$("upErr").textContent="Choose some photos";return}
  if(files.length>100){$("upErr").textContent="Up to 100 photos at a time, please";return}
  lsSet("pt-guest-name",name);$("upForm").hidden=true;$("upProg").hidden=false;var sent=0,fail=0;
- function batch(i){if(i>=files.length){$("upProg").hidden=true;if(sent){$("upDone").hidden=false}else{$("upForm").hidden=false;$("upErr").textContent="Those photos couldn't be sent. Please try again."}return}
+ function batch(i){if(i>=files.length){$("upProg").hidden=true;if(sent){$("upDone").hidden=false;$("upDoneText").textContent="Thank you! "+sent+" photo"+(sent>1?"s are":" is")+" with the couple. They'll add "+(sent>1?"them":"it")+" to the gallery soon."+(fail?" "+fail+" couldn't be sent (only photos work here).":"")}else{$("upForm").hidden=false;$("upErr").textContent="Those photos couldn't be sent. Please try again."}return}
   var chunk=files.slice(i,i+10);$("upText").textContent="Sending "+(i+1)+"–"+(i+chunk.length)+" of "+files.length+"…";
   Promise.all(chunk.map(function(f){return prepPhoto(f,false).then(function(p){p.f=f;return p}).catch(function(){fail++;return null})})).then(function(ps){ps=ps.filter(Boolean);if(!ps.length)return batch(i+10);
    return api("public/"+encodeURIComponent(SLUG)+"/upload",{headers:hdr(),body:{name:name,files:ps.map(function(p){return{kind:"photo",name:p.f.name,d:p.d.size,t:p.t.size,w:p.w,h:p.h,takenAt:p.f.lastModified}})}}).then(function(r){
@@ -126,5 +146,14 @@ $("upGo").onclick=function(){var files=[].slice.call($("upFiles").files),name=$(
 load(true);
 `;
 
-  return page({ title, description: `Wedding photos of ${o.names}`, body, css, js, noindex: true, ogImage: o.cover, canonical: `${o.site}/p/${o.slug}` });
+  return page({
+    title,
+    description: o.demo ? "See what your guests see: a sample wedding photo gallery with albums, a slideshow and downloads." : `Wedding photos of ${o.names}`,
+    body,
+    css,
+    js,
+    noindex: !o.demo,
+    ogImage: o.cover,
+    canonical: o.demo ? `${o.site}/photos/demo` : `${o.site}/p/${o.slug}`,
+  });
 }

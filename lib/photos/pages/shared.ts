@@ -30,7 +30,9 @@ p{margin:0 0 12px}
 .btn-w{background:#25d366;color:#0b3d1f}
 .btn-s{min-height:38px;padding:0 16px;font-size:15px}
 .btn-x{min-height:36px;padding:0 12px;font-size:15px;color:var(--mut)}
-input,select,textarea{font:inherit;color:inherit;width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input,select,textarea{font:inherit;color:var(--ink);width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+select{cursor:pointer}select option{color:var(--ink);background:#fff}
+input::placeholder,textarea::placeholder{color:#9a8481}
 input:focus,select:focus,textarea:focus{border-color:var(--sindoor);outline:none}
 label{display:block;font-weight:500;margin:0 0 6px}
 .field{margin-bottom:14px}
@@ -57,6 +59,10 @@ function api(path,opts){opts=opts||{};var h={"content-type":"application/json"};
  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||"Something went wrong");e.status=r.status;throw e}return j})})}
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
 function fmtBytes(b){if(!b)return "0 KB";if(b<1048576)return Math.max(1,Math.round(b/1024))+" KB";if(b<1073741824)return (b/1048576).toFixed(b<10485760?1:0)+" MB";return (b/1073741824).toFixed(2)+" GB"}
+/* Copies text, with a fallback for in-app browsers (WhatsApp, Instagram) and plain http, where navigator.clipboard is missing. */
+function copyText(t,msg){function old(){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();
+ var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(ok)toast(msg||"Copied");else window.prompt("Copy this:",t)}
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast(msg||"Copied")},old);else old()}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}

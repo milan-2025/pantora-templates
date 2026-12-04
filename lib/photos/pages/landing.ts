@@ -5,6 +5,10 @@ import { appJsonLd, jsonLdScript, stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
 import type { PhotoPlan } from "@/lib/photos/core";
 import { esc, inr, jsonScript, page } from "@/lib/photos/pages/shared";
+import { SAMPLE_ALBUMS, SAMPLE_PHOTOS, sampleThumb } from "@/lib/photos/samples";
+
+/** The photos in the hero mock, in the order the three columns fill. */
+const MOCK = ["mandap-garden", "mehendi-supari", "bride-namaste", "ring-exchange", "groom-sehra", "sangeet-dance", "bridal-bangles", "mangalsutra", "mandap-drapes"].map((f) => SAMPLE_PHOTOS.find((p) => p.file === f)!);
 
 const faq = (o: { freeDays: number; freeGrace: number; paidGrace: number }): [string, string][] => [
   ["When do the free days start?", `When you add your first photo, not when you sign up. Then the Free plan is online for ${o.freeDays} days, and you can upgrade any time; every photo you added stays.`],
@@ -47,14 +51,15 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
   <p class="kicker">Wedding photo sharing</p>
   <h1>${esc(hero.h)}</h1>
   <p class="lead">${esc(hero.p)}</p>
-  <div class="ctas"><a class="btn btn-p" href="#start">Create my gallery, free</a><a class="btn btn-g" href="#plans">See plans</a></div>
+  <div class="ctas"><a class="btn btn-p" href="#start">Create my gallery, free</a><a class="btn btn-g" href="/photos/demo">See a sample gallery</a></div>
   <p class="small">Free for ${free.freeDays} days from your first photo, with up to ${free.maxPhotos} photos. No card needed. Included free in the <a href="/planner">Pandora wedding planner</a>.</p>
  </div>
- <div class="mock" aria-hidden="true">
+ <a class="mock" href="/photos/demo" aria-label="Open a sample wedding gallery">
   <div class="mock-top"><b>Aditi & Kabir</b><span>12 Feb 2027</span></div>
-  <div class="mock-tabs"><span class="on">Haldi</span><span>Sangeet</span><span>Wedding</span><span>Reception</span></div>
-  <div class="mock-grid">${Array.from({ length: 9 }, (_, i) => `<i style="--h:${[120, 90, 140, 100, 130, 85, 110, 95, 125][i]}px;--c:${["#e8a317", "#c9503c", "#7a1424", "#f0c98a", "#2f5d4a", "#d98c5f", "#b8456a", "#e8b54a", "#8a3b2f"][i]}"></i>`).join("")}</div>
- </div>
+  <div class="mock-tabs" aria-hidden="true"><span class="on">All</span>${SAMPLE_ALBUMS.map((a) => `<span>${esc(a.name)}</span>`).join("")}</div>
+  <div class="mock-grid">${MOCK.map((p, i) => `<img src="${sampleThumb(p)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`).join("")}</div>
+  <span class="mock-cta">Open the sample gallery →</span>
+ </a>
 </section>
 
 <section id="how" class="band"><div class="w">
@@ -122,11 +127,15 @@ ${stickyCtaHtml("Create my gallery, free", "#start", { bg: "#7a1424", fg: "#fff"
 .hero h1{font-size:clamp(44px,6.2vw,80px)}
 .lead{font-size:20px;color:var(--mut);margin:20px 0 28px;max-width:32em}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}.small{font-size:15px;color:var(--mut);margin-top:14px}
-@media (max-width:900px){.hero{grid-template-columns:1fr}}
-.mock{background:#fff;border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 30px 60px -30px #7a142455;transform:rotate(1.5deg)}
+.hero>*{min-width:0}@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.mock{display:block;position:relative;color:inherit;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 30px 60px -30px #7a142455;transform:rotate(1.5deg);transition:transform .3s,box-shadow .3s}
+.mock:hover{transform:rotate(0) translateY(-4px);box-shadow:0 36px 70px -30px #7a142477}
 .mock-top{display:flex;justify-content:space-between;align-items:baseline;font-family:"Cormorant Garamond",serif;font-size:26px;padding:4px 6px 10px}.mock-top span{font:15px Mukta,sans-serif;color:var(--mut)}
 .mock-tabs{display:flex;gap:8px;margin-bottom:12px;overflow:hidden}.mock-tabs span{padding:4px 12px;border-radius:999px;background:var(--paper);font-size:14px;white-space:nowrap}.mock-tabs .on{background:var(--sindoor);color:#fff}
-.mock-grid{columns:3;column-gap:8px}.mock-grid i{display:block;height:var(--h);background:linear-gradient(160deg,var(--c),#0002);border-radius:10px;margin-bottom:8px;break-inside:avoid}
+.mock-grid{columns:3;column-gap:8px;max-height:400px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
+.mock-grid img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px;break-inside:avoid;background:#e9dcd6}
+.mock-cta{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 18px;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 8px 20px #0003}
+@media (max-width:520px){.mock-grid{max-height:320px}.mock{transform:none}}
 .band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:64px 0}
 h2{font-size:clamp(34px,4.4vw,50px);margin-bottom:16px}
 .steps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -156,6 +165,8 @@ $("createForm").onsubmit=function(e){e.preventDefault();var btn=$("cGo");$("cErr
  .catch(function(err){$("cErr").textContent=err.message;btn.disabled=false;btn.textContent="Create my gallery"})};
 $("signinBtn").onclick=function(){$("s1").hidden=false;$("s2").hidden=true;$("s3").hidden=true;$("signin").showModal();$("sEmail").focus()};
 $("sSend").onclick=function(){$("sErr").textContent="";api("auth/start",{body:{email:$("sEmail").value}}).then(function(r){$("s1").hidden=true;$("s2").hidden=false;if(r.devCode)$("sCode").value=r.devCode;$("sCode").focus()}).catch(function(e){$("sErr").textContent=e.message})};
+$("sEmail").onkeydown=function(e){if(e.key==="Enter")$("sSend").click()};
+$("sCode").onkeydown=function(e){if(e.key==="Enter")$("sVerify").click()};$("sCode").oninput=function(){if(/^\\d{6}$/.test($("sCode").value.trim()))$("sVerify").click()};
 $("sVerify").onclick=function(){$("sErr2").textContent="";api("auth/verify",{body:{email:$("sEmail").value,code:$("sCode").value}}).then(function(r){
  if(!r.galleries.length){$("sErr2").textContent="No gallery found for this email.";return}
  r.galleries.forEach(function(g){lsSet("pt-photos:"+g.slug,g.token)});
@@ -168,7 +179,7 @@ $("sVerify").onclick=function(){$("sErr2").textContent="";api("auth/verify",{bod
     title,
     description,
     canonical: `${o.site}/photos`,
-    ogImage: `${o.site}/shaadi/og.jpg`,
+    ogImage: `${o.site}/photos/og.jpg`,
     head: `<script type="application/ld+json">${jsonScript(faqLd)}</script>${jsonLdScript(appJsonLd({ name: "Pandora Wedding Photo Sharing", url: `${o.site}/photos`, description, category: "PhotographyApplication", offers: o.plans.map((p) => ({ name: p.name, price: p.price })) }))}${trackingScript("photos")}<style>${REVIEWS_CSS}</style>`,
     body,
     css,

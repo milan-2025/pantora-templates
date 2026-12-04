@@ -5,8 +5,9 @@ Couples make a gallery, add their wedding photos and videos, and share one link 
 | Page | What it is |
 |---|---|
 | `/photos` | Landing page, plans, "Create my gallery", sign in with email code |
-| `/p/<link>` | The gallery guests see: cover, albums, lightbox, download, "Add your photos" (Premium/Royal) |
-| `/p/<link>/manage` | The couple's dashboard: upload, albums, approve guest photos, share/QR, PIN, plan & payment |
+| `/photos/demo` | A sample guest gallery with sample photos (no database), linked from the landing page |
+| `/p/<link>` | The gallery guests see: cover, albums, lightbox, slideshow, download, "Add your photos" (Premium/Royal) |
+| `/p/<link>/manage` | The couple's dashboard: upload, albums, select all, preview with quick approve/hide/cover/delete, share/QR, PIN, plan & payment |
 | `/api/photos/…` | Every API call (one file: `app/api/photos/[...path]/route.ts`) |
 
 Admin: **Wedding photos** group → *Photo galleries*, *Photos & videos*, *Photo gallery plans & prices*.
@@ -83,6 +84,10 @@ BUNNY_STREAM_LIBRARY_ID=...
 BUNNY_STREAM_API_KEY=...
 ```
 New Premium/Royal videos are then also sent to Bunny (Bunny fetches them from R2), and guests get Bunny's adaptive player once encoding finishes. Bunny bills for storage and streaming, with a $1 monthly minimum once the account is active.
+
+## Sample photos
+
+The landing page mock, `/photos/demo` and the share image (`public/photos/og.jpg`) use the photos in `public/photos/samples/` (`<name>.webp`, long edge 1400px, and `<name>-t.webp`, 640px). They are all CC0 / public domain, from the WordPress.org Photo Directory and rawpixel's public-domain collection; `lib/photos/samples.ts` lists each one with its source page, album and size. To add one: save both sizes there and add a line to that list (`tests/photos-pages.test.ts` checks the files exist).
 
 ## Not in version 1
 
