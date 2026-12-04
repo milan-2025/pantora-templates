@@ -1,9 +1,21 @@
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 import { LEGACY_REDIRECTS } from "./lib/siteLinks";
+import { safeFilename } from "./lib/chunkNames";
 
 const nextConfig: NextConfig = {
   experimental: { cpus: 2 },
+  // Pages refresh every few minutes. Without this, the CDN may keep serving a page for up to a year after it goes
+  // stale, and an old page points at script files that the next deploy has deleted ("This page couldn't load").
+  expireTime: 3600,
+  // Browser script files get names without brackets or parentheses (see lib/chunkNames.ts).
+  webpack(config, { isServer, dev }) {
+    if (!isServer && !dev && config.output) {
+      if (typeof config.output.filename === "string") config.output.filename = safeFilename(config.output.filename);
+      if (typeof config.output.chunkFilename === "string") config.output.chunkFilename = safeFilename(config.output.chunkFilename);
+    }
+    return config;
+  },
   // Old or mistyped addresses that are still shared in ads, chats and bookmarks.
   async redirects() {
     return LEGACY_REDIRECTS.map((r) => ({ ...r, permanent: true }));
