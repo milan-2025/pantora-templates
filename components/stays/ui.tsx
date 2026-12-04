@@ -191,7 +191,8 @@ export function PropertyCard({ card, href, priority = false }: { card: Card; hre
           <h3 className="font-sans text-[15px] font-semibold leading-snug text-plum">
             <Link href={url} className="hover:underline">{card.title}</Link>
           </h3>
-          <span className="shrink-0 text-[11px] font-medium text-muted">{card.code}</span>
+          {/* The listing code is for the team (WhatsApp messages still carry it); guests don't need it. */}
+          {card.admin && <span className="shrink-0 text-[11px] font-medium text-muted">{card.code}</span>}
         </div>
         <p className="flex items-center gap-1 text-sm text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{card.place}</span></p>
         <Facts bedrooms={card.bedrooms} bathrooms={card.bathrooms} maxGuests={card.maxGuests} className="text-[13px]" />
@@ -210,10 +211,15 @@ export function PropertyCard({ card, href, priority = false }: { card: Card; hre
   );
 }
 
-export function CardGrid({ cards, hrefFor }: { cards: Card[]; hrefFor?: (c: Card) => string }) {
+/** Columns follow the number of cards, so one or two stays don't sit in a row built for four. */
+const GRID_COLS = ["", "max-w-md", "sm:grid-cols-2 max-w-4xl", "sm:grid-cols-2 lg:grid-cols-3"];
+
+export function CardGrid({ cards, hrefFor, extra }: { cards: Card[]; hrefFor?: (c: Card) => string; extra?: React.ReactNode }) {
+  const n = cards.length + (extra ? 1 : 0);
   return (
-    <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className={`grid gap-x-5 gap-y-9 ${GRID_COLS[n] ?? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}`}>
       {cards.map((c, i) => <PropertyCard key={c.code} card={c} href={hrefFor?.(c)} priority={i < 4} />)}
+      {extra}
     </div>
   );
 }

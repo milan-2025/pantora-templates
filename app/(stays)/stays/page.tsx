@@ -12,6 +12,9 @@ import { AppPixel } from "@/components/AppPixel";
 
 export const dynamic = "force-dynamic";
 
+/** Up to this many stays, the home page shows them all in one section. */
+const FEW = 4;
+
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await loadHome();
   const s = site.settings;
@@ -29,6 +32,17 @@ export default async function StaysHome() {
   const { site, featured, recent, destinations, types, categories, showCount, total, mapPoints } = await loadHome(admin);
   const s = site.settings;
   const wa = waLink(s.whatsappNumber, s.templates.general);
+  // With only a few stays, one section shows them all (no "Featured" and "Recently added" splitting two homes,
+  // no "See all" that leads to the same cards), with a card inviting guests to ask for what they need.
+  const few = total > 0 && total <= FEW;
+  const all = few ? [...featured, ...recent.filter((r) => !featured.some((f) => f.code === r.code))] : [];
+  const askCard = few && wa && total < 4 ? (
+    <a href={wa} target="_blank" rel="noopener noreferrer" className="grid aspect-[4/3] content-center gap-3 rounded-2xl border-2 border-dashed border-line p-6 text-center hover:border-plum">
+      <MessageCircle className="mx-auto size-8 text-wa" aria-hidden />
+      <span className="font-display text-2xl text-plum">Looking for something else?</span>
+      <span className="text-sm text-muted">Tell us where, when and how many. We&apos;ll send you options on WhatsApp.</span>
+    </a>
+  ) : undefined;
   return (
     <>
       {!admin && <AppPixel product="stays" />}
@@ -56,10 +70,18 @@ export default async function StaysHome() {
           </div>
         </section>}
 
-        {featured.length > 0 && (
+        {few && (
+          <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+            <SectionHead title={total === 1 ? "Our stay" : "Our stays"} />
+            <CardGrid cards={all} extra={askCard} />
+          </section>
+        )}
+
+        {!few && featured.length > 0 && (
           <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
             <SectionHead title="Featured stays" href="/stays/search?featured=1" />
             <CardGrid cards={featured} />
+            <SeeAllMobile href="/stays/search?featured=1" />
           </section>
         )}
 
@@ -84,10 +106,11 @@ export default async function StaysHome() {
           </section>
         )}
 
-        {recent.length > 0 && (
+        {!few && recent.length > 0 && (
           <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
             <SectionHead title="Recently added" href="/stays/search?sort=newest" />
             <CardGrid cards={recent} />
+            <SeeAllMobile href="/stays/search?sort=newest" />
           </section>
         )}
 
@@ -95,6 +118,7 @@ export default async function StaysHome() {
           <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
             <SectionHead title="Explore on the map" href="/stays/search?view=map" />
             <HomeMap points={mapPoints} cfg={s.map} />
+            <SeeAllMobile href="/stays/search?view=map" label="Open the full map" />
           </section>
         )}
 
@@ -132,7 +156,12 @@ function SectionHead({ title, href }: { title: string; href?: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-3">
       <h2 className="font-display text-3xl">{title}</h2>
-      {href && <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-plum hover:underline">See all <ArrowRight className="size-4" /></Link>}
+      {/* On phones the link sits under the section instead (the WhatsApp button covers this corner). */}
+      {href && <Link href={href} className="hidden items-center gap-1 text-sm font-medium text-plum hover:underline sm:inline-flex">See all <ArrowRight className="size-4" /></Link>}
     </div>
   );
+}
+
+function SeeAllMobile({ href, label = "See all" }: { href: string; label?: string }) {
+  return <Link href={href} className="s-btn s-btn-ghost mt-6 w-full sm:hidden">{label} <ArrowRight className="size-4" /></Link>;
 }

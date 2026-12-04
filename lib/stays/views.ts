@@ -119,7 +119,7 @@ export function publicCard(p: StoredProperty, showPrice: boolean) {
     featured: !!p.featured,
     cover: cover ? { src: imgUrl(cover.url, 800, 600), srcSet: srcSet(cover.url, [400, 800, 1200]), alt: cover.caption || p.title } : null,
     // Up to 8 photos (cover first, then your order) for the swipeable card carousel.
-    images: (cover ? [cover, ...(p.media || []).filter((m) => m.type === "image" && !m.pending && m.id !== cover.id)] : []).slice(0, 8).map((m) => ({ src: imgUrl(m.url, 800, 600), alt: m.caption || p.title })),
+    images: (cover ? [cover, ...(p.media || []).filter((m) => m.type === "image" && !m.pending && m.id !== cover.id)] : []).slice(0, 8).map((m) => ({ src: imgUrl(m.url, 800, 600), srcSet: `${imgUrl(m.url, 400, 300)} 400w, ${imgUrl(m.url, 800, 600)} 800w`, alt: m.caption || p.title })),
     price,
     createdAt: p.publishedAt || p.createdAt,
     updatedAt: p.updatedAt,
