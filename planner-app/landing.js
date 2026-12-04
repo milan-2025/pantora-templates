@@ -81,7 +81,7 @@ function landingScreen() {
       '<p class="lp-eyebrow">Online Indian Wedding Planner</p>' +
       '<h1>' + LP_HERO[lpVariant()].h + '</h1>' +
       '<p class="lp-lead">' + LP_HERO[lpVariant()].p + '</p>' +
-      '<div class="lp-ctas">' + lpCta('Start your <span data-trial-days>14</span>-day free trial →', 'big', 'hero') + '<button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div>' +
+      '<div class="lp-ctas">' + lpCta('Start your <span data-trial-days>31</span>-day free trial →', 'big', 'hero') + '<button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div>' +
       '<p class="lp-micro">✓ No card needed &nbsp; ✓ Ready in 2 minutes &nbsp; ✓ Up to <span data-trial-guests>30</span> guests free</p>' +
     '</div><div class="lp-hero-vis">' + lpPhone('dash', 'Wedding dashboard: days to go, guests, budget and payments', true) +
       '<div class="lp-float f1"><b>11</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3">🔔 2 payments due this week</div>' +
@@ -102,7 +102,7 @@ function landingScreen() {
         '<li><b>Every payment</b> with its due date, and alerts before it’s due</li>' +
         '<li><b>Rooms and cars allocated</b>, with a list of who still needs one</li>' +
       '</ul></div>' +
-    '</div>' + lpBand('Swap the chaos for one planner.', '<span data-trial-days>14</span> days free, no card needed.', 'Try it free') + '</div></section>' +
+    '</div>' + lpBand('Swap the chaos for one planner.', '<span data-trial-days>31</span> days free, no card needed.', 'Try it free') + '</div></section>' +
 
     // READY IN MINUTES
     '<section class="lp-sec lp-ready"><div class="lp-w"><p class="lp-eyebrow c">Not a blank sheet</p><h2 class="c">Open it and half the thinking is <em>already done.</em></h2><p class="c lp-sub">Start a fresh plan and this is waiting for you, made for Indian weddings.</p><div class="lp-g4">' +
@@ -191,12 +191,12 @@ function landingScreen() {
     '<section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section>' +
 
     // FAQ
-    '<section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div>' + lpBand('Still deciding?', 'Try it free for <span data-trial-days>14</span> days. Nothing to pay, nothing to install.', 'Start free trial') + '</div></section>' +
+    '<section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div>' + lpBand('Still deciding?', 'Try it free for <span data-trial-days>31</span> days. Nothing to pay, nothing to install.', 'Start free trial') + '</div></section>' +
 
     // FINAL CTA
     '<section class="lp-final"><div class="lp-w lp-narrow c"><h2>When is the shaadi?</h2><p>Pick the date and see how much time you have.</p>' +
       '<div class="lp-date"><input type="date" class="inp" data-lp-date aria-label="Wedding date"><div class="lp-left" data-lp-left></div></div>' +
-      lpCta('Start planning free →', 'big', 'final') + '<p class="lp-micro">No card needed · <span data-trial-days>14</span> days free · Your date carries into your planner</p></div></section>' +
+      lpCta('Start planning free →', 'big', 'final') + '<p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section>' +
 
     '<footer class="lp-foot"><div class="lp-w">© ' + new Date().getFullYear() + ' Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.' +
     '<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding_planner_sheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer>' +

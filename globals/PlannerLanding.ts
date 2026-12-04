@@ -97,14 +97,14 @@ export const PlannerLanding: GlobalConfig = {
           type: "row",
           fields: [
             { name: "bundleOn", type: "checkbox", label: "Offer the bundle", defaultValue: true, admin: { width: "30%", description: "Shown in the planner's upgrade window and invite card." } },
-            { name: "bundlePrice", type: "number", label: "Bundle price (₹)", defaultValue: 2999, min: 1, admin: { width: "35%", description: "Planner Family plan + Wedding invite Premium. Planner promo codes work on it too." } },
+            { name: "bundlePrice", type: "number", label: "Bundle price (₹)", defaultValue: 2499, min: 1, admin: { width: "35%", description: "Planner Family plan + Wedding invite Premium. Planner promo codes work on it too." } },
           ],
         },
         {
           type: "row",
           fields: [
             { name: "packOn", type: "checkbox", label: "Offer the Shaadi pack", defaultValue: true, admin: { width: "30%", description: "Planner + Invite + Photo gallery in one payment. Shown on /shaadi-pack, the planner page and its upgrade window." } },
-            { name: "packPrice", type: "number", label: "Shaadi pack price (₹)", defaultValue: 5999, min: 1, admin: { width: "35%", description: "Planner Family plan + Invite Premium + the photo plan below. Coupon codes can target \"Shaadi pack\"." } },
+            { name: "packPrice", type: "number", label: "Shaadi pack price (₹)", defaultValue: 4499, min: 1, admin: { width: "35%", description: "Planner Family plan + Invite Premium + the photo plan below. Coupon codes can target \"Shaadi pack\"." } },
             {
               name: "packPhotoPlan",
               type: "select",

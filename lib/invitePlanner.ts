@@ -33,14 +33,14 @@ export const inviteUrl = (slug: string) => `${siteUrl()}/i/${slug}`;
 
 export async function bundleInfo(payload: Payload) {
   const g = (await payload.findGlobal({ slug: "planner-landing" as never, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
-  const price = Math.max(1, Math.round(Number(g?.bundlePrice) || 2999));
+  const price = Math.max(1, Math.round(Number(g?.bundlePrice) || 2499));
   return { on: g?.bundleOn !== false, price, crossSell: g?.crossSellOn !== false };
 }
 
 /** Shaadi pack (Planner Family + Invite Premium + a photo gallery plan), set in Admin → Planner landing page & promo codes. */
 export async function packInfo(payload: Payload) {
   const g = (await payload.findGlobal({ slug: "planner-landing" as never, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
-  const price = Math.max(1, Math.round(Number(g?.packPrice) || 5999));
+  const price = Math.max(1, Math.round(Number(g?.packPrice) || 4499));
   const photoPlan = ["basic", "premium", "royal"].includes(String(g?.packPhotoPlan)) ? String(g?.packPhotoPlan) : "premium";
   return { on: g?.packOn !== false, price, photoPlan };
 }
@@ -332,7 +332,7 @@ export async function sendCrossSells(payload: Payload, now = Date.now()) {
         html: shell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Guests are opening your invite${i.names ? ", " + esc(String(i.names)) : ""} 💌</h2>
           <p>Next comes the hard part: who is coming to which function, rooms, cabs, vendors and the budget.</p>
           <p>The <b>Pandora Wedding Planner</b> does all of it, and it connects to your invite: your guest list moves in, and every RSVP lands in the planner by itself.</p>
-          <p>${btn(link, "Try the planner free for 14 days")}</p>
+          <p>${btn(link, "Try the planner free for 31 days")}</p>
           <p style="font-size:13px;color:#666">No card needed. Sign in with this email address and your invite connects automatically.</p>`),
       });
       invites++;

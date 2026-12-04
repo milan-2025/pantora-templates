@@ -284,7 +284,7 @@ If three or more of these sound familiar, a simple CRM will pay for itself quick
 
 ## Where to start
 
-[LeadFlow CRM](/crm-software) is built for small Indian teams that get leads from ads. It has a Today screen, one-tap WhatsApp and calls, Google Sheets sync and campaign reports, from ₹249 a month for the whole company, with a 14-day free trial. Selling property? [LeadFlow for Real Estate](/real-estate-crm) adds inventory and site visits.
+[LeadFlow CRM](/crm-software) is built for small Indian teams that get leads from ads. It has a Today screen, one-tap WhatsApp and calls, Google Sheets sync and campaign reports, from ₹499 a month for the whole company, with a 14-day free trial. Selling property? [LeadFlow for Real Estate](/real-estate-crm) adds inventory and site visits.
 
 Next, read [why most Meta ad leads never buy](/blog/meta-ad-leads-follow-up), or see all our [Business Software](/business).
 `,

@@ -111,9 +111,9 @@ export function offerEmail(key: CampaignKey, to: { email: string; name: string }
 <ul style="padding-left:18px"><li>Guest list and RSVPs per function, with a digital invite</li><li>Budget, vendors and payment reminders before each one is due</li><li>Rooms, cabs, shagun and a day-of run sheet</li></ul>
 <p>You can bring your filled-in sheet straight in when you start.</p>
 ${codeBox(code, offer)}
-<p>${btn(link, "Try it free for 14 days")}</p>
+<p>${btn(link, "Try it free for 31 days")}</p>
 <p style="font-size:13px;color:#666">No card needed for the trial. The code is filled in for you when you choose a plan.</p>`, to.email),
-      text: `${hi} The Online Wedding Planner puts your whole family on one live plan. Your code ${code}: ${offer}. Try it free for 14 days: ${link}\nUnsubscribe: ${unsubscribeUrl(to.email)}`,
+      text: `${hi} The Online Wedding Planner puts your whole family on one live plan. Your code ${code}: ${offer}. Try it free for 31 days: ${link}\nUnsubscribe: ${unsubscribeUrl(to.email)}`,
     };
   }
   const link = `${site()}/workout?v=streak&code=${encodeURIComponent(code)}&utm_source=email&utm_medium=buyer-offer&utm_campaign=tracker-to-app`;
