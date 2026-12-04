@@ -101,7 +101,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
   }
 
   /* ----- signed in ----- */
-  const email = emailOf(req);
+  const email = await emailOf(req, payload);
   if (!email) throw new HostBookError("Please sign in again", 401);
   // The phone's background worker after a push: newest unread notification across all teams (no team header).
   if (path === "push/latest" && m === "GET") return { notice: await latestNotice(payload, email) };

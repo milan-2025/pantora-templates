@@ -225,7 +225,7 @@ async function buyPlan(k){const btn=document.querySelector(`[data-act="buy"][dat
   const m=await fetch("api.php?r=me");me=await m.json();applyMode();render();
   open_(`<h3 style="margin:0">🎉 ${esc((me.ws&&me.ws.plan||"").replace(/^./,c=>c.toUpperCase()))} is active</h3><p class="mut">Thank you! Your plan runs until <b>${fdt(vj.validUntil)}</b>. A receipt is on its way to your email.</p><div class="acts"><button class="p" data-act="close">Done</button></div>`)}
  catch(e){if(er)er.textContent=e.message;if(btn){btn.disabled=false;btn.textContent="Try again"}}}
-function openMenu(){const ad=me.role==="admin";open_(`<div class="menu"><h3 style="margin:0 0 4px">Menu</h3><div class="mut" style="margin-bottom:10px">Signed in as ${esc(me.name)} (${me.role}) · ${esc((me.ws&&me.ws.name)||"")}</div>${reLinks()}${ad&&me.ws&&me.ws.plan!=="internal"?`<button class="btn" data-act="plans">💳 Plan &amp; billing</button>`:""}${ad?`<button class="btn" data-act="remode">🏠 Real estate mode: ${RE()?"On → turn off":"Off → turn on"}</button>`:""}${ad?`<button class="btn" data-act="imp">📥 Import CSV</button>`:""}<button class="btn" data-act="fields">🧩 Fields &amp; field names</button>${ad?`<button class="btn" data-act="tpl">💬 WhatsApp templates</button><button class="btn" data-act="users">👥 Manage users &amp; roles</button><button class="btn" data-act="tm">📊 Team report: ${showTeam?"On → turn off":"Off → turn on"}</button><button class="btn" data-act="exp">📤 Export leads (CSV)</button><button class="btn" data-act="bak">💾 Backup (JSON)</button><button class="btn" data-act="rules">⚙️ Automatic rules</button><button class="btn" data-act="dup">🧬 Find duplicates</button><button class="btn" data-act="hist">🕘 Import history &amp; undo</button><button class="btn" data-act="integ">🔗 Google Sheets sync</button>`:""}<button class="btn" data-act="nt">🔔 Notifications: ${notifOn&&typeof Notification!=="undefined"&&Notification.permission==="granted"?"On → turn off":"Off → turn on"}</button><button class="btn" data-act="inst">📲 Install on home screen</button>${me.sa?`<a class="btn" href="admin.html">🛠 Platform admin (all customers)</a>`:""}<button class="btn" data-act="pw">🔑 Change my password</button><button class="btn" data-act="out">🚪 Log out</button><button class="btn" data-act="close">Close</button></div>`)}
+function openMenu(){const ad=me.role==="admin";open_(`<div class="menu"><h3 style="margin:0 0 4px">Menu</h3><div class="mut" style="margin-bottom:10px">Signed in as ${esc(me.name)} (${me.role}) · ${esc((me.ws&&me.ws.name)||"")}</div>${reLinks()}${ad&&me.ws&&me.ws.plan!=="internal"?`<button class="btn" data-act="plans">💳 Plan &amp; billing</button>`:""}${ad?`<button class="btn" data-act="remode">🏠 Real estate mode: ${RE()?"On → turn off":"Off → turn on"}</button>`:""}${ad?`<button class="btn" data-act="imp">📥 Import CSV</button>`:""}<button class="btn" data-act="fields">🧩 Fields &amp; field names</button>${ad?`<button class="btn" data-act="tpl">💬 WhatsApp templates</button><button class="btn" data-act="users">👥 Manage users &amp; roles</button><button class="btn" data-act="tm">📊 Team report: ${showTeam?"On → turn off":"Off → turn on"}</button><button class="btn" data-act="exp">📤 Export leads (CSV)</button><button class="btn" data-act="bak">💾 Backup (JSON)</button><button class="btn" data-act="rules">⚙️ Automatic rules</button><button class="btn" data-act="dup">🧬 Find duplicates</button><button class="btn" data-act="hist">🕘 Import history &amp; undo</button><button class="btn" data-act="integ">🔗 Meta leads &amp; Google Sheet</button>`:""}<button class="btn" data-act="nt">🔔 Notifications: ${notifOn&&typeof Notification!=="undefined"&&Notification.permission==="granted"?"On → turn off":"Off → turn on"}</button><button class="btn" data-act="inst">📲 Install on home screen</button>${me.sa?`<a class="btn" href="admin.html">🛠 Platform admin (all customers)</a>`:""}<button class="btn" data-act="pw">🔑 Change my password</button><button class="btn" data-act="out">🚪 Log out</button><button class="btn" data-act="close">Close</button></div>`)}
 function openAdd(){const cs=[...new Set(leads.map(l=>l.campaign).filter(Boolean))];
  open_(`<h3 style="margin:0">Add lead</h3><label class="l">Name</label><input id="n"><div class="row2"><div><label class="l">Phone</label><input id="p" inputmode="tel"></div><div><label class="l">Email</label><input id="e"></div></div><label class="l">Campaign / event</label><input id="c" list="cl" placeholder="e.g. Diwali offer"><datalist id="cl">${cs.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>${RE()?`<div class="row2"><div><label class="l">Property</label><select id="ap">${pjOpt(fpr&&fpr!=="__none"?fpr:"")}</select><label class="l">Unit</label><select id="aun">${unOpt(fpr&&fpr!=="__none"?fpr:"",fu&&fu!=="__none"?fu:"")}</select></div><div><label class="l">Budget</label><input id="ab" placeholder="e.g. 80L - 1Cr"></div></div>`:""}<div id="er" class="od"></div><div class="acts"><button class="p" data-act="addsave">Save</button><button data-act="close">Cancel</button></div>`)}
 async function addSave(){const d={name:$("#n").value.trim(),phone:$("#p").value.trim(),email:$("#e").value.trim(),campaign:$("#c").value.trim(),source:"Manual"};if(RE()){d.projectId=$("#ap").value;if($("#aun").value)d.unitId=$("#aun").value;d.budget=$("#ab").value.trim()}
@@ -371,7 +371,10 @@ const banner=()=>{const w=me.ws;if(!w||w.plan==="internal"||w.daysLeft===null)re
  if(w.readonly)return`<div class="lead" style="margin-bottom:10px;border-left-color:var(--bad);cursor:default"><b>Your ${w.plan==="trial"?"free trial":"plan"} has ended.</b> Your data is safe, but changes are paused until a plan is chosen.${pb}</div>`;
  if(w.plan==="trial")return`<div class="lead" style="margin-bottom:10px;border-left-color:var(--warn);cursor:default">⏳ Free trial: <b>${w.daysLeft} day${w.daysLeft===1?"":"s"} left</b>.${pb}</div>`;
  return w.daysLeft<=7?`<div class="lead" style="margin-bottom:10px;border-left-color:var(--warn);cursor:default">⏳ Your plan ends in <b>${w.daysLeft} day${w.daysLeft===1?"":"s"}</b>.${me.role==="admin"?` <button class="p" style="padding:6px 12px;margin-left:6px" data-act="plans">Renew</button>`:" Ask your admin to renew."}</div>`:"";};
-function openInteg(){const u=`${location.origin}/CRM/api.php?r=sheet&token=${(me.ws&&me.ws.sheetToken)||""}`;
+// ---------- Meta lead form -> Google Sheet -> CRM ----------
+// The server reads the company's sheet every few minutes (shared with its Google service account as a Viewer).
+async function openInteg(note,form){let s;try{const r=await fetch("api.php?r=sheet_status",{credentials:"same-origin"});s=await r.json();if(!r.ok)throw new Error(s.error)}catch(e){alert("Could not load the Google Sheet settings. Check your connection.");return}
+ const MS=($("#metaGs")||{}).textContent.trim(),u=`${location.origin}/CRM/api.php?r=sheet&token=${(me.ws&&me.ws.sheetToken)||""}`;
  const sc=`const URL = '${u}';
 function syncNew() {
   const sh = SpreadsheetApp.getActive().getSheets()[0], last = sh.getLastRow();
@@ -383,8 +386,27 @@ function syncNew() {
   const res = UrlFetchApp.fetch(URL, {method: 'post', contentType: 'application/json', payload: JSON.stringify({rows}), muteHttpExceptions: true});
   if (res.getResponseCode() === 200) p.setProperty('done', String(last));
 }`;
- open_(`<h3 style="margin:0 0 6px">Google Sheets sync</h3><div class="mut">New rows in your Google Sheet (or any form that writes to one) become leads automatically. In the sheet: Extensions → Apps Script, paste this code, press Run once, then add a time-driven trigger for <b>syncNew</b> every 1–5 minutes. Row 1 must be your column headings. Keep this private: it contains your secret key.</div><textarea id="scr" rows="12" style="width:100%;margin-top:8px;font:12px monospace" readonly>${esc(sc)}</textarea><div class="acts"><button class="p" id="cp">Copy code</button><button data-act="close">Close</button></div>`);
- $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(sc);$("#cp").textContent="Copied ✓"}catch(e){$("#scr").select()}}}
+ const g=s.sheet,step=t=>`<div style="margin:12px 0 4px"><b>${t}</b></div>`;
+ const meta=`<details style="margin:8px 0"${g?"":" open"}><summary><b>Step 1 · Get your Meta lead form leads into a Google Sheet</b></summary><div class="mut" style="margin-top:6px">Pick one way:<br>• <b>No code:</b> in Zapier, Make or Pabbly Connect, use the trigger <i>Facebook Lead Ads → New Lead</i> and the action <i>Google Sheets → Create Spreadsheet Row</i>.<br>• <b>Free:</b> in your sheet open Extensions → Apps Script, paste this code, fill in your Page ID and a Page access token with the <i>leads_retrieval</i> permission, press Run once, then add a time-driven trigger for <b>pullMetaLeads</b> every 5 minutes.</div><textarea id="mscr" rows="7" style="width:100%;margin-top:6px;font:12px monospace" readonly>${esc(MS)}</textarea><div class="acts" style="margin-top:4px"><button class="btn sm" id="cpm">Copy code</button></div></details>`;
+ const push=`<details style="margin:8px 0"${s.ready?"":" open"}><summary><b>Other way: the sheet sends new rows to the CRM</b></summary><div class="mut" style="margin-top:6px">In the sheet: Extensions → Apps Script, paste this code, press Run once, then add a time-driven trigger for <b>syncNew</b> every 1–5 minutes. Row 1 must be your column headings. Keep this private: it contains your secret key.</div><textarea id="scr" rows="7" style="width:100%;margin-top:6px;font:12px monospace" readonly>${esc(sc)}</textarea><div class="acts" style="margin-top:4px"><button class="btn sm" id="cp">Copy code</button></div></details>`;
+ const top=`<h3 style="margin:0 0 6px">Meta leads → Google Sheet → CRM</h3><div class="mut" style="margin:0 0 8px">New here? Read the <a href="meta-sheet-guide.html" target="_blank" rel="noopener"><b>step-by-step guide</b></a> (every click explained, with Zapier, Make and the free script).</div>${note?`<div class="lead" style="cursor:default;margin:0 0 8px">${note}</div>`:""}`;
+ let mid;
+ if(!s.ready)mid=`${meta}<div class="od" style="margin:10px 0">Automatic reading of Google Sheets isn't switched on for this server yet. Until it is, use the "Other way" below.</div>`;
+ else if(g&&!form)mid=`<div class="lead" style="cursor:default">${g.ok?"✅":"⚠️"} <b><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title||"Google Sheet")}</a></b>${g.tab?" · tab "+esc(g.tab):""}<br><span class="mut">The CRM checks this sheet automatically every few minutes and adds new rows as leads. Last check: ${g.at?fmt(g.at)+` (${g.added} new, ${g.skipped} already in the CRM)`:"not yet"} · ${g.total} leads brought in${g.since?" since "+fmt(g.since):""}.</span>${g.msg?`<div class="${g.ok?"mut":"od"}" style="margin-top:6px">${esc(g.msg)}</div>`:""}</div><div id="er" class="od"></div><div class="acts"><button class="p" id="gsy">Sync now</button><button class="btn" id="gch">Use another sheet</button><button class="btn dg" id="gdc">Stop syncing</button></div>${meta}`;
+ else mid=`${meta}${step("Step 2 · Share the sheet with the CRM")}<div class="mut">In Google Sheets press <b>Share</b>, add this email as a <b>Viewer</b> and untick "Notify people":</div><div class="lt" style="margin:6px 0"><code style="word-break:break-all;flex:1">${esc(s.email)}</code><button class="btn sm" id="cpe">Copy</button></div>${step("Step 3 · Paste the sheet's link")}<input id="gurl" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(g?g.url:"")}"><div class="mut" style="margin-top:4px">Open the tab with the leads before copying the link, so the CRM reads that tab. Row 1 must be the column headings (for example full_name, phone_number, email).</div><label class="ck"><input type="radio" name="gm" value="all" checked style="width:18px"> Also bring in the rows already in the sheet</label><label class="ck"><input type="radio" name="gm" value="new" style="width:18px"> Only rows added from now on</label><div id="er" class="od"></div><div class="acts"><button class="p" id="gco">Connect sheet</button>${g?`<button class="btn" id="gbk">Back</button>`:""}</div>`;
+ open_(`${top}${mid}${push}<div class="acts"><button data-act="close">Close</button></div>`);
+ const cp=(id,txt)=>{const b=$(id);if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);b.textContent="Copied ✓"}catch(e){}}};
+ cp("#cp",sc);cp("#cpm",MS);cp("#cpe",s.email||"");
+ const busy=(b,t)=>{b.disabled=true;b.textContent=t},err=m=>{$("#er").textContent=m},res=j=>j.error?`⚠️ ${esc(j.error)}`:j.busy?"A check is already running. Try again in a minute.":`✅ ${j.added} new lead${j.added===1?"":"s"} added${j.skipped?`, ${j.skipped} skipped (phone or email already in the CRM)`:""}.${j.more?" More rows are waiting and will follow in the next check.":""}`;
+ const poke=()=>window.dispatchEvent(new Event("poke"));
+ if($("#gco"))$("#gco").onclick=async e=>{const b=e.currentTarget;err("");busy(b,"Connecting…");
+  try{const r=await ap("sheet_connect",{url:$("#gurl").value,mode:(document.querySelector("input[name=gm]:checked")||{}).value});if(!r.ok)throw new Error(r.j.error||"Could not connect the sheet");
+   poke();openInteg(`Connected to <b>${esc(r.j.sheet.title)}</b>. Columns found: ${esc((r.j.columns||[]).join(", "))}.<br>${r.j.sheet.row>1&&!r.j.added&&!r.j.skipped&&!r.j.error?"New rows will come in from now on.":res(r.j)}`)}
+  catch(x){err(x.message);b.disabled=false;b.textContent="Connect sheet"}};
+ if($("#gsy"))$("#gsy").onclick=async e=>{const b=e.currentTarget;err("");busy(b,"Checking…");try{const r=await ap("sheet_sync");if(!r.ok)throw new Error(r.j.error||"Could not check the sheet");poke();openInteg(res(r.j))}catch(x){err(x.message);b.disabled=false;b.textContent="Sync now"}};
+ if($("#gch"))$("#gch").onclick=()=>openInteg("",1);
+ if($("#gbk"))$("#gbk").onclick=()=>openInteg();
+ if($("#gdc"))$("#gdc").onclick=async()=>{if(!confirm("Stop reading this sheet? Leads already in the CRM stay."))return;const r=await ap("sheet_disconnect").catch(()=>({ok:false,j:{}}));if(!r.ok){err(r.j.error||"Could not stop the sync");return}openInteg("Sheet disconnected. Leads already brought in stay in the CRM.")}}
 // ---------- CSV import with column mapping ----------
 $("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value="";
  const dl=txt.split("\n")[0].includes("\t")?"\t":",",rows=[];let cur=[],c="",iq=false;
@@ -414,4 +436,67 @@ async function runImport(){readMap();const m=imp.map,lab=$("#lab").value.trim(),
   await db.collection("leads").add({name:nm,phone:p,email:e,campaign:cell(r,m.campaign)||lab,adset:cell(r,m.adset),ad:cell(r,m.ad),source:"CSV import",imp:bid,raw:Object.fromEntries(imp.hd.map((h,i)=>[h,(r[i]||"").trim()])),status:"New",owner:team.length?team[n%team.length]:"",created:isNaN(ts)?Date.now():ts,notes:[],extra:x});n++;add++;
   out.style.color="var(--mut)";out.textContent="Importing… "+add;}
  imps=[{id:bid,at:Date.now(),by:me.name,file:imp.fname||"CSV",n:add,skipped:skip,label:lab},...imps].slice(0,50);await db.doc("settings/imports").set({list:imps});open_(`<h3 style="margin:0">Import finished</h3><p>✅ ${add} new leads added<br>⏭️ ${skip} skipped (phone or email already in the CRM)</p><div class="acts"><button class="p" data-act="close">Done</button><button class="btn dg" data-act="undo" data-v="${bid}">Undo this import</button></div>`);}
-</script></body></html>
+</script>
+<!-- Meta Lead Ads -> Google Sheet Apps Script shown in Menu > Meta leads & Google Sheet (same as docs/crm/meta-to-sheet.gs) -->
+<script type="text/plain" id="metaGs">
+// Meta Lead Ads -> this Google Sheet (free). Adds every new lead from your Facebook Page's lead forms as a new row.
+// 1. Fill in PAGE_ID and PAGE_TOKEN (a long-lived Page access token with the leads_retrieval permission).
+// 2. Choose pullMetaLeads and press Run once (approve the permissions). The first run copies the leads Meta still keeps (about 90 days).
+// 3. Triggers (clock icon) > Add trigger > pullMetaLeads > Time-driven > every 5 minutes.
+const PAGE_ID = 'YOUR_PAGE_ID';
+const PAGE_TOKEN = 'YOUR_PAGE_ACCESS_TOKEN';
+const GRAPH = 'https://graph.facebook.com/v23.0/';
+const FIRST_COLS = ['id', 'created_time', 'full_name', 'phone_number', 'email', 'campaign_name', 'adset_name', 'ad_name', 'form_name', 'platform'];
+
+function pullMetaLeads() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const sh = SpreadsheetApp.getActive().getSheets()[0];
+    if (sh.getLastRow() === 0) sh.appendRow(FIRST_COLS);
+    const hdr = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    if (hdr.indexOf('id') < 0) hdr.push('id');
+    const idCol = hdr.indexOf('id') + 1, n = sh.getLastRow() - 1;
+    const seen = new Set(n > 0 && idCol <= sh.getLastColumn() ? sh.getRange(2, idCol, n, 1).getValues().map(function (r) { return String(r[0]); }) : []);
+    const props = PropertiesService.getScriptProperties();
+    const since = Number(props.getProperty('since') || 0);
+    const filter = encodeURIComponent(JSON.stringify([{ field: 'time_created', operator: 'GREATER_THAN', value: Math.max(0, since - 3600) }]));
+    let newest = since;
+    const found = [];
+    graph_(PAGE_ID + '/leadgen_forms?fields=id,name&limit=100').forEach(function (f) {
+      graph_(f.id + '/leads?fields=id,created_time,campaign_name,adset_name,ad_name,platform,field_data&limit=100&filtering=' + filter).forEach(function (l) {
+        if (seen.has(String(l.id))) return;
+        seen.add(String(l.id));
+        const row = { id: l.id, created_time: l.created_time, campaign_name: l.campaign_name || '', adset_name: l.adset_name || '', ad_name: l.ad_name || '', form_name: f.name || '', platform: l.platform || '' };
+        (l.field_data || []).forEach(function (x) { row[x.name] = (x.values || []).join(', '); });
+        found.push(row);
+        newest = Math.max(newest, Math.floor(new Date(String(l.created_time).slice(0, 19) + 'Z').getTime() / 1000) || 0);
+      });
+    });
+    if (!found.length) return;
+    found.sort(function (a, b) { return String(a.created_time) < String(b.created_time) ? -1 : 1; });
+    found.forEach(function (r) { Object.keys(r).forEach(function (k) { if (hdr.indexOf(k) < 0) hdr.push(k); }); });
+    sh.getRange(1, 1, 1, hdr.length).setValues([hdr]);
+    const out = found.map(function (r) { return hdr.map(function (k) { return r[k] == null ? '' : String(r[k]); }); });
+    const range = sh.getRange(sh.getLastRow() + 1, 1, out.length, hdr.length);
+    range.setNumberFormat('@'); // keep phone numbers like +91... as text
+    range.setValues(out);
+    props.setProperty('since', String(newest));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function graph_(path) {
+  let url = GRAPH + path + '&access_token=' + encodeURIComponent(PAGE_TOKEN);
+  const all = [];
+  while (url) {
+    const j = JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText());
+    if (j.error) throw new Error('Meta: ' + j.error.message);
+    (j.data || []).forEach(function (x) { all.push(x); });
+    url = j.paging && j.paging.next;
+  }
+  return all;
+}
+</script>
+</body></html>

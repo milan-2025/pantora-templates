@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- loose JSON from the API under test */
 import { describe, it, expect, vi, beforeAll } from "vitest";
 vi.mock("server-only", () => ({}));
 const sent: { to: string; subject: string }[] = [];

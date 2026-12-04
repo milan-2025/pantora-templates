@@ -1,0 +1,33 @@
+# Opens the live site in a real browser every few hours, the way a visitor would, and fails
+# (GitHub emails the repo owner) if a page shows an error or one of its script files is missing.
+# A plain uptime ping can't catch that: the page itself still answers "200 OK".
+name: Live site check
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site to check
+        default: https://pandoratemplates.com
+
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install a browser
+        # Kept outside the project so the site's own dependencies aren't needed.
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check pages
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          SITE: ${{ inputs.site || 'https://pandoratemplates.com' }}
+        run: node scripts/check-live.cjs "$SITE"

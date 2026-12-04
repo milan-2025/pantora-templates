@@ -57,7 +57,7 @@ export function Pricing({ product, offer }: LandingProps) {
             <div className={`mb-6 transition-opacity ${pending ? "opacity-0" : ""}`}>
               <div className="flex items-end gap-3">
                 <span className="font-display text-6xl leading-none text-plum md:text-7xl">{formatINR(price)}</span>
-                {offerActive && <span className="mb-1 text-xl text-charcoal/45 line-through">{formatINR(regularPrice)}</span>}
+                {offerActive && <span className="mb-1 text-xl text-charcoal/65 line-through">{formatINR(regularPrice)}</span>}
               </div>
               {referral && (
                 <p className="mt-2 text-sm font-medium text-teal">

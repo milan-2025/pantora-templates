@@ -9,7 +9,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-plum">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-xs text-charcoal/60">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-charcoal/70">{hint}</span> : null}
     </label>
   );
 }
@@ -17,7 +17,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 export function Money({ value, onChange, step = 100, suffix }: { value: number; onChange: (n: number) => void; step?: number; suffix?: string }) {
   return (
     <span className="flex items-center rounded-xl border border-plum/15 bg-paper focus-within:border-plum/50">
-      <span className="pl-3 text-charcoal/60">₹</span>
+      <span className="pl-3 text-charcoal/70">₹</span>
       <input
         type="number"
         inputMode="numeric"
@@ -27,7 +27,7 @@ export function Money({ value, onChange, step = 100, suffix }: { value: number; 
         onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
         className="w-full bg-transparent px-2 py-2.5 outline-none"
       />
-      {suffix ? <span className="pr-3 text-xs whitespace-nowrap text-charcoal/60">{suffix}</span> : null}
+      {suffix ? <span className="pr-3 text-xs whitespace-nowrap text-charcoal/70">{suffix}</span> : null}
     </span>
   );
 }
@@ -57,7 +57,7 @@ export function Slider({
         className="w-20 rounded-lg border border-plum/15 bg-paper px-2 py-1.5 text-right outline-none focus:border-plum/50"
         aria-label="Exact value"
       />
-      {unit ? <span className="-ml-1 text-sm text-charcoal/60">{unit}</span> : null}
+      {unit ? <span className="-ml-1 text-sm text-charcoal/70">{unit}</span> : null}
     </span>
   );
 }
@@ -109,7 +109,7 @@ export function Bars({ rows, accent, format }: { rows: { key: string; label: str
           <div className="mt-1 h-2 rounded-full bg-plum/8">
             <div className="h-2 rounded-full" style={{ width: `${Math.max(1.5, (r.amount / max) * 100)}%`, background: accent }} />
           </div>
-          {r.note ? <div className="mt-0.5 text-xs text-charcoal/55">{r.note}</div> : null}
+          {r.note ? <div className="mt-0.5 text-xs text-charcoal/70">{r.note}</div> : null}
         </li>
       ))}
     </ul>

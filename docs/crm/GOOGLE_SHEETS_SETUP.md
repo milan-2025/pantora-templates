@@ -1,5 +1,7 @@
 # Sync a Google Sheet (or any form that writes to a sheet) into the CRM
 
+> Newer and easier: the CRM can read your sheet by itself, with no script in the sheet. See [META_TO_SHEET_TO_CRM.md](META_TO_SHEET_TO_CRM.md). The steps below still work.
+
 1. Add an environment variable `SHEET_TOKEN` (a long random text) to your hosting, and redeploy.
 2. In your Google Sheet: Extensions > Apps Script. Delete the sample code and paste:
 

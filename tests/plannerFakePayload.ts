@@ -1,5 +1,4 @@
 /** In-memory stand-in for the Payload Local API calls the planner uses (tests only). */
-/* eslint-disable @typescript-eslint/no-explicit-any -- loose test double for the Payload Local API */
 import { Query } from "mingo";
 type Doc = Record<string, any>;
 const db: Record<string, Doc[]> = {};

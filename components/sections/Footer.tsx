@@ -82,7 +82,7 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
           </nav>
         )}
       </div>
-      <div className="mx-auto mt-12 flex max-w-6xl flex-col justify-between gap-2 border-t border-cream/10 pt-6 text-xs text-cream/50 sm:flex-row">
+      <div className="mx-auto mt-12 flex max-w-6xl flex-col justify-between gap-2 border-t border-cream/10 pt-6 text-xs text-cream/70 sm:flex-row">
         <span>
           © {new Date().getFullYear()} {brand}. All rights reserved.
         </span>

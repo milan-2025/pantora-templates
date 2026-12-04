@@ -3,6 +3,7 @@ import { DM_Serif_Display, Poppins } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Pixel } from "@/components/Pixel";
+import { MotionPrefs } from "@/components/MotionPrefs";
 import { getSettings } from "@/lib/cms/queries";
 
 const dmSerif = DM_Serif_Display({
@@ -43,7 +44,7 @@ export default async function FrontendLayout({ children }: Readonly<{ children: 
       <body className={`${dmSerif.variable} ${poppins.variable} font-sans antialiased`} suppressHydrationWarning>
         <SmoothScroll />
         <Pixel id={settings.metaPixelId} />
-        {children}
+        <MotionPrefs>{children}</MotionPrefs>
       </body>
     </html>
   );

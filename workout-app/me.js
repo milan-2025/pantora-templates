@@ -82,10 +82,10 @@ ACT.setpw = () => {
   $('#pw-f').onsubmit = async (e) => {
     e.preventDefault(); if ($('#pw1').value !== $('#pw2').value) return toast('The two passwords don’t match', 'bad');
     const b = e.target.querySelector('.btn'); b.disabled = true;
-    try { await api('password', { method: 'POST', body: { password: $('#pw1').value } }); ME.hasPassword = true; store.set('wk_pwmode', '1'); saveCache(); closeSheet(); toast(has ? 'Password changed ✔' : 'Password set ✔'); render(); }
+    try { const r = await api('password', { method: 'POST', body: { password: $('#pw1').value } }); if (r.token) store.set('wk_token', r.token); ME.hasPassword = true; store.set('wk_pwmode', '1'); saveCache(); closeSheet(); toast(has ? 'Password changed ✔' : 'Password set ✔'); render(); }
     catch (err) { toast(esc(err.message), 'bad'); b.disabled = false; }
   };
-  const rm = $('#pw-rm'); if (rm) rm.onclick = async () => { try { await api('password', { method: 'POST', body: { remove: true } }); ME.hasPassword = false; saveCache(); closeSheet(); toast('Password removed'); render(); } catch (err) { toast(esc(err.message), 'bad'); } };
+  const rm = $('#pw-rm'); if (rm) rm.onclick = async () => { try { const r = await api('password', { method: 'POST', body: { remove: true } }); if (r.token) store.set('wk_token', r.token); ME.hasPassword = false; saveCache(); closeSheet(); toast('Password removed'); render(); } catch (err) { toast(esc(err.message), 'bad'); } };
 };
 ACT.signout = () => { sheet(`<h2>Sign out?</h2><p class="muted">Everything is saved to your account.</p><button class="btn big" id="so-ok">Sign out</button>`); $('#so-ok').onclick = () => { closeSheet(); signOut(); }; };
 

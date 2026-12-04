@@ -1,9 +1,31 @@
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 import { LEGACY_REDIRECTS } from "./lib/siteLinks";
+import { safeFilename } from "./lib/chunkNames";
+
+/** Sent with every response. Pages that must never be framed add X-Frame-Options: DENY below (later rules win). */
+const SECURITY_HEADERS = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // The planner shows the invite editor and photo gallery from this site in frames, so same-site framing stays allowed.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+];
 
 const nextConfig: NextConfig = {
   experimental: { cpus: 2 },
+  poweredByHeader: false,
+  // Pages refresh every few minutes. Without this, the CDN may keep serving a page for up to a year after it goes
+  // stale, and an old page points at script files that the next deploy has deleted ("This page couldn't load").
+  expireTime: 3600,
+  // Browser script files get names without brackets or parentheses (see lib/chunkNames.ts).
+  webpack(config, { isServer, dev }) {
+    if (!isServer && !dev && config.output) {
+      if (typeof config.output.filename === "string") config.output.filename = safeFilename(config.output.filename);
+      if (typeof config.output.chunkFilename === "string") config.output.chunkFilename = safeFilename(config.output.chunkFilename);
+    }
+    return config;
+  },
   // Old or mistyped addresses that are still shared in ads, chats and bookmarks.
   async redirects() {
     return LEGACY_REDIRECTS.map((r) => ({ ...r, permanent: true }));
@@ -30,16 +52,19 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
-  // Stays: keep private screens and share links out of search engines, and stop other sites framing them.
+  // Security headers everywhere; Stays: keep private screens and share links out of search engines, and stop other sites framing them.
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
       { source: "/stay/s/:token*", headers: noindex },
       { source: "/stays/admin", headers: [...noindex, { key: "X-Frame-Options", value: "DENY" }] },
       { source: "/stays/host", headers: [...noindex, { key: "X-Frame-Options", value: "DENY" }] },
       { source: "/api/stays/:path*", headers: noindex },
       { source: "/stays/admin-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/stays/admin" }] },
       // Wedding planner: offline worker for /planner, and run sheets shared by link stay out of search engines.
+      // Self-hosted font files (public/fonts): a new version gets a new file name, so they can be cached for a year.
+      { source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/planner-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/planner/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/planner" }] },
       { source: "/workout-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },

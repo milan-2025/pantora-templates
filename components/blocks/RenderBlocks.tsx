@@ -231,7 +231,7 @@ async function ProductCardsBlock({ block }: { block: BlockOf<"productCards"> }) 
                     <span className="font-display text-2xl text-plum">
                       {formatINR(offers[i].price)}
                       {offers[i].active && (
-                        <s className="ml-2 font-sans text-sm text-charcoal/45">{formatINR(offers[i].regularPrice)}</s>
+                        <s className="ml-2 font-sans text-sm text-charcoal/65">{formatINR(offers[i].regularPrice)}</s>
                       )}
                     </span>
                     <span className="text-sm font-semibold text-teal transition-transform group-hover:translate-x-1">View →</span>

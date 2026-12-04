@@ -96,7 +96,7 @@ export function Showcase({ product }: LandingProps) {
 
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div className="order-2 min-w-0 lg:order-1">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={index}
                 initial={{ opacity: 0, x: -30 }}

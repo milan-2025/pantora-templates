@@ -12,7 +12,10 @@ export type Appt = {
 const WHEN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/; // browser "datetime-local" value, in the agent's own time zone
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
-export const isVisit = (a: any): a is Appt => !!a && a.type === SITE_VISIT && typeof a.at === "string";
+export const isVisit = (a: unknown): a is Appt => {
+  const v = a as Partial<Appt> | null | undefined;
+  return !!v && v.type === SITE_VISIT && typeof v.at === "string";
+};
 
 /** Validate a visit entered in the app. */
 export function cleanVisit(raw: Record<string, unknown>): { ok: true; v: Pick<Appt, "at" | "project" | "unit" | "note"> } | { ok: false; error: string } {
@@ -62,7 +65,7 @@ export function listVisits(
   leads: { id: string; name?: string; phone?: string; owner?: string; status?: string; appts?: unknown }[],
   now: string,
 ) {
-  const out: any[] = [];
+  const out: (Appt & { leadId: string; leadName: string; phone: string; owner: string; leadStatus: string; bucket: ReturnType<typeof bucketOf> })[] = [];
   for (const l of leads) {
     for (const a of Array.isArray(l.appts) ? l.appts : []) {
       if (!isVisit(a)) continue;

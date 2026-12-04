@@ -15,7 +15,7 @@ function Card({ t, i }: { t: Item; i: number }) {
       </div>
       <blockquote className="mb-4 font-display text-xl leading-snug text-plum">&ldquo;{t.text}&rdquo;</blockquote>
       <figcaption className="text-sm font-semibold text-plum">
-        {t.name} {t.city && <span className="font-normal text-charcoal/60">· {t.city}</span>}
+        {t.name} {t.city && <span className="font-normal text-charcoal/70">· {t.city}</span>}
       </figcaption>
     </figure>
   );

@@ -4,7 +4,7 @@
  * Data lives in the site's existing MongoDB, in its own collections: crm_users, crm_leads, crm_settings.
  * Nothing here touches the shop, checkout or Payload admin collections.
  */
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import crypto from "node:crypto";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { getPaymentProvider } from "@/lib/payments";
@@ -21,7 +21,9 @@ import { MAX_DOCS, cleanDocName, cleanVideos, docFolder, docInFolder } from "@/l
 import { v2 as cloudinary } from "cloudinary";
 import { cleanEnquiry, cleanPhone10, parseAmenities, safeHttpsUrl } from "@/lib/crm/publicPage";
 import { canChangeStatus, cleanPct, commissionAmount, effectiveRate, partnerLeadFields, partnerStats, shouldCreate, summarize } from "@/lib/crm/commission";
+import { SheetError, headerKeys, isMetaRow, parseSheetUrl, planSync, readSheet, rowSig, rowToObject, serviceEmail } from "@/lib/crm/sheetSync";
 import { addVisit, cleanOutcome, cleanVisit, listVisits, removeVisit, rescheduleVisit, stageOnDone, stageOnSchedule, updateVisit, visitNote } from "@/lib/crm/visits";
+import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
 
 export const dynamic = "force-dynamic";
 
@@ -31,18 +33,13 @@ const digits = (p: any) => String(p ?? "").replace(/\D/g, "").slice(-10);
 const json = (v: any, status = 200) => NextResponse.json(v, { status });
 const same = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-// ---------- passwords + sessions (no extra dependencies) ----------
-const hash = (pw: string) => {
-  const s = crypto.randomBytes(16).toString("hex");
-  return `scrypt$${s}$${crypto.scryptSync(pw, s, 64).toString("hex")}`;
-};
-const verify = (pw: string, h: string) => {
-  const [, s, x] = String(h).split("$");
-  return !!s && !!x && same(crypto.scryptSync(pw, s, 64).toString("hex"), x);
-};
+// ---------- passwords + sessions ----------
+const hash = hashScrypt;
+const verify = scryptMatches;
 const sign = (p: string) => crypto.createHmac("sha256", `${E.PAYLOAD_SECRET || ""}:crm`).update(p).digest("base64url");
+/** Session cookie: user id + session version. Bumping the user's `sv` (on a password change) signs out every device. */
 const makeToken = (u: any) => {
-  const p = Buffer.from(JSON.stringify({ id: u._id, exp: Date.now() + 30 * 864e5 })).toString("base64url");
+  const p = Buffer.from(JSON.stringify({ id: u._id, v: u.sv || 0, exp: Date.now() + 30 * 864e5 })).toString("base64url");
   return `${p}.${sign(p)}`;
 };
 const readToken = (req: NextRequest) => {
@@ -50,7 +47,7 @@ const readToken = (req: NextRequest) => {
   if (!p || !s || !same(s, sign(p))) return null;
   try {
     const u = JSON.parse(Buffer.from(p, "base64url").toString());
-    return u.exp > Date.now() ? (u.id as string) : null;
+    return u.exp > Date.now() ? { id: String(u.id), v: Number(u.v) || 0 } : null;
   } catch {
     return null;
   }
@@ -235,10 +232,79 @@ async function ingestMeta(c: C, w: any, id: string) {
   if (d) await addLead(c, w, d);
 }
 
+// ---------- Google Sheet auto-sync: the CRM reads the company's sheet itself (Meta form -> sheet -> CRM) ----------
+const SHEET_EVERY = 3 * 60_000; // while someone has the CRM open, re-read the sheet at most this often
+/** Public view of a company's sheet connection (never includes anything secret). */
+const sheetView = (w: any) => {
+  const s = w.sheetSync;
+  return {
+    ready: !!serviceEmail(), email: serviceEmail(),
+    sheet: s?.id ? { id: s.id, gid: s.gid ?? null, title: s.title || "", tab: s.tab || "", url: `https://docs.google.com/spreadsheets/d/${s.id}/edit${s.gid ? "#gid=" + s.gid : ""}`, at: s.at || null, ok: s.ok !== false, msg: s.msg || "", added: s.added || 0, skipped: s.skipped || 0, total: s.total || 0, row: s.row || 1, since: s.connectedAt || null } : null,
+  };
+};
+/** Bumps the "Import history" entry of this connection so the admin can see (and undo) what came in. */
+async function bumpHistory(c: C, ws: string, impId: string, add: number, skip: number, first?: { by: string; title: string }) {
+  const k = sk(ws, "imports");
+  const cur = await c.settings.findOne({ _id: k });
+  let list: any[] = Array.isArray(cur?.v?.list) ? cur.v.list : [];
+  if (!list.some((x) => x.id === impId)) {
+    if (!first) return;
+    list = [{ id: impId, at: Date.now(), by: first.by, file: `Google Sheet: ${first.title}`, label: "Auto-sync", n: 0, skipped: 0 }, ...list].slice(0, 50);
+  }
+  list = list.map((x) => (x.id === impId ? { ...x, n: (x.n || 0) + add, skipped: (x.skipped || 0) + skip } : x));
+  await c.settings.replaceOne({ _id: k }, { _id: k, ws, k: "imports", v: { ...(cur?.v || {}), list } }, { upsert: true });
+}
+/** Reads new rows of the company's sheet into leads. One run at a time per company (a short lock in the workspace). */
+async function syncSheet(c: C, w: any): Promise<{ added: number; skipped: number; more?: boolean; busy?: boolean; error?: string }> {
+  const s = w.sheetSync;
+  if (!s?.id) return { added: 0, skipped: 0, error: "No sheet connected" };
+  const now = Date.now();
+  const got = await c.ws.updateOne(
+    { _id: w._id, "sheetSync.id": s.id, $or: [{ "sheetSync.lock": { $exists: false } }, { "sheetSync.lock": { $lt: now } }] },
+    { $set: { "sheetSync.lock": now + 120_000 } },
+  );
+  if (!got.matchedCount) return { added: 0, skipped: 0, busy: true };
+  let added = 0, skipped = 0;
+  try {
+    const sh = await readSheet(s.id, s.gid ?? null);
+    const p = planSync(sh.values, { row: s.row || 1, sig: s.sig || "" });
+    const keys = headerKeys(sh.values[0] || []);
+    let next = p.next, limit = false;
+    for (const r of p.rows) {
+      const o = rowToObject(keys, r.cells);
+      const d = buildLead(o, isMetaRow(o) ? "Meta Lead Ads" : "Google Sheet", s.imp || "sheet");
+      if (!d) continue;
+      const res = await addLead(c, w, d);
+      if (res === "limit") { limit = true; next = { row: r.n - 1, sig: rowSig(sh.values[r.n - 2]) }; break; }
+      if (res === "ok") added++; else skipped++;
+    }
+    const msg = limit ? "Your plan's lead limit is reached. New rows will come in after you upgrade." : p.rescan ? "Rows in the sheet were moved or deleted, so every row was checked again (duplicates skipped)." : "";
+    await c.ws.updateOne({ _id: w._id, "sheetSync.id": s.id }, {
+      $set: { "sheetSync.row": next.row, "sheetSync.sig": next.sig, "sheetSync.at": Date.now(), "sheetSync.ok": !limit, "sheetSync.msg": msg, "sheetSync.title": sh.title, "sheetSync.tab": sh.tab, "sheetSync.added": added, "sheetSync.skipped": skipped },
+      $inc: { "sheetSync.total": added },
+    });
+    if (s.imp && (added || skipped)) await bumpHistory(c, w._id, s.imp, added, skipped);
+    return { added, skipped, more: p.more && !limit };
+  } catch (e) {
+    const msg = e instanceof SheetError ? e.message : "Could not read the sheet just now. It will be tried again.";
+    if (!(e instanceof SheetError)) console.error("[crm] sheet sync", e);
+    await c.ws.updateOne({ _id: w._id, "sheetSync.id": s.id }, { $set: { "sheetSync.at": Date.now(), "sheetSync.ok": false, "sheetSync.msg": msg } });
+    return { added, skipped, error: msg };
+  } finally {
+    await c.ws.updateOne({ _id: w._id }, { $unset: { "sheetSync.lock": "" } });
+  }
+}
+/** Run work after the response is sent (falls back to a plain background promise outside a Next.js request). */
+const later = (fn: () => Promise<unknown>) => {
+  const run = () => fn().catch((e) => console.error("[crm] background", e));
+  try { after(run); } catch { void run(); }
+};
+
 const WRITES = new Set([
   "leads_add", "leads_update", "leads_delete", "settings_set", "user_save",
   "mode_set", "project_save", "project_delete", "unit_save", "units_import", "unit_delete", "unit_hold", "unit_release", "unit_status",
   "visit_save", "visit_done", "visit_delete", "commission_update", "unit_doc_sign", "unit_doc_add", "unit_doc_delete",
+  "sheet_connect", "sheet_sync", "sheet_disconnect",
 ]);
 // Only available when the company has switched Real estate mode on (Menu > Real estate mode).
 const RE_ACTIONS = new Set(["projects_list", "project_save", "project_delete", "units_list", "unit_save", "units_import", "unit_delete", "unit_hold", "unit_release", "unit_status", "visits_list", "visit_save", "visit_done", "visit_delete", "partners_list", "commissions_list", "commission_update", "report", "upload_sign", "unit_doc_sign", "unit_doc_add", "unit_doc_url", "unit_doc_delete"]);
@@ -287,9 +353,26 @@ async function handle(req: NextRequest) {
       for (const [k, v] of Object.entries(row0)) rw[k.trim()] = String(v ?? "").trim();
       const d = buildLead(rw, "Google Sheet", "sheet");
       if (!d) continue;
-      (await addLead(c, w, d)) === "ok" ? added++ : skipped++;
+      if ((await addLead(c, w, d)) === "ok") added++;
+      else skipped++;
     }
     return json({ added, skipped });
+  }
+
+  // Scheduled job (Hostinger hPanel cron, every 5 minutes): reads every company's connected Google Sheet
+  if (r === "sheet_cron") {
+    if (!E.CRON_SECRET) return json({ error: "CRON_SECRET is not set on the server." }, 503);
+    if (!same(req.headers.get("authorization") || "", `Bearer ${E.CRON_SECRET}`)) return json({ error: "Not allowed: send Authorization: Bearer <CRON_SECRET>" }, 401);
+    const list = await c.ws.find({ "sheetSync.id": { $exists: true }, status: { $ne: "suspended" } }).toArray();
+    let companies = 0, added = 0, errors = 0;
+    for (const w of list) {
+      if (state(w).ro) continue;
+      companies++;
+      const res = await syncSheet(c, w);
+      added += res.added;
+      if (res.error) errors++;
+    }
+    return json({ companies, added, errors });
   }
 
   // Public project page enquiry form (no login): creates a lead in the company that owns the project
@@ -355,8 +438,9 @@ async function handle(req: NextRequest) {
   }
 
   // Everything below needs a logged-in user; user and workspace are re-checked against the database on every call
-  const uid = readToken(req);
-  const U = uid ? await c.users.findOne({ _id: uid }) : null;
+  const tok = readToken(req);
+  const found = tok ? await c.users.findOne({ _id: tok.id }) : null;
+  const U = found && (found.sv || 0) === tok!.v ? found : null; // signed out everywhere since this cookie was made
   const W = U ? await c.ws.findOne({ _id: U.ws }) : null;
   if (!U || !W) return json({ error: "auth" }, 401);
   if (W.status === "suspended") return json({ error: "This account is suspended. Please contact support." }, 403);
@@ -410,6 +494,8 @@ async function handle(req: NextRequest) {
     case "me": if (mode === "realestate" && !W.catPub) { W.catPub = rid(); await c.ws.updateOne({ _id: ws, catPub: { $exists: false } }, { $set: { catPub: W.catPub } }); W.catPub = (await c.ws.findOne({ _id: ws }))?.catPub || W.catPub; }
       return json({ id: U._id, name: U.name, role: U.role, sa, ws: { name: W.name, plan: W.plan, mode, catPub: mode === "realestate" ? W.catPub : undefined, daysLeft: st.daysLeft, readonly: st.ro, sheetToken: admin ? W.sheetToken : undefined } });
     case "leads": {
+      // Keeps the Google Sheet flowing in while anyone has the CRM open, even without the scheduled job.
+      if (W.sheetSync?.id && !st.ro && !(W.sheetSync.lock > Date.now()) && Date.now() - (W.sheetSync.at || 0) > SHEET_EVERY) later(() => syncSheet(c, W));
       const docs = await c.leads.find(admin ? { ws } : partner ? { ws, "data.partnerId": U._id } : { ws, "data.owner": U.name }).sort({ created: -1 }).limit(5000).toArray();
       return json(docs.map(row));
     }
@@ -476,6 +562,42 @@ async function handle(req: NextRequest) {
       return json(x ? x.v : null);
     }
     case "settings_set": { const x = only(); if (x) return x; await c.settings.replaceOne({ _id: sk(ws, key) }, { _id: sk(ws, key), ws, k: key, v: body }, { upsert: true }); return json({ ok: 1 }); }
+    // Google Sheet auto-sync (admins): connect a sheet, read it now, or stop reading it
+    case "sheet_status": { const x = only(); if (x) return x; return json(sheetView(W)); }
+    case "sheet_connect": {
+      const x = only(); if (x) return x;
+      if (!rateLimit(`crm-sheet:${ws}`, 30, 3600_000)) return json({ error: "Too many tries. Please wait a little and try again." }, 429);
+      const p = parseSheetUrl(body.url);
+      if (!p) return json({ error: "Paste the link of your Google Sheet (it looks like docs.google.com/spreadsheets/d/…)." }, 400);
+      // Every company shares one Google reading account, so a sheet may only feed one company: nobody can pull in another company's leads.
+      if (await c.ws.findOne({ _id: { $ne: ws }, "sheetSync.id": p.id })) return json({ error: "This sheet is already connected to another LeadFlow account. Please use your own sheet (or make a copy of it)." }, 409);
+      let sh;
+      try { sh = await readSheet(p.id, p.gid); } catch (e) { return json({ error: e instanceof SheetError ? e.message : "Could not open the sheet. Please try again." }, 400); }
+      const hdr = headerKeys(sh.values[0] || []).filter(Boolean);
+      if (!hdr.length) return json({ error: `The tab "${sh.tab}" is empty. Row 1 must have the column headings (for example: full_name, phone_number, email).` }, 400);
+      // "new": start after the rows already in the sheet; "all": also bring those in now
+      let lastRow = sh.values.length;
+      while (lastRow > 1 && sh.values[lastRow - 1].every((v) => String(v ?? "").trim() === "")) lastRow--;
+      const start = body.mode === "new" ? lastRow : 1;
+      const imp = "gs_" + rid();
+      W.sheetSync = { id: p.id, gid: p.gid, title: sh.title, tab: sh.tab, row: start, sig: rowSig(sh.values[start - 1]), imp, connectedAt: Date.now(), by: U.name, total: 0 };
+      await c.ws.updateOne({ _id: ws }, { $set: { sheetSync: W.sheetSync } });
+      await bumpHistory(c, ws, imp, 0, 0, { by: U.name, title: sh.title });
+      const res = body.mode === "new" ? { added: 0, skipped: 0 } : await syncSheet(c, W);
+      return json({ ...res, columns: hdr.slice(0, 30), waiting: Math.max(0, lastRow - 1), ...sheetView((await c.ws.findOne({ _id: ws })) || W) });
+    }
+    case "sheet_sync": {
+      const x = only(); if (x) return x;
+      if (!W.sheetSync?.id) return json({ error: "No Google Sheet is connected." }, 400);
+      if (!rateLimit(`crm-sheet:${ws}`, 30, 3600_000)) return json({ error: "Too many tries. Please wait a little and try again." }, 429);
+      const res = await syncSheet(c, W);
+      return json({ ...res, ...sheetView((await c.ws.findOne({ _id: ws })) || W) });
+    }
+    case "sheet_disconnect": {
+      const x = only(); if (x) return x;
+      await c.ws.updateOne({ _id: ws }, { $unset: { sheetSync: "" } });
+      return json({ ok: 1, ...sheetView({}) });
+    }
     case "users_list": {
       const x = only(); if (x) return x;
       return json((await c.users.find({ ws }).sort({ name: 1 }).toArray()).map((u: any) => ({ id: u._id, name: u.name, email: u.email, role: u.role, rate: u.rate ?? null })));
@@ -496,8 +618,13 @@ async function handle(req: NextRequest) {
         const old = await c.users.findOne({ _id: uid2, ws });
         if (!old) return json({ error: "User not found" }, 404);
         if (old.role === "admin" && ro !== "admin" && (await c.users.countDocuments({ ws, role: "admin" })) < 2) return json({ error: "Keep at least one admin" }, 400);
-        await c.users.updateOne({ _id: uid2 }, { $set: { name: n, email: e, role: ro, rate: ro === "partner" ? rate : null, ...(pw ? { pass: hash(pw) } : {}) } });
+        await c.users.updateOne({ _id: uid2 }, { $set: { name: n, email: e, role: ro, rate: ro === "partner" ? rate : null, ...(pw ? { pass: hash(pw), sv: (old.sv || 0) + 1 } : {}) } }); // a new password signs them out everywhere
         if (old.name !== n) await c.leads.updateMany({ ws, "data.owner": old.name }, { $set: { "data.owner": n } });
+        if (pw && uid2 === U._id) { // an admin who changed their own password here stays signed in on this device
+          const res = json({ ok: 1 });
+          setCookie(res, { ...U, sv: (old.sv || 0) + 1 });
+          return res;
+        }
       }
       return json({ ok: 1 });
     }
@@ -510,8 +637,12 @@ async function handle(req: NextRequest) {
     case "password": {
       if (!verify(String(body.old || ""), U.pass)) return json({ error: "Current password is wrong" }, 400);
       if (String(body.new || "").length < 8) return json({ error: "New password must be at least 8 characters" }, 400);
-      await c.users.updateOne({ _id: U._id }, { $set: { pass: hash(String(body.new)) } });
-      return json({ ok: 1 });
+      // A new session version signs out the other devices; this one gets a fresh cookie.
+      const sv = (U.sv || 0) + 1;
+      await c.users.updateOne({ _id: U._id }, { $set: { pass: hash(String(body.new)), sv } });
+      const res = json({ ok: 1 });
+      setCookie(res, { ...U, sv });
+      return res;
     }
 
     // ----- Real estate mode (only reachable when the company has it switched on) -----

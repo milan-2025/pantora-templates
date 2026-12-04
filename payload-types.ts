@@ -1277,7 +1277,8 @@ export interface AppPassword {
   id: string;
   app: 'planner' | 'workout' | 'hostbook';
   email: string;
-  hash: string;
+  hash?: string | null;
+  signedOutAt?: string | null;
   failed?: number | null;
   lockedUntil?: string | null;
   updatedAt: string;
@@ -2821,6 +2822,7 @@ export interface AppPasswordsSelect<T extends boolean = true> {
   app?: T;
   email?: T;
   hash?: T;
+  signedOutAt?: T;
   failed?: T;
   lockedUntil?: T;
   updatedAt?: T;
