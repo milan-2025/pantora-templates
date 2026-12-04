@@ -49,6 +49,7 @@ self.addEventListener('fetch', (e) => {
     if (url.pathname.indexOf('/api/') === 0) return;
     if (req.mode === 'navigate' && PAGES.indexOf(url.pathname) >= 0) { e.respondWith(page(req)); return; }
     if (url.pathname.indexOf('/planner/') === 0 && /\.(js|png|jpg|jpeg|webp|svg|webmanifest|css)$/.test(url.pathname) && url.pathname !== '/planner/sw.js') e.respondWith(asset(req));
+    else if (url.pathname.indexOf('/fonts/') === 0 && /\.woff2$/.test(url.pathname)) e.respondWith(asset(req));
     return;
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') e.respondWith(asset(req));

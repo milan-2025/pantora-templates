@@ -63,6 +63,8 @@ const nextConfig: NextConfig = {
       { source: "/api/stays/:path*", headers: noindex },
       { source: "/stays/admin-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/stays/admin" }] },
       // Wedding planner: offline worker for /planner, and run sheets shared by link stay out of search engines.
+      // Self-hosted font files (public/fonts): a new version gets a new file name, so they can be cached for a year.
+      { source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/planner-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/planner/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/planner" }] },
       { source: "/workout-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },

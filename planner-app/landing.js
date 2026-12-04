@@ -226,7 +226,15 @@ function landingScreen() {
     new IntersectionObserver(es => { if (es[0].isIntersecting && !started) { started = true; auto = setInterval(() => { if (!document.body.classList.contains('lp-on')) return stopAuto(); showFeat((cur + 1) % F.length); }, 6000); } }, { threshold: 0.4 }).observe(featSec);
     featSec.addEventListener('pointerdown', stopAuto, { once: true });
   }
-  F.forEach(f => { const im = new Image(); im.src = '/planner/lp/' + f[0] + '.webp'; }); // warm the cache so tabs switch instantly
+  // Warm the cache so feature tabs switch instantly, but only once the page has finished loading (so these
+  // ten screenshots don't compete with the first screen) and not on data-saver or slow connections.
+  const warm = () => {
+    const net = navigator.connection || {};
+    if (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || '')) return;
+    F.forEach(f => { const im = new Image(); im.src = '/planner/lp/' + f[0] + '.webp'; });
+  };
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 1500));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 
   // countdown (the date is carried into the new planner)
   const di = $('[data-lp-date]', root), left = $('[data-lp-left]', root);
