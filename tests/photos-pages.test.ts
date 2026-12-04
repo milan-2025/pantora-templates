@@ -45,6 +45,13 @@ describe("couple dashboard", () => {
     expect(html).toContain("select option{color:var(--ink);background:#fff}");
   });
 
+  it("opens the preview on the thumbnail at full size, then swaps in the display copy", () => {
+    const html = manageHtml({ slug: "a-b", names: "A & B" });
+    expect(html).toContain('im.src=it.t||it.d');
+    expect(html).toContain("full.onload=function(){if(pvId===id)im.src=it.d}");
+    expect(html).toContain("max-height:var(--pvh)");
+  });
+
   it("loads the QR code maker from this site, not a third-party CDN", () => {
     const html = manageHtml({ slug: "a-b", names: "A & B" });
     expect(html).toContain("/vendor/qrcode-generator-1.4.4.min.js");
