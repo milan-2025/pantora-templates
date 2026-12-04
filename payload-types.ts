@@ -1444,6 +1444,26 @@ export interface Page {
              */
             secondaryUrl?: string | null;
             image?: (string | null) | Media;
+            /**
+             * With no image, show three phone screens from the apps (wedding planner, HostBook, LeadFlow) beside the text.
+             */
+            showcase?: boolean | null;
+            /**
+             * Optional proof under the buttons, e.g. "2,400+" and "families planning". Hidden while empty.
+             */
+            stats?:
+              | {
+                  /**
+                   * e.g. 2,400+ or 4.8★
+                   */
+                  value: string;
+                  /**
+                   * e.g. families planning
+                   */
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
@@ -2965,6 +2985,14 @@ export interface PagesSelect<T extends boolean = true> {
               secondaryLabel?: T;
               secondaryUrl?: T;
               image?: T;
+              showcase?: T;
+              stats?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };

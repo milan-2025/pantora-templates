@@ -45,8 +45,8 @@ export const SiteSettings: GlobalConfig = {
               type: "group",
               label: "Menu button",
               fields: [
-                { name: "label", type: "text", defaultValue: "Shop templates" },
-                { name: "url", type: "text", defaultValue: "/#products" },
+                { name: "label", type: "text", defaultValue: "Explore apps" },
+                { name: "url", type: "text", defaultValue: "/#explore" },
               ],
             },
             {

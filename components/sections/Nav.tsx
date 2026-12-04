@@ -93,7 +93,7 @@ export function Nav({ links, cta, menu = [] }: { links: NavLink[]; cta?: NavLink
             </div>
           )}
           {cta?.url && (
-            <SmartLink href={cta.url} className={buttonClasses({ className: "px-4! py-2! text-sm whitespace-nowrap" })}>
+            <SmartLink href={cta.url} className={buttonClasses({ className: "min-h-11 px-4! py-2! text-sm whitespace-nowrap" })}>
               {cta.label}
             </SmartLink>
           )}
@@ -104,7 +104,7 @@ export function Nav({ links, cta, menu = [] }: { links: NavLink[]; cta?: NavLink
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="grid size-10 place-items-center rounded-full text-plum transition-colors hover:bg-plum/5 lg:hidden"
+              className="grid size-11 place-items-center rounded-full text-plum transition-colors hover:bg-plum/5 lg:hidden"
             >
               {open ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -125,13 +125,13 @@ export function Nav({ links, cta, menu = [] }: { links: NavLink[]; cta?: NavLink
                   <ul className="grid gap-0.5 pb-2 pl-3">
                     {g.items.map((i) => (
                       <li key={i.url}>
-                        <SmartLink href={i.url} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2 text-plum hover:bg-plum/5">
+                        <SmartLink href={i.url} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2.5 text-plum hover:bg-plum/5">
                           {i.title}
                         </SmartLink>
                       </li>
                     ))}
                     <li>
-                      <SmartLink href={g.url} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold" style={{ color: g.accent }}>
+                      <SmartLink href={g.url} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 text-sm font-semibold" style={{ color: g.accent }}>
                         See all {g.label} →
                       </SmartLink>
                     </li>

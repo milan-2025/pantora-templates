@@ -92,8 +92,35 @@ function Btn({ label, url, variant }: { label?: string | null; url?: string | nu
   );
 }
 
+/** Real app screens (demo data) for the hero's "Show app screens" option. */
+const SHOWCASE = [
+  { src: "/hostbook/shots/today.webp", alt: "HostBook: today's arrivals and this month's profit" },
+  { src: "/planner/lp/dash.webp", alt: "Online wedding planner: the family's wedding dashboard" },
+  { src: "/home/crm-phone.webp", alt: "LeadFlow CRM: today's follow-ups for a sales team" },
+];
+
+function PhoneTrio() {
+  return (
+    <div className="relative mx-auto flex h-[360px] w-full max-w-[440px] items-center justify-center sm:h-[470px]" aria-label="App screens with demo data" role="img">
+      {SHOWCASE.map((s, i) => (
+        <div
+          key={s.src}
+          className={`absolute w-[150px] rounded-[1.9rem] bg-[#1f1a22] p-1.5 shadow-lift sm:w-[200px] ${
+            i === 1 ? "z-10" : i === 0 ? "-translate-x-[62%] -rotate-6 scale-90" : "translate-x-[62%] rotate-6 scale-90"
+          }`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.src} alt={s.alt} width={600} height={1298} className="block aspect-[520/1125] h-auto w-full rounded-[1.5rem] object-cover object-top" fetchPriority={i === 1 ? "high" : undefined} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function HeroBlock({ block, first }: { block: BlockOf<"hero">; first: boolean }) {
-  const hasImage = Boolean(mediaDoc(block.image));
+  const showcase = !mediaDoc(block.image) && Boolean(block.showcase);
+  const hasImage = Boolean(mediaDoc(block.image)) || showcase;
+  const stats = (block.stats ?? []).filter((x) => x.value?.trim() && x.label?.trim());
   return (
     <section className={`bg-glow relative overflow-hidden px-4 pb-20 ${first ? "pt-32 md:pt-40" : "pt-20"} md:pb-28`}>
       <Sparkle className="absolute left-[6%] top-32 size-6 animate-twinkle" />
@@ -117,10 +144,21 @@ function HeroBlock({ block, first }: { block: BlockOf<"hero">; first: boolean })
               <Btn label={block.secondaryLabel} url={block.secondaryUrl} variant="outline" />
             </div>
           )}
+          {stats.length > 0 && (
+            <dl className={`mt-10 grid grid-cols-2 gap-x-8 gap-y-4 sm:flex sm:flex-wrap ${hasImage ? "sm:justify-center lg:justify-start" : "sm:justify-center"}`}>
+              {stats.map((x) => (
+                <div key={x.label} className="min-w-0">
+                  <dt className="sr-only">{x.label}</dt>
+                  <dd className="font-display text-3xl text-plum">{x.value}</dd>
+                  <dd className="text-sm text-charcoal/70" aria-hidden="true">{x.label}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </Reveal>
         {hasImage && (
           <Reveal delay={0.15} className="min-w-0">
-            <MediaSlot media={block.image} priority className="aspect-[4/3] w-full rounded-4xl shadow-lift" />
+            {showcase ? <PhoneTrio /> : <MediaSlot media={block.image} priority className="aspect-[4/3] w-full rounded-4xl shadow-lift" />}
           </Reveal>
         )}
       </div>

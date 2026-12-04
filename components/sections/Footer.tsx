@@ -18,7 +18,7 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
 
   return (
     <footer className="bg-plum px-4 pb-28 pt-14 text-cream md:pb-14">
-      <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_repeat(5,minmax(0,1fr))]">
+      <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[minmax(0,1.3fr)_repeat(5,minmax(0,1fr))]">
         <div className="max-w-xs">
           <Logo tone="cream" />
           {settings.tagline && <p className="mt-4 text-sm text-cream/70">{settings.tagline}</p>}
@@ -29,7 +29,7 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="grid size-10 place-items-center rounded-full bg-cream/10 transition-colors hover:bg-marigold hover:text-plum"
+                className="grid size-11 place-items-center rounded-full bg-cream/10 transition-colors hover:bg-marigold hover:text-plum"
               >
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                   <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -44,7 +44,7 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="grid size-10 place-items-center rounded-full bg-cream/10 transition-colors hover:bg-teal"
+                className="grid size-11 place-items-center rounded-full bg-cream/10 transition-colors hover:bg-teal"
               >
                 <MessageCircle className="size-5" />
               </a>
@@ -53,13 +53,13 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
         </div>
         {groups.map(({ category: c, apps, templates }) => (
           <nav key={c.key} aria-label={c.label} className="text-sm">
-            <SmartLink href={c.url} className="mb-3 block text-xs font-semibold uppercase tracking-[0.18em] text-marigold hover:text-cream">
+            <SmartLink href={c.url} className="block py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-marigold hover:text-cream lg:mb-3 lg:py-0">
               {c.label}
             </SmartLink>
-            <ul className="grid gap-y-2 text-cream/80">
+            <ul className="grid text-cream/80 lg:gap-y-2">
               {[...apps, ...templates].map((l) => (
                 <li key={l.url}>
-                  <SmartLink href={l.url} title={l.text || undefined} className="hover:text-marigold">
+                  <SmartLink href={l.url} title={l.text || undefined} className="inline-block py-3 hover:text-marigold lg:py-0">
                     {l.title}
                   </SmartLink>
                 </li>
@@ -69,11 +69,11 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
         ))}
         {!!helpLinks.length && (
           <nav aria-label="Help" className="text-sm">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-marigold">Help</p>
-            <ul className="grid gap-y-2 text-cream/80">
+            <p className="py-3.5 text-xs font-semibold uppercase lg:mb-3 lg:py-0 tracking-[0.18em] text-marigold">Help</p>
+            <ul className="grid text-cream/80 lg:gap-y-2">
               {helpLinks.map((l) => (
                 <li key={l.url + l.label}>
-                  <SmartLink href={l.url} className="hover:text-marigold">
+                  <SmartLink href={l.url} className="inline-block py-3 hover:text-marigold lg:py-0">
                     {l.label}
                   </SmartLink>
                 </li>
@@ -86,7 +86,7 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
         <span>
           © {new Date().getFullYear()} {brand}. All rights reserved.
         </span>
-        <Link href="/" className="hover:text-marigold">
+        <Link href="/" className="py-3.5 hover:text-marigold sm:py-0">
           pandoratemplates.com
         </Link>
       </div>

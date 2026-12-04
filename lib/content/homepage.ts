@@ -15,12 +15,13 @@ export const HOME_LAYOUT: Block[] = [
     primaryUrl: "/planner",
     secondaryLabel: "Shop templates",
     secondaryUrl: "/#products",
+    showcase: true,
   },
   {
     blockType: "productHub",
     eyebrow: "Everything Pandora",
-    heading: "One place for life's big projects",
-    text: "Plan your wedding together with family, send invites your guests will love, find a stay or grow your business. Pick where to start.",
+    heading: "Pick where to start",
+    text: "Plan your wedding together with family, send invites your guests will love, find a stay or grow your business.",
   },
   {
     blockType: "featureGrid",

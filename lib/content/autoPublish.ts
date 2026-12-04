@@ -17,6 +17,7 @@ import { BLOG_RELEASE_ID, planBlogRelease } from "./blogRelease";
 import { LANDING_FIXES_RELEASE_ID, planLandingFixesRelease } from "./landingFixesRelease";
 import { PRICES_RELEASE_ID, planPricesRelease } from "./pricesRelease";
 import { WORKOUT_FREE_MONTHS_RELEASE_ID, planWorkoutFreeMonthsRelease } from "./workoutFreeMonthsRelease";
+import { HOME_RELEASE_ID, planHomeRelease } from "./homeRelease";
 
 /** The first content pack (homepage, workout page, blog posts); the admin page /api/admin/publish-content runs this one. */
 export const CONTENT_RELEASE_ID = "2026-11-homepage-workout-blog";
@@ -32,6 +33,7 @@ export const RELEASES: { id: string; plan: (payload: Payload) => Promise<Content
   { id: LANDING_FIXES_RELEASE_ID, plan: planLandingFixesRelease },
   { id: PRICES_RELEASE_ID, plan: planPricesRelease },
   { id: WORKOUT_FREE_MONTHS_RELEASE_ID, plan: planWorkoutFreeMonthsRelease },
+  { id: HOME_RELEASE_ID, plan: planHomeRelease },
 ];
 
 type Marker = { _id: string; startedAt: Date; doneAt?: Date; changes?: string[]; notes?: string[] };

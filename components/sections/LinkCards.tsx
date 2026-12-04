@@ -51,7 +51,7 @@ export function LinkCards({
             <Reveal key={c.url + c.title} delay={Math.min(i, 5) * 0.06} className="min-w-0">
               <SmartLink href={c.url} className="card group flex h-full flex-col overflow-hidden rounded-3xl transition-shadow hover:shadow-lift">
                 {c.image ? (
-                  <MediaSlot media={c.image} className="aspect-[16/9] w-full" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+                  <MediaSlot media={c.image} className="aspect-[4/3] w-full" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
                 ) : null}
                 <div className="flex flex-1 flex-col p-6">
                   {!c.image && (

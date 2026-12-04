@@ -53,7 +53,7 @@ export function LogoMark({
 export function Logo({ tone = "plum" }: { tone?: "plum" | "cream" }) {
   const color = tone === "cream" ? "var(--cream)" : "var(--plum)";
   return (
-    <Link href="/" aria-label="Pandora Templates home" className="flex items-center gap-2.5" style={{ color }}>
+    <Link href="/" aria-label="Pandora Templates home" className="-my-1 flex items-center gap-2.5 py-1" style={{ color }}>
       <LogoMark box={color} className="size-9" />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[1.45rem]">Pandora</span>

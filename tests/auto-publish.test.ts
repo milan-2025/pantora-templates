@@ -6,6 +6,7 @@ import { BLOG_RELEASE_ID } from "../lib/content/blogRelease";
 import { LANDING_FIXES_RELEASE_ID } from "../lib/content/landingFixesRelease";
 import { PRICES_RELEASE_ID } from "../lib/content/pricesRelease";
 import { WORKOUT_FREE_MONTHS_RELEASE_ID } from "../lib/content/workoutFreeMonthsRelease";
+import { HOME_RELEASE_ID } from "../lib/content/homeRelease";
 import { BLOG_POSTS } from "../lib/content/blogPosts";
 import { BLOG_POSTS_2 } from "../lib/content/blogPosts2";
 
@@ -94,7 +95,7 @@ describe("auto-publishing the content pack", () => {
       expect(site.writes).toContain("update workout-plans/free");
       expect(site.markers.get(PRICES_RELEASE_ID)).toHaveProperty("doneAt");
       expect(site.writes).toContain("update planner-plans/fam");
-      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID, LANDING_FIXES_RELEASE_ID, PRICES_RELEASE_ID, WORKOUT_FREE_MONTHS_RELEASE_ID]);
+      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID, LANDING_FIXES_RELEASE_ID, PRICES_RELEASE_ID, WORKOUT_FREE_MONTHS_RELEASE_ID, HOME_RELEASE_ID]);
 
       site.writes.length = 0;
       await autoPublishContent(site.payload); // a later start, or another server
