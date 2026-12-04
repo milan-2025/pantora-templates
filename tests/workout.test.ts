@@ -45,12 +45,12 @@ describe("workout rules", () => {
     expect(levelOf(299).level).toBe(2);
     expect(levelOf(300).name).toBe("Getting Moving");
   });
-  it("finds milestones reached and money-back tiers", () => {
+  it("finds milestones reached and free-month levels", () => {
     const days = Array.from({ length: 8 }, (_, i) => shiftDay("2026-11-21", -i));
     expect(newMilestones(days, ["streak3"], DEFAULT_MILESTONES, "2026-11-21").map((m) => m.key)).toEqual(["streak7"]);
-    const mb = moneyBackProgress(Array.from({ length: 310 }, (_, i) => shiftDay("2026-01-01", i)), "2026-01-01", "2026-12-31", [{ days: 300, percent: 50, months: 6 }, { days: 365, percent: 90, months: 12 }]);
+    const mb = moneyBackProgress(Array.from({ length: 310 }, (_, i) => shiftDay("2026-01-01", i)), "2026-01-01", "2026-12-31", [{ days: 300, months: 6 }, { days: 365, months: 12 }, { days: 100, months: 0 }]);
     expect(mb.counted).toBe(310);
-    expect(mb.reached).toMatchObject({ percent: 50 });
+    expect(mb.reached).toMatchObject({ days: 300, months: 6 });
     expect(mb.next).toMatchObject({ days: 365 });
   });
   it("applies row changes and rejects junk", () => {
@@ -136,14 +136,14 @@ describe("workout accounts, plans and sharing", () => {
     await expect(W.requestBuddy(P, "free@x.com")).rejects.toMatchObject({ status: 402 });
   });
 
-  it("lets the buyer claim money back once the days are reached", async () => {
+  it("lets the buyer claim free months (never money back) once the days are reached", async () => {
     await buy("m@x.com");
     const start = istDate();
-    await expect(W.claimMoneyBack(P, "m@x.com", "refund")).rejects.toThrow(/Keep going/);
+    await expect(W.claimMoneyBack(P, "m@x.com")).rejects.toThrow(/Keep going/);
     prof("m@x.com").logged = Array.from({ length: 300 }, (_, i) => shiftDay(start, i));
-    await W.claimMoneyBack(P, "m@x.com", "refund");
-    expect(P.db["workout-claims"][0]).toMatchObject({ percent: 50, refundAmount: 500, status: "pending" });
-    await expect(W.claimMoneyBack(P, "m@x.com", "extend")).rejects.toThrow(/already/);
+    await W.claimMoneyBack(P, "m@x.com");
+    expect(P.db["workout-claims"][0]).toMatchObject({ choice: "extend", months: 6, percent: 0, refundAmount: 0, status: "pending" });
+    await expect(W.claimMoneyBack(P, "m@x.com")).rejects.toThrow(/already/);
   });
 
   it("limits progress photos per week by plan", async () => {

@@ -141,7 +141,7 @@ async function importExcel(file) {
     const nDays = Object.keys(out.days).length;
     if (!nDays && !out.meals.length && !out.body.length && !out.prs.length) { toast('Couldn’t find any logs in that file. Use the Pandora Workout Challenge tracker (Daily Tracker, Meal Log, Body Log, PR Tracker sheets).', 'bad'); return; }
     sheet(`<h2>Import from Excel</h2><p class="muted">Found in <b>${esc(file.name)}</b>:</p><div class="li"><span class="e">📅</span><div class="t"><b>${nDays} days</b><small>workouts, water, sleep, steps, mood, weight</small></div></div><div class="li"><span class="e">🍽</span><div class="t"><b>${out.meals.length} meals</b></div></div><div class="li"><span class="e">📏</span><div class="t"><b>${out.body.length} body check-ins</b></div></div><div class="li"><span class="e">📈</span><div class="t"><b>${out.prs.length} test results</b></div></div>
-      <p class="sm muted">Days you’ve already logged in the app keep their app values; empty fields are filled from the sheet. Imported days count for your stats and badges, but not for gifts or money-back.</p><button class="btn big" id="ix-ok">Import</button>`);
+      <p class="sm muted">Days you’ve already logged in the app keep their app values; empty fields are filled from the sheet. Imported days count for your stats and badges, but not for gifts or free months.</p><button class="btn big" id="ix-ok">Import</button>`);
     $('#ix-ok').onclick = () => {
       Object.entries(out.days).forEach(([d, r]) => { const cur = ensureDay(d); Object.entries(r).forEach(([k, v]) => { if (cur[k] == null || cur[k] === '') cur[k] = v; }); });
       const has = new Set(S.meals.map((m) => m.d + '|' + m.n)); out.meals.forEach((m) => { if (!has.has(m.d + '|' + m.n)) S.meals.push(m); });

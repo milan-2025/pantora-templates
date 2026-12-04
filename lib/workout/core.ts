@@ -254,18 +254,23 @@ export function newMilestones(completed: string[], given: string[], list: Milest
   return list.filter((m) => m.active !== false && !have.has(m.key) && (m.kind === "streak" ? streak >= m.days : done.size >= m.days));
 }
 
-/* ---------- money-back ---------- */
+/* ---------- free months for showing up (once "money-back": the names stay so stored settings keep working) ---------- */
 
-export type MoneyBackTier = { days: number; percent: number; months: number };
+/** Log `days` in a paid year and claim `months` added to the plan. There is no money back any more. */
+export type MoneyBackTier = { days: number; months: number };
 export const DEFAULT_MONEYBACK: MoneyBackTier[] = [
-  { days: 300, percent: 50, months: 6 },
-  { days: 365, percent: 90, months: 12 },
+  { days: 300, months: 6 },
+  { days: 365, months: 12 },
 ];
+/** Put on pledges that were running or paid when pledges were stopped (December 2026). */
+export const PLEDGE_STOPPED_NOTE = "Pledges stopped in December 2026: refund the full amount in the Razorpay dashboard, then set Status to Refunded.";
+export const FREE_MONTHS_TERMS =
+  "Days count only when logged on the day itself (or by the next day). One claim per paid year, by the buyer. We check claims by hand; once approved, the free months are added to your plan. There is no money back.";
 
-/** Days that count for money-back inside the current paid year, and the best tier reached. */
+/** Days that count inside the current paid year, and the best level reached (levels without free months never count). */
 export function moneyBackProgress(days: string[], termStart: string, termEnd: string, tiers: MoneyBackTier[]) {
   const n = days.filter((d) => d >= termStart && d <= termEnd).length;
-  const sorted = [...tiers].filter((t) => t.days > 0).sort((a, b) => a.days - b.days);
+  const sorted = [...tiers].filter((t) => t.days > 0 && t.months > 0).sort((a, b) => a.days - b.days);
   const reached = sorted.filter((t) => n >= t.days).pop() ?? null;
   const next = sorted.find((t) => n < t.days) ?? null;
   return { counted: n, reached, next };

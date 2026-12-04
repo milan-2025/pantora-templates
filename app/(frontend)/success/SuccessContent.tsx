@@ -16,7 +16,7 @@ import { downloadPath, type ExtraItem } from "@/lib/deliverables";
 const NEXT_STEP: Record<string, { title: string; text: string; cta: string; href: string }> = {
   wedding_planner_sheet: {
     title: "Plan it together, online",
-    text: "Bring this sheet into the Online Wedding Planner: the whole family on one plan, payment reminders, RSVPs from a digital invite, and it works on every phone. Free for 14 days, no card needed.",
+    text: "Bring this sheet into the Online Wedding Planner: the whole family on one plan, payment reminders, RSVPs from a digital invite, and it works on every phone. Free for 31 days, no card needed.",
     cta: "Start the free trial",
     href: "/planner?v=family&utm_source=pandoratemplates&utm_medium=thank-you&utm_campaign=sheet-buyers",
   },

@@ -1,5 +1,5 @@
 /* ---------- extras: morning check-in, 10-minute mode, shortcuts, step counter, weekly recap card, journeys,
-   retests, thali logging, group goals, family league, voice notes and pledges ---------- */
+   retests, thali logging, group goals, family league and voice notes ---------- */
 
 /* ===== morning check-in: 10 seconds that shape today's workout ===== */
 const ENERGY = [['😫', 'Drained'], ['😕', 'Low'], ['😐', 'Okay'], ['🙂', 'Good'], ['🤩', 'Great']];
@@ -306,53 +306,3 @@ ACT.fcheer = (el) => {
   $$('.opt[data-k]').forEach((b) => (b.onclick = () => { if (b.dataset.k === 'voice') return voiceSheet(el.dataset.n, (v) => familySend({ to: el.dataset.to, voice: v })); closeSheet(); familySend({ to: el.dataset.to, preset: b.dataset.k }); toast('Sent 🙌'); }));
 };
 ACT.fvoice = () => voiceSheet('the family', (v) => familySend({ voice: v }));
-
-/* ===== pledge: put money on finishing your challenge ===== */
-function pledgeNow() { const p = ME && ME.pledge; return p && p.list ? p.list.find((x) => x.status === 'active') : null; }
-function pledgeOffer() {
-  const p = ME && ME.pledge, c = CH(), st = chStatus();
-  if (!p || !p.on || !c || !st || st.over || pledgeNow()) return null;
-  if (p.list.some((x) => x.challengeId === c.id)) return null;
-  const start = c.start > today() ? c.start : today(), end = shift(c.start, c.length - 1), days = diff(start, end) + 1;
-  return days >= p.minDays ? { days, needed: Math.ceil((days * p.needPercent) / 100) } : null;
-}
-function pledgeCard(where) {
-  const p = ME && ME.pledge; if (!p) return '';
-  const now = pledgeNow(), recent = p.list.find((x) => ['won', 'lost', 'refunded', 'donated'].includes(x.status) && diff(x.end, today()) <= 10);
-  if (now) {
-    const left = Math.max(0, diff(today(), now.end) + 1), canStill = now.counted + left >= now.needed, pct = clamp((now.counted / now.needed) * 100, 0, 100);
-    return `<div class="card pledge"><h3>💰 ₹${fmt(now.amount)} on the line<span class="sp"></span><span class="pill ${canStill ? 'gold' : ''}">${now.counted}/${now.needed}</span></h3><div class="bar" style="height:12px"><i style="width:${pct}%;background:linear-gradient(90deg,var(--gold),var(--ok))"></i></div>
-      <p class="sm muted mt">${now.counted >= now.needed ? '🏆 Target reached! Keep logging; your refund comes after the last day.' : canStill ? `${now.needed - now.counted} more complete days in the next ${plural(left, 'day')}. Miss it and it goes to ${esc(now.charity)}.` : `Out of reach this time: it goes to ${esc(now.charity)}. Finish strong anyway!`}</p></div>`;
-  }
-  if (recent && where === 'rewards') return `<div class="card"><h3>💰 Last pledge</h3><p>${recent.status === 'won' || recent.status === 'refunded' ? `🏆 You won! ₹${fmt(recent.amount)} ${recent.status === 'refunded' ? 'has been refunded' : 'is on its way back to you'}.` : `You did ${recent.counted} of ${recent.needed} days. ₹${fmt(recent.amount)} ${recent.status === 'donated' ? 'was given' : 'goes'} to ${esc(recent.charity)}.`}</p></div>`;
-  const o = pledgeOffer(); if (!o) return '';
-  if (where === 'today' && (chDay() > 3 || S.game.pledgeNo === CH().id)) return '';
-  return `<div class="card pledge"><h3>💰 Put money on it?</h3><p class="sm muted">People who stake something are far more likely to finish. Pledge ₹${p.amounts.join(' / ₹')}: complete ${o.needed} of the next ${o.days} days and get it all back. Miss, and it goes to <b>${esc(p.charity)}</b>.</p>
-    <div class="row mt"><button class="btn" data-act="pledge">Make a pledge</button>${where === 'today' ? '<button class="link" data-act="pledgeno">Not now</button>' : ''}</div></div>`;
-}
-ACT.pledgeno = () => { S.game.pledgeNo = CH().id; onChange({ quiet: true }); render(); };
-ACT.pledge = () => {
-  const p = ME.pledge, o = pledgeOffer(); if (!o) return toast('Start a challenge with at least ' + p.minDays + ' days left first.', 'bad');
-  let amt = p.amounts[Math.min(1, p.amounts.length - 1)];
-  sheet(`<h2>💰 Make a pledge</h2><p class="muted">Complete <b>${o.needed} of the next ${o.days} days</b> (workout + checkpoints, logged on the day or the next day) and you get every rupee back. Miss it, and it goes to <b>${esc(p.charity)}</b>.</p>
-    <label class="f">Amount</label><div class="chipsel" id="pl-a">${p.amounts.map((a) => `<button data-v="${a}" class="${a === amt ? 'on' : ''}">₹${fmt(a)}</button>`).join('')}</div>
-    <details class="mt tiny muted"><summary>Terms</summary>${esc(p.terms)}</details>
-    <label class="row mt sm"><input type="checkbox" id="pl-ok" style="width:auto"> I understand it can’t be cancelled once paid</label>
-    <button class="btn big mt" id="pl-go" disabled>Pledge ₹${fmt(amt)}</button>`);
-  $$('#pl-a button').forEach((b) => (b.onclick = () => { amt = Number(b.dataset.v); $$('#pl-a button').forEach((x) => x.classList.toggle('on', x === b)); $('#pl-go').textContent = 'Pledge ₹' + fmt(amt); }));
-  $('#pl-ok').onchange = (e) => { $('#pl-go').disabled = !e.target.checked; };
-  $('#pl-go').onclick = async () => {
-    const b = $('#pl-go'); b.disabled = true; b.textContent = 'Opening…';
-    try {
-      const ord = await api('pledge', { method: 'POST', body: { amount: amt, challengeId: CH().id } });
-      let res = {};
-      if (ord.provider === 'razorpay') {
-        await loadRazorpay();
-        res = await new Promise((ok, bad) => { let done = false; const rz = new window.Razorpay(Object.assign({}, ord.clientData, { order_id: ord.orderId, name: 'Pandora Templates', description: `Workout pledge · ${ord.days} days`, prefill: { email: CLOUD.email, name: S.profile.name || '' }, theme: { color: '#FF5A36' }, handler: (x) => { done = true; ok(x); }, modal: { ondismiss: () => { if (!done) bad(new Error('Payment cancelled.')); } } })); rz.open(); });
-      }
-      await api('pledge/verify', { method: 'POST', body: res });
-      await refreshMe(); closeSheet(); confetti(200); chime();
-      sheet(`<div class="celebrate"><span class="e">💰</span><h2>Pledge on!</h2><p class="muted">₹${fmt(amt)} says you finish. ${ord.needed} complete days to win it back. You’ve got this.</p><button class="btn big mt" data-close>Let’s go</button></div>`); render();
-    } catch (e) { toast(esc(e.message), 'bad'); b.disabled = false; b.textContent = 'Try again'; }
-  };
-};

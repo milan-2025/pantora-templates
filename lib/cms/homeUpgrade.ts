@@ -43,8 +43,8 @@ function fixLinksDeep<T>(value: T, changes: string[], where: string): T {
 export const PRODUCT_HUB_BLOCK = {
   blockType: "productHub",
   eyebrow: "Everything Pandora",
-  heading: "One place for life's big projects",
-  text: "Plan your wedding together with family, send invites your guests will love, find a stay or grow your business. Pick where to start.",
+  heading: "Pick where to start",
+  text: "Plan your wedding together with family, send invites your guests will love, find a stay or grow your business.",
 } as const;
 
 /** The starter hero text from the first seed; only a hero that still has it is updated. */

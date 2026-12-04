@@ -1,10 +1,9 @@
-/* ---------- Rewards: level, gifts, badges, money-back, referrals · and the plans screen ---------- */
+/* ---------- Rewards: level, gifts, badges, free months, referrals · and the plans screen ---------- */
 ROUTES.rewards = function () {
   const x = stats(), lv = levelOf(x.xp), fr = freezes();
   let h = `<div class="hero"><div class="lvl"><div class="n">${lv.level}</div><div class="sp"><small class="muted">Level ${lv.level}</small><h2 style="margin:0">${esc(lv.name)}</h2><div class="xpbar mt" style="margin-top:8px"><i style="width:${lv.pct}%"></i></div><small class="muted">${fmt(x.xp)} XP · ${fmt(lv.to - x.xp)} XP to ${esc(LEVELS[Math.min(lv.level, LEVELS.length - 1)])}</small></div></div>
     <div class="grid3 mt"><div class="stat"><b>🔥 ${x.cur}</b><small>streak</small></div><div class="stat"><b>🧊 ${fr.left}</b><small>freezes</small></div><div class="stat"><b>🏅 ${BADGES.filter((b) => b.ok(x)).length}</b><small>badges</small></div></div></div>`;
   h += giftRoad();
-  h += pledgeCard('rewards');
   h += moneyBackCard();
   h += referralCard();
   const fresh = newBadges().map((b) => b.id);
@@ -26,22 +25,24 @@ function giftRoad() {
 
 function moneyBackCard() {
   const mb = ME && ME.moneyBack; if (!mb) return '';
-  const top = mb.tiers.slice().sort((a, b) => b.days - a.days)[0], low = mb.tiers.slice().sort((a, b) => a.days - b.days)[0];
+  const tiers = mb.tiers.filter((t) => t.months > 0).sort((a, b) => a.days - b.days); if (!tiers.length) return '';
+  const top = tiers[tiers.length - 1], low = tiers[0];
   const rule = mb.rule === 'completed' ? 'complete days' : 'days you log';
-  if (!mb.eligible) return `<div class="card"><h3>💸 Money-back promise</h3><p class="muted sm">Buy a yearly plan, show up, and get paid back: log ${low.days} days in your year for ${low.percent}% back${low.months ? ` (or ${low.months} free months)` : ''}, ${top.days} days for ${top.percent}% back${top.months ? ` (or ${top.months} free months)` : ''}.</p>${ME.access.kind === 'member' ? '<p class="tiny muted">The promise is for the person who bought the plan.</p>' : '<button class="btn sm" data-act="upgrade">See plans</button>'}</div>`;
-  const target = mb.next ? mb.next.days : top.days, pct = clamp((mb.counted / target) * 100, 0, 100);
+  const list = tiers.map((t) => `<b>${t.days} days</b> → ${t.months} free months`).join('<br>');
+  if (!mb.eligible) return `<div class="card"><h3>📅 Free months for showing up</h3><p class="muted sm">Buy a yearly plan and show up: log ${low.days} days in your year for ${low.months} free months${top !== low ? `, ${top.days} days for ${top.months} free months` : ''}, added to your plan.</p>${ME.access.kind === 'member' ? '<p class="tiny muted">The free months are for the person who bought the plan.</p>' : '<button class="btn sm" data-act="upgrade">See plans</button>'}</div>`;
+  const next = tiers.find((t) => t.days > mb.counted), reached = tiers.filter((t) => t.days <= mb.counted).pop();
+  const target = next ? next.days : top.days, pct = clamp((mb.counted / target) * 100, 0, 100);
   let action = '';
-  if (mb.claim && mb.claim.status !== 'rejected') action = `<p class="pill ${mb.claim.status === 'pending' ? 'gold' : 'ok'}">${{ pending: '⏳ Claim under review', approved: '✅ Approved', paid: '✅ Refund paid', done: '✅ Free months added' }[mb.claim.status] || mb.claim.status}</p>`;
-  else if (mb.reached) action = `<p><b>You did it! ${mb.counted} days.</b> Choose your reward:</p><div class="row wrap">${mb.reached.percent ? `<button class="btn" data-act="mbclaim" data-c="refund">${mb.reached.percent}% money back</button>` : ''}${mb.reached.months ? `<button class="btn ghost" data-act="mbclaim" data-c="extend">${mb.reached.months} free months</button>` : ''}</div>${mb.next ? `<p class="tiny muted mt">Or keep going: ${mb.next.days} days gets ${mb.next.percent}% back. One claim per year.</p>` : ''}`;
+  if (mb.claim && mb.claim.status !== 'rejected') action = `<p class="pill ${mb.claim.status === 'pending' ? 'gold' : 'ok'}">${{ pending: '⏳ Claim under review', approved: '✅ Approved', paid: '✅ Done', done: '✅ Free months added' }[mb.claim.status] || mb.claim.status}</p>`;
+  else if (reached) action = `<p><b>You did it! ${mb.counted} days.</b></p><button class="btn" data-act="mbclaim">Add ${reached.months} free months</button>${next ? `<p class="tiny muted mt">Or keep going: ${next.days} days gets ${next.months} free months. One claim per year.</p>` : ''}`;
   if (mb.claim && mb.claim.status === 'rejected') action += `<p class="sm" style="color:var(--bad)">Last claim wasn’t approved${mb.claim.note ? ': ' + esc(mb.claim.note) : ''}.</p>`;
-  return `<div class="card"><h3>💸 Money-back promise<span class="sp"></span><span class="pill gold">${mb.counted}/${target}</span></h3>
-    <div class="row"><div class="ring" style="--p:${pct};--c:var(--gold)"><div><b>${mb.counted}</b><small>days</small></div></div><div class="sp sm muted">Counting ${rule} from ${niceLong(mb.termStart)} to ${niceLong(mb.termEnd)}.<br>${mb.tiers.slice().sort((a, b) => a.days - b.days).map((t) => `<b>${t.days} days</b> → ${t.percent}% back${t.months ? ' or ' + t.months + ' free months' : ''}`).join('<br>')}</div></div>
-    ${action ? '<div class="mt">' + action + '</div>' : ''}<details class="mt tiny muted"><summary>Terms</summary>${esc(mb.terms)}</details></div>`;
+  return `<div class="card"><h3>📅 Free months for showing up<span class="sp"></span><span class="pill gold">${mb.counted}/${target}</span></h3>
+    <div class="row"><div class="ring" style="--p:${pct};--c:var(--gold)"><div><b>${mb.counted}</b><small>days</small></div></div><div class="sp sm muted">Counting ${rule} from ${niceLong(mb.termStart)} to ${niceLong(mb.termEnd)}.<br>${list}</div></div>
+    ${action ? '<div class="mt">' + action + '</div>' : ''}${mb.terms ? `<details class="mt tiny muted"><summary>Terms</summary>${esc(mb.terms)}</details>` : ''}</div>`;
 }
-ACT.mbclaim = (el) => {
-  const c = el.dataset.c;
-  sheet(`<h2>Claim ${c === 'refund' ? 'your money back' : 'your free months'}?</h2><p class="muted">${c === 'refund' ? 'We’ll check your log and refund to your original payment method within 7 working days.' : 'Once approved, the months are added to your plan straight away.'} One claim per paid year.</p><button class="btn big" id="mb-ok">Claim</button>`);
-  $('#mb-ok').onclick = async () => { try { await api('moneyback', { method: 'POST', body: { choice: c } }); await refreshMe(); closeSheet(); confetti(200); render(); toast('Claim sent 🏆'); } catch (e) { toast(esc(e.message), 'bad'); } };
+ACT.mbclaim = () => {
+  sheet(`<h2>Claim your free months?</h2><p class="muted">We check your log, and once approved the months are added to your plan straight away. One claim per paid year.</p><button class="btn big" id="mb-ok">Claim</button>`);
+  $('#mb-ok').onclick = async () => { try { await api('moneyback', { method: 'POST', body: { choice: 'extend' } }); await refreshMe(); closeSheet(); confetti(200); render(); toast('Claim sent 🏆'); } catch (e) { toast(esc(e.message), 'bad'); } };
 };
 
 function referralCard() {
@@ -59,12 +60,12 @@ ACT.refshare = () => { try { navigator.share({ title: 'Pandora Workout', text: '
 function upgradeSheet(reason) {
   const plans = (ME && ME.plans) || [], a = ME && ME.access;
   const ref = store.get('wk_ref') || (ME && ME.refCodeUsed);
-  const mb = ME && ME.moneyBack && ME.moneyBack.tiers.slice().sort((x, y) => x.days - y.days);
+  const mb = ME && ME.moneyBack && ME.moneyBack.tiers.filter((t) => t.months > 0).sort((x, y) => x.days - y.days);
   sheet(`<h2>${a && a.kind === 'owner' && !a.isPaid ? 'Renew your plan' : 'Keep going all year'}</h2>${reason ? `<p class="banner warn" style="margin:8px 0 14px">${esc(reason)}</p>` : ''}
     <div class="opts">${plans.map((p) => `<div class="plan ${p.badge ? 'best' : ''}">${p.badge ? `<span class="bdg">${esc(p.badge)}</span>` : ''}<b style="font-family:var(--fh);font-size:18px">${esc(p.name)}</b><div class="pr">₹${fmt(p.price)}<small class="muted" style="font-size:14px"> / year</small></div><div class="muted sm">${esc(p.tagline || '')}</div><ul>${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn big" data-act="buy" data-p="${esc(p.planId)}">Choose ${esc(p.name)}</button></div>`).join('')}</div>
     <details class="mt"${store.get('wk_code') ? ' open' : ''}><summary class="sm">Have a promo code?</summary><input id="up-c" class="mt" placeholder="Code" style="text-transform:uppercase" value="${esc(store.get('wk_code') || '')}"></details>
     ${ref ? `<p class="pill ok mt">🎁 Friend’s referral: ₹${(ME && ME.referral && ME.referral.friendOff) || ''} off at checkout</p>` : ''}
-    ${mb && mb.length ? `<p class="sm muted mt">💸 <b>Money-back promise:</b> log ${mb[0].days} days in your year and get ${mb[0].percent}% back${mb[1] ? `; ${mb[1].days} days, ${mb[1].percent}%` : ''}.</p>` : ''}
+    ${mb && mb.length ? `<p class="sm muted mt">📅 <b>Free months for showing up:</b> log ${mb[0].days} days in your year and get ${mb[0].months} months added${mb[1] ? `; ${mb[1].days} days, ${mb[1].months} months` : ''}.</p>` : ''}
     <p class="tiny muted">One-time payment for a year. No auto-renewal. Secure checkout by Razorpay (UPI, cards, net banking).</p>`);
 }
 ACT.buy = async (el) => {

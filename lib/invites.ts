@@ -270,7 +270,7 @@ export async function quoteFor(payload: Payload, plan: PlanId, coupon?: string, 
   return { total: q.total, discount: q.discount, name: target.name, label: q.label };
 }
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Emails the couple their live link and private edit link. Also used from /admin ▸ Invites (manual packages). */

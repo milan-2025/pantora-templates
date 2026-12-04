@@ -144,7 +144,7 @@ function corsUrl(u){try{var x=new URL(u,location.href);if(x.origin===location.or
 function download(url,name){fetch(corsUrl(url)).then(function(r){return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name||"photo.jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}).catch(function(){window.open(url,"_blank")})}
 `;
 
-export const page = (o: { title: string; description?: string; head?: string; body: string; css?: string; js?: string; noindex?: boolean; canonical?: string; ogImage?: string | null; theme?: string }) => `<!DOCTYPE html>
+export const page = (o: { title: string; description?: string; head?: string; body: string; css?: string; js?: string; noindex?: boolean; canonical?: string; ogImage?: string | null; theme?: string; fonts?: string }) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(o.title)}</title>
@@ -156,7 +156,7 @@ ${o.ogImage ? `<meta property="og:image" content="${esc(o.ogImage)}"><meta name=
 <meta property="og:site_name" content="Pandora Templates">
 <meta name="theme-color" content="${o.theme ?? "#7a1424"}">
 <link rel="icon" href="/icon.svg">
-${FONTS}
+${o.fonts ?? FONTS}
 ${o.head ?? ""}
 <style>${BASE_CSS}${o.css ?? ""}</style></head>
 <body>${o.body}<div id="toast" class="toast" role="status" aria-live="polite"></div>

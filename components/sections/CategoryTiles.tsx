@@ -45,22 +45,22 @@ export function CategoryTiles({
                     <FeatureIcon name={c.icon} className="size-6" />
                   </span>
                   <h3 className="font-display text-2xl leading-snug">
-                    <SmartLink href={c.url} className="hover:underline">
+                    <SmartLink href={c.url} className="-my-1.5 block py-1.5 hover:underline">
                       {c.label}
                     </SmartLink>
                   </h3>
                   <p className="mt-1 text-sm text-charcoal/70">{c.tagline}</p>
-                  <ul className="mt-4 grid flex-1 content-start gap-2 text-[0.95rem]">
+                  <ul className="mt-2 grid flex-1 content-start text-[0.95rem] sm:mt-4 sm:gap-2">
                     {[...apps, ...templates].map((item) => (
                       <li key={item.url}>
-                        <SmartLink href={item.url} title={item.text} className="group/i flex items-baseline justify-between gap-2 text-plum hover:underline">
+                        <SmartLink href={item.url} title={item.text} className="group/i flex items-baseline justify-between gap-2 py-3 text-plum hover:underline sm:py-0">
                           <span>{item.title}</span>
                           <span className="shrink-0 text-[0.7rem] font-semibold uppercase tracking-wider text-charcoal/70">{item.kind === "app" ? "App" : item.kind === "tool" ? "Free tool" : "Template"}</span>
                         </SmartLink>
                       </li>
                     ))}
                   </ul>
-                  <SmartLink href={c.url} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: c.accent }}>
+                  <SmartLink href={c.url} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold sm:mt-5 sm:min-h-0" style={{ color: c.accent }}>
                     Explore {c.label} <ArrowRight className="size-4" />
                   </SmartLink>
                 </div>

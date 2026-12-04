@@ -27,11 +27,11 @@ async function call(r: string, opts: { body?: unknown; cookie?: string } = {}) {
 }
 
 describe("prices and dates", () => {
-  it("charges per company per month: Starter ₹249, Growth ₹449", () => {
-    expect(CRM_PRICES.starter.perMonth).toBe(249);
-    expect(CRM_PRICES.growth.perMonth).toBe(449);
-    expect(quoteCrm("starter", 1).total).toBe(249);
-    expect(quoteCrm("growth", 12).total).toBe(449 * 12);
+  it("charges per company per month: Starter ₹499, Growth ₹999", () => {
+    expect(CRM_PRICES.starter.perMonth).toBe(499);
+    expect(CRM_PRICES.growth.perMonth).toBe(999);
+    expect(quoteCrm("starter", 1).total).toBe(499);
+    expect(quoteCrm("growth", 12).total).toBe(999 * 12);
   });
   it("refuses plans and lengths that are not on the price list", () => {
     expect(() => quoteCrm("trial", 1)).toThrow(BillingError);
@@ -63,7 +63,7 @@ describe("paying inside the CRM", () => {
     const b = await call("billing", { cookie: owner });
     expect(b.status).toBe(200);
     expect(b.json).toMatchObject({ plan: "trial", admin: true, months: [1, 3, 6, 12] });
-    expect(b.json.prices.starter.perMonth).toBe(249);
+    expect(b.json.prices.starter.perMonth).toBe(499);
   });
 
   it("only lets an admin pay", async () => {
@@ -74,7 +74,7 @@ describe("paying inside the CRM", () => {
   it("switches the plan on as soon as the payment is confirmed, with no manual step", async () => {
     const o = await call("billing_checkout", { cookie: owner, body: { plan: "growth", months: 3 } });
     expect(o.status).toBe(200);
-    expect(o.json).toMatchObject({ provider: "mock", total: 449 * 3, plan: "growth", months: 3 });
+    expect(o.json).toMatchObject({ provider: "mock", total: 999 * 3, plan: "growth", months: 3 });
     const v = await call("billing_verify", { cookie: owner, body: {} });
     expect(v.status).toBe(200);
     expect(v.json.plan).toBe("growth");
@@ -83,7 +83,7 @@ describe("paying inside the CRM", () => {
     expect(me.ws.daysLeft).toBeGreaterThan(85);
     const b = (await call("billing", { cookie: owner })).json;
     expect(b.payments).toHaveLength(1);
-    expect(b.payments[0]).toMatchObject({ plan: "growth", months: 3, amount: 1347 });
+    expect(b.payments[0]).toMatchObject({ plan: "growth", months: 3, amount: 2997 });
 
     // Razorpay's webhook confirming the same payment again changes nothing.
     const w = fake.collection("crm_workspaces");

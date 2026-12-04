@@ -4,6 +4,9 @@ import { CONTENT_RELEASE_ID, RELEASES, autoPublishContent, autoPublishEnabled } 
 import { CATEGORIES_RELEASE_ID } from "../lib/content/categoriesRelease";
 import { BLOG_RELEASE_ID } from "../lib/content/blogRelease";
 import { LANDING_FIXES_RELEASE_ID } from "../lib/content/landingFixesRelease";
+import { PRICES_RELEASE_ID } from "../lib/content/pricesRelease";
+import { WORKOUT_FREE_MONTHS_RELEASE_ID } from "../lib/content/workoutFreeMonthsRelease";
+import { HOME_RELEASE_ID } from "../lib/content/homeRelease";
 import { BLOG_POSTS } from "../lib/content/blogPosts";
 import { BLOG_POSTS_2 } from "../lib/content/blogPosts2";
 
@@ -29,6 +32,7 @@ function fakeSite(opts: { failOnce?: boolean } = {}) {
     products: [{ id: "w", slug: "workout_challange", price: 4999, name: "Workout Challange", hero: { headline: "headline for workout challange" } }],
     posts: [],
     media: [],
+    "planner-plans": [{ id: "fam", planId: "family", name: "Family", price: 2999 }],
     "workout-plans": [{ id: "free", name: "Free challenge", features: [{ text: "Any of the 6 challenges" }, { text: "Join friends' groups" }] }],
   };
   const settings: Record<string, unknown> = { navLinks: [{ label: "Blog", url: "/blog" }], tagline: "My own tagline" };
@@ -89,7 +93,9 @@ describe("auto-publishing the content pack", () => {
       expect(site.markers.get(CATEGORIES_RELEASE_ID)).toHaveProperty("doneAt");
       expect(site.markers.get(LANDING_FIXES_RELEASE_ID)).toHaveProperty("doneAt");
       expect(site.writes).toContain("update workout-plans/free");
-      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID, LANDING_FIXES_RELEASE_ID]);
+      expect(site.markers.get(PRICES_RELEASE_ID)).toHaveProperty("doneAt");
+      expect(site.writes).toContain("update planner-plans/fam");
+      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID, LANDING_FIXES_RELEASE_ID, PRICES_RELEASE_ID, WORKOUT_FREE_MONTHS_RELEASE_ID, HOME_RELEASE_ID]);
 
       site.writes.length = 0;
       await autoPublishContent(site.payload); // a later start, or another server

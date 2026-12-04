@@ -22,6 +22,24 @@ export const HeroBlock: Block = {
     ...link("primary", "Main button"),
     ...link("secondary", "Second button"),
     { name: "image", type: "upload", relationTo: "media" },
+    {
+      name: "showcase",
+      type: "checkbox",
+      label: "Show app screens",
+      admin: { description: "With no image, show three phone screens from the apps (wedding planner, HostBook, LeadFlow) beside the text." },
+    },
+    {
+      name: "stats",
+      type: "array",
+      label: "Numbers",
+      maxRows: 4,
+      labels: { singular: "Number", plural: "Numbers" },
+      admin: { description: "Optional proof under the buttons, e.g. \"2,400+\" and \"families planning\". Hidden while empty." },
+      fields: [
+        { name: "value", type: "text", required: true, admin: { description: "e.g. 2,400+ or 4.8★" } },
+        { name: "label", type: "text", required: true, admin: { description: "e.g. families planning" } },
+      ],
+    },
   ],
 };
 

@@ -245,7 +245,7 @@ export function RoomCards({ photos, rooms, title }: { photos: Photo[]; rooms: Ro
 }
 
 /** Swipeable photos on a property card: arrows on hover (desktop), dots, and swipe on phones. */
-export function CardCarousel({ images, href, title, priority = false }: { images: { src: string; alt: string }[]; href: string; title: string; priority?: boolean }) {
+export function CardCarousel({ images, href, title, priority = false }: { images: { src: string; srcSet?: string; alt: string }[]; href: string; title: string; priority?: boolean }) {
   const { ref, i, go } = useSlides(images.length);
   const stop = (e: React.MouseEvent, d: number) => { e.preventDefault(); e.stopPropagation(); go(d); };
   return (
@@ -254,7 +254,7 @@ export function CardCarousel({ images, href, title, priority = false }: { images
         {images.map((im, k) => (
           <Link key={k} href={href} className="relative block size-full shrink-0 snap-center snap-always" aria-label={k === 0 ? title : `${title}, photo ${k + 1}`} tabIndex={k === 0 ? 0 : -1}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={im.src} alt={im.alt} loading={priority && k === 0 ? "eager" : "lazy"} decoding="async" className="size-full object-cover" />
+            <img src={im.src} srcSet={im.srcSet} sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 92vw" alt={im.alt} loading={priority && k === 0 ? "eager" : "lazy"} decoding="async" className="size-full object-cover" />
           </Link>
         ))}
       </div>

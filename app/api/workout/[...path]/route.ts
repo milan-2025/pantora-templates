@@ -7,7 +7,7 @@ import { WorkoutError, type WOp } from "@/lib/workout/core";
 import {
   accessOf, addMember, buddyAction, buddyView, claimMoneyBack, confirmPhoto, createGroup, deletePhoto, emailOf, findProfile, getOrCreateProfile, getPlans, getSettings,
   getState, groupPost, groupPreview, groupView, inbox, joinGroup, leaveGroup, listPhotos, markWorkoutPaid, me, quote, removeMember, requestBuddy, saveState,
-  familyPost, familyView, setGroupGoal, signVoice, startPledge, verifyPledge,
+  familyPost, familyView, setGroupGoal, signVoice,
   passwordLogin, refreshedToken, sendReminders, setMyPassword, signPhoto, startLogin, subscribePush, verifyLogin, workoutHasPassword,
 } from "@/lib/workout/server";
 
@@ -66,7 +66,7 @@ async function handle(req: Request, ctx: Ctx) {
       reviews,
       plans: plans.filter((p) => p.active || p.isFree).map(({ id, planId, name, price, durationDays, seats, photosPerWeek, isFree, tagline, badge, features }) => ({ id, planId, name, price, durationDays, seats, photosPerWeek, isFree, tagline, badge, features })),
       freeDays: s.freeDays, offerText: s.offerText, whatsapp: s.whatsappNumber ? { number: s.whatsappNumber, message: s.whatsappMessage } : null,
-      moneyBack: s.moneyBackOn ? { tiers: s.moneyBackTiers, rule: s.moneyBackRule } : null, friendOff: s.refOn ? s.refFriendOff : 0,
+      moneyBack: s.moneyBackOn && s.moneyBackTiers.some((t) => t.months > 0) ? { tiers: s.moneyBackTiers.filter((t) => t.months > 0), rule: s.moneyBackRule } : null, friendOff: s.refOn ? s.refFriendOff : 0,
       milestones: s.milestones.filter((x) => x.active !== false).map((x) => ({ title: x.title, note: x.note, kind: x.kind, days: x.days })), groupMax: s.groupMax,
     };
   }
@@ -105,8 +105,6 @@ async function handle(req: Request, ctx: Ctx) {
     case "GET family": return familyView(payload, email);
     case "POST family/post": limit(req, "post", 40, 60 * 60_000); return familyPost(payload, email, b);
     case "POST voice/sign": limit(req, "voice", 30, 60 * 60_000); return signVoice(payload, email);
-    case "POST pledge": limit(req, "pledge", 10, 60 * 60_000); return startPledge(payload, email, b);
-    case "POST pledge/verify": limit(req, "verify-pay", 20, 60_000); return verifyPledge(payload, email, b);
     case "GET buddy": return buddyView(payload, email);
     case "POST buddy/request": limit(req, "buddy", 10, 60_000); return requestBuddy(payload, email);
     case "POST buddy/action": limit(req, "buddy-act", 40, 60 * 60_000); return buddyAction(payload, email, b);
@@ -116,7 +114,7 @@ async function handle(req: Request, ctx: Ctx) {
     case "POST photos/sign": limit(req, "photo", 20, 60 * 60_000); return signPhoto(payload, email, b.day);
     case "POST photos/confirm": return confirmPhoto(payload, email, b.id);
     case "POST photos/delete": return deletePhoto(payload, email, b.id);
-    case "POST moneyback": limit(req, "claim", 5, 60 * 60_000); return claimMoneyBack(payload, email, b.choice);
+    case "POST moneyback": limit(req, "claim", 5, 60 * 60_000); return claimMoneyBack(payload, email);
     case "POST checkout": {
       limit(req, "order", 15, 60_000);
       const q = await quote(payload, email, b.plan, b.coupon, b.ref);

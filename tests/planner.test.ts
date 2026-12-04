@@ -128,9 +128,12 @@ describe("saving through the server", () => {
     await fakePayload.update({ collection: "planners", id: doc.id, data: { expiresAt: "2020-01-01T00:00:00.000Z" } });
     await expect(server.savePlanner(fakePayload, doc.id, "o@x.in", "owner", [{ k: "msg", v: "x" }])).rejects.toMatchObject({ status: 402 });
   });
-  it("collaborators: none on the trial, up to the plan's number once paid, and roles are respected", async () => {
+  it("collaborators: 3 family members on the trial, up to the plan's number once paid, and roles are respected", async () => {
+    const trialDoc = await server.createPlanner(fakePayload, "t@x.in", {});
+    let t = trialDoc;
+    for (const e of ["a@x.in", "b@x.in", "c@x.in"]) { await server.addCollaborator(fakePayload, t, e, "editor"); t = await fakePayload.findByID({ collection: "planners", id: trialDoc.id }); }
+    await expect(server.addCollaborator(fakePayload, t, "m@x.in", "editor")).rejects.toMatchObject({ status: 402 });
     const doc = await server.createPlanner(fakePayload, "o@x.in", {});
-    await expect(server.addCollaborator(fakePayload, doc, "m@x.in", "editor")).rejects.toMatchObject({ status: 402 });
     const fam = (await server.getPlans(fakePayload)).find((p) => p.planId === "family")!;
     await fakePayload.update({ collection: "planners", id: doc.id, data: { plan: fam.id, status: "paid" } });
     let cur = await fakePayload.findByID({ collection: "planners", id: doc.id });

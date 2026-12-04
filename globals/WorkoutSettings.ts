@@ -1,8 +1,8 @@
 import type { GlobalConfig } from "payload";
 import { authenticated } from "@/lib/cms/access";
-import { DEFAULT_MILESTONES, DEFAULT_MONEYBACK } from "@/lib/workout/core";
+import { DEFAULT_MILESTONES, DEFAULT_MONEYBACK, FREE_MONTHS_TERMS } from "@/lib/workout/core";
 
-/** Everything about the workout app that isn't a plan: free challenge, groups, buddy, gifts, money-back, referrals, codes. */
+/** Everything about the workout app that isn't a plan: free challenge, groups, buddy, gifts, free months for showing up, referrals, codes. */
 export const WorkoutSettings: GlobalConfig = {
   slug: "workout-settings",
   label: "Workout app settings",
@@ -60,7 +60,7 @@ export const WorkoutSettings: GlobalConfig = {
     },
     {
       type: "collapsible",
-      label: "Money-back promise",
+      label: "Free months for showing up",
       fields: [
         {
           type: "row",
@@ -72,33 +72,12 @@ export const WorkoutSettings: GlobalConfig = {
         {
           name: "moneyBackTiers",
           type: "array",
+          label: "Levels",
           defaultValue: DEFAULT_MONEYBACK,
-          admin: { description: "Within one paid year. The buyer picks money back OR free months. Only the buyer (not friends on their plan) can claim." },
-          fields: [{ type: "row", fields: [{ name: "days", type: "number", required: true, min: 1, label: "Days counted", admin: { width: "34%" } }, { name: "percent", type: "number", min: 0, max: 100, label: "% money back", admin: { width: "33%" } }, { name: "months", type: "number", min: 0, label: "or free months", admin: { width: "33%" } }] }],
+          admin: { description: "Within one paid year: log this many days and claim these free months, added to the plan once you approve the claim. Only the buyer (not friends on their plan) can claim. There is no money back." },
+          fields: [{ type: "row", fields: [{ name: "days", type: "number", required: true, min: 1, label: "Days counted", admin: { width: "50%" } }, { name: "months", type: "number", min: 1, required: true, label: "Free months", admin: { width: "50%" } }] }],
         },
-        { name: "moneyBackTerms", type: "textarea", defaultValue: "Days count only when logged on the day itself (or by the next day). One claim per paid year, by the buyer. We check claims by hand and pay refunds to the original payment method within 7 working days. Payments made with a promo code are refunded on the amount actually paid." },
-      ],
-    },
-    {
-      type: "collapsible",
-      label: "Pledge: money on finishing a challenge",
-      fields: [
-        {
-          type: "row",
-          fields: [
-            { name: "pledgeOn", type: "checkbox", defaultValue: false, label: "Offer pledges in the app", admin: { width: "40%", description: "Off until you've filled in the charity and terms." } },
-            { name: "pledgeNeed", type: "number", min: 50, max: 100, defaultValue: 80, label: "Complete days needed (%)", admin: { width: "30%" } },
-            { name: "pledgeMinDays", type: "number", min: 7, defaultValue: 14, label: "Shortest challenge for a pledge (days)", admin: { width: "30%" } },
-          ],
-        },
-        { name: "pledgeAmounts", type: "text", defaultValue: "199, 499, 999", label: "Amounts to choose from (₹, comma-separated)" },
-        { name: "pledgeCharity", type: "text", label: "Where missed pledges go", admin: { placeholder: "e.g. Akshaya Patra Foundation (mid-day meals)" } },
-        {
-          name: "pledgeTerms",
-          type: "textarea",
-          defaultValue:
-            "You pay the amount before the pledge starts. Complete days count only when logged on the day (or by the next day). Hit the target and we refund the full amount to your original payment method within 7 working days of the challenge ending. Miss it and we give the full amount to the charity named here. Pledges can't be cancelled once paid.",
-        },
+        { name: "moneyBackTerms", type: "textarea", defaultValue: FREE_MONTHS_TERMS },
       ],
     },
     {

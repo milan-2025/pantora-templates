@@ -3,10 +3,9 @@ import { createHash, randomBytes, randomInt } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { emailLogin } from "@/lib/auth/emailLogin";
-import { getPaymentProvider } from "@/lib/payments";
 import { quoteWithCode } from "@/lib/pricing";
 import {
-  DEFAULT_MILESTONES, DEFAULT_MONEYBACK, WorkoutError, applyOps, bestStreak, countOnTime, firstName, istDate, levelOf, moneyBackProgress,
+  DEFAULT_MILESTONES, DEFAULT_MONEYBACK, FREE_MONTHS_TERMS, PLEDGE_STOPPED_NOTE, WorkoutError, applyOps, bestStreak, countOnTime, firstName, istDate, levelOf, moneyBackProgress,
   newMilestones, normEmail, shiftDay, streakOf, validEmail, waNumber, weekStart, weekXp, xpOf, isComplete, isLogged, targetsOf, isoDay, dayDiff,
   type Milestone, type MoneyBackTier, type Row, type WOp, type WState,
 } from "./core";
@@ -18,7 +17,7 @@ export { WorkoutError };
 type Doc = Record<string, any>;
 
 const secret = () => `${process.env.PAYLOAD_SECRET || "dev-secret-change-me"}:workout`;
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const P = "workout-profiles" as const, M = "workout-memberships" as const, PL = "workout-plans" as const, G = "workout-groups" as const;
 const F = "workout-feed" as const, PH = "workout-photos" as const, CL = "workout-claims" as const, LG = "workout-logins" as const, PG = "workout-pledges" as const;
@@ -32,13 +31,6 @@ export type Settings = {
   milestones: Milestone[]; moneyBackOn: boolean; moneyBackRule: "logged" | "completed"; moneyBackTiers: MoneyBackTier[]; moneyBackTerms: string;
   refOn: boolean; refFriendOff: number; refReward: "days" | "seat"; refAmount: number; refMax: number;
   offerText: string; whatsappNumber: string; whatsappMessage: string; promoCodes: Doc[]; vapidPublic: string; vapidPrivate: string;
-  pledgeOn: boolean; pledgeNeed: number; pledgeMinDays: number; pledgeAmounts: number[]; pledgeCharity: string; pledgeTerms: string;
-};
-
-/** "199, 499, 999" → [199, 499, 999] (₹1 to ₹10,000, at most 5). */
-export const parseAmounts = (v: unknown) => {
-  const list = String(v ?? "199, 499, 999").split(/[^0-9]+/).map(Number).filter((x) => x >= 1 && x <= 10000);
-  return [...new Set(list)].sort((a, b) => a - b).slice(0, 5);
 };
 
 let cache: { at: number; s: Settings } | null = null;
@@ -56,13 +48,12 @@ export async function getSettings(payload: Payload): Promise<Settings> {
       amount: n(m.amount, 0), code: m.code ?? "", note: m.note ?? "", active: m.active !== false,
     })),
     moneyBackOn: g.moneyBackOn !== false, moneyBackRule: g.moneyBackRule === "completed" ? "completed" : "logged",
-    moneyBackTiers: (Array.isArray(g.moneyBackTiers) && g.moneyBackTiers.length ? g.moneyBackTiers : DEFAULT_MONEYBACK).map((t: Doc) => ({ days: n(t.days, 365), percent: n(t.percent, 0), months: n(t.months, 0) })),
-    moneyBackTerms: g.moneyBackTerms ?? "",
+    moneyBackTiers: (Array.isArray(g.moneyBackTiers) && g.moneyBackTiers.length ? g.moneyBackTiers : DEFAULT_MONEYBACK).map((t: Doc) => ({ days: n(t.days, 365), months: n(t.months, 0) })),
+    // Terms written for the old money-back promise (refunds) are replaced by the free-months terms.
+    moneyBackTerms: g.moneyBackTerms && !/refund/i.test(g.moneyBackTerms) ? g.moneyBackTerms : FREE_MONTHS_TERMS,
     refOn: g.refOn !== false, refFriendOff: n(g.refFriendOff, 100), refReward: g.refReward === "seat" ? "seat" : "days", refAmount: n(g.refAmount, 30), refMax: n(g.refMax, 12),
     offerText: g.offerText ?? "", whatsappNumber: g.whatsappNumber ?? "", whatsappMessage: g.whatsappMessage ?? "", promoCodes: g.promoCodes ?? [],
     vapidPublic: g.vapidPublic ?? "", vapidPrivate: g.vapidPrivate ?? "",
-    pledgeOn: g.pledgeOn === true && Boolean(String(g.pledgeCharity ?? "").trim()), pledgeNeed: Math.min(100, Math.max(50, n(g.pledgeNeed, 80))), pledgeMinDays: Math.max(7, n(g.pledgeMinDays, 14)),
-    pledgeAmounts: parseAmounts(g.pledgeAmounts), pledgeCharity: String(g.pledgeCharity ?? "").trim(), pledgeTerms: g.pledgeTerms ?? "",
   };
   cache = { at: Date.now(), s };
   return s;
@@ -86,11 +77,11 @@ export const DEFAULT_WORKOUT_PLANS = [
   { name: "Free challenge", planId: "free", isFree: true, active: false, price: 0, durationDays: 14, seats: 0, photosPerWeek: 1, sortOrder: 0, tagline: "One 14-day challenge, free", badge: "", features: [{ text: "Any challenge, including festival specials" }, { text: "Workout player, streaks and gifts" }, { text: "Join friends' groups" }] },
   {
     name: "Basic", planId: "basic", isFree: false, active: true, price: 999, durationDays: 365, seats: 3, photosPerWeek: 1, sortOrder: 10, tagline: "A whole year, for you + 3", badge: "",
-    features: [{ text: "Unlimited challenges, 9 to 100 days" }, { text: "Add 3 friends or family free" }, { text: "Groups and a random accountability buddy" }, { text: "1 progress photo a week" }, { text: "Money-back promise" }],
+    features: [{ text: "Unlimited challenges, 9 to 100 days" }, { text: "Add 3 friends or family free" }, { text: "Groups and a random accountability buddy" }, { text: "1 progress photo a week" }, { text: "Free months for showing up" }],
   },
   {
     name: "Pro", planId: "pro", isFree: false, active: true, price: 1999, durationDays: 365, seats: 7, photosPerWeek: 5, sortOrder: 20, tagline: "For the whole family or gym gang", badge: "Best value",
-    features: [{ text: "Everything in Basic" }, { text: "Add 7 friends or family free" }, { text: "5 progress photos a week" }, { text: "Money-back promise" }],
+    features: [{ text: "Everything in Basic" }, { text: "Add 7 friends or family free" }, { text: "5 progress photos a week" }, { text: "Free months for showing up" }],
   },
 ];
 
@@ -319,7 +310,7 @@ export async function me(payload: Payload, email: string, now = Date.now()) {
     milestones: s.milestones.filter((x) => x.active !== false).map((x) => ({ key: x.key, title: x.title, kind: x.kind, days: x.days, reward: x.reward, amount: x.amount, note: x.note })),
     bonus: { freezes: profile.bonusFreezes ?? 0, days: profile.bonusDays ?? 0, seats: profile.bonusSeats ?? 0 },
     moneyBack: s.moneyBackOn ? {
-      tiers: s.moneyBackTiers, rule: s.moneyBackRule, terms: s.moneyBackTerms, eligible: access.kind === "owner" && Boolean(m?.paidAt),
+      tiers: s.moneyBackTiers.filter((t) => t.months > 0), rule: s.moneyBackRule, terms: s.moneyBackTerms, eligible: access.kind === "owner" && Boolean(m?.paidAt),
       termStart, termEnd, counted: mb?.counted ?? 0, reached: mb?.reached ?? null, next: mb?.next ?? null,
       claim: claim ? { status: claim.status, choice: claim.choice, percent: claim.percent, months: claim.months, note: claim.status === "rejected" ? claim.adminNote ?? "" : "", at: claim.createdAt } : null,
     } : null,
@@ -333,7 +324,6 @@ export async function me(payload: Payload, email: string, now = Date.now()) {
     offerText: s.offerText, whatsapp: s.whatsappNumber ? { number: s.whatsappNumber, message: s.whatsappMessage } : null,
     vapid: s.vapidPublic || (await vapidKeys(payload)).publicKey,
     refCodeUsed: profile.referredBy ?? "",
-    pledge: await pledgeState(payload, profile),
     family: Boolean(access.isPaid && access.membership && (access.kind === "owner" ? (access.membership.members ?? []).length > 0 : true)),
   };
 }
@@ -820,19 +810,10 @@ export async function sendReminders(payload: Payload, now = Date.now()) {
     await notify(payload, due.map((p) => p.email));
     alerted = due.map((p) => p.email);
   }
-  let settled = 0;
-  if (hour === 7) {
-    // Pledges whose last loggable day has passed, for people who haven't opened the app since.
-    const ended = await payload.find({ collection: PG, where: { and: [{ status: { equals: "active" } }, { end: { less_than: shiftDay(today, -1) } }] }, limit: 500, depth: 0, overrideAccess: true });
-    for (const em of [...new Set((ended.docs as Doc[]).map((d) => d.email as string))]) {
-      const prof = await findProfile(payload, em);
-      if (prof) { await settlePledges(payload, prof, now); settled++; }
-    }
-  }
   const res = await payload.find({ collection: P, where: { reminderHour: { equals: hour } }, limit: 2000, depth: 0, overrideAccess: true, select: { email: true, push: true, state: true } });
   const due = (res.docs as Doc[]).filter((p) => !alerted.includes(p.email) && Array.isArray(p.push) && p.push.length && !isLogged(((p.state ?? {}) as WState).days?.find((r: Row) => r.id === today)));
   await notify(payload, due.map((p) => p.email));
-  return { checked: res.docs.length, sent: due.length, streakAlerts: alerted.length, pledgesSettled: settled, hour };
+  return { checked: res.docs.length, sent: due.length, streakAlerts: alerted.length, hour };
 }
 
 /* ---------- progress photos ---------- */
@@ -902,11 +883,12 @@ export async function deletePhoto(payload: Payload, email: string, id: unknown) 
   return { ok: true };
 }
 
-/* ---------- money-back ---------- */
+/* ---------- free months for showing up (the API path and names still say "money-back") ---------- */
 
-export async function claimMoneyBack(payload: Payload, email: string, choice: unknown) {
+/** The buyer claims the free months for the level reached this year; an admin approves and the plan is extended. */
+export async function claimMoneyBack(payload: Payload, email: string) {
   const s = await getSettings(payload);
-  if (!s.moneyBackOn) throw new WorkoutError("Money-back isn't available right now");
+  if (!s.moneyBackOn) throw new WorkoutError("Free months aren't available right now");
   const data = await me(payload, email);
   const mb = data.moneyBack;
   if (!mb || !mb.eligible || data.access.kind !== "owner") throw new WorkoutError("Only the person who bought the plan can claim", 403);
@@ -914,121 +896,37 @@ export async function claimMoneyBack(payload: Payload, email: string, choice: un
   if (mb.claim && mb.claim.status !== "rejected") throw new WorkoutError("You've already claimed for this year");
   const m = await ownedMembership(payload, email);
   if (!m) throw new WorkoutError("No plan found", 404);
-  const ch = choice === "extend" ? "extend" : "refund";
-  if (ch === "extend" && !mb.reached.months) throw new WorkoutError("Free months aren't offered for this level");
-  if (ch === "refund" && !mb.reached.percent) throw new WorkoutError("Money back isn't offered for this level");
   await payload.create({
     collection: CL,
     data: {
-      email, membership: m.id, counted: mb.counted, choice: ch, percent: ch === "refund" ? mb.reached.percent : 0, months: ch === "extend" ? mb.reached.months : 0,
-      refundAmount: ch === "refund" ? Math.round(((m.amount ?? 0) * mb.reached.percent) / 100) : 0, termStart: mb.termStart, termEnd: mb.termEnd, paymentId: m.paymentId ?? "", status: "pending",
+      email, membership: m.id, counted: mb.counted, choice: "extend", percent: 0, months: mb.reached.months,
+      refundAmount: 0, termStart: mb.termStart, termEnd: mb.termEnd, paymentId: m.paymentId ?? "", status: "pending",
     } as never,
     overrideAccess: true,
   });
   await sendWithBrevo({
     to: [{ email }],
-    subject: "We got your money-back claim 🏆",
-    html: shell(`<h2 style="margin:0 0 8px">What a year!</h2><p>You logged <b>${mb.counted} days</b>. We've received your claim for <b>${ch === "refund" ? `${mb.reached.percent}% of your payment back` : `${mb.reached.months} free months`}</b> and will confirm within 7 working days.</p>`),
+    subject: "We got your free-months claim 🏆",
+    html: shell(`<h2 style="margin:0 0 8px">What a year!</h2><p>You logged <b>${mb.counted} days</b>. We've received your claim for <b>${mb.reached.months} free months</b> and will add them to your plan within 7 working days.</p>`),
   }).catch(() => null);
   return { ok: true };
 }
 
-/* ---------- pledge: money on finishing a challenge ---------- */
+/* ---------- pledges (no longer offered) ---------- */
 
-/** How a pledge looks to its owner. */
-const pledgeOut = (d: Doc) => ({
-  id: String(d.id), amount: d.amount, start: d.start, end: d.end, needed: d.needed, counted: d.counted ?? 0, needPercent: d.needPercent, status: d.status, charity: d.charity ?? "", challengeId: d.challengeId ?? "",
-});
-
-/** Complete days logged on time between two days (inclusive). */
-const onTimeComplete = (profile: Doc, from: string, to: string) => ((profile.completed ?? []) as string[]).filter((d) => d >= from && d <= to).length;
-
-/** Settles running pledges that have ended (the day after the last day, since that day can still be logged). */
-export async function settlePledges(payload: Payload, profile: Doc, now = Date.now()) {
-  const today = istDate(now);
-  const res = await payload.find({ collection: PG, where: { and: [{ email: { equals: profile.email } }, { status: { equals: "active" } }] }, limit: 10, depth: 0, overrideAccess: true });
-  for (const d of res.docs as Doc[]) {
-    const counted = onTimeComplete(profile, d.start, d.end);
-    if (today <= shiftDay(d.end, 1)) {
-      if (counted !== (d.counted ?? 0)) await payload.update({ collection: PG, id: d.id, data: { counted } as never, overrideAccess: true });
-      continue;
-    }
-    const won = counted >= d.needed;
-    const upd = await payload.update({ collection: PG, where: { and: [{ id: { equals: d.id } }, { status: { equals: "active" } }] }, data: { counted, status: won ? "won" : "lost", settledAt: new Date(now).toISOString() } as never, overrideAccess: true });
-    if (!upd.docs.length) continue;
-    await sendWithBrevo({
-      to: [{ email: profile.email }],
-      subject: won ? `You did it! Your ₹${d.amount} is coming back 🏆` : `Your pledge ended: ₹${d.amount} goes to ${d.charity}`,
-      html: shell(won
-        ? `<h2 style="margin:0 0 8px">Pledge won!</h2><p>You completed <b>${counted} of ${d.needed}</b> days needed. We'll refund <b>₹${d.amount}</b> to your original payment method within 7 working days.</p>`
-        : `<h2 style="margin:0 0 8px">So close.</h2><p>You completed <b>${counted}</b> of the <b>${d.needed}</b> days needed, so your ₹${d.amount} goes to <b>${esc(d.charity)}</b> as promised. Every day you showed up still counts. Ready for another go?</p><p>${button(`${siteUrl()}/workout`, "Open the app")}</p>`),
-    }).catch((e) => console.error("[workout-pledge-email]", e));
-  }
-}
-
-export async function pledgeState(payload: Payload, profile: Doc) {
-  const s = await getSettings(payload);
-  await settlePledges(payload, profile);
-  const res = await payload.find({ collection: PG, where: { and: [{ email: { equals: profile.email } }, { status: { not_equals: "pending" } }] }, sort: "-createdAt", limit: 5, depth: 0, overrideAccess: true });
-  return {
-    on: s.pledgeOn, amounts: s.pledgeAmounts, needPercent: s.pledgeNeed, minDays: s.pledgeMinDays, charity: s.pledgeCharity, terms: s.pledgeTerms,
-    list: (res.docs as Doc[]).map(pledgeOut),
-  };
-}
-
-/** Starts a pledge for the rest of the current challenge: a Razorpay order for the amount. */
-export async function startPledge(payload: Payload, email: string, b: Doc, now = Date.now()) {
-  const s = await getSettings(payload);
-  if (!s.pledgeOn) throw new WorkoutError("Pledges aren't open right now");
-  const amount = Math.round(Number(b.amount) || 0);
-  if (!s.pledgeAmounts.includes(amount)) throw new WorkoutError("Pick one of the amounts");
-  const profile = await getOrCreateProfile(payload, email);
-  const a = await accessOf(payload, profile, now);
-  if (!a.canLog) throw new WorkoutError("Your plan has ended. Renew to start a pledge.", 402, { reason: "expired" });
-  const ch = (((profile.state ?? {}) as WState).challenge ?? null) as Doc | null;
-  if (!ch || !isoDay(ch.start) || !(Number(ch.length) > 0) || String(ch.id ?? "") !== String(b.challengeId ?? "")) throw new WorkoutError("Start a challenge first, then put money on it");
-  const today = istDate(now), end = shiftDay(ch.start, Number(ch.length) - 1), start = ch.start > today ? ch.start : today;
-  const days = dayDiff(start, end) + 1;
-  if (days < s.pledgeMinDays) throw new WorkoutError(`A pledge needs at least ${s.pledgeMinDays} days left in the challenge`);
-  const running = await payload.count({ collection: PG, where: { and: [{ email: { equals: email } }, { status: { equals: "active" } }] }, overrideAccess: true });
-  if (running.totalDocs) throw new WorkoutError("You already have a pledge running");
-  const needed = Math.ceil((days * s.pledgeNeed) / 100);
-  const order = await getPaymentProvider().createOrder({
-    amount, currency: "INR", customer: { name: profile.name || email, email, phone: profile.phone || "", city: "" } as never,
-    description: `Pandora Workout pledge – ${days} days`,
-  });
-  await payload.delete({ collection: PG, where: { and: [{ email: { equals: email } }, { status: { equals: "pending" } }] }, overrideAccess: true }).catch(() => null);
-  await payload.create({
-    collection: PG,
-    data: { email, amount, program: `${ch.program ?? ""} · ${ch.length} days`, challengeId: String(ch.id), start, end, needPercent: s.pledgeNeed, needed, counted: 0, charity: s.pledgeCharity, status: "pending", orderId: order.orderId } as never,
-    overrideAccess: true,
-  });
-  return { orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, amount, days, needed };
-}
-
-/** Marks a pledge paid (from the app's confirmation or Razorpay's webhook). Safe to call twice. */
+/** Pledges were stopped in December 2026 (content release 2026-12-workout-free-months marks running ones for a
+ * refund). A payment for an old pledge order that only arrives now (Razorpay's webhook) is marked for a refund too. */
 export async function markPledgePaid(payload: Payload, orderId: string, paymentId?: string) {
   const d = (await payload.find({ collection: PG, where: { orderId: { equals: orderId } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as Doc | undefined;
   if (!d) return { found: false as const };
-  if (d.status !== "pending") return { found: true as const, alreadyPaid: true };
-  const res = await payload.update({ collection: PG, where: { and: [{ id: { equals: d.id } }, { status: { equals: "pending" } }] }, data: { status: "active", paymentId: paymentId ?? "" } as never, depth: 0, overrideAccess: true });
-  if (!res.docs.length) return { found: true as const, alreadyPaid: true };
+  if (d.status !== "pending" && d.status !== "cancelled") return { found: true as const, alreadyPaid: true };
+  await payload.update({ collection: PG, id: d.id, data: { status: "won", paymentId: paymentId ?? "", adminNote: PLEDGE_STOPPED_NOTE } as never, depth: 0, overrideAccess: true });
   await sendWithBrevo({
     to: [{ email: d.email }],
-    subject: `₹${d.amount} on the line. You've got this 💪`,
-    html: shell(`<h2 style="margin:0 0 8px">Your pledge is on</h2><p>Complete <b>${d.needed} days</b> between ${d.start} and ${d.end} (logged on the day or the next day) and you get your <b>₹${d.amount}</b> back. Miss it and it goes to <b>${esc(d.charity)}</b>.</p><p>${button(`${siteUrl()}/workout`, "Open the app")}</p>`),
+    subject: `Your ₹${d.amount} is coming back`,
+    html: shell(`<h2 style="margin:0 0 8px">Pledges have ended</h2><p>We no longer offer pledges, so we'll refund your <b>₹${d.amount}</b> to your original payment method within 7 working days. Your challenge carries on as normal.</p><p>${button(`${siteUrl()}/workout`, "Open the app")}</p>`),
   }).catch((e) => console.error("[workout-pledge-email]", e));
   return { found: true as const, alreadyPaid: false };
-}
-
-export async function verifyPledge(payload: Payload, email: string, b: Doc) {
-  const d = (await payload.find({ collection: PG, where: { and: [{ email: { equals: email } }, { status: { in: ["pending", "active"] } }] }, sort: "-createdAt", limit: 1, depth: 0, overrideAccess: true })).docs[0] as Doc | undefined;
-  if (!d) throw new WorkoutError("No pledge to confirm");
-  if (d.status === "active") return { ok: true, pledge: pledgeOut(d) };
-  const result = await getPaymentProvider().verify({ orderId: d.orderId, payload: b });
-  if (!result.ok) throw new WorkoutError("Payment could not be verified");
-  await markPledgePaid(payload, d.orderId, result.paymentId);
-  return { ok: true, pledge: pledgeOut({ ...d, status: "active" }) };
 }
 
 /* ---------- payments ---------- */

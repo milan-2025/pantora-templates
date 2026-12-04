@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ShoppingBag, Users, X } from "lucide-react";
+import { Gift, ShoppingBag, Users, X } from "lucide-react";
 import { useLiveData } from "./LiveData";
 
 // A once-per-second clock. Null during server render, so the countdown only appears in the browser.
@@ -81,7 +81,7 @@ export function Countdown({
       <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-coral">
         {bonus ? "Free bonus if you order within" : "Offer price ends in"}
       </p>
-      {bonus && <p className="mb-3 font-display text-lg text-plum">🎁 {bonus.title}</p>}
+      {bonus && <p className="mb-3 flex items-center gap-2 font-display text-lg text-plum"><Gift className="size-5 shrink-0 text-marigold" aria-hidden /> {bonus.title}</p>}
       <div className={`flex justify-center gap-2 ${bonus ? "" : "mt-2"}`}>
         {units.map(([v, label]) => (
           <div key={label} className="min-w-16 rounded-2xl bg-plum px-3 py-2 text-cream">

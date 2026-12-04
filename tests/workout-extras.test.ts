@@ -4,7 +4,7 @@ vi.mock("@/lib/brevo", () => ({ sendWithBrevo: vi.fn(async () => ({ sent: true }
 vi.mock("cloudinary", () => ({ v2: { config: () => ({ cloud_name: "c", api_key: "k", api_secret: "s" }), utils: { api_sign_request: () => "sig" }, url: (id: string, o: { format?: string }) => `https://res/${id}${o?.format ? "." + o.format : ""}`, uploader: { destroy: async () => ({}) } } }));
 import { fakePayload } from "./plannerFakePayload";
 vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => fakePayload }));
-import { istDate, shiftDay } from "@/lib/workout/core";
+import { PLEDGE_STOPPED_NOTE, istDate, shiftDay } from "@/lib/workout/core";
 import * as W from "@/lib/workout/server";
 
 const P = fakePayload;
@@ -92,44 +92,40 @@ describe("9 pm streak alert", () => {
   });
 });
 
-describe("pledge: money on finishing", () => {
+describe("pledges (no longer offered)", () => {
   beforeEach(reset);
-  const on = () => { P.globals["workout-settings"] = { pledgeOn: true, pledgeCharity: "Akshaya Patra", pledgeAmounts: "199, 499", pledgeNeed: 80, pledgeMinDays: 14 }; W.clearSettingsCache(); };
-  it("stays off until a charity is named", async () => {
-    P.globals["workout-settings"] = { pledgeOn: true }; W.clearSettingsCache();
-    await W.getOrCreateProfile(P, "x@x.com");
-    await expect(W.startPledge(P, "x@x.com", { amount: 199 })).rejects.toThrow(/aren't open/);
+  it("marks a pledge payment that only arrives now for a refund, once", async () => {
+    P.db["workout-pledges"] = [{ id: "pl1", email: "p@x.com", amount: 199, orderId: "order_1", status: "pending" }];
+    expect(await W.markPledgePaid(P, "order_1", "pay_1")).toMatchObject({ found: true, alreadyPaid: false });
+    expect(P.db["workout-pledges"][0]).toMatchObject({ status: "won", paymentId: "pay_1", adminNote: PLEDGE_STOPPED_NOTE });
+    expect((await W.markPledgePaid(P, "order_1")).alreadyPaid).toBe(true);
+    expect((await W.markPledgePaid(P, "order_x")).found).toBe(false);
   });
-  it("pays, counts on-time complete days and settles won or lost", async () => {
-    on();
-    const t = istDate();
-    await W.getOrCreateProfile(P, "p@x.com");
-    await W.saveState(P, "p@x.com", [{ k: "challenge", v: { id: "c1", program: "home", length: 14, start: t } }]);
-    await expect(W.startPledge(P, "p@x.com", { amount: 300, challengeId: "c1" })).rejects.toThrow(/amounts/);
-    const o = await W.startPledge(P, "p@x.com", { amount: 199, challengeId: "c1" });
-    expect(o).toMatchObject({ amount: 199, days: 14, needed: 12 });
-    await W.verifyPledge(P, "p@x.com", {});
-    expect((await W.markPledgePaid(P, o.orderId)).alreadyPaid).toBe(true); // webhook after the app: no double
-    await expect(W.startPledge(P, "p@x.com", { amount: 199, challengeId: "c1" })).rejects.toThrow(/already/);
-    prof("p@x.com").completed = Array.from({ length: 12 }, (_, i) => shiftDay(t, i));
-    const later = Date.parse(shiftDay(t, 16) + "T06:00:00Z");
-    await W.settlePledges(P, prof("p@x.com"), later);
-    expect(P.db["workout-pledges"][0]).toMatchObject({ status: "won", counted: 12 });
+});
 
-    await W.getOrCreateProfile(P, "q@x.com");
-    await W.saveState(P, "q@x.com", [{ k: "challenge", v: { id: "c2", program: "walk", length: 21, start: t } }]);
-    const o2 = await W.startPledge(P, "q@x.com", { amount: 499, challengeId: "c2" });
-    await W.markPledgePaid(P, o2.orderId, "pay_x");
-    prof("q@x.com").completed = [t];
-    const r = await W.sendReminders(P, Date.parse(shiftDay(t, 25) + "T01:30:00Z")); // 7 am India time
-    expect(r.pledgesSettled).toBe(1);
-    expect(P.db["workout-pledges"].find((d: { email: string }) => d.email === "q@x.com")).toMatchObject({ status: "lost", needed: 17, counted: 1 });
-  });
-  it("needs enough days left in the challenge", async () => {
-    on();
-    const t = istDate();
-    await W.getOrCreateProfile(P, "s@x.com");
-    await W.saveState(P, "s@x.com", [{ k: "challenge", v: { id: "c3", program: "home", length: 14, start: shiftDay(t, -5) } }]);
-    await expect(W.startPledge(P, "s@x.com", { amount: 199, challengeId: "c3" })).rejects.toThrow(/at least 14 days/);
+describe("free months release", () => {
+  it("refunds running pledges, cancels unpaid ones and rewords plans, terms and levels", async () => {
+    const { planWorkoutFreeMonthsRelease, freeMonthFeatures } = await import("@/lib/content/workoutFreeMonthsRelease");
+    const writes: Array<[string, Record<string, unknown>]> = [];
+    const docs: Record<string, Record<string, unknown>[]> = {
+      "workout-pledges": [{ id: "a", email: "a@x.com", amount: 199, status: "active" }, { id: "b", email: "b@x.com", amount: 499, status: "pending" }],
+      "workout-plans": [{ id: "basic", name: "Basic", features: [{ text: "1 progress photo a week" }, { text: "Money-back promise" }] }, { id: "free", name: "Free", features: [{ text: "Join groups" }] }],
+      posts: [],
+    };
+    const payload = {
+      find: async ({ collection }: { collection: string }) => ({ docs: docs[collection] ?? [] }),
+      update: async ({ collection, id, data }: { collection: string; id: string; data: Record<string, unknown> }) => { writes.push([`${collection}/${id}`, data]); return {}; },
+      findGlobal: async () => ({ moneyBackTerms: "We pay refunds within 7 days.", moneyBackTiers: [{ days: 300, percent: 50, months: 6 }, { days: 200, percent: 20, months: 0 }] }),
+      updateGlobal: async ({ data }: { data: Record<string, unknown> }) => { writes.push(["settings", data]); return {}; },
+    } as unknown as Parameters<typeof planWorkoutFreeMonthsRelease>[0];
+    await (await planWorkoutFreeMonthsRelease(payload)).apply();
+    const w = Object.fromEntries(writes);
+    expect(w["workout-pledges/a"]).toEqual({ status: "won", adminNote: PLEDGE_STOPPED_NOTE });
+    expect(w["workout-pledges/b"]).toEqual({ status: "cancelled" });
+    expect(w["workout-plans/basic"]).toEqual({ features: [{ text: "1 progress photo a week" }, { text: "Free months for showing up" }] });
+    expect(w["workout-plans/free"]).toBeUndefined();
+    expect((w.settings.moneyBackTerms as string)).not.toMatch(/refund/i);
+    expect(w.settings.moneyBackTiers).toEqual([{ days: 300, percent: 50, months: 6 }]);
+    expect(freeMonthFeatures([{ text: "Join groups" }])).toBeNull();
   });
 });

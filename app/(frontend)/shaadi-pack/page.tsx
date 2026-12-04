@@ -143,7 +143,7 @@ export default async function Page() {
               I already have a planner
             </SmartLink>
           </div>
-          <p className="mt-3 text-sm text-charcoal/70">14-day free trial, no card. Buy the pack from the planner when you&rsquo;re ready.</p>
+          <p className="mt-3 text-sm text-charcoal/70">31-day free trial, no card. Buy the pack from the planner when you&rsquo;re ready.</p>
         </div>
       </section>
 
@@ -180,7 +180,7 @@ export default async function Page() {
           <h2 className="text-center font-display text-4xl md:text-5xl">How it works</h2>
           <ol className="mt-10 grid gap-6 md:grid-cols-3">
             {[
-              ["Start the planner free", "Sign up with your email. Add your names, date, functions and guest list. The trial is 14 days, no card needed."],
+              ["Start the planner free", "Sign up with your email. Add your names, date, functions and guest list. The trial is 31 days, no card needed."],
               ["Choose the Shaadi Pack", "When you're ready, open Plan & billing in the planner and pick the Shaadi Pack. One payment by UPI or card."],
               ["Everything unlocks at once", "Your invite goes live on Premium with your planner's details filled in, and your photo gallery is upgraded (or made, if you hadn't started one). Both open on their own pages inside the planner, and the links come by email too."],
             ].map(([h, t], i) => (

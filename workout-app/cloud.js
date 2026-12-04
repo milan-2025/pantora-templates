@@ -1,5 +1,5 @@
 /* ---------- account, sync with the server, offline copy ---------- */
-let ME = null; // what the server says about this person: plan, gifts, groups, buddy, money-back, referral
+let ME = null; // what the server says about this person: plan, gifts, groups, buddy, free months, referral
 const CLOUD = { email: null, rev: 0, base: null, pushT: null, pollT: null, inflight: false, offline: false, status: 'saved' };
 const tok = () => store.get('wk_token');
 

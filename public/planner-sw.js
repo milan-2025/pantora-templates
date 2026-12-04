@@ -2,7 +2,7 @@
  * - The planner page: network first (so updates arrive), the saved copy when there is no connection.
  * - Its own files, icons and fonts: served from the cache, refreshed in the background.
  * - /api/*: never cached here. The app keeps its own copy of the planner and syncs when back online. */
-const VERSION = '32f25fa59aaa';
+const VERSION = 'ee969770e84b';
 const CACHE = 'pp-' + VERSION;
 const PAGE = '/planner';
 const PAGES = ['/planner', '/planner/', '/planner/signup', '/planner/login'];

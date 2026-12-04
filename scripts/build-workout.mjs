@@ -11,7 +11,8 @@ const LOGO = `<svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"
 const files = ["programs.js", "foods.js", "core.js", "cloud.js", "today.js", "player.js", "progress.js", "food.js", "social.js", "rewards.js", "me.js", "extras.js", "landing.js", "main.js"];
 const js = `const LOGO = ${JSON.stringify(LOGO)};\n` + files.map((f) => `/* ===== ${f} ===== */\n${src(f)}`).join("\n");
 const html = src("shell.html")
-  .replace("/*CSS*/", () => src("style.css") + "\n" + src("landing.css"))
+  // The shared Pandora fonts and colours (public/brand/pandora.css) come first; landing.css uses them before sign-in only.
+  .replace("/*CSS*/", () => readFileSync(new URL("../public/brand/pandora.css", import.meta.url), "utf8") + "\n" + src("style.css") + "\n" + src("landing.css"))
   .replace("/*LOGO*/", () => LOGO)
   .replace("/*APP*/", () => js);
 mkdirSync(new URL("../public/workout/", import.meta.url), { recursive: true });

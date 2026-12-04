@@ -48,3 +48,22 @@
 /* Reviews from the admin */
 .lp-reviews{max-width:1080px;margin:0 auto;padding:48px 20px}.lp-rv-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px}
 .lp-rv{margin:0;background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:18px;padding:20px}.lp-rv blockquote{margin:0 0 12px;line-height:1.55}.lp-rv figcaption b{display:block}.lp-rv figcaption span{font-size:.85em;opacity:.65}
+/* ---------- the shared Pandora look (public/brand/pandora.css), before sign-in only: cream, plum, DM Serif headings,
+   Poppins text and one accent (Workout coral). The app after sign-in keeps its own look, themes and dark mode. ---------- */
+#lp{--fh:var(--pt-serif);--fb:var(--pt-sans);--bg:var(--pt-cream);--bg2:#f6eee0;--card:var(--pt-paper);--card2:#fff;--line:var(--pt-line);--tx:var(--pt-plum);--mu:var(--pt-muted);--ac:#d9482b;--ac2:#ee7a3c;--gold:#b86e06;--ok:var(--pt-teal);--okx:#fff;--pt-accent:#d9482b;background:var(--bg);color:var(--tx);font-family:var(--fb);min-height:100vh}
+.boot-out,.boot-out body{background:#fbf5ea}
+#lp .lp-mode{display:none}
+#lp h1,#lp h2,#lp h3,#lp .lp-brand,#lp .lp-player b,#lp .lp-pl-t,#lp .lp-tier b,#lp .lp-plan>b,#lp .lp-pr,#lp .lp-prog b,#lp .lp-card b,#lp .flame{font-weight:400;letter-spacing:0}
+#lp .lp-hero h1{line-height:1.02}#lp .lp-hero h1 span{background:none;color:var(--ac);-webkit-text-fill-color:currentColor;font-style:italic}
+#lp .lp-sec h2,#lp .lp-final h2{line-height:1.1}
+#lp .lp-final{background:var(--pt-plum);color:var(--pt-cream)}#lp .lp-final p{color:color-mix(in srgb,var(--pt-cream) 78%,transparent)}
+#lp .btn{font-family:var(--fb);font-weight:600}
+.lpi{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none}
+#lp .lp-card .e,#lp .lp-prog .e{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:26px;margin-bottom:12px;color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,transparent)}
+#lp .lp-prog .e{color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent)}
+#lp .lp-mini-cps span{color:var(--mu)}#lp .lp-mini-cps .on{color:var(--ac)}
+#lp .flame .f{filter:none;color:var(--ac);display:inline-flex}
+#lp .lp-brow small .lpi{color:var(--ac)}#lp .lp-brow.msg .lpi{color:var(--ac);margin-right:4px}
+#lp .lp-board>b .lpi{color:var(--gold);margin-right:4px}
+#lp .lp-nav .btn.sm{min-height:44px;display:inline-flex;align-items:center}#lp .lp-brand{padding:4px 0}
+#lp .lp-foot a{display:inline-block;padding:12px 4px}

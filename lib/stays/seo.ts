@@ -21,7 +21,7 @@ export function propertyMetadata(p: PublicProperty, site: SiteSeo, canonicalPath
 
 /** schema.org data for search engines: locality-level address only, guest price only when shown. */
 export function jsonLd(p: PublicProperty, path: string) {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "";
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
   const data = {
     "@context": "https://schema.org",
     "@type": "VacationRental",

@@ -11,8 +11,8 @@ import { getPayloadClient } from "@/lib/cms/queries";
 import { sendWithBrevo } from "@/lib/brevo";
 
 export const CRM_PRICES = {
-  starter: { name: "Starter", perMonth: 249, users: 3, leads: 2000 },
-  growth: { name: "Growth", perMonth: 449, users: 10, leads: 10000 },
+  starter: { name: "Starter", perMonth: 499, users: 3, leads: 2000 },
+  growth: { name: "Growth", perMonth: 999, users: 10, leads: 10000 },
 } as const;
 export type PaidPlan = keyof typeof CRM_PRICES;
 export const BILLING_MONTHS = [1, 3, 6, 12] as const;

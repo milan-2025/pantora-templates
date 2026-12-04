@@ -52,7 +52,6 @@ ROUTES.today = function () {
   if (fz) h += `<div class="banner ice"><span class="e">🧊</span><div class="sp"><b>Save your ${fz.streak}-day streak?</b><div class="sm muted">You missed ${nice(fz.day, true)}. Use a streak freeze (${freezes().left} left).</div></div><button class="btn sm" data-act="freeze" data-d="${fz.day}">Use</button></div>`;
   h += recapBanner();
   h += retestBanner(plan);
-  h += pledgeCard('today');
   if (comeback() && plan && !r.w) h += `<div class="banner hot"><span class="e">🔁</span><div><b>Welcome back!</b><div class="sm muted">Comeback mode: today’s workout is 30% lighter. Just show up.</div></div></div>`;
 
   // hero: challenge progress, streak and level

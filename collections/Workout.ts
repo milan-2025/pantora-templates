@@ -6,7 +6,7 @@ import { authenticated, nobody } from "@/lib/cms/access";
  * - Workout plans: the free challenge and the yearly plans (price, friends, photos a week).
  * - Memberships: one per buyer. The buyer shares it with friends/family (members).
  * - People: one per email. Their own challenge and logs, gifts, buddy and per-person overrides.
- * - Groups, Messages, Progress photos, Money-back claims.
+ * - Groups, Messages, Progress photos, Free-month claims (once money-back claims).
  */
 
 const group = "Workout app";
@@ -100,7 +100,7 @@ export const WorkoutMemberships: CollectionConfig = {
       fields: [
         { name: "paidAt", type: "date", admin: { width: "25%" } },
         { name: "amount", type: "number", label: "Amount received (₹)", admin: { width: "25%" } },
-        { name: "termStart", type: "date", label: "Money-back year starts", admin: { width: "25%", description: "Days for money-back are counted from here." } },
+        { name: "termStart", type: "date", label: "Free-months year starts", admin: { width: "25%", description: "Days for free months are counted from here." } },
         { name: "promoCode", type: "text", admin: { width: "25%", readOnly: true } },
       ],
     },
@@ -274,7 +274,7 @@ export const WorkoutProfiles: CollectionConfig = {
     { name: "rev", type: "number", defaultValue: 0, admin: { readOnly: true } },
     { name: "adminNote", type: "textarea" },
     { name: "state", type: "json", admin: { description: "Their logs. Edit with care.", readOnly: true } },
-    { name: "logged", type: "json", admin: { readOnly: true, description: "Days logged on time (count for money-back)." } },
+    { name: "logged", type: "json", admin: { readOnly: true, description: "Days logged on time (count for free months)." } },
     { name: "completed", type: "json", admin: { readOnly: true, description: "Complete days logged on time (count for gifts)." } },
     { name: "push", type: "json", admin: { hidden: true } },
     { name: "orderId", type: "text", index: true, admin: { hidden: true } },
@@ -355,13 +355,13 @@ const claimApproved: AfterChange = async ({ doc, previousDoc, req }) => {
 
 export const WorkoutClaims: CollectionConfig = {
   slug: "workout-claims",
-  labels: { singular: "Money-back claim", plural: "Money-back claims" },
+  labels: { singular: "Free-month claim", plural: "Free-month claims" },
   admin: {
     group,
     useAsTitle: "email",
     defaultColumns: ["email", "counted", "choice", "percent", "refundAmount", "status", "createdAt"],
     description:
-      "Claims from buyers who reached the days needed. Check their log, then: for money back, refund in the Razorpay dashboard and set Status to Paid. For free months, set Status to Approved and the membership is extended automatically.",
+      "Claims from buyers who reached the days needed. Check their log, then set Status to Approved: the membership is extended automatically. Older claims may say Money back, from before December 2026.",
   },
   defaultSort: "-createdAt",
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
@@ -389,14 +389,14 @@ export const WorkoutClaims: CollectionConfig = {
 
 export const WorkoutPledges: CollectionConfig = {
   slug: "workout-pledges",
-  labels: { singular: "Pledge", plural: "Pledges (money on it)" },
+  labels: { singular: "Pledge", plural: "Pledges (stopped)" },
   admin: {
     group,
     useAsTitle: "email",
     defaultColumns: ["email", "amount", "start", "end", "status", "counted", "needed"],
     listSearchableFields: ["email", "orderId"],
     description:
-      "People who put money on finishing a challenge. Won: refund the amount in the Razorpay dashboard, then set Status to Refunded. Lost: give it to the charity named in Workout app settings, then set Status to Donated. Settled automatically the day after the challenge ends.",
+      "Pledges are no longer offered (December 2026). Any marked Won: refund it should be refunded in full in the Razorpay dashboard, then set Status to Refunded. Lost ones from before: give the amount to the charity named at the time, then set Status to Donated.",
   },
   defaultSort: "-createdAt",
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
