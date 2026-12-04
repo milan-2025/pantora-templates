@@ -56,7 +56,7 @@ function api(path,opts){opts=opts||{};var h={"content-type":"application/json"};
  return fetch("/api/photos/"+path,{method:opts.body?"POST":"GET",headers:h,body:opts.body?JSON.stringify(opts.body):undefined,cache:"no-store"})
  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||"Something went wrong");e.status=r.status;throw e}return j})})}
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
-function fmtBytes(b){if(b<1048576)return Math.max(1,Math.round(b/1024))+" KB";if(b<1073741824)return (b/1048576).toFixed(b<10485760?1:0)+" MB";return (b/1073741824).toFixed(2)+" GB"}
+function fmtBytes(b){if(!b)return "0 KB";if(b<1048576)return Math.max(1,Math.round(b/1024))+" KB";if(b<1073741824)return (b/1048576).toFixed(b<10485760?1:0)+" MB";return (b/1073741824).toFixed(2)+" GB"}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
