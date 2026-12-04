@@ -3,7 +3,8 @@ import { STUDIO_HTML } from "./studioHtml";
 import { trackingScript } from "@/lib/tracking";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-const site = () => process.env.NEXT_PUBLIC_SITE_URL || "";
+// NEXT_PUBLIC_SITE_URL may end in "/": without the trim, invite links read ".com//i/…".
+const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
 
 /**
  * The invite maker / guest page, with link-preview tags so WhatsApp shows the couple's names.

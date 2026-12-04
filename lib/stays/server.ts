@@ -248,7 +248,7 @@ export async function notifyAdmin(c: C, kind: string, text: string, p?: { _id: s
     const to = s.adminEmail || E.CONTACT_TO_EMAIL || E.EMAIL_FROM_ADDRESS;
     if (!to) return;
     const { sendWithBrevo } = await import("@/lib/brevo");
-    const site = E.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+    const site = (E.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
     const esc = (x: string) => x.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
     await sendWithBrevo({
       to: [{ email: to }],

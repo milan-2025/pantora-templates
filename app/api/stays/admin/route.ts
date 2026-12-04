@@ -20,7 +20,7 @@ import { adminProperty, offlineBundle, type StoredProperty } from "@/lib/stays/v
 export const dynamic = "force-dynamic";
 
 const json = (v: unknown, status = 200) => NextResponse.json(v, { status, headers: { "cache-control": "no-store, private" } });
-const siteUrl = (req: NextRequest) => process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin;
+const siteUrl = (req: NextRequest) => (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/+$/, "");
 
 async function hostsById(c: C, ids: (string | null)[]) {
   const list = await c.hosts.find({ _id: { $in: [...new Set(ids.filter(Boolean))] } }).toArray();

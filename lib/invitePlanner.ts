@@ -22,7 +22,7 @@ import { savePlanner, type Role } from "@/lib/planner/server";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Doc = Record<string, any>;
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const idOf = (v: unknown) => (v && typeof v === "object" ? String((v as Doc).id) : v ? String(v) : null);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const BY = "Wedding invite"; // shown in the planner's activity log for changes made by RSVPs

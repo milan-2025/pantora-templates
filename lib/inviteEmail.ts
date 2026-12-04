@@ -6,7 +6,7 @@ import { asCoupon, findAffiliate } from "@/lib/pricing";
 import { dealFor, dealLabel } from "@/lib/coupons";
 import type { Invite } from "@/payload-types";
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Link that opens the couple's draft at /i/<link>/edit (and pre-fills a promo code at checkout). */
