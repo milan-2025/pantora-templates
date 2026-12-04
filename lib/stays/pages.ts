@@ -4,7 +4,7 @@
  */
 import "server-only";
 import { CODE_RE, codeFromSlug } from "./core";
-import { destinations, search, sortCards } from "./search";
+import { homeLayout, sortCards } from "./search";
 import { adminCards, amenityDefs, dbs, getSettings, listedCards, publicSettings, type Actor } from "./server";
 import { adminExtras, guestCanView, publicProperty, slugOf, type AdminExtras, type PublicCard, type StoredProperty } from "./views";
 
@@ -71,9 +71,7 @@ export async function loadHome(admin: Actor | null = null) {
   const [site, cards] = await Promise.all([loadSite(), admin ? adminCards(c) : listedCards(c)]) as [Awaited<ReturnType<typeof loadSite>>, Card[]];
   return {
     site,
-    featured: search(cards, { featured: true, sort: "recommended", perPage: 8 }).results,
-    recent: search(cards, { sort: "newest", perPage: 8 }).results,
-    destinations: destinations(cards),
+    ...homeLayout(cards, site.settings.propertyTypes, site.settings.categories),
     total: cards.length,
     cities: [...new Set(cards.map((x) => x.city).filter(Boolean))].sort(),
     mapPoints: cards.filter((x) => x.approx).map((x) => ({ code: x.code, slug: x.slug, title: x.title, approx: x.approx!, place: x.place, price: x.price, cover: x.cover, maxGuests: x.maxGuests, bedrooms: x.bedrooms })),

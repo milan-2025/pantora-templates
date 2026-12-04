@@ -3,7 +3,9 @@ import type { Payload } from "payload";
 import { CONTENT_RELEASE_ID, RELEASES, autoPublishContent, autoPublishEnabled } from "../lib/content/autoPublish";
 import { CATEGORIES_RELEASE_ID } from "../lib/content/categoriesRelease";
 import { BLOG_RELEASE_ID } from "../lib/content/blogRelease";
+import { LANDING_FIXES_RELEASE_ID } from "../lib/content/landingFixesRelease";
 import { BLOG_POSTS } from "../lib/content/blogPosts";
+import { BLOG_POSTS_2 } from "../lib/content/blogPosts2";
 
 /** A tiny stand-in for Payload + MongoDB: enough to see what the content pack writes, and how often. */
 function fakeSite(opts: { failOnce?: boolean } = {}) {
@@ -26,6 +28,8 @@ function fakeSite(opts: { failOnce?: boolean } = {}) {
     pages: [{ id: "home", slug: "home", _status: "published", layout: [{ blockType: "hero", heading: "Open the box." }] }],
     products: [{ id: "w", slug: "workout_challange", price: 4999, name: "Workout Challange", hero: { headline: "headline for workout challange" } }],
     posts: [],
+    media: [],
+    "workout-plans": [{ id: "free", name: "Free challenge", features: [{ text: "Any of the 6 challenges" }, { text: "Join friends' groups" }] }],
   };
   const settings: Record<string, unknown> = { navLinks: [{ label: "Blog", url: "/blog" }], tagline: "My own tagline" };
   const payload = {
@@ -49,7 +53,7 @@ function fakeSite(opts: { failOnce?: boolean } = {}) {
     create: async ({ collection: c, data }: { collection: string; data: { slug: string } }) => {
       writes.push(`create ${c}/${data.slug}`);
       docs[c].push({ slug: data.slug });
-      return {};
+      return { id: `${c}-${docs[c].length}` };
     },
   } as unknown as Payload;
   return { payload, markers, writes };
@@ -80,10 +84,12 @@ describe("auto-publishing the content pack", () => {
       await autoPublishContent(site.payload);
       expect(site.writes).toContain("update pages/home");
       expect(site.writes).toContain("update products/w");
-      expect(site.writes.filter((w) => w.startsWith("create posts/"))).toHaveLength(BLOG_POSTS.length);
+      expect(site.writes.filter((w) => w.startsWith("create posts/"))).toHaveLength(BLOG_POSTS.length + BLOG_POSTS_2.length);
       expect(site.markers.get(CONTENT_RELEASE_ID)).toHaveProperty("doneAt");
       expect(site.markers.get(CATEGORIES_RELEASE_ID)).toHaveProperty("doneAt");
-      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID]);
+      expect(site.markers.get(LANDING_FIXES_RELEASE_ID)).toHaveProperty("doneAt");
+      expect(site.writes).toContain("update workout-plans/free");
+      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID, LANDING_FIXES_RELEASE_ID]);
 
       site.writes.length = 0;
       await autoPublishContent(site.payload); // a later start, or another server
@@ -113,7 +119,7 @@ describe("auto-publishing the content pack", () => {
     const site = fakeSite({ failOnce: true }); // the first write (the homepage) throws
     await withEnv({ AUTO_PUBLISH_CONTENT: "1" }, async () => {
       await autoPublishContent(site.payload);
-      expect(site.writes.filter((w) => w.startsWith("create posts/"))).toHaveLength(BLOG_POSTS.length);
+      expect(site.writes.filter((w) => w.startsWith("create posts/"))).toHaveLength(BLOG_POSTS.length + BLOG_POSTS_2.length);
       expect(site.markers.has(CONTENT_RELEASE_ID)).toBe(false); // the homepage is retried on the next start
     });
   });

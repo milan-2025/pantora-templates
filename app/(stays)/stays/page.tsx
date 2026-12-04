@@ -19,13 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title: `${s.seo.title} | ${s.siteName}`,
     description: s.seo.description,
     alternates: { canonical: "/stays" },
-    openGraph: { title: s.seo.title, description: s.seo.description, siteName: s.siteName, images: s.seo.ogImage ? [s.seo.ogImage] : undefined },
+    openGraph: { title: s.seo.title, description: s.seo.description, siteName: s.siteName, images: [s.seo.ogImage || { url: "/og/stays.jpg", width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
   };
 }
 
 export default async function StaysHome() {
   const admin = await browsingAdmin(await headers());
-  const { site, featured, recent, destinations, total, mapPoints } = await loadHome(admin);
+  const { site, featured, recent, destinations, types, categories, showCount, total, mapPoints } = await loadHome(admin);
   const s = site.settings;
   const wa = waLink(s.whatsappNumber, s.templates.general);
   return (
@@ -35,25 +36,25 @@ export default async function StaysHome() {
       <main>
         <section className="relative overflow-hidden">
           <div className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 sm:pt-20">
-            <p className="s-chip !bg-neutral-100 !text-charcoal"><Sparkles className="size-3.5" /> {total} handpicked stay{total === 1 ? "" : "s"}</p>
+            {showCount && <p className="s-chip !bg-neutral-100 !text-charcoal"><Sparkles className="size-3.5" /> {total} handpicked stays</p>}
             <h1 className="mt-4 max-w-3xl font-display text-4xl leading-[1.05] sm:text-6xl">Find a stay that feels like it was <em className="text-coral">kept for you</em>.</h1>
             <p className="mt-4 max-w-xl text-lg text-muted">{s.tagline}</p>
             <div className="mt-8 max-w-5xl"><SearchBar types={s.propertyTypes} /></div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 sm:px-6" aria-label="Browse by type">
+        {types.length + categories.length > 0 && <section className="mx-auto max-w-7xl px-4 sm:px-6" aria-label="Browse by type">
           <div className="s-scroll-x -mx-4 flex gap-2 px-4 pb-2">
-            {s.propertyTypes.map((t) => (
+            {types.map((t) => (
               <Link key={t} href={`/stays/search?type=${encodeURIComponent(t)}`} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-plum hover:border-plum">
                 {/villa|house|farm/i.test(t) ? <Home className="size-4" /> : <Building2 className="size-4" />}{t}
               </Link>
             ))}
-            {s.categories.map((c) => (
+            {categories.map((c) => (
               <Link key={c} href={`/stays/search?category=${encodeURIComponent(c)}`} className="inline-flex shrink-0 items-center rounded-full bg-lavender px-4 py-2 text-sm font-medium text-plum hover:bg-plum hover:text-white">{c}</Link>
             ))}
           </div>
-        </section>
+        </section>}
 
         {featured.length > 0 && (
           <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">

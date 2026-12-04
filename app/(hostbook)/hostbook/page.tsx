@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   title: "HostBook: guest register, bookings & profit for Airbnb hosts | Pandora Templates",
   description: "Keep guest details and IDs, sync Airbnb and Booking.com calendars, track every expense and see real profit for each listing. Police register and Form C ready. Try it free.",
   alternates: { canonical: "/hostbook" },
-  openGraph: { title: "Pandora HostBook for Airbnb & homestay hosts", description: "Guest records, online check-in, tasks, expenses and profit for every listing.", url: "/hostbook" },
+  openGraph: { title: "Pandora HostBook for Airbnb & homestay hosts", description: "Guest records, online check-in, tasks, expenses and profit for every listing.", url: "/hostbook", images: [{ url: "/og/hostbook.jpg", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image" },
 };
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");

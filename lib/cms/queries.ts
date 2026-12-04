@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
+import type { Media } from "@/payload-types";
 import { CATEGORIES, FREE_TOOLS, LANDING_PAGES, productCategory, type Category } from "@/lib/siteLinks";
 
 export const getPayloadClient = () => getPayload({ config });
@@ -64,11 +65,12 @@ export const getProductLinks = cache(async () => {
     slug: d.slug,
     tagline: d.tagline ?? null,
     category: productCategory({ slug: d.slug, name: d.name, category: d.category }),
-    image: typeof d.cardImage === "object" && d.cardImage?.url ? d.cardImage.url : null,
+    // The whole upload, not just its address: the card image component needs its size and alt text to draw it.
+    image: typeof d.cardImage === "object" && d.cardImage?.url ? d.cardImage : null,
   }));
 });
 
-export type CatalogueItem = { title: string; text: string; url: string; cta: string; icon: string; image?: string | null; kind: "app" | "template" | "tool" };
+export type CatalogueItem = { title: string; text: string; url: string; cta: string; icon: string; image?: Media | null; kind: "app" | "template" | "tool" };
 export type CatalogueGroup = { category: Category; apps: CatalogueItem[]; templates: CatalogueItem[]; tools: CatalogueItem[] };
 
 /** Every app and published template, grouped by category (the menu, footer, homepage and category pages all use it). */

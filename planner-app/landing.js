@@ -137,7 +137,7 @@ function landingScreen() {
     // PHOTO GALLERY (the gallery from /photos, inside the planner)
     '<section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2>' +
       '<p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks">' +
-      '<li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. Your <span data-photo-free-days>30</span> free days start when you add your <b>first photo</b>, not when you sign up</li>' +
+      '<li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. The gallery has its own <span data-photo-free-days>30</span> free days, separate from the planner trial, and they start when you add your <b>first photo</b></li>' +
       '<li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li>' +
       '<li>Guests can add their own photos (you approve them), with an optional PIN</li>' +
       '<li>You choose which family members may add and edit photos</li>' +
