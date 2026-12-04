@@ -51,6 +51,12 @@ export const PhotoItems: CollectionConfig = {
       ],
     },
     {
+      name: "position",
+      type: "number",
+      index: true,
+      admin: { readOnly: true, description: "Order in the gallery (smallest first). Starts as the time the photo was taken; the couple can drag photos into a different order." },
+    },
+    {
       type: "row",
       fields: [
         { name: "bunnyGuid", type: "text", admin: { width: "50%", readOnly: true } },

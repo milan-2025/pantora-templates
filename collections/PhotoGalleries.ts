@@ -116,7 +116,7 @@ export const PhotoGalleries: CollectionConfig = {
       label: "Gallery settings (the couple changes these)",
       admin: { initCollapsed: true },
       fields: [
-        { name: "albums", type: "json", admin: { description: "[{ id, name }] in the order guests see them." } },
+        { name: "albums", type: "json", admin: { description: "[{ id, name, cover? }] in the order guests see them. cover = the item id of the album's cover photo." } },
         { name: "cover", type: "text", label: "Cover photo (item id)" },
         { name: "message", type: "textarea", label: "Message to guests" },
         { name: "pinHash", type: "text", label: "Guest PIN (hashed)", admin: { readOnly: true, description: "Set by the couple. Empty = no PIN." } },
@@ -152,6 +152,8 @@ export const PhotoGalleries: CollectionConfig = {
         { name: "deleteWarnAt", type: "date", label: "Last deletion warning sent", admin: { readOnly: true } },
         { name: "purgedAt", type: "date", admin: { readOnly: true } },
         { name: "source", type: "text", admin: { readOnly: true } },
+        { name: "sawDemo", type: "checkbox", label: "Saw the sample gallery before signing up", admin: { readOnly: true } },
+        { name: "guestMailAt", type: "date", label: "Last 'new guest photos' email", admin: { readOnly: true, description: "At most one every 6 hours." } },
         { name: "planner", type: "text", index: true, label: "Wedding planner (id)", admin: { readOnly: true, description: "Set when the gallery is used from a wedding planner's Photos page." } },
       ],
     },

@@ -141,7 +141,8 @@ export function checkRoom(plan: PhotoPlan, used: Usage, adding: CleanUpload[]) {
 }
 
 /** Gallery albums: a short list of { id, name }. */
-export type Album = { id: string; name: string };
+/** cover: the item id of the photo guests see on the album's tab (optional: otherwise its first photo). */
+export type Album = { id: string; name: string; cover?: string };
 export const DEFAULT_ALBUMS: Album[] = [
   { id: "haldi", name: "Haldi" },
   { id: "mehendi", name: "Mehendi" },
@@ -162,7 +163,8 @@ export function cleanAlbums(raw: unknown): Album[] {
     if (!id) id = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || "album";
     while (seen.has(id)) id = id.slice(0, 13) + Math.floor(Math.random() * 900 + 100);
     seen.add(id);
-    out.push({ id, name });
+    const cover = String((a as Album)?.cover ?? "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 40);
+    out.push(cover ? { id, name, cover } : { id, name });
   }
   if (!out.length) throw new PhotosError("Keep at least one album");
   return out;

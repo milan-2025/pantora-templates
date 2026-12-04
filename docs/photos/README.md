@@ -5,8 +5,9 @@ Couples make a gallery, add their wedding photos and videos, and share one link 
 | Page | What it is |
 |---|---|
 | `/photos` | Landing page, plans, "Create my gallery", sign in with email code |
-| `/p/<link>` | The gallery guests see: cover, albums, lightbox, download, "Add your photos" (Premium/Royal) |
-| `/p/<link>/manage` | The couple's dashboard: upload, albums, approve guest photos, share/QR, PIN, plan & payment |
+| `/photos/demo` | A sample guest gallery with sample photos (no database), linked from the landing page |
+| `/p/<link>` | The gallery guests see: cover, album tabs with a cover photo each, lightbox, slideshow, download one photo or a whole album as ZIP, "Add your photos" (Premium/Royal) |
+| `/p/<link>/manage` | The couple's dashboard: upload, albums, drag photos into order (⇅ Arrange), album covers, select all, ZIP of selected photos, preview with quick approve/hide/cover/delete, share/QR, PIN, plan & payment |
 | `/api/photos/…` | Every API call (one file: `app/api/photos/[...path]/route.ts`) |
 
 Admin: **Wedding photos** group → *Photo galleries*, *Photos & videos*, *Photo gallery plans & prices*.
@@ -84,6 +85,19 @@ BUNNY_STREAM_API_KEY=...
 ```
 New Premium/Royal videos are then also sent to Bunny (Bunny fetches them from R2), and guests get Bunny's adaptive player once encoding finishes. Bunny bills for storage and streaming, with a $1 monthly minimum once the account is active.
 
+## Photo order, album covers, ZIPs and emails
+
+- **Order:** every photo has a `position` (smallest first), which starts as the time it was taken. In an album, *⇅ Arrange* lets the couple drag photos (or use ‹ ›) and *Save order*; *By date taken* puts the album back. Photos added before this existed get their position the first time the gallery is opened.
+- **Album covers:** *Album cover* (on a selected photo, or in the preview) picks the photo guests see on that album's tab; without one, the album's first photo is used. Stored as `cover` in the gallery's `albums`.
+- **ZIP downloads** are built in the visitor's browser straight from storage (no server work, no download cost on R2): guests get *Download album* when downloads are on, couples get *Download* for selected photos. Big albums come in parts of about 400 MB. Videos are left out (they're saved one by one from the viewer). This needs `GET` in the bucket's CORS policy (above).
+- **"Your guests sent N new photos" email:** sent to the couple when guests upload, at most once every 6 hours (`guestMailAt` on the gallery). Its button opens the dashboard on *To approve*.
+- **Sample gallery tracking:** clicks on links to `/photos/demo` send the Meta custom event `SampleGalleryClick` (with `placement`), the page itself sends `SampleGalleryView`, and its button `SampleGalleryCta`. A couple who saw it before signing up gets *Saw the sample gallery before signing up* ticked on their gallery (admin → Photo galleries → filter by it), and their `CompleteRegistration` event carries `saw_sample: yes`.
+- **QR codes** use `public/vendor/qrcode-generator-1.4.4.min.js` (MIT), served from this site; the invite maker uses the same file.
+
+## Sample photos
+
+The landing page mock, `/photos/demo` and the share image (`public/photos/og.jpg`) use the photos in `public/photos/samples/` (`<name>.webp`, long edge 1400px, and `<name>-t.webp`, 640px). They are all CC0 / public domain, from the WordPress.org Photo Directory and rawpixel's public-domain collection; `lib/photos/samples.ts` lists each one with its source page, album and size. To add one: save both sizes there and add a line to that list (`tests/photos-pages.test.ts` checks the files exist).
+
 ## Not in version 1
 
-Selfie face search ("find my photos"), download-whole-album as ZIP, photographer accounts (many galleries per login), custom domains per gallery.
+Selfie face search ("find my photos"), photographer accounts (many galleries per login), custom domains per gallery.

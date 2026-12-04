@@ -137,6 +137,8 @@ self.addEventListener("fetch", (e) => {
   if (same && /^\/api\/shaadi\/invites\/[^/]+$/.test(url.pathname) && req.method === "PUT") { e.respondWith(autosave(req, url)); return; }
   if (req.method !== "GET") return;
   if (same && url.pathname.startsWith("/shaadi/") && !url.pathname.startsWith(NEW)) { e.respondWith(file(req)); return; }
+  // Self-hosted libraries (e.g. the QR code maker), so the editor's QR still works offline.
+  if (same && url.pathname.startsWith("/vendor/")) { e.respondWith(file(req)); return; }
   if (["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", "res.cloudinary.com"].includes(url.hostname)) e.respondWith(file(req));
 });
 

@@ -81,6 +81,7 @@ export async function createGallery(payload: Payload, b: Doc, opts: { quiet?: bo
       allowDownload: true,
       guestUploads: false,
       source: str(b.source, 60),
+      sawDemo: b.sawDemo === true,
       inviteSlug: str(b.inviteSlug, 80),
     } as never,
     overrideAccess: true,
@@ -139,10 +140,20 @@ function itemOut(d: Doc, opts: { originals: boolean; full: boolean }): ItemOut {
   return out;
 }
 
-const sortItems = "takenAt";
+/** Items are shown by `position` (smallest first): the time a photo was taken, until the couple drags it elsewhere. */
+const sortItems = "position";
+const startPosition = (d: Doc) => Date.parse(d.takenAt ?? "") || Date.parse(d.createdAt ?? "") || Date.now();
+
+/** Photos added before `position` existed get one (their time taken), so the order stays as it was. */
+async function ensurePositions(payload: Payload, galleryId: string) {
+  const old = (await payload.find({ collection: I, where: { gallery: { equals: galleryId }, position: { exists: false } }, limit: 500, depth: 0, overrideAccess: true })).docs as Doc[];
+  for (const d of old) await payload.update({ collection: I, id: d.id, data: { position: startPosition(d) } as never, overrideAccess: true, depth: 0 });
+  return old.length;
+}
 
 /** Everything the dashboard needs. Also checks on videos that are with Bunny. */
 export async function manageView(payload: Payload, g: Doc) {
+  await ensurePositions(payload, String(g.id));
   const cfg = await getPhotoPlans(payload);
   const plan = planOf(cfg, g.plan);
   const items = (await payload.find({ collection: I, where: { gallery: { equals: g.id }, status: { not_equals: "pending" } }, pagination: false, depth: 0, sort: sortItems, overrideAccess: true })).docs as Doc[];
@@ -202,9 +213,25 @@ export async function saveSettings(payload: Payload, g: Doc, b: Doc) {
       const left = await payload.count({ collection: I, where: { gallery: { equals: g.id }, album: { in: gone }, status: { not_equals: "pending" } }, overrideAccess: true });
       if (left.totalDocs > 0) throw new PhotosError("Move or delete the photos in an album before removing it.");
     }
-    data.albums = albums;
+    // The dashboard's album editor may not know about covers: keep the ones already set.
+    const before = new Map(albumsOf(g).map((a) => [a.id, a.cover]));
+    data.albums = albums.map((a) => (a.cover || !before.get(a.id) ? a : { ...a, cover: before.get(a.id) }));
   }
   if (b.cover !== undefined) data.cover = str(b.cover, 40);
+  if (b.albumCover !== undefined) {
+    // { album, item }: the photo guests see on that album's tab. An empty item goes back to the album's first photo.
+    const albumId = str(b.albumCover?.album, 16), item = str(b.albumCover?.item, 40);
+    const albums = ((data.albums as Album[] | undefined) ?? albumsOf(g)).map((a) => ({ ...a }));
+    const a = albums.find((x) => x.id === albumId);
+    if (!a) throw new PhotosError("Choose an album");
+    if (item) {
+      const it = (await payload.find({ collection: I, where: { id: { equals: item }, gallery: { equals: g.id } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as Doc | undefined;
+      if (!it || it.kind !== "photo") throw new PhotosError("Choose a photo for the album cover");
+      if (it.album !== albumId) throw new PhotosError("That photo is in another album");
+      a.cover = String(it.id);
+    } else delete a.cover;
+    data.albums = albums;
+  }
   if (b.pin !== undefined) {
     const pin = String(b.pin ?? "").replace(/\D/g, "");
     if (pin && (pin.length < 4 || pin.length > 8)) throw new PhotosError("Use a 4 to 8 digit PIN");
@@ -275,6 +302,7 @@ export async function startUploads(payload: Payload, g: Doc, list: unknown, gues
         bytes,
         ...(c.dur ? { duration: c.dur } : {}),
         ...(c.takenAt ? { takenAt: c.takenAt } : {}),
+        position: startPosition({ takenAt: c.takenAt }),
       } as never,
       overrideAccess: true,
       depth: 0,
@@ -331,7 +359,21 @@ export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, g
     const first = docs.find((d) => d.kind === "photo" && done.includes(String(d.id)) && d.by !== "guest");
     if (first) await payload.update({ collection: G, id: g.id, data: { cover: String(first.id) } as never, overrideAccess: true, depth: 0 });
   }
+  if (done.length && guestTicketGiven !== undefined) await tellCoupleAboutGuestPhotos(payload, g).catch((e) => console.error("[photos] guest photos email", e));
   return { done, failed };
+}
+
+/** Guests sent photos: email the couple how many wait for their OK. At most one email every GUEST_MAIL_HOURS, so a busy wedding night sends one, not fifty. */
+export const GUEST_MAIL_HOURS = 6;
+async function tellCoupleAboutGuestPhotos(payload: Payload, g: Doc) {
+  if (!g.contactEmail) return;
+  const fresh = await findGallery(payload, String(g.slug));
+  const last = Date.parse(fresh?.guestMailAt ?? "");
+  if (last && Date.now() - last < GUEST_MAIL_HOURS * 3600e3) return;
+  const waiting = (await payload.count({ collection: I, where: { gallery: { equals: g.id }, status: { equals: "review" } }, overrideAccess: true })).totalDocs;
+  if (!waiting) return;
+  await payload.update({ collection: G, id: g.id, data: { guestMailAt: new Date().toISOString() } as never, overrideAccess: true, depth: 0 });
+  await sendGuestPhotos(g, waiting);
 }
 
 async function removeItems(payload: Payload, docs: Doc[]) {
@@ -346,6 +388,7 @@ export async function itemAction(payload: Payload, g: Doc, b: Doc) {
   const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 2000);
   if (!ids.length) throw new PhotosError("Choose some photos first");
   const where = { gallery: { equals: g.id }, id: { in: ids } };
+  if (b.action === "order") return { ok: true, moved: await reorder(payload, g, ids, b.reset === true) };
   if (b.action === "delete") {
     const docs = (await payload.find({ collection: I, where, pagination: false, depth: 0, overrideAccess: true })).docs as Doc[];
     await removeItems(payload, docs);
@@ -360,6 +403,28 @@ export async function itemAction(payload: Payload, g: Doc, b: Doc) {
     : (() => { throw new PhotosError("Unknown action"); })();
   await payload.update({ collection: I, where: { ...where, status: { not_equals: "pending" } }, data: set as never, overrideAccess: true, depth: 0 });
   return { ok: true };
+}
+
+/**
+ * Puts photos in the order given (ids as the couple arranged them; `reset` = by the time they were taken instead).
+ * The photos swap the positions they already had, so photos outside this list (other albums, new uploads) keep their places.
+ */
+async function reorder(payload: Payload, g: Doc, ids: string[], reset: boolean) {
+  if (new Set(ids).size !== ids.length) throw new PhotosError("Each photo can appear only once");
+  const docs = (await payload.find({ collection: I, where: { gallery: { equals: g.id }, id: { in: ids }, status: { not_equals: "pending" } }, pagination: false, depth: 0, overrideAccess: true })).docs as Doc[];
+  if (docs.length !== ids.length) throw new PhotosError("Some of these photos aren't in your gallery any more. Reload the page and try again.");
+  const byId = new Map(docs.map((d) => [String(d.id), d]));
+  const order = reset ? [...docs].sort((a, b) => startPosition(a) - startPosition(b)).map((d) => String(d.id)) : ids;
+  const slots = docs.map((d) => (typeof d.position === "number" ? d.position : startPosition(d))).sort((a, b) => a - b);
+  for (let i = 1; i < slots.length; i++) if (slots[i] <= slots[i - 1]) slots[i] = slots[i - 1] + 1; // no ties
+  let moved = 0;
+  for (let i = 0; i < order.length; i++) {
+    const d = byId.get(order[i])!;
+    if (d.position === slots[i]) continue;
+    await payload.update({ collection: I, id: d.id, data: { position: slots[i] } as never, overrideAccess: true, depth: 0 });
+    moved++;
+  }
+  return moved;
 }
 
 /** Bunny tells us its id only via search, and when encoding is done only when asked. */
@@ -403,10 +468,20 @@ export async function publicView(payload: Payload, g: Doc, opts: { pass: string 
   if (!passOk(g, opts.pass)) return { ...head, needPin: true };
   const cfg = await getPhotoPlans(payload);
   const plan = planOf(cfg, g.plan);
+  if (opts.page === 1 || !opts.page) await ensurePositions(payload, String(g.id));
   const counts = await Promise.all(
     albumsOf(g).map(async (a) => ({ ...a, n: (await payload.count({ collection: I, where: { gallery: { equals: g.id }, album: { equals: a.id }, status: { equals: "ready" } }, overrideAccess: true })).totalDocs })),
   );
   const albums = counts.filter((a) => a.n > 0);
+  // Each album tab shows a small photo: the one the couple chose, or else the album's first photo.
+  const thumbs = await Promise.all(
+    albums.map(async (a) => {
+      const ready = { gallery: { equals: g.id }, album: { equals: a.id }, status: { equals: "ready" }, kind: { equals: "photo" } };
+      const chosen = a.cover ? ((await payload.find({ collection: I, where: { ...ready, id: { equals: a.cover } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as Doc | undefined) : undefined;
+      const d = chosen ?? ((await payload.find({ collection: I, where: ready, sort: sortItems, limit: 1, depth: 0, overrideAccess: true })).docs[0] as Doc | undefined);
+      return d?.files?.t ? publicUrl(d.files.t.key) : "";
+    }),
+  );
   const album = albums.find((a) => a.id === opts.album)?.id ?? albums[0]?.id ?? null;
   const page = Math.max(1, Math.min(1000, Math.round(Number(opts.page) || 1)));
   const res = album
@@ -425,7 +500,7 @@ export async function publicView(payload: Payload, g: Doc, opts: { pass: string 
     message: g.message ?? "",
     weddingDate: g.weddingDate ?? null,
     cover,
-    albums: albums.map((a) => ({ id: a.id, name: a.name, n: a.n })),
+    albums: albums.map((a, i) => ({ id: a.id, name: a.name, n: a.n, c: thumbs[i] })),
     album,
     page,
     more: Boolean(res.hasNextPage),
@@ -660,6 +735,18 @@ async function sendWelcome(g: Doc) {
       ${freeClockStarts(g) ? "<p>Your free days start when you add your first photo, not today, so there is no rush.</p>" : ""}
       <p>Keep this email: the button above is your private link. Anyone with it can change your gallery.</p>
       <p>Guests will open: <a href="${guestLink(g)}">${guestLink(g)}</a></p>`),
+  });
+}
+
+async function sendGuestPhotos(g: Doc, waiting: number) {
+  const n = waiting === 1 ? "1 new photo" : `${waiting.toLocaleString("en-IN")} new photos`;
+  await sendWithBrevo({
+    to: [{ email: g.contactEmail }],
+    subject: `Your guests sent ${n} 📸`,
+    html: shell(`<h2 style="margin:0 0 8px">${esc(n)} from your guests</h2>
+      <p>Guests added ${waiting === 1 ? "a photo" : "photos"} to your gallery (${esc(g.names)}). ${waiting === 1 ? "It waits" : "They wait"} for your OK: nobody else sees ${waiting === 1 ? "it" : "them"} until you approve.</p>
+      ${button(manageLink(g) + "&f=review", "Review guest photos")}
+      <p style="font-size:13px;color:#666">You get at most one of these emails every ${GUEST_MAIL_HOURS} hours.</p>`),
   });
 }
 

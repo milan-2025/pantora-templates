@@ -139,7 +139,9 @@ describe("photo galleries API", () => {
     const r = await upload(slug, token, [{ kind: "photo", name: "a.jpg", album: "haldi", d: 2000, t: 300, w: 2560, h: 1707 }, { kind: "photo", name: "b.jpg", album: "wedding", d: 1500, t: 200 }]);
     expect(r.json.done).toHaveLength(2);
     const pub = await call(`public/${slug}`);
-    expect(pub.json.albums).toEqual([{ id: "haldi", name: "Haldi", n: 1 }, { id: "wedding", name: "Wedding", n: 1 }]);
+    // c: the small photo on each album's tab (its first photo, until the couple picks one).
+    const thumb = expect.stringMatching(/^\/api\/photos\/local\/g\/.+\/t\.jpg$/);
+    expect(pub.json.albums).toEqual([{ id: "haldi", name: "Haldi", n: 1, c: thumb }, { id: "wedding", name: "Wedding", n: 1, c: thumb }]);
     expect(pub.json.items[0].d).toMatch(/^\/api\/photos\/local\/g\//);
     expect(pub.json.cover).toBeTruthy();
     expect(pub.json.branding).toBe(true);
