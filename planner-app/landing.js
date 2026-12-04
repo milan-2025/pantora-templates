@@ -67,6 +67,22 @@ const LP_FEATURES = [
   ['tasks', 'Tasks & timeline', '90+ tasks, already in order.', ['A ready checklist with deadlines worked out from your wedding date', 'Only a few weeks left? Express and emergency timelines squeeze it to fit', 'Assign tasks to family members and track what’s overdue']],
 ];
 
+/* Line icons (24×24, stroke), used instead of emoji so the page looks the same on every phone. */
+const LP_ICONS = {
+  wifi: '<path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.4a10 10 0 0 1 14 0"/><path d="M8.5 15.9a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  ring: '<circle cx="12" cy="14" r="7"/><path d="m9 3 3 4 3-4z"/>',
+};
+const lpI = (name, size = 20) => '<svg class="lp-ico" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + LP_ICONS[name] + '</svg>';
+
 function landingScreen() {
   document.body.classList.add('lp-on');
   const root = $('#lp');
@@ -84,7 +100,7 @@ function landingScreen() {
       '<div class="lp-ctas">' + lpCta('Start your <span data-trial-days>31</span>-day free trial →', 'big', 'hero') + '<button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div>' +
       '<p class="lp-micro">✓ No card needed &nbsp; ✓ Ready in 2 minutes &nbsp; ✓ Up to <span data-trial-guests>30</span> guests free</p>' +
     '</div><div class="lp-hero-vis">' + lpPhone('dash', 'Wedding dashboard: days to go, guests, budget and payments', true) +
-      '<div class="lp-float f1"><b>11</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3">🔔 2 payments due this week</div>' +
+      '<div class="lp-float f1"><b>11</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3">' + lpI('bell', 16) + ' 2 payments due this week</div>' +
     '</div></div>' +
     '<div class="lp-w"><div class="lp-stats"><div><b>90+</b><span>tasks with deadlines, ready</span></div><div><b>10</b><span>functions set up, Roka to Vidaai</span></div><div><b>18</b><span>planning screens in one place</span></div><div><b>1</b><span>planner for the whole family</span></div></div></div></section>' +
 
@@ -104,14 +120,6 @@ function landingScreen() {
       '</ul></div>' +
     '</div>' + lpBand('Swap the chaos for one planner.', '<span data-trial-days>31</span> days free, no card needed.', 'Try it free') + '</div></section>' +
 
-    // READY IN MINUTES
-    '<section class="lp-sec lp-ready"><div class="lp-w"><p class="lp-eyebrow c">Not a blank sheet</p><h2 class="c">Open it and half the thinking is <em>already done.</em></h2><p class="c lp-sub">Start a fresh plan and this is waiting for you, made for Indian weddings.</p><div class="lp-g4">' +
-      '<div class="lp-rcard"><span>✅</span><b>90+ tasks</b><p>From booking the venue to the vidaai car, with deadlines worked out from your date.</p></div>' +
-      '<div class="lp-rcard"><span>🎊</span><b>10 functions</b><p>Roka to Vidaai already listed. Rename, switch off or add your own.</p></div>' +
-      '<div class="lp-rcard"><span>💰</span><b>Budget split</b><p>Type your total and it’s spread across venue, catering, decor, outfits and more.</p></div>' +
-      '<div class="lp-rcard"><span>🪔</span><b>Rituals & invite</b><p>A puja and ritual checklist, plus a WhatsApp invite message ready to send.</p></div>' +
-    '</div></div></section>' +
-
     // FEATURES (tabs)
     '<section class="lp-sec lp-featsec" id="lp-features"><div class="lp-w"><p class="lp-eyebrow c">Everything inside</p><h2 class="c">Built for Indian weddings, <em>not adapted to them.</em></h2>' +
       '<div class="lp-tabs" role="tablist">' + F.map((f, i) => '<button role="tab" data-ft="' + i + '"' + (i ? '' : ' aria-selected="true"') + '>' + esc(f[1]) + '</button>').join('') + '</div>' +
@@ -123,15 +131,13 @@ function landingScreen() {
     '<section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2>' +
       '<p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks">' +
       '<li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li>' +
-      '<li>Send it from the Guest List on WhatsApp. The planner remembers who got it</li>' +
       '<li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li>' +
       '<li>Blessings from guests are saved, with a thank-you message ready to send</li>' +
-      '<li>Change a function’s date or venue in the planner, and the invite updates too</li>' +
-      '<li>You choose which family members may edit it</li></ul>' +
+      '<li>Change a function’s date or venue in the planner, and the invite updates too</li></ul>' +
       '<div class="lp-bundle" data-lp-bundle hidden></div>' +
       '<div class="lp-ctas">' + lpCta('Plan & invite, free', '', 'invite') + '<a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div>' +
-      '<div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family 🙏</em></div>' +
-        '<div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74">✓</i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B">🙏</i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">💌</i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div>' +
+      '<div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family</em></div>' +
+        '<div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74">' + lpI('check', 16) + '</i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B">' + lpI('heart', 16) + '</i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">' + lpI('mail', 16) + '</i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div>' +
     '</div></section>' +
 
     // PHOTO GALLERY (the gallery from /photos, inside the planner)
@@ -140,27 +146,16 @@ function landingScreen() {
       '<li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. The gallery has its own <span data-photo-free-days>30</span> free days, separate from the planner trial, and they start when you add your <b>first photo</b></li>' +
       '<li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li>' +
       '<li>Guests can add their own photos (you approve them), with an optional PIN</li>' +
-      '<li>You choose which family members may add and edit photos</li>' +
-      '<li>If a gallery ends, we keep the photos for <span data-photo-grace-free>14</span> days (free) or <span data-photo-grace-paid>31</span> days (paid) and remind you before anything is deleted</li></ul>' +
+      '</ul>' +
       '<div class="lp-ctas">' + lpCta('Start planning, free', '', 'photos') + '<a class="lp-link" href="/photos" target="_blank" rel="noopener">See the photo gallery →</a></div></div>' +
-      '<div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A">📸</i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">✓</i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69">🔗</i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div>' +
+      '<div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A">' + lpI('camera', 16) + '</i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">' + lpI('check', 16) + '</i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69">' + lpI('link', 16) + '</i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div>' +
     '</div></section>' +
 
     // SHAADI KE DIN BHI / everyday tools
-    '<section class="lp-sec lp-tools"><div class="lp-w"><p class="lp-eyebrow c">Made for the busy days</p><h2 class="c">No signal at the venue? <em>Your planner still works.</em></h2><p class="c lp-sub">Venues and village weddings often have no signal. Your planner still opens, and syncs when the internet is back.</p><div class="lp-g3">' +
-      '<div class="lp-rcard"><span>📶</span><b>Works without internet</b><p>Install it on your home screen like an app. It opens and works offline, and your changes sync later.</p></div>' +
-      '<div class="lp-rcard"><span>🎉</span><b>Wedding-day mode</b><p>Today’s functions, timings and who’s doing what, in big clear text. Tick off arrivals as guests reach.</p></div>' +
-      '<div class="lp-rcard"><span>📇</span><b>Contacts phone book</b><p>Every guest, vendor and helper with a number, in one place. Call or WhatsApp in one tap.</p></div>' +
-      '<div class="lp-rcard"><span>💬</span><b>Ready WhatsApp messages</b><p>Invites, reminders, payment follow-ups and thank-yous, filled in with each person’s name. Edit them to suit you.</p></div>' +
-      '<div class="lp-rcard"><span>🔗</span><b>Share the run sheet</b><p>Send vendors and helpers a view-only link to the day’s schedule. No sign-in needed for them.</p></div>' +
-      '<div class="lp-rcard"><span>🔍</span><b>Find anything, undo anything</b><p>Search every guest, vendor and payment in a second. Made a mistake? Undo it, or restore an earlier version.</p></div>' +
-    '</div><div class="lp-ctas c">' + lpCta('Start free trial →', 'big', 'tools') + '</div></div></section>' +
-
-    // WHO IT'S FOR
-    '<section class="lp-sec lp-who"><div class="lp-w"><h2 class="c">Made for <em>everyone</em> planning the shaadi</h2><div class="lp-g3">' +
-      '<div class="lp-wcard"><span>💑</span><b>For the couple</b><p>Plan around work from your phone. See what’s done, what’s due and what’s over budget at a glance.</p></div>' +
-      '<div class="lp-wcard"><span>👨‍👩‍👧</span><b>For Mummy-Papa</b><p>Big clear numbers: guests confirmed, money paid, rooms booked. No more asking around every evening.</p></div>' +
-      '<div class="lp-wcard"><span>📋</span><b>For your planner or coordinator</b><p>Run sheet, vendor list and payments in one place, shared with the family who’s paying.</p></div>' +
+    '<section class="lp-sec lp-tools"><div class="lp-w"><p class="lp-eyebrow c">Made for the busy days</p><h2 class="c">No signal at the venue? <em>Your planner still works.</em></h2><div class="lp-g3">' +
+      '<div class="lp-rcard"><span>' + lpI('wifi', 22) + '</span><b>Works without internet</b><p>Install it on your home screen like an app. It opens offline, and your changes sync when the signal is back.</p></div>' +
+      '<div class="lp-rcard"><span>' + lpI('sun', 22) + '</span><b>Wedding-day mode</b><p>Today’s functions, timings and who’s doing what, in big clear text. Tick off arrivals as guests reach.</p></div>' +
+      '<div class="lp-rcard"><span>' + lpI('chat', 22) + '</span><b>Ready WhatsApp messages</b><p>Invites, reminders, payment follow-ups and thank-yous, filled in with each person’s name.</p></div>' +
     '</div></div></section>' +
 
     // FAMILY
@@ -171,24 +166,11 @@ function landingScreen() {
       '<div class="lp-famcard" aria-hidden="true"><div class="lp-act"><i style="background:#F2A93B">M</i><div><b>Mummy</b> marked 4 guests as confirmed<small>Sangeet · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">P</i><div><b>Papa</b> added a payment of ₹50,000<small>Caterer advance · 3 min ago</small></div></div><div class="lp-act"><i style="background:#E0675A">D</i><div><b>Didi</b> finished “Book mehndi artist”<small>Tasks · 10 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">A</i><div><b>You</b> invited Chacha ji as view only<small>Sharing · 1 hr ago</small></div></div></div>' +
     '</div></section>' +
 
-    // HOW IT WORKS
-    '<section class="lp-sec"><div class="lp-w"><h2 class="c">Start in <em>two minutes</em></h2><div class="lp-g3 lp-steps">' +
-      '<div><span>1</span><b>Sign up with your email</b><p>We send a 6-digit code. No password to remember.</p></div>' +
-      '<div><span>2</span><b>Pick how to start</b><p>A fresh plan with tasks and budget ready, the sample wedding to edit, or your Pandora Excel planner.</p></div>' +
-      '<div><span>3</span><b>Invite the family</b><p>Share it and plan together on phone and laptop.</p></div>' +
-    '</div><div class="lp-ctas c">' + lpCta('Start free trial →', 'big', 'steps') + '</div></div></section>' +
-
-    // DEVICES + EXCEL
-    '<section class="lp-sec lp-dev"><div class="lp-w"><h2 class="c">Plan on the laptop, <em>check on the phone.</em></h2><p class="c lp-sub">The same planner on every screen. Phones get a simple card view, with no sideways scrolling, and it works offline once installed.</p>' +
-      '<div class="lp-browser"><div class="lp-bbar"><i></i><i></i><i></i><span>pandoratemplates.com/planner</span></div><img src="/planner/lp/desktop.webp" alt="The planner dashboard on a laptop" width="1280" height="800" loading="lazy" decoding="async"></div>' +
-      '<div class="lp-excel"><span>📊</span><div><b>Already using the Pandora Excel planner?</b><p>Import your filled-in workbook in one click and carry on online. You can export back to Excel any time.</p></div></div>' +
-    '</div></section>' +
-
-    // PRICING
-    '<section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-plans"><div class="lp-empty">Loading plans…</div></div><p class="c lp-paynote">🔒 Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section>' +
-
     // TESTIMONIALS (filled only when some are ticked in the admin)
     '<section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section>' +
+
+    // PRICING
+    '<section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-plans"><div class="lp-empty">Loading plans…</div></div><div class="lp-bundles" hidden><h3 class="c">Save with a bundle</h3><div class="lp-plans two"></div></div><p class="c lp-paynote">🔒 Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section>' +
 
     // FAQ
     '<section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div>' + lpBand('Still deciding?', 'Try it free for <span data-trial-days>31</span> days. Nothing to pay, nothing to install.', 'Start free trial') + '</div></section>' +
@@ -286,7 +268,8 @@ function lpFill(root, c) {
   fillText('[data-photo-grace-free]', ph.freeGraceDays || 14);
   fillText('[data-photo-grace-paid]', ph.paidGraceDays || 31);
   const fc = $('[data-fam-count]', root);
-  if (fc) { if (maxCol) fc.textContent = 'Paid plans include up to ' + maxCol + ' family members (the free trial is just you)'; else fc.remove(); }
+  const trialCol = trial ? trial.collaborators || 0 : 0;
+  if (fc) { if (maxCol || trialCol) fc.textContent = (trialCol ? 'The free trial includes ' + trialCol + ' family member' + (trialCol === 1 ? '' : 's') + (maxCol > trialCol ? '; paid plans up to ' + maxCol : '') : 'Paid plans include up to ' + maxCol + ' family members'); else fc.remove(); }
   const valid = p => p.durationDays % 365 === 0 ? (p.durationDays / 365) + ' year' + (p.durationDays > 365 ? 's' : '') : p.durationDays + ' days';
   $('.lp-plans', root).innerHTML = (trial ? '<div class="lp-plan"><h3>' + esc(trial.name) + '</h3><div class="lp-pp">Free</div><div class="lp-pn">for ' + days + ' days · no card</div><ul class="lp-ticks">' + (trial.features || []).map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' + lpCta('Start free', 'ghost wide', 'plan trial') + '</div>' : '') +
     paid.map(p => '<div class="lp-plan' + (p.badge ? ' hot' : '') + '">' + (p.badge ? '<span class="lp-badge">' + esc(p.badge) + '</span>' : '') + '<h3>' + esc(p.name) + '</h3><div class="lp-pp">' + inr(p.price) + '</div><div class="lp-pn">one-time · valid ' + valid(p) + (p.tagline ? ' · ' + esc(p.tagline) : '') + '</div><ul class="lp-ticks">' + (p.features || []).map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' + lpCta('Start free, upgrade later', (p.badge ? '' : 'ghost ') + 'wide', 'plan ' + p.planId) + '</div>').join('') ||
@@ -297,19 +280,23 @@ function lpFill(root, c) {
   const bb = $('[data-lp-bundle]', root);
   if (bundle && bb) {
     const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;
-    bb.innerHTML = '💍 <b>Planner + Invite bundle: ' + inr(bundle.price) + '</b> one-time' + (save > 0 ? ' · save ' + inr(save) : '') + '. Family plan and the invite on Premium, together.';
+    bb.innerHTML = lpI('ring', 18) + ' <b>Planner + Invite bundle: ' + inr(bundle.price) + '</b> one-time' + (save > 0 ? ' · save ' + inr(save) : '') + '. Family plan and the invite on Premium, together.';
     bb.hidden = false;
   }
   // Shaadi pack: Planner + Invite + Photo gallery (price and photo plan from the admin)
   const pack = c.pack && c.pack.on ? c.pack : null;
   if (pack) {
     const worth = (fam ? fam.price : 0) + (c.bundle && c.bundle.invitePremium || 0) + (pack.photoPrice || 0);
-    $('.lp-plans', root).insertAdjacentHTML('beforeend', '<div class="lp-plan hot"><span class="lp-badge">Shaadi pack</span><h3>Planner + Invite + Photos</h3><div class="lp-pp">' + inr(pack.price) + '</div><div class="lp-pn">one-time' + (worth > pack.price ? ' · worth ' + inr(worth) : '') + '</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Wedding photo gallery ' + esc(pack.photoPlanName || '') + '</li><li>RSVPs land in your Guest List</li></ul><a class="lp-btn wide" href="/shaadi-pack" data-cta="plan pack">See the Shaadi pack</a></div>');
+    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('beforeend', '<div class="lp-plan"><span class="lp-badge">Shaadi pack</span><h3>Planner + Invite + Photos</h3><div class="lp-pp">' + inr(pack.price) + '</div><div class="lp-pn">one-time' + (worth > pack.price ? ' · worth ' + inr(worth) : '') + '</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Wedding photo gallery ' + esc(pack.photoPlanName || '') + '</li><li>RSVPs land in your Guest List</li></ul><a class="lp-btn ghost wide" href="/shaadi-pack" data-cta="plan pack">See the Shaadi pack</a></div>');
   }
-  if (bundle) $('.lp-plans', root).insertAdjacentHTML('beforeend', '<div class="lp-plan hot"><span class="lp-badge">Best value</span><h3>Planner + Invite</h3><div class="lp-pp">' + inr(bundle.price) + '</div><div class="lp-pn">one-time' + (fam ? ' · ' + esc(fam.name) + ' plan' : '') + ' + digital invite Premium</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Each family’s own invite link</li><li>RSVPs and blessings land in your Guest List</li></ul>' + lpCta('Start free, upgrade later', 'wide', 'plan bundle') + '</div>');
+  if (bundle) {
+    const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;
+    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('afterbegin', '<div class="lp-plan"><span class="lp-badge">Best value</span><h3>Planner + Invite</h3><div class="lp-pp">' + inr(bundle.price) + '</div><div class="lp-pn">one-time' + (save > 0 ? ' · save ' + inr(save) : '') + ' · ' + esc(fam ? fam.name : 'Family') + ' plan + digital invite Premium</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Each family’s own invite link</li><li>RSVPs and blessings land in your Guest List</li></ul>' + lpCta('Start free, upgrade later', 'ghost wide', 'plan bundle') + '</div>');
+  }
+  if (pack || bundle) $('.lp-bundles', root).hidden = false;
   if (c.offerText) {
-    $('.lp-plans', root).insertAdjacentHTML('beforebegin', '<div class="lp-offer">🎉 ' + esc(c.offerText) + '</div>');
-    const bar = $('.lp-offerbar', root); bar.innerHTML = '🎉 ' + esc(c.offerText) + ' · <a href="#lp-pricing">See plans</a>'; bar.hidden = false;
+    $('.lp-plans', root).insertAdjacentHTML('beforebegin', '<div class="lp-offer">' + lpI('gift', 18) + ' ' + esc(c.offerText) + '</div>');
+    const bar = $('.lp-offerbar', root); bar.innerHTML = lpI('gift', 16) + ' ' + esc(c.offerText) + ' · <a href="#lp-pricing">See plans</a>'; bar.hidden = false;
     $('a', bar).onclick = e => { e.preventDefault(); $('#lp-pricing', root).scrollIntoView({ behavior: 'smooth' }); };
   }
 
@@ -323,22 +310,12 @@ function lpFill(root, c) {
   // FAQ (uses the live trial and plan settings)
   const minPaid = paid.length ? Math.min.apply(null, paid.map(p => p.price)) : null;
   const faq = [
-    ['Is the trial really free?', 'Yes. ' + days + ' days, every screen unlocked' + (tg != null ? ', up to ' + tg + ' guests' : '') + '. No card needed, just your email.'],
-    ['What happens when the trial ends?', 'Your planner turns read-only. Nothing is deleted: you can still open it and export it to Excel. Upgrade' + (minPaid != null ? ' (from ' + inr(minPaid) + ', one-time)' : '') + ' to keep editing.'],
-    ['Is it a subscription?', 'No. You pay once and the plan is valid for the time shown on it. Nothing renews automatically.'],
-    ['Can my family use it on their phones?', maxCol ? 'Yes. On a paid plan you can invite up to ' + maxCol + ' family members by email. Each one signs in on their own phone, and you choose who can edit and who can only view.' : 'Yes. On a paid plan you can invite family members by email, with edit or view-only access.'],
-    ['Do I need to install an app?', 'No. It runs in the browser on any phone or laptop. On your phone, tap “Add to Home screen” (or “Install app”) and it opens like an app, even without internet.'],
-    ['Does it work without internet?', 'Yes. Open it once with internet on your phone and it keeps a copy. After that it opens and works offline, even at a venue with no signal, and your changes sync when you’re back online.'],
-    ['Can I send digital invites from it?', 'Yes. Design your wedding invite inside the planner, with your names, date and functions already filled in; editing is free. To publish it, choose an invite plan (or the Planner + Invite bundle). Each family gets its own link, and their RSVPs fill in your Guest List automatically.' + (c.bundle && c.bundle.on ? ' The Planner + Invite bundle is ' + inr(c.bundle.price) + ', one-time.' : '')],
-    ['Is there a photo gallery?', 'Yes. Every planner, on the free trial or paid, includes a free wedding photo gallery on its Photo Gallery page: up to ' + photoFreeMax + ' photos, with your ' + photoFreeDays + ' free days starting from the first photo you add. Upgrade any time for more photos, videos and guest uploads. The gallery has its own plan, so it keeps working even if your planner plan ends.'],
-    ['What happens to my photos when a gallery ends?', 'Guests can’t open it any more, but we keep your photos for ' + (ph.freeGraceDays || 14) + ' more days on the Free plan, or ' + (ph.paidGraceDays || 31) + ' days on a paid plan, and remind you by email and in the planner. Upgrade or renew in that time and every photo stays.'],
-    ['Who in my family can change the photos and the invite?', 'You choose. In Sharing, tick who may edit the photo gallery and who may edit the invite. Everyone else on your planner can still see them.'],
-    ['Who can see my wedding details?', 'Only you and the people you invite. Your planner is saved to your account and opens only after signing in with an invited email. If you ask us for help, our support team can view it (read-only) to sort things out.'],
-    ['I already have the Pandora Excel planner. Can I use it?', 'Yes. When you start, choose “Import my Pandora Excel” and your guests, budget, vendors and the rest come across. You can export back to Excel any time.'],
-    ['How do I pay?', 'Inside the planner, with Razorpay: UPI, cards, netbanking and wallets. If you have a promo code, enter it there.'],
+    ['Is the trial really free?', 'Yes. ' + days + ' days, every screen unlocked' + (tg != null ? ', up to ' + tg + ' guests' : '') + (trialCol ? ', and ' + trialCol + ' family member' + (trialCol === 1 ? '' : 's') + ' can plan with you' : '') + '. No card needed, just your email.'],
+    ['What happens when the trial ends? Is it a subscription?', 'Your planner turns read-only; nothing is deleted, and you can still open it and export it to Excel. To keep editing, pay once' + (minPaid != null ? ' (from ' + inr(minPaid) + ')' : '') + '. It is not a subscription: nothing renews automatically.'],
+    ['Can my family use it on their phones?', 'Yes. Invite them by email' + (maxCol ? ': up to ' + (trialCol || maxCol) + ' on the free trial' + (maxCol > trialCol ? ' and ' + maxCol + ' on a paid plan' : '') : '') + '. Each person signs in on their own phone, and you choose who can edit and who can only view.'],
+    ['Do I need an app, or internet at the venue?', 'No app to download: it runs in the browser on any phone or laptop. Tap “Add to Home screen” and it opens like an app, and keeps working without internet, syncing when you’re back online.'],
+    ['Can I send invites and share photos from it?', 'Yes. Design your digital invite inside the planner (editing is free; publish it on an invite plan' + (c.bundle && c.bundle.on ? ' or the Planner + Invite bundle at ' + inr(c.bundle.price) : '') + '), and RSVPs fill in your Guest List. Every planner also includes a free photo gallery for up to ' + photoFreeMax + ' photos.'],
   ];
-  if (pack && pack.on) faq.push(['What does the Shaadi pack include?', 'Everything in one payment: the planner on the Family plan, your invite published on Premium, and your photo gallery on a paid plan. If you already started the free gallery, it is upgraded with all its photos.']);
-  if (c.whatsapp) faq.push(['Still have a question?', 'Message us on WhatsApp with the green button, and we’ll help.']);
   $('.lp-faq', root).innerHTML = faq.map((f, i) => '<details' + (i ? '' : ' open') + '><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join('');
 
   // WhatsApp

@@ -53,9 +53,10 @@ a.lp-link{font-weight:600}
 .lp-hero .lp-phone{transform:rotate(2deg)}
 .lp-float{position:absolute;background:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;box-shadow:0 12px 30px rgba(59,31,74,.18);white-space:nowrap;animation:lpbob 5s ease-in-out infinite}
 .lp-float b{color:var(--plum);font-family:var(--serif);font-weight:400;font-size:18px;margin-right:4px}
-.lp-float.f1{left:0;top:56%}
-.lp-float.f2{right:0;top:48%;animation-delay:-1.6s}
-.lp-float.f3{left:4%;bottom:10%;animation-delay:-3.2s}
+/* Kept to the phone's edges and its decorative corners, so no label covers a number on the screen. */
+.lp-float.f1{left:0;top:4%}
+.lp-float.f2{right:0;top:30%;animation-delay:-1.6s}
+.lp-float.f3{left:0;bottom:3%;animation-delay:-3.2s}
 .lp-toran{position:absolute;left:0;right:0;top:0;height:34px;pointer-events:none;opacity:.9;background:
   radial-gradient(circle at 12px 6px,#F2A93B 7px,transparent 8px) 0 0/48px 34px repeat-x,
   radial-gradient(circle at 36px 14px,#E0675A 6px,transparent 7px) 0 0/48px 34px repeat-x,
@@ -283,3 +284,14 @@ a.lp-link{font-weight:600}
 .lp-invfeed{width:min(360px,96%);margin-top:-18px;position:relative;box-shadow:0 18px 44px rgba(0,0,0,.16)}
 .lp-tools .lp-g3{margin-top:28px}
 .lp-tools .lp-rcard{background:var(--cream)}
+
+/* line icons (instead of emoji) */
+.lp-ico{display:inline-block;vertical-align:-3px;flex:none}
+.lp-rcard span{width:46px;height:46px;border-radius:14px;background:#fff;color:var(--plum);display:flex;align-items:center;justify-content:center;font-size:0;box-shadow:inset 0 0 0 1px var(--line)}
+.lp-act i .lp-ico{vertical-align:0}
+.lp-float .lp-ico{color:var(--coral);vertical-align:-3px}
+.lp-offer .lp-ico,.lp-bundle .lp-ico{color:var(--coral)}
+/* bundles: their own row under the plans, so no card sits alone on a line */
+.lp-bundles{margin-top:34px}
+.lp-bundles h3{color:var(--plum);font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 16px}
+.lp-plans.two .lp-plan{flex:0 1 340px}
