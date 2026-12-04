@@ -6,7 +6,7 @@ Couples make a gallery, add their wedding photos and videos, and share one link 
 |---|---|
 | `/photos` | Landing page, plans, "Create my gallery", sign in with email code |
 | `/photos/demo` | A sample guest gallery with sample photos (no database), linked from the landing page |
-| `/p/<link>` | The gallery guests see: cover, album tabs with a cover photo each, lightbox, slideshow, download one photo or a whole album as ZIP, "Add your photos" (Premium/Royal) |
+| `/p/<link>` | The gallery guests see: cover, album tabs with a cover photo each, lightbox, slideshow, download one photo or a whole album as ZIP, "Add your photos" (plans with guest uploads: Premium and Royal by default) |
 | `/p/<link>/manage` | The couple's dashboard: upload, albums, drag photos into order (⇅ Arrange), album covers, select all, ZIP of selected photos, preview with quick approve/hide/cover/delete, share/QR, PIN, plan & payment |
 | `/api/photos/…` | Every API call (one file: `app/api/photos/[...path]/route.ts`) |
 
@@ -30,6 +30,8 @@ Coupon codes: add a product deal of type *Wedding photo gallery plan* (or leave 
 | Royal | ₹5,999 | 20,000 | 25 GB | 5 years | yes | yes |
 
 Renewal: ₹399 per extra year. Upgrades pay the difference. Paying never shortens how long a gallery stays online.
+
+**Live on 4 Dec 2026** (changed in the admin, so they differ from the defaults above): Free ₹0, 300 photos, 30 days, guest uploads on; Basic ₹1,299, online 6 months; Premium ₹2,999, online 1 year; Royal ₹4,999, online 1 year. Renewal ₹499. Photos are kept 14 days (Free) or 31 days (paid) after a gallery ends.
 
 A Free gallery's days start when the couple adds their first photo (`freeStartedAt`), not when it is made. After any gallery ends, its photos are kept 14 days (Free) or 31 days (paid), then deleted; both numbers are in **Photo gallery plans & prices**. Every online wedding planner includes a free gallery on its Photo Gallery page (`lib/plannerPhotos.ts`; the gallery's `planner` field links it).
 
@@ -72,7 +74,7 @@ Once a day, call:
 GET https://pandoratemplates.com/api/photos/cron
 Authorization: Bearer <CRON_SECRET>
 ```
-It emails couples before their gallery expires, hides expired galleries, emails again when a gallery goes offline (with the deletion date) and 3 days before deletion, deletes files of galleries that stayed expired (14 days for Free, 31 days for paid), and clears uploads that never finished. Use the same `CRON_SECRET` as the planner/workout jobs (e.g. cron-job.org, free).
+It emails couples before their gallery expires, hides expired galleries, emails again when a gallery goes offline (with the deletion date) and 3 days before deletion, deletes files of galleries that stayed expired (14 days for Free, 31 days for paid), and clears uploads that never finished. Use the same `CRON_SECRET` as the other jobs; on the live site it is a Hostinger cron job (hPanel → Advanced → Cron jobs, see "Hosting" in the main README). Without the secret the address answers 401.
 
 ## Optional: Bunny Stream for smoother video
 

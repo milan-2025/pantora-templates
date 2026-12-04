@@ -84,4 +84,4 @@ Leads received in the chosen period (7/30/90 days or all time) followed through 
 - Tests: `npm test` (runs against an in-memory database; no MongoDB needed)
 
 ## Not built yet
-Cost sheets and quotations, GST/TDS on payouts, per-company WhatsApp API, Razorpay subscriptions.
+Cost sheets and quotations, GST/TDS on payouts, per-company WhatsApp API, auto-renewing subscriptions (companies already pay for 1–12 months at a time with Razorpay: Menu → Plan & billing).

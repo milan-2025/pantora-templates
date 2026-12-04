@@ -1,8 +1,23 @@
 # Pandora Templates website
 
-The full pandoratemplates.com site: a multi-product homepage, animated product sales pages (such as `/wedding_planner_sheet`), pages the owner builds in the admin (such as `/ultimateweddingplanner`), a blog, checkout with promo codes and affiliate commissions, and a **WordPress-style admin at `/admin`**, so day-to-day changes need no developer.
+The full pandoratemplates.com site: a multi-product homepage, animated product sales pages (such as `/wedding_planner_sheet`), pages the owner builds in the admin (such as `/contact`, `/terms` and `/refund`), a blog, checkout with promo codes and affiliate commissions, and a **WordPress-style admin at `/admin`**, so day-to-day changes need no developer.
 
 **Stack:** Next.js 16, Payload CMS 3 (the admin), MongoDB Atlas, Cloudinary for uploads, Tailwind CSS v4, Motion, Brevo (email).
+
+## Live status (checked 4 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Live site | pandoratemplates.com is up on Hostinger (hcdn) and runs the latest `main` (`3239299`, PR #66 "Workout: remove the unused pledge style"), deployed 4 Dec 2026 16:41 UTC. |
+| Every page in a real browser (`node scripts/check-live.cjs`) | All 96 pages opened without errors: homepage, category pages, every app landing page, free tools, legal pages, all blog posts, Stays and the public HostBook sites. |
+| CI on `main` | Green: type check, lint, tests, built apps match their sources, seed and production build. |
+| Tests (`npm test`) | 673 tests in 56 files, all passing. |
+| Pull requests and issues | None open. |
+| "Live site check" workflow (`.github/workflows/live-check.yml`, every 3 hours) | Added 4 Dec 2026; GitHub had not started a scheduled run yet. Start one by hand from **Actions → Live site check → Run workflow** to confirm it works. |
+| Scheduled jobs | All five cron addresses answer and refuse calls without `CRON_SECRET` (401), as they should. See "Hosting" below. |
+| HostBook booking emails | `in.pandoratemplates.com` MX records point to Cloudflare Email Routing. |
+| Old addresses | `/wedding_planner` and `/workout_challenge` redirect (308). `/crm-software.html` and `/real-estate-crm.html` show the page itself instead of redirecting, because Hostinger serves files from `public/` before the app sees the request. |
+| Live prices (set in the admin) | Planner: free trial 31 days (300 guests, 3 family members), Family ₹1,999, Grand ₹4,999, Planner + Invite ₹2,499, Shaadi Pack ₹4,499. LeadFlow CRM: Starter ₹499/month, Growth ₹999/month. HostBook: Free (30-day trial), Starter ₹999, Pro ₹2,499, Business ₹5,999 a year. Photo galleries: see `docs/photos/README.md`. |
 
 ---
 
@@ -88,7 +103,7 @@ When a trial or plan ends, the planner turns **read-only**: nothing is deleted, 
 ### Running it from /admin (Wedding planner)
 | I want to… | Do this |
 |---|---|
-| Change trial length (7 or 14 days) or trial limits | **Planner plans → Free trial**: "Valid for (days)" and the Limits. |
+| Change trial length (31 days now) or trial limits | **Planner plans → Free trial**: "Valid for (days)" and the Limits. |
 | Change prices, limits, how many family members a plan allows | **Planner plans → (plan)**. Empty limit = unlimited. Applies at once to everyone on that plan. |
 | Add a new plan / stop selling one | **Planner plans → Create new**, or untick "Show on the upgrade screen". Keep exactly one plan ticked as the free trial. |
 | Change a customer's plan | **Customer planners → (customer)** → pick the plan → Save. Validity restarts from today unless you also type a "Valid until" date. |
@@ -105,7 +120,7 @@ When a trial or plan ends, the planner turns **read-only**: nothing is deleted, 
 | Show testimonials | **Planner landing page → Testimonials**: replace a sample with a real customer's words and tick **Show on page**. The section is hidden while none are ticked. |
 | See which ad brought a customer | **Customer planners → (customer) → Came from** (utm_source / campaign / content of their first visit). |
 
-The starting plans (Free trial 14 days/30 guests, Family ₹1,499, Grand ₹2,999) are created automatically the first time the planner is opened; edit them freely.
+The starting plans (Free trial 31 days/30 guests/3 family members, Family ₹1,999, Grand ₹4,999) are created automatically the first time the planner is opened; edit them freely. The live site's trial allows 300 guests (changed in the admin). The Planner + Invite bundle (₹2,499) and the Shaadi Pack (₹4,499) are priced under **Planner landing page & promo codes**.
 
 No new environment variables: the planner uses `PAYLOAD_SECRET`, `BREVO_API_KEY` (sign-in codes and invites), the Razorpay keys and the existing Razorpay webhook. Without `BREVO_API_KEY`, in development the sign-in code is filled in for you.
 
@@ -152,14 +167,14 @@ The animated sheet preview moved from code into the admin. Run `npm run fill-pre
 
 To link the homepage and menu to every product (the "Our products" section, Online Planner / Invites / Stays in the menu, and old `/wedding_planner` links fixed), run `npm run upgrade-home` against the live database. It only prints what it would change; run `npm run upgrade-home:apply` to save. It leaves anything you have already changed alone, and running it again changes nothing.
 
-The new homepage, the real Workout Challenge page and ten blog posts (content in `lib/content/`) publish themselves once, the first time the production site starts after deploying (`lib/content/autoPublish.ts`; a marker in the `content_releases` collection stops it running twice, so later admin edits are never overwritten). Preview deployments and local development skip it; set `AUTO_PUBLISH_CONTENT=1` to allow it or `0` to switch it off. `npm run publish-content` shows what it would change, and `npm run publish-content:apply` publishes it by hand, e.g. to another database.
+Content packs in `lib/content/` publish themselves once (so far: the homepage, Workout Challenge page and first ten blog posts; the four categories; fifteen category blog posts and covers; landing-page fixes; the December 2026 plans and prices; Workout free months; and the apps-first homepage hero), the first time the production site starts after deploying (`lib/content/autoPublish.ts`; a marker in the `content_releases` collection stops it running twice, so later admin edits are never overwritten). Preview deployments and local development skip it; set `AUTO_PUBLISH_CONTENT=1` to allow it or `0` to switch it off. `npm run publish-content` shows what it would change, and `npm run publish-content:apply` publishes it by hand, e.g. to another database.
 
 ### Addresses
-- Landing pages outside the admin: `/planner` (online planner), `/shaadi` (invite maker), `/photos`, `/workout`, `/hostbook`, `/stays`, `/crm-software` (LeadFlow CRM) and `/real-estate-crm` (LeadFlow for Real Estate). `/CRM` and `/crm` open the CRM app itself; Next.js rewrites ignore letter case, so the sales pages need their own addresses.
+- Landing pages outside the admin: `/planner` (online planner), `/shaadi` (invite maker), `/photos`, `/workout`, `/hostbook`, `/stays`, `/crm-software` (LeadFlow CRM) and `/real-estate-crm` (LeadFlow for Real Estate). Free tools and bundles with their own pages: `/wedding-budget-calculator`, `/airbnb-profit-calculator` and `/shaadi-pack`. `/CRM` and `/crm` open the CRM app itself; Next.js rewrites ignore letter case, so the sales pages need their own addresses.
 - LeadFlow plans are self-serve: a company admin opens **Menu → Plan & billing** in the CRM (or arrives there from "Choose Starter/Growth" on the sales pages), picks Starter (₹499/month, 3 users) or Growth (₹999/month, 10 users) for 1, 3, 6 or 12 months and pays with Razorpay. The plan switches on at once, the Razorpay webhook confirms it even if the tab was closed, paying again extends from the current end date, and the admin gets a receipt email. Prices live in `lib/crm/billing.ts`. The platform admin screen (`/CRM/admin.html`) can still change a plan by hand.
 - LeadFlow reads Meta lead form leads from a Google Sheet by itself: a company admin opens **Menu → Meta leads & Google Sheet**, shares the sheet with the server's Google service account and pastes its link; new rows become leads every few minutes. Server setup (one Google key, one cron job): `docs/crm/META_TO_SHEET_TO_CRM.md`.
 - LeadFlow is sold as two products on one app: sign-ups from `/real-estate-crm` go to `/CRM/signup.html?for=real-estate` and start with real estate mode on; everyone else starts as a normal CRM. Either can switch the mode in the menu.
-- Old addresses redirect permanently: `/wedding_planner` → `/wedding_planner_sheet`, `/workout_challenge` → `/workout_challange`, `/crm-software.html` → `/crm-software`, `/real-estate-crm.html` → `/real-estate-crm`. Add more in `LEGACY_REDIRECTS` in `lib/siteLinks.ts`, but never for an address that is a live page.
+- Old addresses redirect permanently: `/wedding_planner` → `/wedding_planner_sheet`, `/workout_challenge` → `/workout_challange`, `/crm-software.html` → `/crm-software`, `/real-estate-crm.html` → `/real-estate-crm`. On Hostinger the two `.html` addresses show the page itself instead (the files in `public/` are served before the app sees the request), so old links still work. Add more in `LEGACY_REDIRECTS` in `lib/siteLinks.ts`, but never for an address that is a live page.
 - Links to `/planner`, `/shaadi` and the CRM must be plain `<a>` tags (or `components/ui/SmartLink`), not Next's `<Link>`: they are not Next.js pages, and a prefetch of them never finishes.
 
 ### Changing the data model
@@ -206,13 +221,22 @@ Every event says which product it came from (`content_ids`, `content_name`, `con
 Server events (Conversions API) are already reaching the same Pixel and are matched to the browser events; nothing in this code sends them, so check Events Manager → Settings if they ever stop.
 
 ### Hosting (Hostinger)
-The live site runs as a **Node.js app on Hostinger** (hPanel → Websites → pandoratemplates.com). Hostinger builds and deploys every merge to `main` by itself (Git auto-deploy, `npm run build`, Node 22); there is nothing to upload by hand. Its CDN (hcdn) sits in front of the site.
+The live site runs as a **Node.js app on Hostinger** (hPanel → Websites → pandoratemplates.com). Hostinger builds and deploys every merge to `main` by itself (Git auto-deploy, `npm run build`, Node 22); there is nothing to upload by hand. Its CDN (hcdn) sits in front of the site. (`vercel.json` turns off Vercel's Git deploys; the site is not on Vercel.)
 
+- **Checks:** GitHub Actions runs **CI** (`.github/workflows/ci.yml`: type check, lint, tests, built apps match their sources, seed and production build against a throwaway MongoDB) on every pull request and every push to `main`. **Live site check** (`.github/workflows/live-check.yml`) opens every page of the live site in a real browser every 3 hours with `scripts/check-live.cjs` and fails, which emails the repo owner, if a page shows an error or one of its script files is missing. Run it yourself with `node scripts/check-live.cjs https://pandoratemplates.com` (needs Playwright).
 - **Environment variables:** hPanel → Websites → pandoratemplates.com → **Node.js → Environment variables**. Changing one restarts the app; a `NEXT_PUBLIC_…` value is built into the pages, so start a new build afterwards (Deployments → Rebuild, or merge any change).
-- **Needed there:** `DATABASE_URI`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL` (`https://pandoratemplates.com`; `www.` is allowed automatically), `CLOUDINARY_URL`, `BREVO_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, **`RAZORPAY_WEBHOOK_SECRET`** (see Payments below), `CRON_SECRET`, the `PHOTOS_…` storage keys, and `AUTO_PUBLISH_CONTENT=1` (publishes a new content pack by itself on the first start after a deploy).
+- **Needed there:** `DATABASE_URI`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL` (`https://pandoratemplates.com`; `www.` is allowed automatically), `CLOUDINARY_URL`, `BREVO_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, **`RAZORPAY_WEBHOOK_SECRET`** (see Payments below), `CRON_SECRET`, the `PHOTOS_…` storage keys, `CRM_SUPERADMINS` (LeadFlow platform admin), `GOOGLE_SERVICE_ACCOUNT_JSON` (LeadFlow reads Meta lead sheets), optionally `HOSTBOOK_MAIL_SECRET` (HostBook booking emails; `CRON_SECRET` is used without it), and `AUTO_PUBLISH_CONTENT=1` (publishes a new content pack by itself on the first start after a deploy).
 - **MongoDB Atlas → Network Access:** allow `0.0.0.0/0`, or Hostinger's outgoing IP for the site (shared hosting IPs can change, so `0.0.0.0/0` with a strong password is the reliable choice). Add a database name to the connection string (e.g. `/pandora?`).
 - **Cloudinary:** images and videos load from Cloudinary's CDN; paid product files are stored as *private* and only reachable through the paid-order download link. Uploads go straight from the browser to Cloudinary, so big files never pass through the site's own request-size limit (Cloudinary's free plan allows up to 10 MB per image/file and 100 MB per video).
-- **Scheduled jobs:** hPanel → Advanced → **Cron jobs** call the `/api/…/cron/…` addresses with `Authorization: Bearer <CRON_SECRET>` (see docs/hostbook and the workout and invite docs for each job).
+- **Scheduled jobs:** hPanel → Advanced → **Cron jobs** call these addresses with `Authorization: Bearer <CRON_SECRET>`:
+
+  | Address | How often | What it does |
+  |---|---|---|
+  | `/api/hostbook/cron` | every 5 minutes | Airbnb / Booking.com calendar sync and HostBook's daily jobs (`docs/hostbook/README.md`) |
+  | `/api/crm?r=sheet_cron` | every 5 minutes | LeadFlow reads each company's Meta leads sheet (`docs/crm/META_TO_SHEET_TO_CRM.md`) |
+  | `/api/workout/cron/reminders` | every hour | workout reminder pushes and the 9 pm "streak at risk" alert |
+  | `/api/shaadi/cron/reminders` | once a day | invite reminder emails, planner ↔ invite cross-sell, and today's batch of past-buyer offers |
+  | `/api/photos/cron` | once a day | gallery expiry emails, hiding and deleting ended galleries (`docs/photos/README.md`) |
 - **Service workers:** Hostinger does not send the `Service-Worker-Allowed` header, so the planner, workout and HostBook apps register their offline workers from the site root (`/planner-sw.js`, `/workout-sw.js`, `/hostbook-sw.js`).
 - **First run on an empty database:** `npm run seed` once against it (with its `DATABASE_URI` in `.env.local`), then create the first admin login at `/admin`.
 - **New domain:** update `NEXT_PUBLIC_SITE_URL` and rebuild, or admin logins on the new domain are refused.
