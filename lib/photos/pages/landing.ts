@@ -51,10 +51,10 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
   <p class="kicker">Wedding photo sharing</p>
   <h1>${esc(hero.h)}</h1>
   <p class="lead">${esc(hero.p)}</p>
-  <div class="ctas"><a class="btn btn-p" href="#start">Create my gallery, free</a><a class="btn btn-g" href="/photos/demo">See a sample gallery</a></div>
+  <div class="ctas"><a class="btn btn-p" href="#start">Create my gallery, free</a><a class="btn btn-g" href="/photos/demo" data-demo="hero-button">See a sample gallery</a></div>
   <p class="small">Free for ${free.freeDays} days from your first photo, with up to ${free.maxPhotos} photos. No card needed. Included free in the <a href="/planner">Pandora wedding planner</a>.</p>
  </div>
- <a class="mock" href="/photos/demo" aria-label="Open a sample wedding gallery">
+ <a class="mock" href="/photos/demo" data-demo="hero-mock" aria-label="Open a sample wedding gallery">
   <div class="mock-top"><b>Aditi & Kabir</b><span>12 Feb 2027</span></div>
   <div class="mock-tabs" aria-hidden="true"><span class="on">All</span>${SAMPLE_ALBUMS.map((a) => `<span>${esc(a.name)}</span>`).join("")}</div>
   <div class="mock-grid">${MOCK.map((p, i) => `<img src="${sampleThumb(p)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`).join("")}</div>
@@ -158,10 +158,13 @@ h2{font-size:clamp(34px,4.4vw,50px);margin-bottom:16px}
 
   const js = `
 var SOURCE=${jsonScript(o.source)};
+/* Which link to the sample gallery people use (Meta custom event "SampleGalleryClick"); /photos/demo remembers the visit, and a sign-up says whether it saw the sample first. */
+document.querySelectorAll("[data-demo]").forEach(function(a){a.addEventListener("click",function(){try{sessionStorage.setItem("pt-demo-from",a.dataset.demo)}catch(e){}if(window.ptTrack)ptTrack("SampleGalleryClick",{placement:a.dataset.demo})})});
 document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest("dialog").close()}});
 $("createForm").onsubmit=function(e){e.preventDefault();var btn=$("cGo");$("cErr").textContent="";btn.disabled=true;btn.textContent="Creating…";
- api("create",{body:{names:$("cNames").value,email:$("cEmail").value,weddingDate:$("cDate").value||null,phone:$("cPhone").value,source:SOURCE}})
- .then(function(r){lsSet("pt-photos:"+r.slug,r.token);if(window.ptTrack)ptTrack("CompleteRegistration",{currency:"INR"});setTimeout(function(){location.href="/p/"+r.slug+"/manage#k="+r.token},350)})
+ var saw=!!lsGet("pt-photos-saw-demo");
+ api("create",{body:{names:$("cNames").value,email:$("cEmail").value,weddingDate:$("cDate").value||null,phone:$("cPhone").value,source:SOURCE,sawDemo:saw}})
+ .then(function(r){lsSet("pt-photos:"+r.slug,r.token);if(window.ptTrack)ptTrack("CompleteRegistration",{currency:"INR",saw_sample:saw?"yes":"no"});setTimeout(function(){location.href="/p/"+r.slug+"/manage#k="+r.token},350)})
  .catch(function(err){$("cErr").textContent=err.message;btn.disabled=false;btn.textContent="Create my gallery"})};
 $("signinBtn").onclick=function(){$("s1").hidden=false;$("s2").hidden=true;$("s3").hidden=true;$("signin").showModal();$("sEmail").focus()};
 $("sSend").onclick=function(){$("sErr").textContent="";api("auth/start",{body:{email:$("sEmail").value}}).then(function(r){$("s1").hidden=true;$("s2").hidden=false;if(r.devCode)$("sCode").value=r.devCode;$("sCode").focus()}).catch(function(e){$("sErr").textContent=e.message})};

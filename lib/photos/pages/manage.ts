@@ -30,17 +30,21 @@ export function manageHtml(o: { slug: string; names: string }) {
   <div class="row"><label class="btn btn-p" for="fileIn">Choose photos/videos</label><input id="fileIn" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden><span class="hint hide-s">or drop them anywhere here</span></div>
   <div id="q" class="q" hidden><div class="row"><b id="qText" class="sp"></b><button class="btn btn-x" id="qStop" type="button">Stop</button></div><div class="meter"><i id="qBar"></i></div><p class="err" id="qErr"></p></div>
  </div>
- <div class="tools"><div class="chips" id="chips"></div><button class="btn btn-x" id="selAll" type="button">Select all</button></div>
+ <div class="tools"><div class="chips" id="chips"></div><button class="btn btn-x" id="arrBtn" type="button" hidden>⇅ Arrange</button><button class="btn btn-x" id="selAll" type="button">Select all</button></div>
+ <div class="selbar arrbar" id="arrbar" hidden><b class="sp">Drag photos into the order guests see<span class="hide-s"> (or use ‹ ›)</span></b>
+  <button class="btn btn-s btn-g" id="arrDate" type="button">By date taken</button><button class="btn btn-x" id="arrCancel" type="button">Cancel</button><button class="btn btn-s btn-w" id="arrSave" type="button">Save order</button></div>
  <div class="selbar" id="selbar" hidden><b id="selN"></b><span class="sp"></span>
   <select id="moveTo" aria-label="Move to album"><option value="">Move to album…</option></select>
   <button class="btn btn-s btn-g" id="sApprove" type="button">Approve</button>
   <button class="btn btn-s btn-g" id="sHide" type="button">Hide</button>
   <button class="btn btn-s btn-g" id="sShow" type="button">Show</button>
   <button class="btn btn-s btn-g" id="sCover" type="button">Set as cover</button>
+  <button class="btn btn-s btn-g" id="sAlbCover" type="button">Album cover</button>
+  <button class="btn btn-s btn-g" id="sZip" type="button">⤓ Download</button>
   <button class="btn btn-s btn-g danger" id="sDel" type="button">Delete</button>
   <button class="btn btn-x" id="sClear" type="button">Clear</button></div>
  <div id="grid" class="grid"></div><p id="empty" class="hint empty" hidden>Nothing here yet.</p>
- <p class="hint tip">Tip: tap photos to select them, or ⤢ to see one big. Esc clears the selection.</p>
+ <p class="hint tip">Tip: tap photos to select them, or ⤢ to see one big. Open an album and choose ⇅ Arrange to change the order. Esc clears the selection.</p>
 </section>
 
 <section id="tab-share" hidden>
@@ -79,7 +83,7 @@ export function manageHtml(o: { slug: string; names: string }) {
  <div class="pv-stage" id="pvStage"></div>
  <div class="pv-bot"><button class="btn btn-x" type="button" id="pvPrev" aria-label="Previous">‹ Prev</button><span class="sp"></span>
   <button class="btn btn-s btn-p" type="button" id="pvApprove">Approve</button><button class="btn btn-s btn-g" type="button" id="pvHide">Hide</button><button class="btn btn-s btn-g" type="button" id="pvShow">Show</button>
-  <button class="btn btn-s btn-g" type="button" id="pvCover">Set as cover</button><button class="btn btn-s btn-g danger" type="button" id="pvDel">Delete</button>
+  <button class="btn btn-s btn-g" type="button" id="pvCover">Set as cover</button><button class="btn btn-s btn-g" type="button" id="pvAlbCover">Album cover</button><button class="btn btn-s btn-g danger" type="button" id="pvDel">Delete</button>
   <span class="sp"></span><button class="btn btn-x" type="button" id="pvNext" aria-label="Next">Next ›</button></div>
 </dialog>
 </div>`;
@@ -99,6 +103,12 @@ html.emb .logo{display:none}html.emb .bar{top:0}
 .upl.drag{outline:3px dashed var(--sindoor);outline-offset:4px}.upl-row{align-items:flex-end;margin-top:6px}
 .chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0}.chk input{width:auto}
 .q{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.arrbar .btn-w{background:#fff;color:var(--ink)}
+.grid.arr .tile{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.grid.arr .tile .pk{pointer-events:none}.grid.arr .tile img{-webkit-user-drag:none}
+.grid.arr .tile .tick{display:none}.grid.arr .tile.drag{opacity:.55;outline:3px dashed var(--sindoor);outline-offset:-3px;cursor:grabbing}.grid.arr .tile:hover img{transform:none}
+.tile .mv{position:absolute;bottom:6px;width:30px;height:30px;border-radius:50%;border:0;background:#fffe;color:var(--ink);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 6px #0004}
+.tile .mv.l{left:6px}.tile .mv.r{right:6px}.tile .mv:disabled{opacity:.35}
+.tile .lab .ac{background:var(--mehndi)}
 .tools{display:flex;gap:8px;align-items:flex-start;margin:6px 0 12px}.tools .chips{flex:1;margin:0}.tools .btn-x{white-space:nowrap}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.chip:hover{border-color:var(--sindoor)}.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 14px;font:500 15px Mukta,sans-serif;cursor:pointer;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--sindoor);border-color:var(--sindoor);color:#fff}.chip.warn{border-color:var(--marigold)}
@@ -134,7 +144,7 @@ html.emb .logo{display:none}html.emb .bar{top:0}
   const js = `
 var SLUG=${jsonScript(o.slug)},TK="pt-photos:"+SLUG,token="",M=null,filter="all",sel=new Set(),albEdit=[],stop=false,EMB=false;
 /* Inside the wedding planner's Photos page (#em=1) the key is a short-lived pass: it isn't kept, and when it runs out the planner sends a new one. */
-(function(){var h=location.hash.match(/k=([a-f0-9]{16,64})/);EMB=/(^|[#&])em=1/.test(location.hash)&&window.parent!==window;if(EMB)document.documentElement.classList.add("emb");
+(function(){var f=location.hash.match(/[#&]f=(review|hidden)\\b/);if(f)filter=f[1];var h=location.hash.match(/k=([a-f0-9]{16,64})/);EMB=/(^|[#&])em=1/.test(location.hash)&&window.parent!==window;if(EMB)document.documentElement.classList.add("emb");
  if(h){token=h[1];if(!EMB)lsSet(TK,token);history.replaceState(null,"",location.pathname+location.search)}else token=lsGet(TK)||""})();
 function tell(t,d){if(EMB)try{window.parent.postMessage({type:"pt-photos-"+t,slug:SLUG,data:d||null},location.origin)}catch(e){}}
 window.addEventListener("message",function(e){if(!EMB||e.origin!==location.origin||!e.data)return;
@@ -174,14 +184,20 @@ function render(){var g=M.gallery,p=M.plan,u=M.usage;$("tNames").textContent=g.n
 
 function chips(){var g=M.gallery,c={all:0,review:0,hidden:0};M.items.forEach(function(it){c.all++;c[it.a]=(c[it.a]||0)+1;if(it.s==="review")c.review++;if(it.s==="hidden")c.hidden++});
  var list=[["all","All",c.all]].concat(g.albums.map(function(a){return["a:"+a.id,a.name,c[a.id]||0]}));if(c.review)list.push(["review","To approve",c.review]);if(c.hidden)list.push(["hidden","Hidden",c.hidden]);
+ if(!list.some(function(x){return x[0]===filter}))filter="all";
  $("chips").innerHTML=list.map(function(x){return '<button type="button" class="chip'+(x[0]==="review"?" warn":"")+'" aria-pressed="'+(filter===x[0])+'" data-f="'+esc(x[0])+'">'+esc(x[1])+" ("+x[2]+")</button>"}).join("");
- $("chips").querySelectorAll(".chip").forEach(function(b){b.onclick=function(){filter=b.dataset.f;sel.clear();chips();grid()}})}
+ $("chips").querySelectorAll(".chip").forEach(function(b){b.onclick=function(){filter=b.dataset.f;arr=null;sel.clear();chips();grid()}})}
 function shown(){return M.items.filter(function(it){return filter==="all"||(filter==="review"?it.s==="review":filter==="hidden"?it.s==="hidden":"a:"+it.a===filter)})}
+function albumOf(id){return M.gallery.albums.find(function(a){return a.id===id})||{}}
 function grid(){var list=shown(),albName={};M.gallery.albums.forEach(function(a){albName[a.id]=a.name});
- $("grid").innerHTML=list.map(function(it){var lab=[];if(it.k==="video")lab.push(it.e?"▶ video (HD)":"▶ video");if(it.s==="review")lab.push("!from "+(it.g||"a guest"));if(it.s==="hidden")lab.push("hidden");if(M.gallery.cover===it.i)lab.push("cover");
+ if(arr){var byId={};list.forEach(function(it){byId[it.i]=it});list=arr.map(function(i){return byId[i]}).filter(Boolean)}
+ $("grid").classList.toggle("arr",!!arr);$("arrbar").hidden=!arr;$("arrBtn").hidden=!!arr||!/^a:/.test(filter)||list.length<2;
+ $("grid").innerHTML=list.map(function(it,k){var lab=[];if(it.k==="video")lab.push(it.e?"▶ video (HD)":"▶ video");if(it.s==="review")lab.push("!from "+(it.g||"a guest"));if(it.s==="hidden")lab.push("hidden");if(M.gallery.cover===it.i)lab.push("cover");if(albumOf(it.a).cover===it.i)lab.push("^album cover");
   var nm=(it.n||(it.k==="video"?"Video":"Photo"))+(filter==="all"&&albName[it.a]?" · "+albName[it.a]:"");
   return '<div class="tile'+(sel.has(it.i)?" on":"")+(it.s==="hidden"?" hid":"")+'" data-i="'+esc(it.i)+'"><button type="button" class="pk" aria-pressed="'+sel.has(it.i)+'" title="'+esc(nm)+'" aria-label="Select '+esc(nm)+'"><img loading="lazy" alt="" src="'+esc(it.t)+'"></button><span class="tick"></span>'
-   +'<button type="button" class="zoom" aria-label="Preview '+esc(nm)+'">⤢</button><span class="lab">'+lab.map(function(l){return l[0]==="!"?'<span class="rv">'+esc(l.slice(1))+"</span>":"<span>"+esc(l)+"</span>"}).join("")+"</span></div>"}).join("");
+   +(arr?'<button type="button" class="mv l" aria-label="Move earlier"'+(k===0?" disabled":"")+'>‹</button><button type="button" class="mv r" aria-label="Move later"'+(k===list.length-1?" disabled":"")+'>›</button>'
+     :'<button type="button" class="zoom" aria-label="Preview '+esc(nm)+'">⤢</button><span class="lab">'+lab.map(function(l){return l[0]==="!"?'<span class="rv">'+esc(l.slice(1))+"</span>":l[0]==="^"?'<span class="ac">'+esc(l.slice(1))+"</span>":"<span>"+esc(l)+"</span>"}).join("")+"</span>")+"</div>"}).join("");
+ if(arr){$("grid").querySelectorAll(".mv").forEach(function(b){b.onclick=function(){var i=b.closest(".tile").dataset.i,k=arr.indexOf(i),to=k+(b.classList.contains("l")?-1:1);if(to<0||to>=arr.length)return;arr.splice(k,1);arr.splice(to,0,i);grid();var f=$("grid").querySelector('.tile[data-i="'+i+'"] .mv.'+(b.classList.contains("l")?"l":"r"));if(f&&!f.disabled)f.focus()}});$("empty").hidden=list.length>0;$("selAll").hidden=true;$("selbar").hidden=true;return}
  $("empty").hidden=list.length>0;
  $("grid").querySelectorAll(".tile").forEach(function(t){var i=t.dataset.i,b=t.querySelector(".pk");
   b.onclick=function(){if(sel.has(i))sel.delete(i);else sel.add(i);var on=sel.has(i);t.classList.toggle("on",on);b.setAttribute("aria-pressed",on);selbar()};
@@ -189,18 +205,43 @@ function grid(){var list=shown(),albName={};M.gallery.albums.forEach(function(a)
 function selbar(){var vis=shown();$("selAll").textContent=vis.length&&vis.every(function(it){return sel.has(it.i)})?"Select none":"Select all";$("selAll").hidden=!vis.length;
  $("selbar").hidden=!sel.size;$("selN").textContent=sel.size+" selected";var its=M.items.filter(function(it){return sel.has(it.i)});
  $("sApprove").hidden=!its.some(function(it){return it.s==="review"});$("sHide").hidden=!its.some(function(it){return it.s==="ready"});$("sShow").hidden=!its.some(function(it){return it.s==="hidden"});
- $("sCover").hidden=!(its.length===1&&its[0].k==="photo")}
-var DONE={approve:"Approved",hide:"Hidden from guests",show:"Shown to guests",delete:"Deleted",move:"Moved"};
+ $("sCover").hidden=!(its.length===1&&its[0].k==="photo");$("sAlbCover").hidden=!(its.length===1&&its[0].k==="photo"&&albumOf(its[0].a).cover!==its[0].i);
+ $("sZip").hidden=!its.some(function(it){return it.k==="photo"})}
+var DONE={order:"Order saved",approve:"Approved",hide:"Hidden from guests",show:"Shown to guests",delete:"Deleted",move:"Moved"};
 function act(action,extra,only){var ids=only||Array.from(sel);var body={action:action,ids:ids};for(var k in extra||{})body[k]=extra[k];
  return A("items",body).then(function(){ids.forEach(function(i){sel.delete(i)});return A("")}).then(function(r){M=r;render();toast((DONE[action]||"Done")+(ids.length>1?" · "+ids.length+" items":""))}).catch(function(e){toast(e.message)})}
 $("selAll").onclick=function(){var vis=shown(),all=vis.every(function(it){return sel.has(it.i)});vis.forEach(function(it){if(all)sel.delete(it.i);else sel.add(it.i)});grid()};
-addEventListener("keydown",function(e){if(e.key==="Escape"&&sel.size&&!$("pv").open&&!document.querySelector("dialog[open]")){sel.clear();grid()}});
+addEventListener("keydown",function(e){if(e.key==="Escape"&&arr&&!document.querySelector("dialog[open]")){arr=null;grid();return}if(e.key==="Escape"&&sel.size&&!$("pv").open&&!document.querySelector("dialog[open]")){sel.clear();grid()}});
 $("sApprove").onclick=function(){act("approve")};$("sHide").onclick=function(){act("hide")};$("sShow").onclick=function(){act("show")};
 $("sDel").onclick=function(){if(confirm("Delete "+sel.size+" item"+(sel.size>1?"s":"")+" for good?"))act("delete")};
 $("sClear").onclick=function(){sel.clear();grid()};
 $("moveTo").onchange=function(){var a=$("moveTo").value;$("moveTo").value="";if(a)act("move",{album:a})};
 function setCover(id){return A("settings",{cover:id}).then(function(){M.gallery.cover=id;sel.clear();grid();toast("Cover photo set")}).catch(function(e){toast(e.message)})}
 $("sCover").onclick=function(){setCover(Array.from(sel)[0])};
+/* The photo guests see on an album's tab. */
+function setAlbumCover(id){var it=M.items.find(function(x){return x.i===id});if(!it)return Promise.resolve();
+ return A("settings",{albumCover:{album:it.a,item:id}}).then(function(){albumOf(it.a).cover=id;sel.clear();grid();toast("Cover set for "+(albumOf(it.a).name||"the album"))}).catch(function(e){toast(e.message)})}
+$("sAlbCover").onclick=function(){setAlbumCover(Array.from(sel)[0])};
+/* Download the selected photos (full-size originals when kept) as a ZIP, with their own file names. */
+$("sZip").onclick=function(){var its=M.items.filter(function(it){return sel.has(it.i)}),photos=its.filter(function(it){return it.k==="photo"}),used={};
+ var files=photos.map(function(it,k){var u=it.o||it.d,m=String(u).split("?")[0].match(/\\.([a-z0-9]{2,4})$/i),ext=m?m[1].toLowerCase():"jpg";
+  var base=String(it.n||"photo-"+(k+1)).replace(/\\.[a-z0-9]{2,4}$/i,"").replace(/[\\/:*?"<>|]+/g,"-").slice(0,80)||"photo",nm=base+"."+ext,n=2;while(used[nm])nm=base+"-"+(n++)+"."+ext;used[nm]=1;return{url:u,name:nm}});
+ var vids=its.length-photos.length;zipDownload(files,(M.gallery.names+"-photos").replace(/[^a-z0-9]+/gi,"-"),vids?vids+" video"+(vids>1?"s":"")+" not included":"")};
+
+/* ---------- arrange: drag photos (mouse or finger) into the order guests see ---------- */
+var arr=null;
+$("arrBtn").onclick=function(){var list=shown();if(list.length>2000){toast("This album is too big to arrange by hand. Split it into smaller albums first.");return}sel.clear();arr=list.map(function(it){return it.i});grid()};
+$("arrCancel").onclick=function(){arr=null;grid()};
+$("arrSave").onclick=function(){var ids=arr;$("arrSave").disabled=true;act("order",null,ids).then(function(){arr=null;$("arrSave").disabled=false;grid()})};
+$("arrDate").onclick=function(){if(!confirm("Put this album back in the order the photos were taken?"))return;var ids=arr;A("items",{action:"order",ids:ids,reset:true}).then(function(){return A("")}).then(function(r){M=r;arr=null;render();toast("Sorted by date taken")}).catch(function(e){toast(e.message)})};
+(function(){var g=$("grid"),drag=null,sx=0,sy=0,moved=false,py=0,tick=null;
+ function scroll(){if(!drag||!moved)return;var h=innerHeight;if(py<90)scrollBy(0,-14);else if(py>h-90)scrollBy(0,14)}
+ g.addEventListener("pointerdown",function(e){if(!arr||e.button>0||e.target.closest(".mv"))return;var t=e.target.closest(".tile");if(!t)return;drag=t;sx=e.clientX;sy=e.clientY;moved=false;try{t.setPointerCapture(e.pointerId)}catch(er){}e.preventDefault()});
+ g.addEventListener("pointermove",function(e){if(!drag)return;py=e.clientY;if(!moved){if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)<8)return;moved=true;drag.classList.add("drag");tick=setInterval(scroll,16)}
+  drag.style.visibility="hidden";var over=document.elementFromPoint(e.clientX,e.clientY);drag.style.visibility="";
+  var t=over&&over.closest?over.closest(".tile"):null;if(!t||t===drag||t.parentNode!==g)return;var r=t.getBoundingClientRect();g.insertBefore(drag,e.clientX>r.left+r.width/2?t.nextSibling:t)});
+ function up(){if(!drag)return;clearInterval(tick);drag.classList.remove("drag");var was=moved;drag=null;if(was){arr=[].map.call(g.querySelectorAll(".tile"),function(t){return t.dataset.i});grid()}}
+ g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up)})();
 
 /* ---------- preview: one photo or video, big, with quick actions ---------- */
 var pvId=null;
@@ -211,7 +252,7 @@ function preview(id){pvId=id;var list=shown(),k=list.findIndex(function(x){retur
  var st=$("pvStage");st.innerHTML="";
  if(it.k==="video"){if(it.e)st.innerHTML='<iframe src="'+esc(it.e)+'" allow="autoplay;fullscreen" allowfullscreen></iframe>';else{var v=document.createElement("video");v.controls=true;v.playsInline=true;v.poster=it.t;v.src=it.v||"";st.appendChild(v)}}
  else{var im=document.createElement("img");im.alt="";im.src=it.d||it.t;st.appendChild(im)}
- $("pvApprove").hidden=it.s!=="review";$("pvHide").hidden=it.s!=="ready";$("pvShow").hidden=it.s!=="hidden";$("pvCover").hidden=it.k!=="photo"||M.gallery.cover===it.i;
+ $("pvApprove").hidden=it.s!=="review";$("pvHide").hidden=it.s!=="ready";$("pvShow").hidden=it.s!=="hidden";$("pvCover").hidden=it.k!=="photo"||M.gallery.cover===it.i;$("pvAlbCover").hidden=it.k!=="photo"||albumOf(it.a).cover===it.i;
  $("pvPrev").disabled=k<=0;$("pvNext").disabled=k>=list.length-1;if(!$("pv").open)$("pv").showModal()}
 function pvStep(d){var list=shown(),k=list.findIndex(function(x){return x.i===pvId});if(list[k+d])preview(list[k+d].i)}
 /* After an action the item may leave this filter (e.g. approved from "To approve"): show the next one, or close. */
@@ -223,6 +264,7 @@ $("pv").addEventListener("keydown",function(e){if(e.key==="ArrowRight")pvStep(1)
 $("pvApprove").onclick=function(){pvAfter("approve")};$("pvHide").onclick=function(){pvAfter("hide")};$("pvShow").onclick=function(){pvAfter("show")};
 $("pvDel").onclick=function(){if(confirm("Delete this for good?"))pvAfter("delete")};
 $("pvCover").onclick=function(){var id=pvId;setCover(id).then(function(){preview(id)})};
+$("pvAlbCover").onclick=function(){var id=pvId;setAlbumCover(id).then(function(){preview(id)})};
 
 /* ---------- uploading ---------- */
 var queue=[],busy=false,doneN=0,totalN=0,failN=0;
@@ -257,7 +299,7 @@ function share(){var g=M.gallery;$("link").textContent=g.link;
  $("pinState").textContent=g.hasPin?"A PIN is on. Guests type it once on each phone.":"No PIN: anyone with the link can see the photos.";$("pinOff").hidden=!g.hasPin}
 $("copyBtn").onclick=function(){copyText(M.gallery.link,"Link copied")};
 $("copyManage").onclick=function(){copyText(location.origin+"/p/"+SLUG+"/manage#k="+token,"Dashboard link copied. Share it only with your photographer.")};
-var qrLoaded=false;function drawQr(){if(!M)return;if(!window.qrcode){if(!qrLoaded){qrLoaded=true;var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=drawQr;document.head.appendChild(s)}return}
+var qrLoaded=false;function drawQr(){if(!M)return;if(!window.qrcode){if(!qrLoaded){qrLoaded=true;var s=document.createElement("script");s.src="/vendor/qrcode-generator-1.4.4.min.js";s.onload=drawQr;document.head.appendChild(s)}return}
  var q=qrcode(0,"M");q.addData(M.gallery.link);q.make();$("qr").innerHTML=q.createSvgTag(6,0)}
 $("qrDl").onclick=function(){if(!window.qrcode)return;var q=qrcode(0,"H");q.addData(M.gallery.link);q.make();var n=q.getModuleCount(),c=document.createElement("canvas"),W=1200,H=1650;c.width=W;c.height=H;var x=c.getContext("2d");
  x.fillStyle="#fffaf8";x.fillRect(0,0,W,H);x.strokeStyle="#7a1424";x.lineWidth=10;x.strokeRect(40,40,W-80,H-80);x.fillStyle="#7a1424";x.textAlign="center";

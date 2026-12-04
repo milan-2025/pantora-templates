@@ -44,4 +44,11 @@ describe("couple dashboard", () => {
     expect(html).toMatch(/\.selbar select\{[^}]*color:var\(--ink\)/);
     expect(html).toContain("select option{color:var(--ink);background:#fff}");
   });
+
+  it("loads the QR code maker from this site, not a third-party CDN", () => {
+    const html = manageHtml({ slug: "a-b", names: "A & B" });
+    expect(html).toContain("/vendor/qrcode-generator-1.4.4.min.js");
+    expect(html).not.toContain("cdnjs");
+    expect(existsSync(join(process.cwd(), "public/vendor/qrcode-generator-1.4.4.min.js"))).toBe(true);
+  });
 });

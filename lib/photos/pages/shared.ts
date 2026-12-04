@@ -47,6 +47,9 @@ dialog::backdrop{background:#1a0d0fb3}
 .dlg h3{font-size:30px;margin-bottom:10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sp{flex:1}
+.zipbox{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;width:min(440px,94vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 20px 50px #0005}
+.zipbox b{display:block;margin-bottom:6px}.zipbox .zbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.zipbox .zbar i{display:block;height:100%;width:0;background:var(--sindoor);transition:width .2s}
+.zipbox .row{margin-top:8px}
 `;
 
 /** Tiny browser helpers used by the gallery pages. */
@@ -87,6 +90,49 @@ function prepVideo(file){return new Promise(function(res){var u=URL.createObject
  v.onseeked=function(){if(done)return;try{var w=v.videoWidth||640,h=v.videoHeight||360,s=Math.min(1,640/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
   c.toBlob(function(b){if(!b)return plain();done=true;URL.revokeObjectURL(u);res({t:b,w:w,h:h,dur:v.duration||0})},"image/jpeg",.8)}catch(e){plain()}};
  v.onerror=plain;setTimeout(plain,8000);v.src=u})}
+/* ---------- ZIP in the browser: no server work, the photos come straight from storage ---------- */
+var CRC_T=null;
+function crc32(u){if(!CRC_T){CRC_T=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[n]=c>>>0}}
+ var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+/* files: [{url,name}]. Photos are stored as they are (already compressed). Big sets are split into parts of about maxBytes,
+   so a phone never holds one huge file. Resolves {parts:[Blob], failed:n}. o: {maxBytes, onProgress(done,total), cancelled()} */
+function zipFiles(files,o){o=o||{};var max=o.maxBytes||400*1048576,parts=[],cur=null,failed=0,done=0,k=0,ahead=[];
+ var now=new Date(),dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)),dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate());
+ function close(){if(!cur||!cur.n)return;var start=cur.off,len=0;cur.dir.forEach(function(d){cur.chunks.push(d);len+=d.length});
+  var e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,cur.n,true);v.setUint16(10,cur.n,true);v.setUint32(12,len,true);v.setUint32(16,start,true);
+  cur.chunks.push(e);parts.push(new Blob(cur.chunks,{type:"application/zip"}));cur=null}
+ function add(name,buf){var data=new Uint8Array(buf),nm=new TextEncoder().encode(name),crc=crc32(data);
+  if(cur&&(cur.off+data.length>max||cur.n>=60000))close();if(!cur)cur={chunks:[],dir:[],off:0,n:0};
+  var h=new Uint8Array(30+nm.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x0800,true);v.setUint16(10,dt,true);v.setUint16(12,dd,true);
+  v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,nm.length,true);h.set(nm,30);
+  var c=new Uint8Array(46+nm.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x0800,true);w.setUint16(12,dt,true);w.setUint16(14,dd,true);
+  w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,nm.length,true);w.setUint32(42,cur.off,true);c.set(nm,46);
+  cur.chunks.push(h,new Blob([data]));cur.dir.push(c);cur.off+=h.length+data.length;cur.n++}
+ function get(f){return fetch(f.url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer()}).then(function(b){return{f:f,b:b}},function(){return{f:f,b:null}})}
+ return new Promise(function(res,rej){
+  function step(){if(o.cancelled&&o.cancelled())return rej(new Error("Stopped"));while(ahead.length<4&&k<files.length)ahead.push(get(files[k++]));
+   if(!ahead.length){close();return res({parts:parts,failed:failed})}
+   ahead.shift().then(function(x){if(x.b)add(x.f.name,x.b);else failed++;done++;if(o.onProgress)o.onProgress(done,files.length);step()})}
+  step()})}
+function saveBlob(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},60000)}
+/* The download panel: progress, Stop, then a Save button per part (browsers block several automatic downloads). */
+function zipDownload(files,base,note){if(!files.length){toast("No photos to download");return}if(document.querySelector(".zipbox"))return;
+ var stopped=false,box=document.createElement("div");box.className="zipbox";box.setAttribute("role","status");
+ box.innerHTML='<b>Preparing your ZIP…</b><div class="hint zt"></div><div class="zbar"><i></i></div><div class="row"><span class="sp"></span><button class="btn btn-x btn-s zs" type="button">Stop</button></div>';
+ document.body.appendChild(box);var zt=box.querySelector(".zt"),zb=box.querySelector(".zbar i");zt.textContent="0 of "+files.length+" photos"+(note?" · "+note:"");
+ box.querySelector(".zs").onclick=function(){stopped=true;box.remove()};
+ zipFiles(files,{onProgress:function(d,t){zt.textContent=d+" of "+t+" photos"+(note?" · "+note:"");zb.style.width=Math.round(d/t*100)+"%"},cancelled:function(){return stopped}}).then(function(r){
+  if(!r.parts.length){box.querySelector("b").textContent="Couldn't download these photos";zt.textContent="Check your connection and try again.";return}
+  var name=function(i){return base+(r.parts.length>1?"-part-"+(i+1):"")+".zip"};
+  box.querySelector("b").textContent=r.parts.length>1?"Ready in "+r.parts.length+" parts":"Your ZIP is ready";
+  zt.textContent=(files.length-r.failed)+" photos"+(r.failed?" ("+r.failed+" couldn't be fetched)":"")+(r.parts.length>1?". Save each part:":".");
+  var row=box.querySelector(".row");row.innerHTML="";
+  r.parts.forEach(function(p,i){var b=document.createElement("button");b.type="button";b.className="btn btn-p btn-s";b.textContent=r.parts.length>1?"Save part "+(i+1)+" ("+fmtBytes(p.size)+")":"Save ("+fmtBytes(p.size)+")";b.onclick=function(){saveBlob(p,name(i));b.classList.remove("btn-p");b.classList.add("btn-g")};row.appendChild(b)});
+  var x=document.createElement("button");x.type="button";x.className="btn btn-x btn-s";x.textContent="Close";x.onclick=function(){box.remove()};row.appendChild(x);
+  if(r.parts.length===1)saveBlob(r.parts[0],name(0));
+ }).catch(function(e){if(!stopped){box.remove();toast(e.message)}})}
+/* A file name for photo n (from 1) of an album: "Wedding-007.jpg", keeping the file's own type. */
+function zipName(prefix,n,url,total){var m=String(url).split("?")[0].match(/\\.([a-z0-9]{2,4})$/i);return prefix+"-"+String(n).padStart(String(total).length<3?3:String(total).length,"0")+"."+(m?m[1].toLowerCase():"jpg")}
 /* PUT one file to storage with progress. */
 function putFile(url,blob,type,onProgress){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open("PUT",url);x.setRequestHeader("content-type",type);
  x.upload.onprogress=function(e){if(onProgress&&e.lengthComputable)onProgress(e.loaded)};

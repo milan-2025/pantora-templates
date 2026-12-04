@@ -1,4 +1,5 @@
 import "server-only";
+import { trackingScript } from "@/lib/tracking";
 import { esc, jsonScript, page } from "@/lib/photos/pages/shared";
 
 /** What the public API returns for a gallery; the /photos/demo page passes one in so it needs no database. */
@@ -8,7 +9,7 @@ export type DemoGallery = { names: string; message: string; cover: string; album
 export function galleryHtml(o: { slug: string; names: string; cover: string | null; site: string; dateText: string; demo?: DemoGallery }) {
   const title = o.demo ? "Sample wedding gallery · Pandora Templates" : `${o.names} · Wedding photos`;
   const body = `${o.demo ? `
-<div class="demo-bar"><span>This is a sample gallery. Yours looks just like it, with your photos.</span><a class="btn btn-p btn-s" href="/photos#start">Make yours free</a></div>` : ""}
+<div class="demo-bar"><span>This is a sample gallery. Yours looks just like it, with your photos.</span><a class="btn btn-p btn-s" href="/photos#start" id="demoCta">Make yours free</a></div>` : ""}
 <div id="pinScreen" class="screen" hidden><div class="card mini"><h1>${esc(o.names)}</h1><p class="hint">This gallery is private. Type the PIN the couple shared.</p>
  <div class="field"><input id="pinIn" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off"></div><p class="err" id="pinErr"></p><button class="btn btn-p" id="pinGo" type="button">Open gallery</button></div></div>
 <div id="expired" class="screen" hidden><div class="card mini"><h1>${esc(o.names)}</h1><p>This gallery is resting for now. Please ask the couple to renew it.</p></div></div>
@@ -16,7 +17,7 @@ export function galleryHtml(o: { slug: string; names: string; cover: string | nu
  <header class="hero" id="hero"><div class="hero-in"><p class="kicker">Wedding photos</p><h1 id="hNames">${esc(o.names)}</h1><p id="hDate">${esc(o.dateText)}</p><p id="hMsg" class="msg"></p>
   <div class="row hero-btns"><button class="btn btn-l btn-s" id="shareBtn" type="button">Share</button><button class="btn btn-l btn-s" id="playBtn" type="button">▶ Slideshow</button><button class="btn btn-l btn-s" id="addBtn" type="button" hidden>Add your photos</button></div></div></header>
  <nav class="tabs" id="tabs" role="tablist" aria-label="Albums"></nav>
- <main class="wrap"><div id="grid" class="grid"></div><div id="more" class="more"></div><p id="empty" class="empty" hidden>Photos are on their way. Check back soon!</p></main>
+ <main class="wrap"><div class="albar" id="albar" hidden><b id="alName"></b><span class="sp"></span><button class="btn btn-g btn-s" id="zipBtn" type="button">⤓ Download album</button></div><div id="grid" class="grid"></div><div id="more" class="more"></div><p id="empty" class="empty" hidden>Photos are on their way. Check back soon!</p></main>
  <footer class="foot" id="foot"></footer>
 </div>
 <div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -44,8 +45,10 @@ export function galleryHtml(o: { slug: string; names: string; cover: string | nu
 .btn-l{background:#ffffffe6;color:var(--ink)}.btn-l:hover{background:#fff}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:#f7ece8f2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font:500 15px Mukta,sans-serif;cursor:pointer;color:var(--ink)}
-.tab[aria-selected=true]{background:var(--sindoor);border-color:var(--sindoor);color:#fff}.tab small{opacity:.75;margin-left:4px}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 16px 4px 4px;font:500 15px Mukta,sans-serif;cursor:pointer;color:var(--ink)}
+.tab:not(:has(img)){padding-left:16px}.tab img{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;background:#e9dcd6}.tab:hover{border-color:var(--sindoor)}
+.albar{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}.albar b{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:600}
+.tab[aria-selected=true]{background:var(--sindoor);border-color:var(--sindoor);color:#fff}.tab small{opacity:.75;margin-left:-4px}
 .wrap{max-width:1500px;margin:0 auto;padding:12px}
 .grid{columns:2;column-gap:8px}@media (min-width:700px){.grid{columns:3}}@media (min-width:1100px){.grid{columns:4;column-gap:10px}}@media (min-width:1500px){.grid{columns:5}}
 .cell{display:block;width:100%;margin:0 0 8px;break-inside:avoid;border:0;padding:0;background:#e9dcd6;border-radius:10px;overflow:hidden;cursor:zoom-in;position:relative}
@@ -75,7 +78,7 @@ var SLUG=${jsonScript(o.slug)},PASSK="pt-photos-pass:"+SLUG,pass=lsGet(PASSK)||"
 function hdr(){return pass?{"x-gallery-pass":pass}:{}}
 /* The sample gallery answers like the API would: one album at a time. */
 function fetchPage(){if(!DEMO)return api("public/"+encodeURIComponent(SLUG)+"?page="+page+(album?"&album="+encodeURIComponent(album):""),{headers:hdr()});
- var albums=DEMO.albums.map(function(a){return{id:a.id,name:a.name,n:DEMO.items.filter(function(it){return it.a===a.id}).length}}).filter(function(a){return a.n});
+ var albums=DEMO.albums.map(function(a){var its=DEMO.items.filter(function(it){return it.a===a.id});return{id:a.id,name:a.name,n:its.length,c:its[0]?its[0].t:""}}).filter(function(a){return a.n});
  var al=(albums.find(function(a){return a.id===album})||albums[0]).id;
  return Promise.resolve({names:DEMO.names,message:DEMO.message,cover:DEMO.cover,albums:albums,album:al,page:1,more:false,download:true,guestUploads:true,branding:true,items:DEMO.items.filter(function(it){return it.a===al})})}
 function load(reset){if(loading)return;loading=true;
@@ -94,7 +97,8 @@ function next(){if(D&&D.more&&!loading){page++;load(false)}}
 var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)next()})},{rootMargin:"800px"});
 function head(){if(D.cover)$("hero").style.backgroundImage="url("+JSON.stringify(D.cover)+")";$("hMsg").textContent=D.message||"";
  $("addBtn").hidden=!D.guestUploads;
- $("tabs").innerHTML=D.albums.map(function(a){return '<button class="tab" role="tab" type="button" data-a="'+esc(a.id)+'" aria-selected="'+(a.id===album)+'">'+esc(a.name)+'<small>'+a.n+'</small></button>'}).join("");
+ $("tabs").innerHTML=D.albums.map(function(a){return '<button class="tab" role="tab" type="button" data-a="'+esc(a.id)+'" aria-selected="'+(a.id===album)+'">'+(a.c?'<img src="'+esc(a.c)+'" alt="" loading="lazy">':"")+esc(a.name)+'<small>'+a.n+'</small></button>'}).join("");
+ var al=D.albums.find(function(a){return a.id===album});$("albar").hidden=!D.download||!al;if(al)$("alName").textContent=al.name;
  $("tabs").hidden=D.albums.length<2;
  $("tabs").querySelectorAll(".tab").forEach(function(t){t.onclick=function(){album=t.dataset.a;page=1;load(true);var top=$("tabs").getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top:top})}});
  $("foot").innerHTML=D.branding?'Made with love on <a href="/photos">Pandora Templates</a>. Share your wedding photos too.':'<a href="/photos">Pandora Templates</a>'}
@@ -143,6 +147,21 @@ $("upGo").onclick=function(){var files=[].slice.call($("upFiles").files),name=$(
      return ids.length?api("public/"+encodeURIComponent(SLUG)+"/done",{headers:hdr(),body:{ids:r.items.map(function(x){return x.id}),ticket:r.ticket}}).then(function(d){sent+=d.done.length}):null})})
   }).then(function(){$("upBar").style.width=Math.round(Math.min(1,(i+10)/files.length)*100)+"%";batch(i+10)}).catch(function(e){$("upProg").hidden=true;$("upForm").hidden=false;$("upErr").textContent=e.message})}
  batch(0)};
+/* Download the whole album as a ZIP: every page of it, built in the browser (photos come straight from storage). */
+$("zipBtn").onclick=function(){if(!D||!D.download)return;var al=D.albums.find(function(a){return a.id===album});if(!al)return;
+ var all=items.slice(),btn=$("zipBtn");btn.disabled=true;
+ function more(p){if(!D.more||DEMO)return Promise.resolve();return api("public/"+encodeURIComponent(SLUG)+"?page="+p+"&album="+encodeURIComponent(album),{headers:hdr()}).then(function(r){
+  if(p>page)all=all.concat(r.items);return r.more?more(p+1):null})}
+ more(page+1).then(function(){btn.disabled=false;
+  var photos=all.filter(function(it){return it.k!=="video"}),vids=all.length-photos.length,prefix=al.name.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"photos";
+  var files=photos.map(function(it,i){var u=it.o||it.d;return{url:u,name:zipName(prefix,i+1,u,photos.length)}});
+  if(window.ptTrack)ptTrack("DownloadAlbum",{num_items:files.length});
+  zipDownload(files,((D.names||"wedding")+"-"+al.name).replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,""),vids?vids+" video"+(vids>1?"s":"")+" not included (save them from the viewer)":"")
+ }).catch(function(e){btn.disabled=false;toast(e.message)})};
+/* The sample gallery: remembered, so a sign-up can tell us it saw the sample first. */
+if(DEMO){lsSet("pt-photos-saw-demo",String(Date.now()));var from="direct";try{from=sessionStorage.getItem("pt-demo-from")||(document.referrer.indexOf(location.origin+"/photos")===0?"landing":"direct")}catch(e){}
+ (window.ptq=window.ptq||[]).push(["SampleGalleryView",{placement:from}]);
+ $("demoCta").addEventListener("click",function(){if(window.ptTrack)ptTrack("SampleGalleryCta",{})})}
 load(true);
 `;
 
@@ -153,6 +172,7 @@ load(true);
     css,
     js,
     noindex: !o.demo,
+    head: o.demo ? trackingScript("photos", { view: false }) : undefined,
     ogImage: o.cover,
     canonical: o.demo ? `${o.site}/photos/demo` : `${o.site}/p/${o.slug}`,
   });

@@ -1306,7 +1306,7 @@ export interface PhotoGallery {
   storageMb?: number | null;
   videoMb?: number | null;
   /**
-   * [{ id, name }] in the order guests see them.
+   * [{ id, name, cover? }] in the order guests see them. cover = the item id of the album's cover photo.
    */
   albums?:
     | {
@@ -1353,6 +1353,11 @@ export interface PhotoGallery {
   deleteWarnAt?: string | null;
   purgedAt?: string | null;
   source?: string | null;
+  sawDemo?: boolean | null;
+  /**
+   * At most one every 6 hours.
+   */
+  guestMailAt?: string | null;
   /**
    * Set when the gallery is used from a wedding planner's Photos page.
    */
@@ -1396,6 +1401,10 @@ export interface PhotoItem {
   bytes?: number | null;
   duration?: number | null;
   takenAt?: string | null;
+  /**
+   * Order in the gallery (smallest first). Starts as the time the photo was taken; the couple can drag photos into a different order.
+   */
+  position?: number | null;
   bunnyGuid?: string | null;
   bunnyState?: ('sent' | 'ready' | 'failed') | null;
   updatedAt: string;
@@ -2868,6 +2877,8 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   deleteWarnAt?: T;
   purgedAt?: T;
   source?: T;
+  sawDemo?: T;
+  guestMailAt?: T;
   planner?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2891,6 +2902,7 @@ export interface PhotoItemsSelect<T extends boolean = true> {
   bytes?: T;
   duration?: T;
   takenAt?: T;
+  position?: T;
   bunnyGuid?: T;
   bunnyState?: T;
   updatedAt?: T;
