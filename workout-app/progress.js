@@ -63,7 +63,7 @@ PROG_TABS.map = function () {
   const phases = [0, 1, 2, 3].map((ph) => `<span class="pill">${PHASES[ph]}: days ${Math.floor((ph * c.length) / 4) + 1}–${Math.floor(((ph + 1) * c.length) / 4)}</span>`).join('');
   return `<div class="card"><h3>${p.emoji} ${esc(p.name)} · ${c.length} days</h3><p class="sm muted">${nice(c.start)} → ${nice(shift(c.start, c.length - 1))}. Tap a day to see or fix it.</p><div class="map">${cells}</div>
     <div class="row wrap mt tiny"><span class="pill ok">■ complete</span><span class="pill">■ logged</span><span class="pill">🧊 frozen</span><span class="pill">📈 test day</span></div><div class="row wrap mt tiny">${phases}</div>
-    <p class="tiny muted mt">Days filled in later still count for your stats, but gifts and money-back only count days logged on the day (or the day after).</p></div>
+    <p class="tiny muted mt">Days filled in later still count for your stats, but gifts and free months only count days logged on the day (or the day after).</p></div>
     <div class="row"><button class="btn ghost sm" data-act="setup">Switch challenge</button><button class="btn ghost sm" data-act="stopch">Stop this challenge</button></div>`;
 };
 ACT.stopch = () => sheet(`<h2>Stop this challenge?</h2><p class="muted">Your logs stay. It moves to your history.</p><button class="btn big" id="sc-ok">Stop it</button>`) && ($('#sc-ok').onclick = () => { archiveChallenge('stopped'); S.challenge = null; onChange(); closeSheet(); go('today'); });

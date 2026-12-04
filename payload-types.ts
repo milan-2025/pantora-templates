@@ -1780,7 +1780,7 @@ export interface WorkoutMembership {
   paidAt?: string | null;
   amount?: number | null;
   /**
-   * Days for money-back are counted from here.
+   * Days for free months are counted from here.
    */
   termStart?: string | null;
   promoCode?: string | null;
@@ -1884,7 +1884,7 @@ export interface WorkoutProfile {
     | boolean
     | null;
   /**
-   * Days logged on time (count for money-back).
+   * Days logged on time (count for free months).
    */
   logged?:
     | {
@@ -1994,7 +1994,7 @@ export interface WorkoutPhoto {
   createdAt: string;
 }
 /**
- * Claims from buyers who reached the days needed. Check their log, then: for money back, refund in the Razorpay dashboard and set Status to Paid. For free months, set Status to Approved and the membership is extended automatically.
+ * Claims from buyers who reached the days needed. Check their log, then set Status to Approved: the membership is extended automatically. Older claims may say Money back, from before December 2026.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "workout-claims".
@@ -2020,7 +2020,7 @@ export interface WorkoutClaim {
   createdAt: string;
 }
 /**
- * People who put money on finishing a challenge. Won: refund the amount in the Razorpay dashboard, then set Status to Refunded. Lost: give it to the charity named in Workout app settings, then set Status to Donated. Settled automatically the day after the challenge ends.
+ * Pledges are no longer offered (December 2026). Any marked Won: refund it should be refunded in full in the Razorpay dashboard, then set Status to Refunded. Lost ones from before: give the amount to the charity named at the time, then set Status to Donated.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "workout-pledges".
@@ -3795,26 +3795,16 @@ export interface WorkoutSetting {
   moneyBackOn?: boolean | null;
   moneyBackRule?: ('logged' | 'completed') | null;
   /**
-   * Within one paid year. The buyer picks money back OR free months. Only the buyer (not friends on their plan) can claim.
+   * Within one paid year: log this many days and claim these free months, added to the plan once you approve the claim. Only the buyer (not friends on their plan) can claim. There is no money back.
    */
   moneyBackTiers?:
     | {
         days: number;
-        percent?: number | null;
-        months?: number | null;
+        months: number;
         id?: string | null;
       }[]
     | null;
   moneyBackTerms?: string | null;
-  /**
-   * Off until you've filled in the charity and terms.
-   */
-  pledgeOn?: boolean | null;
-  pledgeNeed?: number | null;
-  pledgeMinDays?: number | null;
-  pledgeAmounts?: string | null;
-  pledgeCharity?: string | null;
-  pledgeTerms?: string | null;
   refOn?: boolean | null;
   refFriendOff?: number | null;
   refReward?: ('days' | 'seat') | null;
@@ -4094,17 +4084,10 @@ export interface WorkoutSettingsSelect<T extends boolean = true> {
     | T
     | {
         days?: T;
-        percent?: T;
         months?: T;
         id?: T;
       };
   moneyBackTerms?: T;
-  pledgeOn?: T;
-  pledgeNeed?: T;
-  pledgeMinDays?: T;
-  pledgeAmounts?: T;
-  pledgeCharity?: T;
-  pledgeTerms?: T;
   refOn?: T;
   refFriendOff?: T;
   refReward?: T;

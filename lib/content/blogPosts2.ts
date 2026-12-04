@@ -106,7 +106,7 @@ Weight and inches change slowly, and some weeks they don't move at all. Celebrat
 
 ## Tools that help
 
-[Pandora Workout](/workout) is built around these ideas: a short daily plan, a streak with freezes, gifts at milestones, and friends or a buddy who notice when you skip. It also offers a money-back promise for people who log their workouts all year, which is a strong reason not to quit.
+[Pandora Workout](/workout) is built around these ideas: a short daily plan, a streak with freezes, gifts at milestones, and friends or a buddy who notice when you skip. Log your workouts all year and it adds free months to your plan, which is a strong reason not to quit.
 
 More guides are in [Self-Improvement](/self-improvement).
 `,

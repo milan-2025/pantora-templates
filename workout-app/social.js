@@ -130,7 +130,7 @@ TG_TABS.plan = function () {
   return `<div class="card"><h3>🎟 People on your plan<span class="sp"></span><span class="pill">${a.members.length}/${a.seats}</span></h3><p class="muted sm">They sign in with their own email and use everything free until ${niceLong(a.expiresAt)}.</p>
     ${a.members.map((m) => `<div class="li ppl"><span class="e">${initials(m.name || m.email)}</span><div class="t"><b>${esc(m.name || m.email.split('@')[0])}</b><small>${esc(m.email)}</small></div><button class="link" data-act="mremove" data-e="${esc(m.email)}">Remove</button></div>`).join('')}
     ${left > 0 ? `<label class="f">Add someone (${left} place${left === 1 ? '' : 's'} left)</label><div class="grid2"><input id="m-n" placeholder="Name" maxlength="40"><input id="m-e" type="email" placeholder="Their email"></div><button class="btn mt" data-act="madd">Add & email them</button>` : `<p class="sm muted mt">All places used. Upgrade to Pro, or earn more places with milestones and referrals.</p>`}</div>
-    <p class="tiny muted c">Friends on your plan can’t claim the money-back promise; it’s for you as the buyer.</p>`;
+    <p class="tiny muted c">Friends on your plan can’t claim the free months; they’re for you as the buyer.</p>`;
 };
 ACT.madd = async () => { try { await api('members', { method: 'POST', body: { email: $('#m-e').value, name: $('#m-n').value } }); await refreshMe(); render(); toast('Added. We emailed them.'); } catch (e) { if (e.status === 402) upgradeSheet(e.message); else toast(esc(e.message), 'bad'); } };
 ACT.mremove = async (el) => { try { await api('members', { method: 'DELETE', body: { email: el.dataset.e } }); await refreshMe(); render(); } catch (e) { toast(esc(e.message), 'bad'); } };

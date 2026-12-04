@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F4F6FB">
 <title>Pandora Workout: daily workout challenge app with streaks, friends & rewards</title>
-<meta name="description" content="A 9 to 100-day workout challenge app: a plan for every day, guided workouts, streaks, levels and gifts, friends and a buddy to keep you going, and a money-back promise. Start a free 14-day challenge.">
+<meta name="description" content="A 9 to 100-day workout challenge app: a plan for every day, guided workouts, streaks, levels and gifts, friends and a buddy to keep you going, and free months for showing up. Start a free 14-day challenge.">
 <link rel="canonical" href="https://pandoratemplates.com/workout">
 <meta property="og:type" content="website"><meta property="og:url" content="https://pandoratemplates.com/workout">
 <meta property="og:title" content="Roz thoda. Saal bhar ka result. · Pandora Workout">
@@ -889,7 +889,7 @@ function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (
 
 /* ===== cloud.js ===== */
 /* ---------- account, sync with the server, offline copy ---------- */
-let ME = null; // what the server says about this person: plan, gifts, groups, buddy, money-back, referral
+let ME = null; // what the server says about this person: plan, gifts, groups, buddy, free months, referral
 const CLOUD = { email: null, rev: 0, base: null, pushT: null, pollT: null, inflight: false, offline: false, status: 'saved' };
 const tok = () => store.get('wk_token');
 
@@ -1177,7 +1177,6 @@ ROUTES.today = function () {
   if (fz) h += `<div class="banner ice"><span class="e">🧊</span><div class="sp"><b>Save your ${fz.streak}-day streak?</b><div class="sm muted">You missed ${nice(fz.day, true)}. Use a streak freeze (${freezes().left} left).</div></div><button class="btn sm" data-act="freeze" data-d="${fz.day}">Use</button></div>`;
   h += recapBanner();
   h += retestBanner(plan);
-  h += pledgeCard('today');
   if (comeback() && plan && !r.w) h += `<div class="banner hot"><span class="e">🔁</span><div><b>Welcome back!</b><div class="sm muted">Comeback mode: today’s workout is 30% lighter. Just show up.</div></div></div>`;
 
   // hero: challenge progress, streak and level
@@ -1616,7 +1615,7 @@ PROG_TABS.map = function () {
   const phases = [0, 1, 2, 3].map((ph) => `<span class="pill">${PHASES[ph]}: days ${Math.floor((ph * c.length) / 4) + 1}–${Math.floor(((ph + 1) * c.length) / 4)}</span>`).join('');
   return `<div class="card"><h3>${p.emoji} ${esc(p.name)} · ${c.length} days</h3><p class="sm muted">${nice(c.start)} → ${nice(shift(c.start, c.length - 1))}. Tap a day to see or fix it.</p><div class="map">${cells}</div>
     <div class="row wrap mt tiny"><span class="pill ok">■ complete</span><span class="pill">■ logged</span><span class="pill">🧊 frozen</span><span class="pill">📈 test day</span></div><div class="row wrap mt tiny">${phases}</div>
-    <p class="tiny muted mt">Days filled in later still count for your stats, but gifts and money-back only count days logged on the day (or the day after).</p></div>
+    <p class="tiny muted mt">Days filled in later still count for your stats, but gifts and free months only count days logged on the day (or the day after).</p></div>
     <div class="row"><button class="btn ghost sm" data-act="setup">Switch challenge</button><button class="btn ghost sm" data-act="stopch">Stop this challenge</button></div>`;
 };
 ACT.stopch = () => sheet(`<h2>Stop this challenge?</h2><p class="muted">Your logs stay. It moves to your history.</p><button class="btn big" id="sc-ok">Stop it</button>`) && ($('#sc-ok').onclick = () => { archiveChallenge('stopped'); S.challenge = null; onChange(); closeSheet(); go('today'); });
@@ -1957,7 +1956,7 @@ TG_TABS.plan = function () {
   return `<div class="card"><h3>🎟 People on your plan<span class="sp"></span><span class="pill">${a.members.length}/${a.seats}</span></h3><p class="muted sm">They sign in with their own email and use everything free until ${niceLong(a.expiresAt)}.</p>
     ${a.members.map((m) => `<div class="li ppl"><span class="e">${initials(m.name || m.email)}</span><div class="t"><b>${esc(m.name || m.email.split('@')[0])}</b><small>${esc(m.email)}</small></div><button class="link" data-act="mremove" data-e="${esc(m.email)}">Remove</button></div>`).join('')}
     ${left > 0 ? `<label class="f">Add someone (${left} place${left === 1 ? '' : 's'} left)</label><div class="grid2"><input id="m-n" placeholder="Name" maxlength="40"><input id="m-e" type="email" placeholder="Their email"></div><button class="btn mt" data-act="madd">Add & email them</button>` : `<p class="sm muted mt">All places used. Upgrade to Pro, or earn more places with milestones and referrals.</p>`}</div>
-    <p class="tiny muted c">Friends on your plan can’t claim the money-back promise; it’s for you as the buyer.</p>`;
+    <p class="tiny muted c">Friends on your plan can’t claim the free months; they’re for you as the buyer.</p>`;
 };
 ACT.madd = async () => { try { await api('members', { method: 'POST', body: { email: $('#m-e').value, name: $('#m-n').value } }); await refreshMe(); render(); toast('Added. We emailed them.'); } catch (e) { if (e.status === 402) upgradeSheet(e.message); else toast(esc(e.message), 'bad'); } };
 ACT.mremove = async (el) => { try { await api('members', { method: 'DELETE', body: { email: el.dataset.e } }); await refreshMe(); render(); } catch (e) { toast(esc(e.message), 'bad'); } };
@@ -1969,13 +1968,12 @@ TG_TABS.inbox = function () {
 };
 
 /* ===== rewards.js ===== */
-/* ---------- Rewards: level, gifts, badges, money-back, referrals · and the plans screen ---------- */
+/* ---------- Rewards: level, gifts, badges, free months, referrals · and the plans screen ---------- */
 ROUTES.rewards = function () {
   const x = stats(), lv = levelOf(x.xp), fr = freezes();
   let h = `<div class="hero"><div class="lvl"><div class="n">${lv.level}</div><div class="sp"><small class="muted">Level ${lv.level}</small><h2 style="margin:0">${esc(lv.name)}</h2><div class="xpbar mt" style="margin-top:8px"><i style="width:${lv.pct}%"></i></div><small class="muted">${fmt(x.xp)} XP · ${fmt(lv.to - x.xp)} XP to ${esc(LEVELS[Math.min(lv.level, LEVELS.length - 1)])}</small></div></div>
     <div class="grid3 mt"><div class="stat"><b>🔥 ${x.cur}</b><small>streak</small></div><div class="stat"><b>🧊 ${fr.left}</b><small>freezes</small></div><div class="stat"><b>🏅 ${BADGES.filter((b) => b.ok(x)).length}</b><small>badges</small></div></div></div>`;
   h += giftRoad();
-  h += pledgeCard('rewards');
   h += moneyBackCard();
   h += referralCard();
   const fresh = newBadges().map((b) => b.id);
@@ -1997,22 +1995,24 @@ function giftRoad() {
 
 function moneyBackCard() {
   const mb = ME && ME.moneyBack; if (!mb) return '';
-  const top = mb.tiers.slice().sort((a, b) => b.days - a.days)[0], low = mb.tiers.slice().sort((a, b) => a.days - b.days)[0];
+  const tiers = mb.tiers.filter((t) => t.months > 0).sort((a, b) => a.days - b.days); if (!tiers.length) return '';
+  const top = tiers[tiers.length - 1], low = tiers[0];
   const rule = mb.rule === 'completed' ? 'complete days' : 'days you log';
-  if (!mb.eligible) return `<div class="card"><h3>💸 Money-back promise</h3><p class="muted sm">Buy a yearly plan, show up, and get paid back: log ${low.days} days in your year for ${low.percent}% back${low.months ? ` (or ${low.months} free months)` : ''}, ${top.days} days for ${top.percent}% back${top.months ? ` (or ${top.months} free months)` : ''}.</p>${ME.access.kind === 'member' ? '<p class="tiny muted">The promise is for the person who bought the plan.</p>' : '<button class="btn sm" data-act="upgrade">See plans</button>'}</div>`;
-  const target = mb.next ? mb.next.days : top.days, pct = clamp((mb.counted / target) * 100, 0, 100);
+  const list = tiers.map((t) => `<b>${t.days} days</b> → ${t.months} free months`).join('<br>');
+  if (!mb.eligible) return `<div class="card"><h3>📅 Free months for showing up</h3><p class="muted sm">Buy a yearly plan and show up: log ${low.days} days in your year for ${low.months} free months${top !== low ? `, ${top.days} days for ${top.months} free months` : ''}, added to your plan.</p>${ME.access.kind === 'member' ? '<p class="tiny muted">The free months are for the person who bought the plan.</p>' : '<button class="btn sm" data-act="upgrade">See plans</button>'}</div>`;
+  const next = tiers.find((t) => t.days > mb.counted), reached = tiers.filter((t) => t.days <= mb.counted).pop();
+  const target = next ? next.days : top.days, pct = clamp((mb.counted / target) * 100, 0, 100);
   let action = '';
-  if (mb.claim && mb.claim.status !== 'rejected') action = `<p class="pill ${mb.claim.status === 'pending' ? 'gold' : 'ok'}">${{ pending: '⏳ Claim under review', approved: '✅ Approved', paid: '✅ Refund paid', done: '✅ Free months added' }[mb.claim.status] || mb.claim.status}</p>`;
-  else if (mb.reached) action = `<p><b>You did it! ${mb.counted} days.</b> Choose your reward:</p><div class="row wrap">${mb.reached.percent ? `<button class="btn" data-act="mbclaim" data-c="refund">${mb.reached.percent}% money back</button>` : ''}${mb.reached.months ? `<button class="btn ghost" data-act="mbclaim" data-c="extend">${mb.reached.months} free months</button>` : ''}</div>${mb.next ? `<p class="tiny muted mt">Or keep going: ${mb.next.days} days gets ${mb.next.percent}% back. One claim per year.</p>` : ''}`;
+  if (mb.claim && mb.claim.status !== 'rejected') action = `<p class="pill ${mb.claim.status === 'pending' ? 'gold' : 'ok'}">${{ pending: '⏳ Claim under review', approved: '✅ Approved', paid: '✅ Done', done: '✅ Free months added' }[mb.claim.status] || mb.claim.status}</p>`;
+  else if (reached) action = `<p><b>You did it! ${mb.counted} days.</b></p><button class="btn" data-act="mbclaim">Add ${reached.months} free months</button>${next ? `<p class="tiny muted mt">Or keep going: ${next.days} days gets ${next.months} free months. One claim per year.</p>` : ''}`;
   if (mb.claim && mb.claim.status === 'rejected') action += `<p class="sm" style="color:var(--bad)">Last claim wasn’t approved${mb.claim.note ? ': ' + esc(mb.claim.note) : ''}.</p>`;
-  return `<div class="card"><h3>💸 Money-back promise<span class="sp"></span><span class="pill gold">${mb.counted}/${target}</span></h3>
-    <div class="row"><div class="ring" style="--p:${pct};--c:var(--gold)"><div><b>${mb.counted}</b><small>days</small></div></div><div class="sp sm muted">Counting ${rule} from ${niceLong(mb.termStart)} to ${niceLong(mb.termEnd)}.<br>${mb.tiers.slice().sort((a, b) => a.days - b.days).map((t) => `<b>${t.days} days</b> → ${t.percent}% back${t.months ? ' or ' + t.months + ' free months' : ''}`).join('<br>')}</div></div>
-    ${action ? '<div class="mt">' + action + '</div>' : ''}<details class="mt tiny muted"><summary>Terms</summary>${esc(mb.terms)}</details></div>`;
+  return `<div class="card"><h3>📅 Free months for showing up<span class="sp"></span><span class="pill gold">${mb.counted}/${target}</span></h3>
+    <div class="row"><div class="ring" style="--p:${pct};--c:var(--gold)"><div><b>${mb.counted}</b><small>days</small></div></div><div class="sp sm muted">Counting ${rule} from ${niceLong(mb.termStart)} to ${niceLong(mb.termEnd)}.<br>${list}</div></div>
+    ${action ? '<div class="mt">' + action + '</div>' : ''}${mb.terms ? `<details class="mt tiny muted"><summary>Terms</summary>${esc(mb.terms)}</details>` : ''}</div>`;
 }
-ACT.mbclaim = (el) => {
-  const c = el.dataset.c;
-  sheet(`<h2>Claim ${c === 'refund' ? 'your money back' : 'your free months'}?</h2><p class="muted">${c === 'refund' ? 'We’ll check your log and refund to your original payment method within 7 working days.' : 'Once approved, the months are added to your plan straight away.'} One claim per paid year.</p><button class="btn big" id="mb-ok">Claim</button>`);
-  $('#mb-ok').onclick = async () => { try { await api('moneyback', { method: 'POST', body: { choice: c } }); await refreshMe(); closeSheet(); confetti(200); render(); toast('Claim sent 🏆'); } catch (e) { toast(esc(e.message), 'bad'); } };
+ACT.mbclaim = () => {
+  sheet(`<h2>Claim your free months?</h2><p class="muted">We check your log, and once approved the months are added to your plan straight away. One claim per paid year.</p><button class="btn big" id="mb-ok">Claim</button>`);
+  $('#mb-ok').onclick = async () => { try { await api('moneyback', { method: 'POST', body: { choice: 'extend' } }); await refreshMe(); closeSheet(); confetti(200); render(); toast('Claim sent 🏆'); } catch (e) { toast(esc(e.message), 'bad'); } };
 };
 
 function referralCard() {
@@ -2030,12 +2030,12 @@ ACT.refshare = () => { try { navigator.share({ title: 'Pandora Workout', text: '
 function upgradeSheet(reason) {
   const plans = (ME && ME.plans) || [], a = ME && ME.access;
   const ref = store.get('wk_ref') || (ME && ME.refCodeUsed);
-  const mb = ME && ME.moneyBack && ME.moneyBack.tiers.slice().sort((x, y) => x.days - y.days);
+  const mb = ME && ME.moneyBack && ME.moneyBack.tiers.filter((t) => t.months > 0).sort((x, y) => x.days - y.days);
   sheet(`<h2>${a && a.kind === 'owner' && !a.isPaid ? 'Renew your plan' : 'Keep going all year'}</h2>${reason ? `<p class="banner warn" style="margin:8px 0 14px">${esc(reason)}</p>` : ''}
     <div class="opts">${plans.map((p) => `<div class="plan ${p.badge ? 'best' : ''}">${p.badge ? `<span class="bdg">${esc(p.badge)}</span>` : ''}<b style="font-family:var(--fh);font-size:18px">${esc(p.name)}</b><div class="pr">₹${fmt(p.price)}<small class="muted" style="font-size:14px"> / year</small></div><div class="muted sm">${esc(p.tagline || '')}</div><ul>${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn big" data-act="buy" data-p="${esc(p.planId)}">Choose ${esc(p.name)}</button></div>`).join('')}</div>
     <details class="mt"${store.get('wk_code') ? ' open' : ''}><summary class="sm">Have a promo code?</summary><input id="up-c" class="mt" placeholder="Code" style="text-transform:uppercase" value="${esc(store.get('wk_code') || '')}"></details>
     ${ref ? `<p class="pill ok mt">🎁 Friend’s referral: ₹${(ME && ME.referral && ME.referral.friendOff) || ''} off at checkout</p>` : ''}
-    ${mb && mb.length ? `<p class="sm muted mt">💸 <b>Money-back promise:</b> log ${mb[0].days} days in your year and get ${mb[0].percent}% back${mb[1] ? `; ${mb[1].days} days, ${mb[1].percent}%` : ''}.</p>` : ''}
+    ${mb && mb.length ? `<p class="sm muted mt">📅 <b>Free months for showing up:</b> log ${mb[0].days} days in your year and get ${mb[0].months} months added${mb[1] ? `; ${mb[1].days} days, ${mb[1].months} months` : ''}.</p>` : ''}
     <p class="tiny muted">One-time payment for a year. No auto-renewal. Secure checkout by Razorpay (UPI, cards, net banking).</p>`);
 }
 ACT.buy = async (el) => {
@@ -2192,7 +2192,7 @@ async function importExcel(file) {
     const nDays = Object.keys(out.days).length;
     if (!nDays && !out.meals.length && !out.body.length && !out.prs.length) { toast('Couldn’t find any logs in that file. Use the Pandora Workout Challenge tracker (Daily Tracker, Meal Log, Body Log, PR Tracker sheets).', 'bad'); return; }
     sheet(`<h2>Import from Excel</h2><p class="muted">Found in <b>${esc(file.name)}</b>:</p><div class="li"><span class="e">📅</span><div class="t"><b>${nDays} days</b><small>workouts, water, sleep, steps, mood, weight</small></div></div><div class="li"><span class="e">🍽</span><div class="t"><b>${out.meals.length} meals</b></div></div><div class="li"><span class="e">📏</span><div class="t"><b>${out.body.length} body check-ins</b></div></div><div class="li"><span class="e">📈</span><div class="t"><b>${out.prs.length} test results</b></div></div>
-      <p class="sm muted">Days you’ve already logged in the app keep their app values; empty fields are filled from the sheet. Imported days count for your stats and badges, but not for gifts or money-back.</p><button class="btn big" id="ix-ok">Import</button>`);
+      <p class="sm muted">Days you’ve already logged in the app keep their app values; empty fields are filled from the sheet. Imported days count for your stats and badges, but not for gifts or free months.</p><button class="btn big" id="ix-ok">Import</button>`);
     $('#ix-ok').onclick = () => {
       Object.entries(out.days).forEach(([d, r]) => { const cur = ensureDay(d); Object.entries(r).forEach(([k, v]) => { if (cur[k] == null || cur[k] === '') cur[k] = v; }); });
       const has = new Set(S.meals.map((m) => m.d + '|' + m.n)); out.meals.forEach((m) => { if (!has.has(m.d + '|' + m.n)) S.meals.push(m); });
@@ -2205,7 +2205,7 @@ async function importExcel(file) {
 
 /* ===== extras.js ===== */
 /* ---------- extras: morning check-in, 10-minute mode, shortcuts, step counter, weekly recap card, journeys,
-   retests, thali logging, group goals, family league, voice notes and pledges ---------- */
+   retests, thali logging, group goals, family league and voice notes ---------- */
 
 /* ===== morning check-in: 10 seconds that shape today's workout ===== */
 const ENERGY = [['😫', 'Drained'], ['😕', 'Low'], ['😐', 'Okay'], ['🙂', 'Good'], ['🤩', 'Great']];
@@ -2513,56 +2513,6 @@ ACT.fcheer = (el) => {
 };
 ACT.fvoice = () => voiceSheet('the family', (v) => familySend({ voice: v }));
 
-/* ===== pledge: put money on finishing your challenge ===== */
-function pledgeNow() { const p = ME && ME.pledge; return p && p.list ? p.list.find((x) => x.status === 'active') : null; }
-function pledgeOffer() {
-  const p = ME && ME.pledge, c = CH(), st = chStatus();
-  if (!p || !p.on || !c || !st || st.over || pledgeNow()) return null;
-  if (p.list.some((x) => x.challengeId === c.id)) return null;
-  const start = c.start > today() ? c.start : today(), end = shift(c.start, c.length - 1), days = diff(start, end) + 1;
-  return days >= p.minDays ? { days, needed: Math.ceil((days * p.needPercent) / 100) } : null;
-}
-function pledgeCard(where) {
-  const p = ME && ME.pledge; if (!p) return '';
-  const now = pledgeNow(), recent = p.list.find((x) => ['won', 'lost', 'refunded', 'donated'].includes(x.status) && diff(x.end, today()) <= 10);
-  if (now) {
-    const left = Math.max(0, diff(today(), now.end) + 1), canStill = now.counted + left >= now.needed, pct = clamp((now.counted / now.needed) * 100, 0, 100);
-    return `<div class="card pledge"><h3>💰 ₹${fmt(now.amount)} on the line<span class="sp"></span><span class="pill ${canStill ? 'gold' : ''}">${now.counted}/${now.needed}</span></h3><div class="bar" style="height:12px"><i style="width:${pct}%;background:linear-gradient(90deg,var(--gold),var(--ok))"></i></div>
-      <p class="sm muted mt">${now.counted >= now.needed ? '🏆 Target reached! Keep logging; your refund comes after the last day.' : canStill ? `${now.needed - now.counted} more complete days in the next ${plural(left, 'day')}. Miss it and it goes to ${esc(now.charity)}.` : `Out of reach this time: it goes to ${esc(now.charity)}. Finish strong anyway!`}</p></div>`;
-  }
-  if (recent && where === 'rewards') return `<div class="card"><h3>💰 Last pledge</h3><p>${recent.status === 'won' || recent.status === 'refunded' ? `🏆 You won! ₹${fmt(recent.amount)} ${recent.status === 'refunded' ? 'has been refunded' : 'is on its way back to you'}.` : `You did ${recent.counted} of ${recent.needed} days. ₹${fmt(recent.amount)} ${recent.status === 'donated' ? 'was given' : 'goes'} to ${esc(recent.charity)}.`}</p></div>`;
-  const o = pledgeOffer(); if (!o) return '';
-  if (where === 'today' && (chDay() > 3 || S.game.pledgeNo === CH().id)) return '';
-  return `<div class="card pledge"><h3>💰 Put money on it?</h3><p class="sm muted">People who stake something are far more likely to finish. Pledge ₹${p.amounts.join(' / ₹')}: complete ${o.needed} of the next ${o.days} days and get it all back. Miss, and it goes to <b>${esc(p.charity)}</b>.</p>
-    <div class="row mt"><button class="btn" data-act="pledge">Make a pledge</button>${where === 'today' ? '<button class="link" data-act="pledgeno">Not now</button>' : ''}</div></div>`;
-}
-ACT.pledgeno = () => { S.game.pledgeNo = CH().id; onChange({ quiet: true }); render(); };
-ACT.pledge = () => {
-  const p = ME.pledge, o = pledgeOffer(); if (!o) return toast('Start a challenge with at least ' + p.minDays + ' days left first.', 'bad');
-  let amt = p.amounts[Math.min(1, p.amounts.length - 1)];
-  sheet(`<h2>💰 Make a pledge</h2><p class="muted">Complete <b>${o.needed} of the next ${o.days} days</b> (workout + checkpoints, logged on the day or the next day) and you get every rupee back. Miss it, and it goes to <b>${esc(p.charity)}</b>.</p>
-    <label class="f">Amount</label><div class="chipsel" id="pl-a">${p.amounts.map((a) => `<button data-v="${a}" class="${a === amt ? 'on' : ''}">₹${fmt(a)}</button>`).join('')}</div>
-    <details class="mt tiny muted"><summary>Terms</summary>${esc(p.terms)}</details>
-    <label class="row mt sm"><input type="checkbox" id="pl-ok" style="width:auto"> I understand it can’t be cancelled once paid</label>
-    <button class="btn big mt" id="pl-go" disabled>Pledge ₹${fmt(amt)}</button>`);
-  $$('#pl-a button').forEach((b) => (b.onclick = () => { amt = Number(b.dataset.v); $$('#pl-a button').forEach((x) => x.classList.toggle('on', x === b)); $('#pl-go').textContent = 'Pledge ₹' + fmt(amt); }));
-  $('#pl-ok').onchange = (e) => { $('#pl-go').disabled = !e.target.checked; };
-  $('#pl-go').onclick = async () => {
-    const b = $('#pl-go'); b.disabled = true; b.textContent = 'Opening…';
-    try {
-      const ord = await api('pledge', { method: 'POST', body: { amount: amt, challengeId: CH().id } });
-      let res = {};
-      if (ord.provider === 'razorpay') {
-        await loadRazorpay();
-        res = await new Promise((ok, bad) => { let done = false; const rz = new window.Razorpay(Object.assign({}, ord.clientData, { order_id: ord.orderId, name: 'Pandora Templates', description: `Workout pledge · ${ord.days} days`, prefill: { email: CLOUD.email, name: S.profile.name || '' }, theme: { color: '#FF5A36' }, handler: (x) => { done = true; ok(x); }, modal: { ondismiss: () => { if (!done) bad(new Error('Payment cancelled.')); } } })); rz.open(); });
-      }
-      await api('pledge/verify', { method: 'POST', body: res });
-      await refreshMe(); closeSheet(); confetti(200); chime();
-      sheet(`<div class="celebrate"><span class="e">💰</span><h2>Pledge on!</h2><p class="muted">₹${fmt(amt)} says you finish. ${ord.needed} complete days to win it back. You’ve got this.</p><button class="btn big mt" data-close>Let’s go</button></div>`); render();
-    } catch (e) { toast(esc(e.message), 'bad'); b.disabled = false; b.textContent = 'Try again'; }
-  };
-};
-
 /* ===== landing.js ===== */
 /* ---------- the page people see before signing in (/workout) ---------- */
 /* Headline versions for ads: /workout?v=home shows the home-workout headline (unknown or no v: main).
@@ -2631,7 +2581,8 @@ function lpFill() {
   const el = $('#lp-plans');
   if (el) el.innerHTML = `<div class="lp-plan"><b>Free challenge</b><div class="lp-pr">₹0</div><p>${d.freeDays} days, one challenge</p><ul>${((free && free.features) || ['Any challenge, including festival specials', 'Workout player, streaks and gifts', 'Join friends’ groups']).map((f) => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn ghost big" data-go="signup">Start free</button></div>` +
     paid.map((p) => `<div class="lp-plan ${p.badge ? 'best' : ''}">${p.badge ? `<span class="bdg">${esc(p.badge)}</span>` : ''}<b>${esc(p.name)}</b><div class="lp-pr">${lpPrice(p.price)}<small>/year</small></div><p>${esc(p.tagline || '')} · about ${lpPrice(Math.round(p.price / 12))} a month${p.seats ? `, or ${lpPrice(Math.round(p.price / (p.seats + 1) / 12))} a person` : ''}</p><ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn big" data-go="signup">Start free, upgrade later</button></div>`).join('');
-  const mb = $('#lp-mb'); if (mb && d.moneyBack) mb.innerHTML = d.moneyBack.tiers.slice().sort((a, b) => a.days - b.days).map((t) => `<div class="lp-tier"><b>${t.days}</b><span>days logged</span><em>${t.percent}% back${t.months ? `<br><small>or ${t.months} free months</small>` : ''}</em></div>`).join('');
+  const mb = $('#lp-mb'), tiers = d.moneyBack ? d.moneyBack.tiers.filter((t) => t.months > 0).sort((a, b) => a.days - b.days) : [];
+  if (mb) { mb.innerHTML = tiers.map((t) => `<div class="lp-tier"><b>${t.days}</b><span>days logged</span><em>${t.months} free months</em></div>`).join(''); if (!tiers.length) mb.closest('.lp-mbox').hidden = true; }
   const gifts = $('#lp-gifts'); if (gifts && d.milestones.length) gifts.innerHTML = d.milestones.slice(0, 6).map((m) => `<div class="lp-gift"><span>${m.kind === 'streak' ? '🔥' : '✅'} ${m.days}</span><b>${esc(m.title)}</b><small>${esc(m.note || '')}</small></div>`).join('');
   $$('#lp [data-free]').forEach((x) => (x.textContent = d.freeDays));
   if (d.offerText) { const o = $('#lp-offer'); if (o) { o.textContent = d.offerText; o.hidden = false; } }
@@ -2679,7 +2630,7 @@ function landingHtml() {
     <div class="lp-board rv"><b>🏆 Sharma Fit Squad · this week</b>${[['🥇', 'Papa', 12, '✅', 860], ['🥈', 'Riya', 9, '✅', 790], ['🥉', 'You', 12, '💪', 760], ['M', 'Mummy', 5, '⏳', 410]].map(([m, n, s, t, x]) => `<div class="lp-brow"><span>${m}</span><b>${n}</b><small>🔥 ${s} · ${t}</small><em>${x}</em></div>`).join('')}<div class="lp-brow msg">👉 Riya nudged Mummy: “Let’s do it together tomorrow”</div></div></section>
 
   <section class="lp-sec lp-gifts"><p class="lp-eye c">Rewards that are actually worth something</p><h2 class="c rv">Hit milestones. Unlock gifts.</h2><div class="lp-giftrow" id="lp-gifts"></div>
-    <div class="lp-mbox rv"><div><p class="lp-eye">The money-back promise</p><h2>Show up all year, get paid back.</h2><p>On a yearly plan, log your days and claim part of your money back, or free months instead. Only days logged on the day count.</p></div><div class="lp-tiers" id="lp-mb"></div></div></section>
+    <div class="lp-mbox rv"><div><p class="lp-eye">Free months for showing up</p><h2>Show up all year, get months free.</h2><p>On a yearly plan, log your days and we add free months to your plan. Only days logged on the day (or the next day) count.</p></div><div class="lp-tiers" id="lp-mb"></div></div></section>
 
   <section class="lp-sec lp-split"><div class="rv"><p class="lp-eye">For the long run</p><h2>Not just 30 days. Your whole fitness story.</h2><p class="lp-lead">Finish one challenge, start the next. Track weight, measurements, meals (with everyday Indian foods), private progress photos and long-term goals, all in one place, for years.</p>
     <ul class="lp-ticks"><li>Year heatmap and lifetime totals</li><li>Goals like “70 kg by March” or “100 workouts”</li><li>Before/after photo slider, private to you</li><li>Bought our Excel tracker? Import it in a tap</li></ul></div>
@@ -2687,7 +2638,7 @@ function landingHtml() {
 
   <section class="lp-sec" id="lp-pricing"><p class="lp-eye c">Simple yearly price. No auto-renew.</p><h2 class="c rv">Start free. Keep going all year.</h2><div class="lp-plans" id="lp-plans"><div class="lp-plan"><b>Loading prices…</b></div></div></section>
 
-  <section class="lp-sec lp-faqs"><h2 class="c">Questions</h2>${[['Do I need a gym or equipment?', 'No. Most challenges need nothing but you. Couch to 5K needs running shoes; yoga, a mat or towel.'], ['I’m a complete beginner. Is this for me?', 'Yes. Start with Walking or Beginner Home Workout. Every move has an easier version, and “too hard” makes the next workouts lighter.'], ['How does sharing with family work?', 'Buy a plan and add people by email from the app: 3 on Basic, 7 on Pro. They sign in with their own email and get everything free for the year.'], ['How does the money-back promise work?', 'On a yearly plan, the days you log on the day (or by the next day) are counted. Reach the target in your year and claim a part of your payment back, or free months instead. We check claims and refund within 7 working days.'], ['Does it work without internet?', 'Yes. After the first visit, install it to your home screen. Workouts and logging work offline and sync when you’re back online.'], ['Is my data private?', 'Your log and photos are private to you. Friends in a group only see your first name, streak, level and today’s tick.'], ['Is this medical advice?', 'No. It’s a planning and tracking app. Check with your doctor before starting a new exercise plan, and stop if anything hurts.']].map(([q, a]) => `<div class="lp-faq"><button>${q}<span>+</span></button><p>${a}</p></div>`).join('')}</section>
+  <section class="lp-sec lp-faqs"><h2 class="c">Questions</h2>${[['Do I need a gym or equipment?', 'No. Most challenges need nothing but you. Couch to 5K needs running shoes; yoga, a mat or towel.'], ['I’m a complete beginner. Is this for me?', 'Yes. Start with Walking or Beginner Home Workout. Every move has an easier version, and “too hard” makes the next workouts lighter.'], ['How does sharing with family work?', 'Buy a plan and add people by email from the app: 3 on Basic, 7 on Pro. They sign in with their own email and get everything free for the year.'], ['How do I get free months?', 'On a yearly plan, the days you log on the day (or by the next day) are counted. Reach the target in your year and claim your free months; once we check your log, they are added to your plan.'], ['Does it work without internet?', 'Yes. After the first visit, install it to your home screen. Workouts and logging work offline and sync when you’re back online.'], ['Is my data private?', 'Your log and photos are private to you. Friends in a group only see your first name, streak, level and today’s tick.'], ['Is this medical advice?', 'No. It’s a planning and tracking app. Check with your doctor before starting a new exercise plan, and stop if anything hurts.']].map(([q, a]) => `<div class="lp-faq"><button>${q}<span>+</span></button><p>${a}</p></div>`).join('')}</section>
 
   <section class="lp-reviews" id="lp-reviews" hidden></section>
   <section class="lp-final" data-pt-final><h2>Your streak starts today.</h2><p>Pick a challenge, press play. We’ll handle the rest.</p><a href="#" class="btn big" data-go="signup"><span>Start <b data-free>14</b> days free</span></a></section>
