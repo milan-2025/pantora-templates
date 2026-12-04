@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- loose test doubles */
 import { describe, it, expect, vi, beforeAll } from "vitest";
 import { mkdtempSync } from "fs";
 import { tmpdir } from "os";

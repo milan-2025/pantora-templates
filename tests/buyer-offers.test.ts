@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- loose test data */
 import { beforeAll, describe, expect, it, vi } from "vitest";
 const sent: { to: string; subject: string; html: string }[] = [];
 vi.mock("@/lib/brevo", () => ({ sendWithBrevo: vi.fn(async (m: any) => { sent.push({ to: m.to[0].email, subject: m.subject, html: m.html }); return { sent: true }; }) }));

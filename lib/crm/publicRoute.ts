@@ -1,4 +1,8 @@
 /** Shared plumbing for the public pages (/property, /unit, /catalogue). */
+import type { Document } from "mongodb";
+
+/** A unit as stored in crm_units (only the fields the public pages read are spelled out). */
+export type UnitDoc = Document & { status: string; bhk?: string; price?: number | null };
 
 export const html = (body: string, status = 200) =>
   new Response(body, {
@@ -17,7 +21,7 @@ export const notFound = (why = "The project may have been unpublished.") =>
 export const validPub = (s: string) => /^[a-f0-9]{10,40}$/.test(s);
 
 /** A company's public pages are live only in real estate mode, while active and paid up (or on trial). */
-export function wsLive(w: any): boolean {
+export function wsLive(w: Document | null | undefined): w is Document {
   if (!w || w.status === "suspended" || w.mode !== "realestate") return false;
   const end = w.plan === "trial" ? w.trialEnds : w.validUntil;
   return !(w.plan !== "internal" && end && end < Date.now());

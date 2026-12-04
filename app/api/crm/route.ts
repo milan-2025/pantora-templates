@@ -357,7 +357,8 @@ async function handle(req: NextRequest) {
       for (const [k, v] of Object.entries(row0)) rw[k.trim()] = String(v ?? "").trim();
       const d = buildLead(rw, "Google Sheet", "sheet");
       if (!d) continue;
-      (await addLead(c, w, d)) === "ok" ? added++ : skipped++;
+      if ((await addLead(c, w, d)) === "ok") added++;
+      else skipped++;
     }
     return json({ added, skipped });
   }

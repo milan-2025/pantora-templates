@@ -5,6 +5,28 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // `const { _id, ...rest } = doc` is how this code drops a field; an underscore marks a deliberately unused name.
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_", ignoreRestSiblings: true }],
+    },
+  },
+  {
+    // Plain browser scripts (no modules). The planner and workout apps are joined into one page by
+    // scripts/build-*.mjs, so a function defined in one file and called from another looks "unused" here.
+    files: ["planner-app/**/*.js", "workout-app/**/*.js", "public/**/*.js", "cloudflare/**/*.js"],
+    rules: {
+      "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-unused-expressions": "off",
+      // These pages aren't Next.js pages, so plain location changes are correct there.
+      "@next/next/no-location-assign-relative-destination": "off",
+    },
+  },
+  {
+    // Test fixtures stand in for untyped API and database responses.
+    files: ["tests/**/*.ts"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
   globalIgnores([
     ".next/**",
     "out/**",
@@ -14,5 +36,13 @@ export default defineConfig([
     "payload-types.ts",
     "app/(payload)/admin/importMap.js",
     "migrations/**",
+    // third-party, minified
+    "public/planner/xlsx.mini.min.js",
+    // built from planner-app/ and workout-app/ by scripts/build-*.mjs (their sources are linted)
+    "public/planner/index.html",
+    "public/workout/index.html",
+    "public/planner-sw.js",
+    "public/planner/sw.js",
+    "public/workout-sw.js",
   ]),
 ]);

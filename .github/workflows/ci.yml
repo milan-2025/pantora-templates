@@ -1,0 +1,54 @@
+# Checks every pull request and every push to main before Hostinger deploys it.
+# Hostinger builds main on its own; this run is the safety net that catches a broken
+# change first. Turn on "Require status checks to pass" for main in the repo settings
+# so a red run blocks the merge.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      # A throwaway database, so the production build can render pages the way Hostinger does.
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    env:
+      DATABASE_URI: mongodb://127.0.0.1:27017/pandora-ci
+      PAYLOAD_SECRET: ci-only-not-a-real-secret-0123456789
+      NEXT_PUBLIC_SITE_URL: https://pandoratemplates.com
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Built apps match their sources
+        # public/planner, public/workout and the invite studio are built from planner-app/, workout-app/
+        # and lib/shaadi/studio.html. Forgetting to rebuild ships the old app.
+        run: |
+          npm run build-planner
+          npm run build-workout
+          npm run build-studio
+          git diff --exit-code --stat || { echo "::error::Run npm run build-planner / build-workout / build-studio and commit the result."; exit 1; }
+      - name: Seed the throwaway database
+        run: npm run seed
+      - name: Production build
+        run: npm run build

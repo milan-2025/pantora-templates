@@ -3,8 +3,18 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import { LEGACY_REDIRECTS } from "./lib/siteLinks";
 import { safeFilename } from "./lib/chunkNames";
 
+/** Sent with every response. Pages that must never be framed add X-Frame-Options: DENY below (later rules win). */
+const SECURITY_HEADERS = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // The planner shows the invite editor and photo gallery from this site in frames, so same-site framing stays allowed.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+];
+
 const nextConfig: NextConfig = {
   experimental: { cpus: 2 },
+  poweredByHeader: false,
   // Pages refresh every few minutes. Without this, the CDN may keep serving a page for up to a year after it goes
   // stale, and an old page points at script files that the next deploy has deleted ("This page couldn't load").
   expireTime: 3600,
@@ -42,10 +52,11 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
-  // Stays: keep private screens and share links out of search engines, and stop other sites framing them.
+  // Security headers everywhere; Stays: keep private screens and share links out of search engines, and stop other sites framing them.
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
       { source: "/stay/s/:token*", headers: noindex },
       { source: "/stays/admin", headers: [...noindex, { key: "X-Frame-Options", value: "DENY" }] },
       { source: "/stays/host", headers: [...noindex, { key: "X-Frame-Options", value: "DENY" }] },

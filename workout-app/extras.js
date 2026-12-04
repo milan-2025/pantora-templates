@@ -107,7 +107,6 @@ ACT.pedo = async () => {
   };
 };
 const _closeSheetPedo = closeSheet;
-// eslint-disable-next-line no-func-assign
 closeSheet = function () { if (PEDO.on && $('#pd-n')) pedoStop(); _closeSheetPedo(); };
 
 /* ===== weekly recap card (an image to share on WhatsApp or Stories) ===== */
