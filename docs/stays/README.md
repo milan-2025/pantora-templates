@@ -30,7 +30,7 @@ lib/stays/                       logic: constants, core (IDs, money, margins, co
                                  workflow, media, views (what each role may see), search, server (DB, auth, audit), actions, pages, seo
 components/stays/                UI: public pieces, map (Leaflet), enquiry dialog, gallery, host app, admin app, offline store
 public/stays/                    admin service worker, web-app manifest, icons
-tests/stays-*.test.ts            69 automated tests
+tests/stays-*.test.ts            82 automated tests
 ```
 
 **Privacy is enforced on the server, not by hiding things in the browser.** Every response is built from a whitelist in `lib/stays/views.ts`:
@@ -127,8 +127,8 @@ Same as the rest of the site (Hostinger + MongoDB Atlas + Cloudinary; see "Hosti
 
 `npm test` runs everything (no database needed). The stays suites:
 
-- `tests/stays-core.test.ts` (27 tests): IDs, slugs, margins, money, Google Maps links, approximate positions, WhatsApp numbers/messages/encoding, input whitelists per role, workflow rules, media checks, views never leaking, search.
-- `tests/stays-api.test.ts` (53 tests): the real API routes end to end, covering the brief's mandatory cases 1–20 and 22 (admin manages hosts and invites; host submits; approval required; host isolation; admin edits; unique permanent IDs; margins; landing price and margin hidden from guests and hosts; share with/without price; private/unlisted rules; no exact address anywhere public; WhatsApp number, property ID, dates and guests; approximate vs exact maps; media persistence and forged-upload rejection; offline sync with conflict detection), plus access control, cross-site request blocking, audit log and combined filters.
+- `tests/stays-core.test.ts` (28 tests): IDs, slugs, margins, money, Google Maps links, approximate positions, WhatsApp numbers/messages/encoding, input whitelists per role, workflow rules, media checks, views never leaking, search.
+- `tests/stays-api.test.ts` (54 tests): the real API routes end to end, covering the brief's mandatory cases 1–20 and 22 (admin manages hosts and invites; host submits; approval required; host isolation; admin edits; unique permanent IDs; margins; landing price and margin hidden from guests and hosts; share with/without price; private/unlisted rules; no exact address anywhere public; WhatsApp number, property ID, dates and guests; approximate vs exact maps; media persistence and forged-upload rejection; offline sync with conflict detection), plus access control, cross-site request blocking, audit log and combined filters.
 
 Browser checks (run against a production build with a real MongoDB; scripts not committed because they need a database and sample data): 59 checks, including custom links and redirects, room-by-room pages, white guest pages, and the admin browsing view (on/off, drafts visible, host/caretaker one-tap links, landing and margin, nothing shown without both the login and the switch). The original 34 checks across desktop and phone sizes covering public pages, page-source privacy, the Check Availability → WhatsApp message, hidden prices, unlisted 404s, canonical redirects, sitemap/robots, no sideways scrolling on phones, no service worker on guest devices, admin overview/table/editor/share/pricing/map, **offline open + offline edit + sync back** (case 21–22), and host isolation (case 23: mobile and desktop layouts).
 

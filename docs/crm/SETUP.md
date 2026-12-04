@@ -1,6 +1,6 @@
 # LeadFlow CRM (multi-company) at /CRM
 
-- Product page: `/crm`  (static: `public/crm-software.html`)
+- Sales pages: `/crm-software` (static: `public/crm-software.html`) and `/real-estate-crm` (`public/real-estate-crm.html`). `/crm` opens the app itself (rewrites ignore letter case).
 - Sign up (free 14-day trial): `/CRM/signup.html`   Log in: `/CRM/login.html`   App: `/CRM`
 - Platform admin (for the owner): `/CRM/admin.html`
 - Server code: `app/api/crm/route.ts`. Data: MongoDB collections `crm_workspaces`, `crm_users`, `crm_leads`, `crm_settings`.
@@ -30,12 +30,14 @@ When a trial or "paid until" date passes, the company can still log in and read 
 - `CRM_USERS`: only used when the CRM has no users at all (first install).
 - `CRM_COMPANY`: name of your own internal workspace.
 - Optional: `META_*` (live Meta leads, internal workspace only for now) and `SHEET_TOKEN` (old shared token, kept for your own sheet).
-  Customers each get their own Google Sheets token inside the app (Menu > Google Sheets sync).
+  Customers connect their own sheet inside the app (Menu → Meta leads & Google Sheet; needs `GOOGLE_SERVICE_ACCOUNT_JSON`, see `docs/crm/META_TO_SHEET_TO_CRM.md`). Each company also has its own token for the older Apps Script push (`GOOGLE_SHEETS_SETUP.md`).
 
-## Taking payment for now
-Billing is manual in this stage: when a customer pays you (UPI/bank/Razorpay link), open `/CRM/admin.html`, set their plan and "paid until" date.
+## Taking payment
+Self-serve: a company admin opens **Menu → Plan & billing**, picks Starter (₹499/month) or Growth (₹999/month) for 1, 3, 6 or 12 months and pays with Razorpay. The plan switches on at once, the Razorpay webhook confirms it even if the tab was closed, paying again extends from the current end date, and the admin gets a receipt email. Prices: `lib/crm/billing.ts`.
+For a customer who pays you another way (UPI/bank), open `/CRM/admin.html` and set their plan and "paid until" date by hand.
 
-## NOT built yet (needed before a public launch)
-- Terms of Service, Privacy Policy and consent wording (have these written/reviewed; the app stores customers' leads' personal data).
+## NOT built yet
+- The site's `/terms` and `/privacy` pages are live; have them reviewed for the CRM, since it stores customers' leads' personal data.
 - Email verification and "forgot password" emails (until then a company admin resets staff passwords under Manage users).
-- Automatic subscriptions (Razorpay), per-customer Meta Lead Ads connection, per-customer WhatsApp, white-label branding.
+- Auto-renewing subscriptions (plans are paid for 1–12 months at a time), per-customer WhatsApp, white-label branding.
+- Per-customer Meta Lead Ads: done through each company's own Google Sheet instead (`docs/crm/META_TO_SHEET_TO_CRM.md`); the direct Meta webhook still serves the internal workspace only.
