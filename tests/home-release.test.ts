@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Payload } from "payload";
+import { HOME_LAYOUT } from "../lib/content/homepage";
+import { planHomeForCategories } from "../lib/content/categoriesRelease";
 import { APPS_FIRST_NAV, NEW_HUB_HEADING, OLD_HUB_HEADING, planHomeLayout, planHomeRelease } from "../lib/content/homeRelease";
 
 describe("home release", () => {
@@ -11,6 +13,14 @@ describe("home release", () => {
     expect(layout[0]).toMatchObject({ showcase: true, primaryLabel: "Explore our apps" });
     expect(layout[1]).toMatchObject({ heading: NEW_HUB_HEADING, text: "Four areas, one simple way of working." });
     expect(changes).toHaveLength(3);
+  });
+
+  it("turns the original homepage into the apps-first one, release after release", () => {
+    const { layout } = planHomeLayout(planHomeForCategories(HOME_LAYOUT).layout);
+    expect(layout.find((b) => b.blockType === "hero")).toMatchObject({ showcase: true, primaryLabel: "Explore our apps", primaryUrl: "/#explore", secondaryLabel: "Shop templates" });
+    const hub = layout.find((b) => b.blockType === "productHub")!;
+    expect(hub.heading).toBe(NEW_HUB_HEADING);
+    expect(hub.text).not.toMatch(/Pick where to start/);
   });
 
   it("keeps a hero image and wording changed in the admin", () => {
