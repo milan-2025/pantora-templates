@@ -170,7 +170,7 @@ function landingScreen() {
     '<section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section>' +
 
     // PRICING
-    '<section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-plans"><div class="lp-empty">Loading plans…</div></div><div class="lp-bundles" hidden><h3 class="c">Save with a bundle</h3><div class="lp-plans two"></div></div><p class="c lp-paynote">🔒 Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section>' +
+    '<section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-plans"><div class="lp-empty">Loading plans…</div></div><div class="lp-bundles" hidden><h3 class="c">Save with a bundle</h3><div class="lp-plans two"></div></div><p class="c lp-paynote"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section>' +
 
     // FAQ
     '<section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div>' + lpBand('Still deciding?', 'Try it free for <span data-trial-days>31</span> days. Nothing to pay, nothing to install.', 'Start free trial') + '</div></section>' +
@@ -223,7 +223,7 @@ function landingScreen() {
   const showLeft = () => {
     const v = di.value; if (!v) { left.textContent = ''; return; }
     const days = Math.ceil((new Date(v + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
-    left.innerHTML = days < 0 ? 'That date has passed. Pick the wedding date.' : days === 0 ? '<b>It’s today!</b> Shubh vivah 🎉' : '<b>' + days + ' days to go</b> · ' + (days < 60 ? 'tight, but the express timeline was made for this.' : days < 180 ? 'perfect time to get organised.' : 'plenty of time, if you start early.');
+    left.innerHTML = days < 0 ? 'That date has passed. Pick the wedding date.' : days === 0 ? '<b>It’s today!</b> Shubh vivah!' : '<b>' + days + ' days to go</b> · ' + (days < 60 ? 'tight, but the express timeline was made for this.' : days < 180 ? 'perfect time to get organised.' : 'plenty of time, if you start early.');
     try { store.set('pp_lp_date', v); } catch (e) { /* ignore */ }
   };
   di.min = new Date().toISOString().slice(0, 10); di.value = store.get('pp_lp_date') || ''; di.oninput = showLeft; showLeft();
