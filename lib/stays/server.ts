@@ -13,6 +13,7 @@ import { DEFAULT_AMENITIES, DEFAULT_SETTINGS, type Settings } from "./constants"
 import { approxCoords, cleanPrefix, formatCode, validLat, validLng } from "./core";
 import { auditDiff } from "./property";
 import { isListed, publicCard, type AmenityDef, type PublicCard, type StoredProperty } from "./views";
+import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
 
 const E = process.env;
 export const rid = (bytes = 9) => crypto.randomBytes(bytes).toString("base64url");
@@ -208,14 +209,8 @@ export async function adminCards(c: C) {
 // ---------- sign-in: hosts (email + password, own cookie) ----------
 
 export const HOST_COOKIE = "stay_host";
-export const hashPassword = (pw: string) => {
-  const s = crypto.randomBytes(16).toString("hex");
-  return `scrypt$${s}$${crypto.scryptSync(pw, s, 64).toString("hex")}`;
-};
-export const checkPassword = (pw: string, h: string) => {
-  const [, s, x] = String(h || "").split("$");
-  return !!s && !!x && same(crypto.scryptSync(pw, s, 64).toString("hex"), x);
-};
+export const hashPassword = hashScrypt;
+export const checkPassword = scryptMatches;
 const sign = (p: string) => crypto.createHmac("sha256", `${secret()}:stay-host`).update(p).digest("base64url");
 /** Session token: host id + session version (bumped on password change / suspension, which signs out every device). */
 export const hostToken = (h: { _id: string; sv?: number }) => {

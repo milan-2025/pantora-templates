@@ -78,7 +78,7 @@ async function handle(req: Request, ctx: Ctx) {
   }
 
   /* ----- signed in ----- */
-  const email = emailOf(req);
+  const email = await emailOf(req, payload);
   if (!email) throw new WorkoutError("Please sign in again", 401);
 
   switch (`${m} ${path}`) {

@@ -80,7 +80,14 @@ export function SettingsScreen({ onSwitch, onOut }: { onSwitch: (id: string) => 
   const [f, setF] = useState({ business: a.business, phone: a.phone, city: a.city, logoUrl: a.logoUrl, idDays: a.idDays, digestOn: a.digestOn });
   const [pw, setPw] = useState("");
   const save = async () => { try { await api("account", { body: f }); await s.reloadMe(); s.toast("Saved"); } catch (e) { s.toast((e as Error).message, "bad"); } };
-  const setPassword = async (remove = false) => { try { await api("password", { body: { password: pw, remove } }); setPw(""); await s.reloadMe(); s.toast(remove ? "Password removed" : "Password set"); } catch (e) { s.toast((e as Error).message, "bad"); } };
+  const setPassword = async (remove = false) => {
+    try {
+      // Other devices are signed out; this one gets a fresh token (also for the notifications worker, if it has one).
+      const r = await api<{ token?: string }>("password", { body: { password: pw, remove } });
+      if (r.token) { session.setToken(r.token); if ("caches" in window && (await caches.has("hb-auth"))) await shareTokenWithWorker(); }
+      setPw(""); await s.reloadMe(); s.toast(remove ? "Password removed" : "Password set");
+    } catch (e) { s.toast((e as Error).message, "bad"); }
+  };
   const exportGuests = () => {
     if (!s.has("export")) return s.upsell("export");
     download("hostbook-guests.csv", toCsv([["Name", "Phone", "Other phone", "Email", "City", "Address", "Nationality", "ID type", "ID", "Flag", "Rating", "Notes"], ...s.of("guest").map((g) => [g.name, g.phone, g.phone2, g.email, g.city, g.address, g.nationality, g.idType, s.can("ids") ? g.idNumber : g.idMasked, g.flag, g.rating, g.notes])]));

@@ -1,11 +1,10 @@
 import "server-only";
-import { createHash, createHmac, randomBytes, randomInt } from "crypto";
+import { createHash, createHmac, randomBytes } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
-import { PasswordError, checkLogin, hasPassword, removePassword, setPassword } from "@/lib/auth/passwords";
+import { emailLogin } from "@/lib/auth/emailLogin";
 import { getPaymentProvider } from "@/lib/payments";
 import { quoteWithCode } from "@/lib/pricing";
-import { codesMatch, hashCode, makeToken, readToken } from "@/lib/planner/core";
 import {
   DEFAULT_HOSTBOOK_PLANS, DEFAULT_TEMPLATES, FEATURE_KEYS, KIND_PERM, KINDS, NEW_PAID_FEATURES, STAFF_PERMS, isFeature, isKind,
   type FeatureKey, type Kind, type StaffPerm,
@@ -36,7 +35,6 @@ const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const relId = (v: unknown) => (v && typeof v === "object" ? String((v as Doc).id ?? "") : v ? String(v) : "");
 
 export const SESSION_DAYS = 60;
-const CODE_MINUTES = 15;
 const ID_LINK_MINUTES = 10;
 
 /* ---------- storage: one MongoDB collection for every host record ---------- */
@@ -161,66 +159,26 @@ const shell = (body: string) =>
 const button = (href: string, text: string) => `<a href="${href}" style="display:inline-block;padding:12px 22px;background:#1F5F5B;color:#fff;border-radius:999px;text-decoration:none;font-weight:700">${text}</a>`;
 const send = (to: string, subject: string, html: string, text: string) => sendWithBrevo({ to: [{ email: to }], subject, html: shell(html), text }).catch((e) => console.error("[hostbook-email]", subject, e));
 
-export async function startLogin(payload: Payload, raw: unknown) {
-  const email = normEmail(raw);
-  if (!validEmail(email)) throw new HostBookError("Please enter a valid email");
-  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  await payload.delete({ collection: LG as never, where: { email: { equals: email } }, overrideAccess: true }).catch(() => null);
-  await payload.create({ collection: LG as never, data: { email, codeHash: hashCode(secret(), email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(), attempts: 0 } as never, overrideAccess: true });
-  await sendWithBrevo({
-    to: [{ email }],
+const auth = emailLogin({
+  app: "hostbook",
+  secret,
+  sessionDays: SESSION_DAYS,
+  logins: LG,
+  fail: (message, status) => new HostBookError(message, status),
+  codeMail: (code, minutes) => ({
     subject: `${code} is your Pandora HostBook code`,
-    html: shell(`<h2 style="margin:0 0 8px">Your sign-in code</h2><p>Type this code in HostBook:</p><p style="font-size:34px;letter-spacing:8px;font-weight:700;color:#1F5F5B;margin:14px 0">${code}</p><p style="font-size:13px;color:#666">It works for ${CODE_MINUTES} minutes.</p>`),
-    text: `Your Pandora HostBook code is ${code}. It works for ${CODE_MINUTES} minutes.`,
-  });
-  return { email, devCode: process.env.BREVO_API_KEY || process.env.NODE_ENV === "production" ? undefined : code };
-}
+    html: shell(`<h2 style="margin:0 0 8px">Your sign-in code</h2><p>Type this code in HostBook:</p><p style="font-size:34px;letter-spacing:8px;font-weight:700;color:#1F5F5B;margin:14px 0">${code}</p><p style="font-size:13px;color:#666">It works for ${minutes} minutes.</p>`),
+    text: `Your Pandora HostBook code is ${code}. It works for ${minutes} minutes.`,
+  }),
+  passwordMail: (email, what) => ({
+    subject: `Your Pandora HostBook password was ${what}`,
+    html: shell(`<h2 style="margin:0 0 8px">Password ${what}</h2><p>The password for your HostBook sign-in (${esc(email)}) was just ${what}. HostBook was signed out on your other phones and computers.</p><p style="font-size:13px;color:#666">Wasn't you? Sign in with a code, then set a new password under Settings.</p>`),
+    text: `The password for your HostBook sign-in (${email}) was just ${what}. HostBook was signed out on your other devices.`,
+  }),
+});
 
-export async function verifyLogin(payload: Payload, raw: unknown, rawCode: unknown) {
-  const email = normEmail(raw);
-  const code = String(rawCode ?? "").replace(/\D/g, "");
-  const row = (await payload.find({ collection: LG as never, where: { email: { equals: email } }, limit: 1, sort: "-createdAt", depth: 0, overrideAccess: true })).docs[0] as Doc | undefined;
-  if (!row || new Date(row.expiresAt).getTime() < Date.now()) throw new HostBookError("That code has expired. Ask for a new one.", 401);
-  if ((row.attempts ?? 0) >= 5) throw new HostBookError("Too many wrong tries. Ask for a new code.", 429);
-  if (code.length !== 6 || !codesMatch(row.codeHash, hashCode(secret(), email, code))) {
-    await payload.update({ collection: LG as never, id: row.id, data: { attempts: (row.attempts ?? 0) + 1 } as never, overrideAccess: true });
-    throw new HostBookError("That code isn't right. Check the latest email, or ask for a new code.", 401);
-  }
-  await payload.delete({ collection: LG as never, where: { email: { equals: email } }, overrideAccess: true });
-  return { email, token: tokenFor(email) };
-}
-
-const asHbError = (e: unknown) => (e instanceof PasswordError ? new HostBookError(e.message, e.status) : e);
-export async function passwordLogin(payload: Payload, raw: unknown, password: unknown) {
-  const email = normEmail(raw);
-  if (!validEmail(email)) throw new HostBookError("Please enter a valid email");
-  try { await checkLogin(payload, "hostbook", email, password); } catch (e) { throw asHbError(e); }
-  return { email, token: tokenFor(email) };
-}
-export const hostbookHasPassword = (payload: Payload, email: string) => hasPassword(payload, "hostbook", email);
-export async function setMyPassword(payload: Payload, email: string, password: unknown, remove = false) {
-  let changed = false;
-  try {
-    if (remove) await removePassword(payload, "hostbook", email);
-    else changed = (await setPassword(payload, "hostbook", email, password)).changed;
-  } catch (e) { throw asHbError(e); }
-  const what = remove ? "removed" : changed ? "changed" : "set";
-  await send(email, `Your Pandora HostBook password was ${what}`, `<h2 style="margin:0 0 8px">Password ${what}</h2><p>The password for your HostBook sign-in (${esc(email)}) was just ${what}.</p><p style="font-size:13px;color:#666">Wasn't you? Sign in with a code, then set a new password under Settings.</p>`, `The password for your HostBook sign-in (${email}) was just ${what}.`);
-  return { ok: true, hasPassword: !remove };
-}
-
-export const tokenFor = (email: string) => makeToken(secret(), email, SESSION_DAYS * 864e5);
-export function emailOf(req: Request) {
-  const h = req.headers.get("authorization") ?? "";
-  const s = readToken(secret(), h.startsWith("Bearer ") ? h.slice(7) : null);
-  return s && validEmail(s) ? s : null;
-}
-/** A fresh token about once a day for people who keep using the app, so they stay signed in. */
-export function refreshedToken(req: Request, email: string) {
-  const h = req.headers.get("authorization") ?? "";
-  const exp = Number((h.startsWith("Bearer ") ? h.slice(7) : "").split(".")[1] ?? 0);
-  return exp && exp - Date.now() < (SESSION_DAYS - 1) * 864e5 ? tokenFor(email) : undefined;
-}
+export const { startLogin, verifyLogin, passwordLogin, setMyPassword, refreshedToken, tokenFor, emailOf } = auth;
+export const hostbookHasPassword = auth.hasPassword;
 
 /* ---------- accounts, staff and who is asking ---------- */
 

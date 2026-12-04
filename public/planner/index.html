@@ -2137,7 +2137,7 @@ function passwordCard() {
     const set = $('[data-set]', c); if (set) set.onclick = () => { draw(true); $('[name=p1]', c).focus(); };
     const rm = $('[data-rm]', c); if (rm) rm.onclick = async () => {
       if (!(await ask('Remove your password?', 'You will sign in with a code sent to ' + CLOUD.email + ' instead.', 'Remove'))) return;
-      try { await api('/me/password', { method: 'POST', body: { remove: true } }); CLOUD.hasPassword = false; toast('Password removed'); draw(false); } catch (e) { toast(e.message); }
+      try { const r = await api('/me/password', { method: 'POST', body: { remove: true } }); if (r.token) store.set(TOKEN_KEY, r.token); CLOUD.hasPassword = false; toast('Password removed'); draw(false); } catch (e) { toast(e.message); }
     };
     const f = $('[data-pw]', c); if (!f) return;
     $('[data-cancel]', c).onclick = () => draw(false);
@@ -2146,7 +2146,7 @@ function passwordCard() {
       e.preventDefault();
       if (f.p1.value !== f.p2.value) return toast('The two passwords don’t match');
       const b = $('.pri', f); b.disabled = true;
-      try { await api('/me/password', { method: 'POST', body: { password: f.p1.value } }); CLOUD.hasPassword = true; store.set('pp_pwmode', '1'); toast(has ? 'Password changed ✔' : 'Password set ✔ You can use it next time you sign in'); draw(false); }
+      try { const r = await api('/me/password', { method: 'POST', body: { password: f.p1.value } }); if (r.token) store.set(TOKEN_KEY, r.token); CLOUD.hasPassword = true; store.set('pp_pwmode', '1'); toast(has ? 'Password changed ✔' : 'Password set ✔ You can use it next time you sign in'); draw(false); }
       catch (err) { toast(err.message); b.disabled = false; }
     };
   };

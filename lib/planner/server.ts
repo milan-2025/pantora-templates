@@ -1,12 +1,12 @@
 import "server-only";
-import { randomBytes, randomInt } from "crypto";
+import { randomBytes } from "crypto";
 import type { Payload, Where } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
-import { PasswordError, checkLogin, hasPassword, removePassword, setPassword } from "@/lib/auth/passwords";
+import { emailLogin } from "@/lib/auth/emailLogin";
 import { quoteWithCode } from "@/lib/pricing";
 import {
-  LIMIT_KEYS, PlannerError, applyOps, canEditSection, codesMatch, counts, daysLeft, describeOps, effectiveStatus, hashCode, makeToken,
-  newExpiry, normEmail, overLimit, readToken, runSheetView, sectionAccess, validEmail,
+  LIMIT_KEYS, PlannerError, applyOps, canEditSection, counts, daysLeft, describeOps, effectiveStatus,
+  newExpiry, normEmail, overLimit, runSheetView, sectionAccess, validEmail,
   type Limits, type Op, type State,
 } from "./core";
 
@@ -17,7 +17,6 @@ const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const SESSION_DAYS = 60;
-const CODE_MINUTES = 15;
 const SNAPSHOT_EVERY_MS = 30 * 60_000; // a restore point at most every 30 minutes of editing
 const KEEP_SNAPSHOTS = 60;
 const MAX_SYNC_OPS_BYTES = 300_000;
@@ -99,91 +98,34 @@ const emailShell = (body: string) =>
 const button = (href: string, text: string) =>
   `<a href="${href}" style="display:inline-block;padding:12px 22px;background:#3B1F4A;color:#fff;border-radius:999px;text-decoration:none;font-weight:600">${text}</a>`;
 
-export async function startLogin(payload: Payload, rawEmail: unknown) {
-  const email = normEmail(rawEmail);
-  if (!validEmail(email)) throw new PlannerError("Please enter a valid email");
-  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  await payload.delete({ collection: "planner-logins", where: { email: { equals: email } }, overrideAccess: true }).catch(() => null);
-  await payload.create({
-    collection: "planner-logins",
-    data: { email, codeHash: hashCode(secret(), email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(), attempts: 0 } as never,
-    overrideAccess: true,
-  });
-  await sendWithBrevo({
-    to: [{ email }],
+const auth = emailLogin({
+  app: "planner",
+  secret,
+  sessionDays: SESSION_DAYS,
+  logins: "planner-logins",
+  fail: (message, status) => new PlannerError(message, status),
+  codeMail: (code, minutes) => ({
     subject: `${code} is your Pandora Wedding Planner code`,
     html: emailShell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Your sign-in code</h2><p>Type this code in the planner to sign in:</p>
       <p style="font-size:34px;letter-spacing:8px;font-weight:700;color:#3B1F4A;margin:14px 0">${code}</p>
-      <p style="font-size:13px;color:#666">It works for ${CODE_MINUTES} minutes. If you didn't ask for it, you can ignore this email.</p>`),
-    text: `Your Pandora Wedding Planner code is ${code}. It works for ${CODE_MINUTES} minutes.`,
-  });
-  return { email, devCode: process.env.BREVO_API_KEY || process.env.NODE_ENV === "production" ? undefined : code };
-}
-
-export async function verifyLogin(payload: Payload, rawEmail: unknown, rawCode: unknown) {
-  const email = normEmail(rawEmail);
-  const code = String(rawCode ?? "").replace(/\D/g, "");
-  const res = await payload.find({ collection: "planner-logins", where: { email: { equals: email } }, limit: 1, sort: "-createdAt", depth: 0, overrideAccess: true });
-  const row = res.docs[0] as Doc | undefined;
-  const wrong = new PlannerError("That code isn't right. Check the latest email, or ask for a new code.", 401);
-  if (!row || new Date(row.expiresAt).getTime() < Date.now()) throw new PlannerError("That code has expired. Ask for a new one.", 401);
-  if ((row.attempts ?? 0) >= 5) throw new PlannerError("Too many wrong tries. Ask for a new code.", 429);
-  if (code.length !== 6 || !codesMatch(row.codeHash, hashCode(secret(), email, code))) {
-    await payload.update({ collection: "planner-logins", id: row.id, data: { attempts: (row.attempts ?? 0) + 1 } as never, overrideAccess: true });
-    throw wrong;
-  }
-  await payload.delete({ collection: "planner-logins", where: { email: { equals: email } }, overrideAccess: true });
-  return { email, token: makeToken(secret(), email, SESSION_DAYS * 864e5) };
-}
-
-/* ---------- optional password (a code always works too) ---------- */
-
-const asPlannerError = (e: unknown) => (e instanceof PasswordError ? new PlannerError(e.message, e.status) : e);
-
-/** Email + password sign-in, for people who have set a password in Account. */
-export async function passwordLogin(payload: Payload, rawEmail: unknown, password: unknown) {
-  const email = normEmail(rawEmail);
-  if (!validEmail(email)) throw new PlannerError("Please enter a valid email");
-  try { await checkLogin(payload, "planner", email, password); } catch (e) { throw asPlannerError(e); }
-  return { email, token: makeToken(secret(), email, SESSION_DAYS * 864e5) };
-}
-
-export const plannerHasPassword = (payload: Payload, email: string) => hasPassword(payload, "planner", email);
-
-/** Sets, changes or removes the signed-in person's password, and tells them by email. */
-export async function setMyPassword(payload: Payload, email: string, password: unknown, remove = false) {
-  let changed = false;
-  try {
-    if (remove) await removePassword(payload, "planner", email);
-    else changed = (await setPassword(payload, "planner", email, password)).changed;
-  } catch (e) { throw asPlannerError(e); }
-  const what = remove ? "removed" : changed ? "changed" : "set";
-  await sendWithBrevo({
-    to: [{ email }],
+      <p style="font-size:13px;color:#666">It works for ${minutes} minutes. If you didn't ask for it, you can ignore this email.</p>`),
+    text: `Your Pandora Wedding Planner code is ${code}. It works for ${minutes} minutes.`,
+  }),
+  passwordMail: (email, what) => ({
     subject: `Your wedding planner password was ${what}`,
     html: emailShell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Password ${what}</h2><p>The password for your Pandora Wedding Planner account (${esc(email)}) was just ${what}.</p>
-      <p>${remove ? "You can still sign in any time with a code sent to this email." : "You can now sign in with this email and your password, or with a code sent to this email."}</p>
+      <p>${what === "removed" ? "You can still sign in any time with a code sent to this email." : "You can now sign in with this email and your password, or with a code sent to this email."}</p>
+      <p>For your safety, the planner was signed out on your other phones and computers.</p>
       <p style="font-size:13px;color:#666">Wasn't you? Sign in with a code at ${esc(siteUrl())}/planner/login, then set a new password in Account.</p>`),
-    text: `The password for your Pandora Wedding Planner account (${email}) was just ${what}. Wasn't you? Sign in with a code and set a new password in Account.`,
-  }).catch((e) => console.error("[planner-password-email]", e));
-  return { ok: true, hasPassword: !remove };
-}
+    text: `The password for your Pandora Wedding Planner account (${email}) was just ${what}, and the planner was signed out on your other devices. Wasn't you? Sign in with a code and set a new password in Account.`,
+  }),
+});
 
-/** A fresh session token, so people who keep using the planner stay signed in (sent back by /me about once a day). */
-export function refreshedToken(req: Request, subject: string) {
-  const h = req.headers.get("authorization") ?? "";
-  const raw = h.startsWith("Bearer ") ? h.slice(7) : "";
-  const exp = Number(raw.split(".")[1] ?? 0);
-  if (subject.startsWith("support:") || !exp) return undefined;
-  return exp - Date.now() < (SESSION_DAYS - 1) * 864e5 ? makeToken(secret(), subject, SESSION_DAYS * 864e5) : undefined;
-}
-
+export const { startLogin, verifyLogin, passwordLogin, setMyPassword, refreshedToken } = auth;
+export const plannerHasPassword = auth.hasPassword;
 /** The signed-in email (or "support:<plannerId>") from the request's bearer token. */
-export function subjectOf(req: Request) {
-  const h = req.headers.get("authorization") ?? "";
-  return readToken(secret(), h.startsWith("Bearer ") ? h.slice(7) : null);
-}
-export const supportToken = (plannerId: string) => makeToken(secret(), `support:${plannerId}`, 2 * 3600_000);
+export const subjectOf = (req: Request, payload: Payload) => auth.subjectOf(req, payload);
+export const supportToken = (plannerId: string) => auth.tokenForSubject(`support:${plannerId}`, 2 * 3600_000);
 
 /* ---------- access ---------- */
 
@@ -199,7 +141,7 @@ export function roleFor(p: Doc, subject: string): Role | null {
 }
 
 export async function openPlanner(req: Request, payload: Payload, id: string) {
-  const subject = subjectOf(req);
+  const subject = await subjectOf(req, payload);
   if (!subject) throw new PlannerError("Please sign in again", 401);
   const doc = (await payload.findByID({ collection: "planners", id, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
   const role = doc ? roleFor(doc, subject) : null;

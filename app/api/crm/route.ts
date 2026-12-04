@@ -23,6 +23,7 @@ import { cleanEnquiry, cleanPhone10, parseAmenities, safeHttpsUrl } from "@/lib/
 import { canChangeStatus, cleanPct, commissionAmount, effectiveRate, partnerLeadFields, partnerStats, shouldCreate, summarize } from "@/lib/crm/commission";
 import { SheetError, headerKeys, isMetaRow, parseSheetUrl, planSync, readSheet, rowSig, rowToObject, serviceEmail } from "@/lib/crm/sheetSync";
 import { addVisit, cleanOutcome, cleanVisit, listVisits, removeVisit, rescheduleVisit, stageOnDone, stageOnSchedule, updateVisit, visitNote } from "@/lib/crm/visits";
+import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
 
 export const dynamic = "force-dynamic";
 
@@ -32,18 +33,13 @@ const digits = (p: any) => String(p ?? "").replace(/\D/g, "").slice(-10);
 const json = (v: any, status = 200) => NextResponse.json(v, { status });
 const same = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-// ---------- passwords + sessions (no extra dependencies) ----------
-const hash = (pw: string) => {
-  const s = crypto.randomBytes(16).toString("hex");
-  return `scrypt$${s}$${crypto.scryptSync(pw, s, 64).toString("hex")}`;
-};
-const verify = (pw: string, h: string) => {
-  const [, s, x] = String(h).split("$");
-  return !!s && !!x && same(crypto.scryptSync(pw, s, 64).toString("hex"), x);
-};
+// ---------- passwords + sessions ----------
+const hash = hashScrypt;
+const verify = scryptMatches;
 const sign = (p: string) => crypto.createHmac("sha256", `${E.PAYLOAD_SECRET || ""}:crm`).update(p).digest("base64url");
+/** Session cookie: user id + session version. Bumping the user's `sv` (on a password change) signs out every device. */
 const makeToken = (u: any) => {
-  const p = Buffer.from(JSON.stringify({ id: u._id, exp: Date.now() + 30 * 864e5 })).toString("base64url");
+  const p = Buffer.from(JSON.stringify({ id: u._id, v: u.sv || 0, exp: Date.now() + 30 * 864e5 })).toString("base64url");
   return `${p}.${sign(p)}`;
 };
 const readToken = (req: NextRequest) => {
@@ -51,7 +47,7 @@ const readToken = (req: NextRequest) => {
   if (!p || !s || !same(s, sign(p))) return null;
   try {
     const u = JSON.parse(Buffer.from(p, "base64url").toString());
-    return u.exp > Date.now() ? (u.id as string) : null;
+    return u.exp > Date.now() ? { id: String(u.id), v: Number(u.v) || 0 } : null;
   } catch {
     return null;
   }
@@ -442,8 +438,9 @@ async function handle(req: NextRequest) {
   }
 
   // Everything below needs a logged-in user; user and workspace are re-checked against the database on every call
-  const uid = readToken(req);
-  const U = uid ? await c.users.findOne({ _id: uid }) : null;
+  const tok = readToken(req);
+  const found = tok ? await c.users.findOne({ _id: tok.id }) : null;
+  const U = found && (found.sv || 0) === tok!.v ? found : null; // signed out everywhere since this cookie was made
   const W = U ? await c.ws.findOne({ _id: U.ws }) : null;
   if (!U || !W) return json({ error: "auth" }, 401);
   if (W.status === "suspended") return json({ error: "This account is suspended. Please contact support." }, 403);
@@ -621,8 +618,13 @@ async function handle(req: NextRequest) {
         const old = await c.users.findOne({ _id: uid2, ws });
         if (!old) return json({ error: "User not found" }, 404);
         if (old.role === "admin" && ro !== "admin" && (await c.users.countDocuments({ ws, role: "admin" })) < 2) return json({ error: "Keep at least one admin" }, 400);
-        await c.users.updateOne({ _id: uid2 }, { $set: { name: n, email: e, role: ro, rate: ro === "partner" ? rate : null, ...(pw ? { pass: hash(pw) } : {}) } });
+        await c.users.updateOne({ _id: uid2 }, { $set: { name: n, email: e, role: ro, rate: ro === "partner" ? rate : null, ...(pw ? { pass: hash(pw), sv: (old.sv || 0) + 1 } : {}) } }); // a new password signs them out everywhere
         if (old.name !== n) await c.leads.updateMany({ ws, "data.owner": old.name }, { $set: { "data.owner": n } });
+        if (pw && uid2 === U._id) { // an admin who changed their own password here stays signed in on this device
+          const res = json({ ok: 1 });
+          setCookie(res, { ...U, sv: (old.sv || 0) + 1 });
+          return res;
+        }
       }
       return json({ ok: 1 });
     }
@@ -635,8 +637,12 @@ async function handle(req: NextRequest) {
     case "password": {
       if (!verify(String(body.old || ""), U.pass)) return json({ error: "Current password is wrong" }, 400);
       if (String(body.new || "").length < 8) return json({ error: "New password must be at least 8 characters" }, 400);
-      await c.users.updateOne({ _id: U._id }, { $set: { pass: hash(String(body.new)) } });
-      return json({ ok: 1 });
+      // A new session version signs out the other devices; this one gets a fresh cookie.
+      const sv = (U.sv || 0) + 1;
+      await c.users.updateOne({ _id: U._id }, { $set: { pass: hash(String(body.new)), sv } });
+      const res = json({ ok: 1 });
+      setCookie(res, { ...U, sv });
+      return res;
     }
 
     // ----- Real estate mode (only reachable when the company has it switched on) -----
