@@ -7,7 +7,7 @@ import { NEW_PRICES, fixTypos, planPricesRelease, trialFeatures } from "../lib/c
 import { CRM_PRICES } from "../lib/crm/billing";
 import { DEFAULT_PLANNER_PLANS } from "../lib/planner/server";
 
-type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Doc = Record<string, any>;
 
 function site(over: { plans?: Doc[]; landing?: Doc; stays?: Doc[]; posts?: Doc[] } = {}) {
   const writes: Array<[string, Doc]> = [];

@@ -3,7 +3,6 @@ import { createHash, randomBytes, randomInt } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { emailLogin } from "@/lib/auth/emailLogin";
-import { getPaymentProvider } from "@/lib/payments";
 import { quoteWithCode } from "@/lib/pricing";
 import {
   DEFAULT_MILESTONES, DEFAULT_MONEYBACK, FREE_MONTHS_TERMS, PLEDGE_STOPPED_NOTE, WorkoutError, applyOps, bestStreak, countOnTime, firstName, istDate, levelOf, moneyBackProgress,
