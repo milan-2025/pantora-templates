@@ -125,7 +125,7 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     key: "workout",
     label: "Pandora Workout",
     url: "/workout",
-    description: "14 to 100-day workout challenges with a daily plan, guided workouts, streaks, gifts and friends to keep you going.",
+    description: "9 to 100-day workout challenges with a daily plan, guided workouts, streaks, gifts and friends to keep you going.",
     cta: "Start free",
     icon: "Dumbbell",
     category: "self-improvement",

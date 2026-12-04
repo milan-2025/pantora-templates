@@ -38,7 +38,7 @@ function lpStructuredData(d) {
     if (document.getElementById('lp-ld')) return;
     const prices = d.plans.map((p) => Number(p.price) || 0);
     const s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'lp-ld';
-    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Pandora Workout', url: location.origin + '/workout', applicationCategory: 'HealthApplication', operatingSystem: 'Web, Android, iOS (installable web app)', description: '14 to 100-day workout challenges with a daily plan, guided workouts, streaks, gifts and friends.', publisher: { '@type': 'Organization', name: 'Pandora Templates', url: 'https://pandoratemplates.com' }, offers: { '@type': 'AggregateOffer', priceCurrency: 'INR', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, offers: d.plans.map((p) => ({ '@type': 'Offer', name: p.name, price: Number(p.price) || 0, priceCurrency: 'INR' })) } });
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Pandora Workout', url: location.origin + '/workout', applicationCategory: 'HealthApplication', operatingSystem: 'Web, Android, iOS (installable web app)', description: '9 to 100-day workout challenges with a daily plan, guided workouts, streaks, gifts and friends.', publisher: { '@type': 'Organization', name: 'Pandora Templates', url: 'https://pandoratemplates.com' }, offers: { '@type': 'AggregateOffer', priceCurrency: 'INR', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, offers: d.plans.map((p) => ({ '@type': 'Offer', name: p.name, price: Number(p.price) || 0, priceCurrency: 'INR' })) } });
     document.head.appendChild(s);
   } catch (e) { /* never break the page */ }
 }
@@ -81,7 +81,7 @@ function landingHtml() {
   const prog = PROGRAM_IDS.map((id) => { const p = PROGRAMS[id]; return `<div class="lp-prog rv" style="--pc:${p.color}"><span class="e">${p.emoji}</span><b>${esc(p.name)}</b><small>${esc(p.level)} · ${esc(p.gear)}</small><p>${esc(p.blurb)}</p></div>`; }).join('');
   const heat = Array.from({ length: 26 * 7 }, (_, i) => { const r = Math.sin(i * 12.9898) * 43758.5453 % 1; const v = Math.abs(r); return `<i class="${i > 150 ? (v > 0.2 ? 'c' : 'b') : v > 0.55 ? 'c' : v > 0.35 ? 'b' : v > 0.2 ? 'a' : ''}"></i>`; }).join('');
   return `<header class="lp-nav"><a href="/workout" class="lp-brand"><span class="g-logo">${LOGO}</span><b>Pandora <span>Workout</span></b></a><span class="sp"></span><button class="iconbtn lp-mode" type="button" aria-label="Light or dark"></button><a href="#" class="lp-in" data-go="login">Sign in</a><a href="#" class="btn sm" data-go="signup">Start free</a></header>
-  <section class="lp-hero"><div class="lp-hero-t"><p class="lp-eye">14 to 100-day workout challenges · made for India · works offline</p>
+  <section class="lp-hero"><div class="lp-hero-t"><p class="lp-eye">9 to 100-day workout challenges · made for India · works offline</p>
     <h1>${LP_HERO[lpVariant()].h}</h1>
     <p class="lp-sub">A plan for every day, a coach that counts with you, streaks and gifts that make you want to show up, and friends who notice when you don’t.</p>
     <p class="lp-offer" id="lp-offer" hidden></p>

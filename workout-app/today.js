@@ -58,7 +58,7 @@ ROUTES.today = function () {
   // hero: challenge progress, streak and level
   if (!CH()) {
     h += `<div class="hero"><div class="chips"><span class="flame ${si.cur ? 'hot' : 'cold'}"><span class="f">🔥</span>${si.cur}</span><span class="pill gold">Lv ${lv.level} · ${esc(lv.name)}</span></div>
-      <h2 style="margin-top:12px">Pick your challenge</h2><p class="muted">14 to 100 days. A plan for every day, guided workouts, and gifts for showing up.</p>
+      <h2 style="margin-top:12px">Pick your challenge</h2><p class="muted">9 to 100 days. A plan for every day, guided workouts, and gifts for showing up.</p>
       <button class="btn big" data-act="setup">Choose a challenge</button><button class="link mt" data-act="justlog">Or just log today’s activity</button></div>`;
   } else if (st.before) {
     h += `<div class="hero"><span class="pill hot">${PROGRAMS[CH().program].emoji} ${esc(PROGRAMS[CH().program].name)}</span><h2 style="margin-top:12px">Starts ${nice(CH().start, true)}</h2><p class="muted">${diff(t, CH().start)} day${diff(t, CH().start) === 1 ? '' : 's'} to go. Do the day-1 tests then, so you can see how far you come.</p><button class="btn ghost sm" data-act="startnow">Start today instead</button></div>`;

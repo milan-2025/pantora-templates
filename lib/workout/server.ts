@@ -86,7 +86,7 @@ export const DEFAULT_WORKOUT_PLANS = [
   { name: "Free challenge", planId: "free", isFree: true, active: false, price: 0, durationDays: 14, seats: 0, photosPerWeek: 1, sortOrder: 0, tagline: "One 14-day challenge, free", badge: "", features: [{ text: "Any challenge, including festival specials" }, { text: "Workout player, streaks and gifts" }, { text: "Join friends' groups" }] },
   {
     name: "Basic", planId: "basic", isFree: false, active: true, price: 999, durationDays: 365, seats: 3, photosPerWeek: 1, sortOrder: 10, tagline: "A whole year, for you + 3", badge: "",
-    features: [{ text: "Unlimited challenges, 14 to 100 days" }, { text: "Add 3 friends or family free" }, { text: "Groups and a random accountability buddy" }, { text: "1 progress photo a week" }, { text: "Money-back promise" }],
+    features: [{ text: "Unlimited challenges, 9 to 100 days" }, { text: "Add 3 friends or family free" }, { text: "Groups and a random accountability buddy" }, { text: "1 progress photo a week" }, { text: "Money-back promise" }],
   },
   {
     name: "Pro", planId: "pro", isFree: false, active: true, price: 1999, durationDays: 365, seats: 7, photosPerWeek: 5, sortOrder: 20, tagline: "For the whole family or gym gang", badge: "Best value",

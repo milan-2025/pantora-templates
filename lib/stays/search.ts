@@ -146,3 +146,26 @@ export function destinations(cards: PublicCard[], limit = 8) {
   }
   return [...m.values()].sort((a, b) => b.count - a.count).slice(0, limit);
 }
+
+/** Below this many stays the home page leaves out the count badge, as "2 stays" reads as empty rather than handpicked. */
+export const HOME_COUNT_MIN = 6;
+
+/**
+ * What the Stays home page shows, so a small catalogue doesn't fill three sections with the same homes:
+ * "Recently added" leaves out the featured ones, city tiles need three cities, and a type or category
+ * button only shows when it finds at least one stay.
+ */
+export function homeLayout(cards: PublicCard[], types: string[], categories: string[]) {
+  const featured = search(cards, { featured: true, sort: "recommended", perPage: 8 }).results;
+  const shown = new Set(featured.map((c) => c.code));
+  const recent = search(cards, { sort: "newest", perPage: 8 + shown.size }).results.filter((c) => !shown.has(c.code)).slice(0, 8);
+  const cities = destinations(cards);
+  return {
+    featured,
+    recent,
+    destinations: cities.length >= 3 ? cities : [],
+    types: types.filter((t) => search(cards, { type: t }).total > 0),
+    categories: categories.filter((c) => search(cards, { category: c }).total > 0),
+    showCount: cards.length >= HOME_COUNT_MIN,
+  };
+}

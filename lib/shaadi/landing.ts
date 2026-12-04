@@ -30,6 +30,8 @@ const FAQ: [string, string][] = [
 /** The wedding invite maker's landing page (/shaadi). `qs` is the visitor's query string, passed on to the editor links. */
 export function landingHtml(opts: { plans: Plan[]; banner: string; months: number; site: string; qs: string; reviews?: Review[]; v?: string | null }) {
   const hero = pickVariant("invites", opts.v).headline;
+  // NEXT_PUBLIC_SITE_URL may end in "/": without this the addresses read ".com//shaadi".
+  const site = opts.site.replace(/\/+$/, "");
   const create = "/shaadi/create" + (opts.qs ? "?" + opts.qs : "");
   const t0 = THEMES[0];
   const plans = opts.plans
@@ -50,7 +52,7 @@ export function landingHtml(opts: { plans: Plan[]; banner: string; months: numbe
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "Pandora Wedding Invite Maker",
-    url: opts.site + "/shaadi",
+    url: site + "/shaadi",
     applicationCategory: "LifestyleApplication",
     operatingSystem: "Any",
     offers: { "@type": "AggregateOffer", priceCurrency: "INR", lowPrice: from, highPrice: Math.max(...opts.plans.map((p) => p.price)) },
@@ -66,9 +68,9 @@ export function landingHtml(opts: { plans: Plan[]; banner: string; months: numbe
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(opts.site)}/shaadi">
+<link rel="canonical" href="${esc(site)}/shaadi">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${esc(opts.site)}/shaadi"><meta property="og:image" content="${esc(opts.site)}/shaadi/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="${esc(site)}/shaadi"><meta property="og:image" content="${esc(site)}/og/shaadi.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:site_name" content="Pandora Templates"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7a1424">
 <link rel="icon" href="/icon.svg">

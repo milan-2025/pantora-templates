@@ -7,7 +7,7 @@ import { cleanAdminInput, cleanAirbnbUrl, cleanHostInput, auditDiff, missingForR
 import { transition } from "@/lib/stays/workflow";
 import { coverOf, imgUrl, inFolder, posterUrl, reorder, validDeliveryUrl, type MediaItem } from "@/lib/stays/media";
 import { guestCanView, hostProperty, publicCard, publicProperty, type StoredProperty } from "@/lib/stays/views";
-import { matches, parseQuery, search, sortCards, suggest } from "@/lib/stays/search";
+import { homeLayout, matches, parseQuery, search, sortCards, suggest } from "@/lib/stays/search";
 import { blankPropertyForTests } from "./staysFixtures";
 
 describe("property IDs and slugs", () => {
@@ -210,5 +210,19 @@ describe("search", () => {
   });
   it("suggests places", () => {
     expect(suggest(cards, "kas")[0]).toMatchObject({ label: "Kasauli", kind: "city" });
+  });
+  it("home page: a small catalogue never shows the same stay twice or buttons that find nothing", () => {
+    const home = homeLayout(cards, ["Studio", "Villa", "Penthouse", "4BHK+"], ["Hill stays", "Beach"]);
+    expect(home.featured.map((c) => c.code)).toEqual(["A-0002"]);
+    expect(home.recent.map((c) => c.code)).not.toContain("A-0002");
+    expect(home.recent).toHaveLength(2);
+    expect(home.types).toEqual(["Studio", "Villa", "4BHK+"]);
+    expect(home.categories).toEqual([]);
+    expect(home.destinations).toEqual([]); // fewer than three cities
+    expect(home.showCount).toBe(false);
+    const many = Array.from({ length: 6 }, (_, i) => card(`B-000${i}`, { location: { ...base.location, city: ["Shimla", "Goa", "Pune"][i % 3] } }));
+    const big = homeLayout(many, [], []);
+    expect(big.showCount).toBe(true);
+    expect(big.destinations.map((d) => d.city).sort()).toEqual(["Goa", "Pune", "Shimla"]);
   });
 });

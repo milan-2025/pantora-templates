@@ -47,13 +47,13 @@ a.lp-link{font-weight:600}
 .lp-ctas{display:flex;flex-wrap:wrap;gap:12px}
 .lp-micro{font-size:13px;color:var(--muted);margin:14px 0 0}
 .lp-hero-vis{position:relative;display:flex;justify-content:center;padding:10px 0}
-.lp-phone{width:min(300px,78vw);border-radius:38px;padding:9px;background:#1e1424;box-shadow:0 30px 70px rgba(59,31,74,.35),0 0 0 1px rgba(0,0,0,.08);position:relative}
-.lp-phone:before{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);width:84px;height:20px;border-radius:12px;background:#1e1424;z-index:2}
-.lp-phone img{display:block;width:100%;height:auto;aspect-ratio:300/649;border-radius:30px;background:var(--cream);object-fit:cover;object-position:top}
+.lp-phone{width:min(300px,78vw);border-radius:38px;padding:30px 9px 9px;background:#1e1424;box-shadow:0 30px 70px rgba(59,31,74,.35),0 0 0 1px rgba(0,0,0,.08);position:relative}
+.lp-phone:before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:64px;height:12px;border-radius:8px;background:#000;opacity:.55;z-index:2}
+.lp-phone img{display:block;width:100%;height:auto;aspect-ratio:300/649;border-radius:12px 12px 30px 30px;background:var(--cream);object-fit:cover;object-position:top}
 .lp-hero .lp-phone{transform:rotate(2deg)}
 .lp-float{position:absolute;background:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;box-shadow:0 12px 30px rgba(59,31,74,.18);white-space:nowrap;animation:lpbob 5s ease-in-out infinite}
 .lp-float b{color:var(--plum);font-family:var(--serif);font-weight:400;font-size:18px;margin-right:4px}
-.lp-float.f1{left:0;top:18%}
+.lp-float.f1{left:0;top:56%}
 .lp-float.f2{right:0;top:48%;animation-delay:-1.6s}
 .lp-float.f3{left:4%;bottom:10%;animation-delay:-3.2s}
 .lp-toran{position:absolute;left:0;right:0;top:0;height:34px;pointer-events:none;opacity:.9;background:
