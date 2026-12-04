@@ -712,6 +712,7 @@ $("sc").addEventListener("scroll",function(){var y=this.scrollTop;$("inv").style
 $("inv").addEventListener("click",function(e){if(e.target.closest(".btn,a"))sfx("tap");var im=e.target.closest(".gal img");if(im){$("lb").innerHTML='<img alt="" src="'+im.src+'">';$("lb").classList.add("on")}});$("lb").onclick=function(){this.classList.remove("on")};
 /* editor */
 function bind(id,k,ev){var e=$(id);e.value=S[k];e.addEventListener(ev||"input",function(){S[k]=e.value;render()})}
+(function(){var t=(new URLSearchParams(location.search).get("theme")||"").replace(/[^a-z]/g,"");if(t&&$("th").querySelector('option[value="'+t+'"]'))S.th=t})();
 bind("lang","lang","change");$("th").value=S.th;$("th").onchange=function(){S.th=this.value;reset()};
 var PAL={maroon:["#5e0f20","#e0b657","Maroon and gold"],teal:["#0e4a47","#e6c06a","Peacock teal"],rose:["#8a1650","#f0c36a","Rose"],emerald:["#124a2e","#e3c26b","Emerald"],royal:["#1b2a5e","#d9b85f","Royal blue"],saffron:["#b4501a","#ffd27a","Saffron"],plum:["#5b1b5e","#efc77a","Plum"],onyx:["#1d1d22","#d4af5a","Onyx"]};
 function swUI(){$("sw").innerHTML=Object.keys(PAL).map(function(k){return'<button type="button" class="swb'+(S.c==k?" on":"")+'" data-c="'+k+'" aria-label="'+PAL[k][2]+'" style="background:linear-gradient(135deg,'+PAL[k][0]+' 55%,'+PAL[k][1]+' 55%)"></button>'}).join("");[].forEach.call($("sw").children,function(b){b.onclick=function(){S.c=b.dataset.c;swUI();render()}})}
