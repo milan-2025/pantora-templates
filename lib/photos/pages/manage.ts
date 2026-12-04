@@ -126,10 +126,10 @@ html.emb .logo{display:none}html.emb .bar{top:0}
 .tile.on{outline:3px solid var(--sindoor);outline-offset:-3px}.tile.on .tick{background:var(--sindoor)}.tile.on .tick::after{content:"✓";color:#fff;font-size:14px;display:grid;place-items:center;height:100%}
 .tile .lab{position:absolute;left:6px;bottom:6px;right:6px;display:flex;gap:4px;flex-wrap:wrap}.tile .lab span{background:#000b;color:#fff;font-size:12px;border-radius:6px;padding:0 6px}.tile .lab .rv{background:var(--marigold);color:var(--ink);font-weight:700}
 .tile.hid img{opacity:.35}.empty{text-align:center;padding:30px}.tip{margin-top:14px;text-align:center}
-.pv{max-width:min(1100px,96vw);background:#160c0e;color:#fff}.pv .hint{color:#d9c6c2;margin:0}.pv .btn-x{color:#fff}
+.pv{--pvh:68vh;max-width:min(1100px,96vw);background:#160c0e;color:#fff}.pv .hint{color:#d9c6c2;margin:0}.pv .btn-x{color:#fff}
 .pv .btn-g{border-color:#ffffffb3;color:#fff}.pv .btn-g:hover:not(:disabled){background:#ffffff1f}.pv .danger{border-color:#ff8a80;color:#ffb4ab}
 .pv-top,.pv-bot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px}
-.pv-stage{display:grid;place-items:center;background:#000;min-height:40vh}.pv-stage img,.pv-stage video{max-width:100%;max-height:68vh;display:block}
+.pv-stage{display:grid;place-items:center;background:#000;min-height:40vh}.pv-stage img,.pv-stage video{max-width:100%;max-height:var(--pvh);display:block}
 .pv-stage iframe{width:100%;aspect-ratio:16/9;border:0}
 .two{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}@media (max-width:820px){.two{grid-template-columns:1fr}}
 .lnk{font-weight:600;word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -138,7 +138,7 @@ html.emb .logo{display:none}html.emb .bar{top:0}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}@media (max-width:900px){.plans{grid-template-columns:1fr}}
 .plan{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column}.plan.cur{border-color:var(--mehndi)}
 .plan h3{font-size:28px}.plan .price{font-size:28px;font-weight:700;margin:4px 0}.plan ul{padding-left:18px;font-size:15px;flex:1}
-@media (max-width:640px){.hide-s{display:none}.bar h1{font-size:22px}.tools{flex-direction:column}.pv-bot .btn-x{padding:0 6px}}
+@media (max-width:640px){.hide-s{display:none}.arrbar .sp{flex-basis:100%}.arrbar .btn{flex:1 1 auto;padding-left:10px;padding-right:10px}.bar h1{font-size:22px}.tools{flex-direction:column}.pv{--pvh:min(60vh,calc(100vh - 300px))}.pv-bot{row-gap:6px}.pv-bot .btn-x{padding:0 6px}.pv-bot .sp{display:none}.pv-bot .sp:first-of-type{display:block;order:1;flex-basis:100%;height:0}.pv-bot .btn-s{order:2;flex:1 1 auto}#pvNext{margin-left:auto}}
 `;
 
   const js = `
@@ -251,7 +251,10 @@ function preview(id){pvId=id;var list=shown(),k=list.findIndex(function(x){retur
  $("pvInfo").textContent=[albName[it.a]||"",it.s==="review"?"from "+(it.g||"a guest")+", waiting for you":it.s==="hidden"?"hidden from guests":"",it.b?fmtBytes(it.b):"",M.gallery.cover===it.i?"cover photo":""].filter(Boolean).join(" · ");
  var st=$("pvStage");st.innerHTML="";
  if(it.k==="video"){if(it.e)st.innerHTML='<iframe src="'+esc(it.e)+'" allow="autoplay;fullscreen" allowfullscreen></iframe>';else{var v=document.createElement("video");v.controls=true;v.playsInline=true;v.poster=it.t;v.src=it.v||"";st.appendChild(v)}}
- else{var im=document.createElement("img");im.alt="";im.src=it.d||it.t;st.appendChild(im)}
+ else{var im=document.createElement("img");im.alt="";im.src=it.t||it.d;
+  if(it.w&&it.h){im.style.aspectRatio=it.w+"/"+it.h;im.style.width="min(100%,calc(var(--pvh) * "+(it.w/it.h).toFixed(4)+"),"+it.w+"px)"}
+  if(it.d&&it.d!==it.t){var full=new Image();full.onload=function(){if(pvId===id)im.src=it.d};full.src=it.d}st.appendChild(im)}
+ [list[k-1],list[k+1]].forEach(function(n){if(n&&n.k==="photo"&&n.d)(new Image()).src=n.d});
  $("pvApprove").hidden=it.s!=="review";$("pvHide").hidden=it.s!=="ready";$("pvShow").hidden=it.s!=="hidden";$("pvCover").hidden=it.k!=="photo"||M.gallery.cover===it.i;$("pvAlbCover").hidden=it.k!=="photo"||albumOf(it.a).cover===it.i;
  $("pvPrev").disabled=k<=0;$("pvNext").disabled=k>=list.length-1;if(!$("pv").open)$("pv").showModal()}
 function pvStep(d){var list=shown(),k=list.findIndex(function(x){return x.i===pvId});if(list[k+d])preview(list[k+d].i)}
