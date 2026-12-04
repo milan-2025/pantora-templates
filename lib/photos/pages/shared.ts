@@ -108,7 +108,7 @@ function zipFiles(files,o){o=o||{};var max=o.maxBytes||400*1048576,parts=[],cur=
   var c=new Uint8Array(46+nm.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x0800,true);w.setUint16(12,dt,true);w.setUint16(14,dd,true);
   w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,nm.length,true);w.setUint32(42,cur.off,true);c.set(nm,46);
   cur.chunks.push(h,new Blob([data]));cur.dir.push(c);cur.off+=h.length+data.length;cur.n++}
- function get(f){return fetch(f.url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer()}).then(function(b){return{f:f,b:b}},function(){return{f:f,b:null}})}
+ function get(f){return fetch(corsUrl(f.url)).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer()}).then(function(b){return{f:f,b:b}},function(){return{f:f,b:null}})}
  return new Promise(function(res,rej){
   function step(){if(o.cancelled&&o.cancelled())return rej(new Error("Stopped"));while(ahead.length<4&&k<files.length)ahead.push(get(files[k++]));
    if(!ahead.length){close();return res({parts:parts,failed:failed})}
@@ -137,7 +137,11 @@ function zipName(prefix,n,url,total){var m=String(url).split("?")[0].match(/\\.(
 function putFile(url,blob,type,onProgress){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open("PUT",url);x.setRequestHeader("content-type",type);
  x.upload.onprogress=function(e){if(onProgress&&e.lengthComputable)onProgress(e.loaded)};
  x.onload=function(){x.status>=200&&x.status<300?res():rej(new Error("Upload failed ("+x.status+")"))};x.onerror=function(){rej(new Error("Upload failed. Check your connection."))};x.send(blob)})}
-function download(url,name){fetch(url).then(function(r){return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name||"photo.jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}).catch(function(){window.open(url,"_blank")})}
+/* For reading a photo from storage with fetch(): Cloudflare caches photos without regard to the visitor's site address
+   (it ignores "Vary: Origin"), so a copy cached for an <img> tag, or for www., can lack the CORS header this page needs.
+   A tag per site address gives these reads a cache entry of their own. Storage ignores the query when finding the file. */
+function corsUrl(u){try{var x=new URL(u,location.href);if(x.origin===location.origin)return u;x.searchParams.set("o",location.host);return x.href}catch(e){return u}}
+function download(url,name){fetch(corsUrl(url)).then(function(r){return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name||"photo.jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}).catch(function(){window.open(url,"_blank")})}
 `;
 
 export const page = (o: { title: string; description?: string; head?: string; body: string; css?: string; js?: string; noindex?: boolean; canonical?: string; ogImage?: string | null; theme?: string }) => `<!DOCTYPE html>
