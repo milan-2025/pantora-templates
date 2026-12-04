@@ -234,7 +234,7 @@ export function CheckoutForm({
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="block font-display text-lg leading-none text-plum">+{formatINR(u.price)}</span>
-                      {save > 0 && <s className="text-xs text-charcoal/45">{formatINR(u.regularPrice)}</s>}
+                      {save > 0 && <s className="text-xs text-charcoal/65">{formatINR(u.regularPrice)}</s>}
                       {on ? (
                         <span className="mt-1 block text-[11px] font-semibold text-teal">Added ✓</span>
                       ) : save > 0 ? (
@@ -252,7 +252,7 @@ export function CheckoutForm({
           {fields.map((f) => (
             <div key={f.name} className={f.name === "name" || f.name === "email" ? "sm:col-span-2" : ""}>
               <label htmlFor={f.name} className="mb-1.5 block text-sm font-semibold text-plum">
-                {f.label} {f.optional && <span className="font-normal text-charcoal/50">(optional)</span>}
+                {f.label} {f.optional && <span className="font-normal text-charcoal/70">(optional)</span>}
               </label>
               <input
                 id={f.name}
@@ -271,7 +271,7 @@ export function CheckoutForm({
                     {errors[f.name]}
                   </motion.p>
                 ) : f.hint ? (
-                  <p className="mt-1 text-xs text-charcoal/60">{f.hint}</p>
+                  <p className="mt-1 text-xs text-charcoal/70">{f.hint}</p>
                 ) : null}
               </AnimatePresence>
             </div>
@@ -285,7 +285,7 @@ export function CheckoutForm({
               <span className="flex items-center gap-2 font-medium text-teal">
                 <Tag className="size-4" /> {quote.promoCode} applied: {quote.promoLabel || `${quote.discountPercent}% off`}
               </span>
-              <button type="button" onClick={() => applyCode("")} className="text-charcoal/60 hover:text-plum" aria-label="Remove code">
+              <button type="button" onClick={() => applyCode("")} className="text-charcoal/70 hover:text-plum" aria-label="Remove code">
                 <X className="size-4" />
               </button>
             </div>
@@ -321,7 +321,7 @@ export function CheckoutForm({
         {/* totals */}
         <div className="mt-6 space-y-2 rounded-2xl bg-cream p-4 text-sm">
           {quote.offerActive && (
-            <div className="flex justify-between text-charcoal/60">
+            <div className="flex justify-between text-charcoal/70">
               <span>Regular price</span>
               <s>{formatINR(quote.regularPrice)}</s>
             </div>
@@ -372,7 +372,7 @@ export function CheckoutForm({
           </span>
           <span>UPI · Cards · Netbanking · Wallets</span>
         </div>
-        <p className="mt-4 text-center text-xs leading-relaxed text-charcoal/55">
+        <p className="mt-4 text-center text-xs leading-relaxed text-charcoal/70">
           If you add your city, your first name and city may appear in our &ldquo;recent purchases&rdquo; notice. We never show
           your surname, email or phone.
         </p>

@@ -20,7 +20,6 @@ export function Hero({ product, offer }: LandingProps) {
   const sheetCount = preview.sheets.length;
   const [tab, setTab] = useState(0);
   const [paused, setPaused] = useState(false);
-  const words = (hero.headline || product.name).split(" ");
 
   // Auto-cycle the mockup tabs until the visitor clicks one.
   useEffect(() => {
@@ -39,37 +38,22 @@ export function Hero({ product, offer }: LandingProps) {
         {/* copy */}
         <div className="relative z-10 min-w-0 text-center lg:text-left">
           {hero.eyebrow && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full bg-paper px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-teal shadow-soft sm:text-xs sm:tracking-[0.18em]"
-            >
+            <div className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full bg-paper px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-teal shadow-soft sm:text-xs sm:tracking-[0.18em]">
               <span className="size-1.5 shrink-0 rounded-full bg-coral" />
               {hero.eyebrow}
-            </motion.div>
+            </div>
           )}
 
           <h1 className="font-display text-[2.9rem] leading-[1.02] tracking-tight sm:text-7xl lg:text-[5.2rem]">
-            {words.map((w, i) => (
-              <motion.span
-                key={`${w}-${i}`}
-                className="mr-[0.22em] inline-block"
-                initial={{ opacity: 0, y: 50, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ type: "spring", stiffness: 110, damping: 16, delay: 0.2 + i * 0.12 }}
-              >
-                {w}
-              </motion.span>
-            ))}
+            {hero.headline || product.name}
             {hero.headlineAccent && (
               <>
                 <br />
                 <motion.span
                   className="relative inline-block italic text-marigold"
-                  initial={{ opacity: 0, scale: 0.7 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 160, damping: 12, delay: 0.2 + words.length * 0.12 + 0.1 }}
+                  initial={{ scale: 0.92 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 160, damping: 12, delay: 0.2 }}
                 >
                   {hero.headlineAccent}
                   <Squiggle className="absolute -bottom-2 left-0 h-3 w-full" color="var(--coral)" />
@@ -79,20 +63,14 @@ export function Hero({ product, offer }: LandingProps) {
           </h1>
 
           {(hero.subheadline || product.tagline) && (
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.9 }}
+            <p
               className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-charcoal/80 lg:mx-0"
             >
               {hero.subheadline || product.tagline}
-            </motion.p>
+            </p>
           )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.05 }}
+          <div
             className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start"
           >
             <ButtonLink href={checkoutHref(product)} size="lg">
@@ -103,55 +81,42 @@ export function Hero({ product, offer }: LandingProps) {
             <ButtonLink href="#inside" size="lg" variant="outline">
               See inside <ArrowDown className="size-4" />
             </ButtonLink>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.15 }}
+          <div
             className="mt-5 flex flex-col items-center gap-3 lg:items-start"
           >
             <Countdown enabled={offer.showCountdown} />
             <SoldCounter />
-          </motion.div>
+          </div>
 
           {!!hero.trustPoints?.length && (
-            <motion.ul
-              initial="hidden"
-              animate="show"
-              variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 1.2 } } }}
+            <ul
               className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-medium text-charcoal/80 lg:justify-start"
             >
               {hero.trustPoints.map((t) => (
-                <motion.li
-                  key={t}
-                  variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
-                  className="flex items-center gap-1.5"
-                >
+                <li key={t} className="flex items-center gap-1.5">
                   <Check className="size-4 rounded-full bg-teal p-0.5 text-cream" strokeWidth={3.5} /> {t}
-                </motion.li>
+                </li>
               ))}
-            </motion.ul>
+            </ul>
           )}
 
           {product.audienceLine && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.4 }}
+            <p
               className="mx-auto mt-6 max-w-xl border-l-2 border-marigold pl-4 text-left text-sm leading-relaxed text-charcoal/70 lg:mx-0"
             >
               {product.audienceLine}
-            </motion.p>
+            </p>
           )}
         </div>
 
         {/* visual: optional media card behind the live mockup */}
         <motion.div
           className="relative mx-auto w-full min-w-0 max-w-lg"
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 60, damping: 16, delay: 0.4 }}
+          initial={{ y: 24 }}
+          animate={{ y: 0 }}
+          transition={{ type: "spring", stiffness: 60, damping: 16, delay: 0.1 }}
         >
           <MediaSlot
             media={hero.media}

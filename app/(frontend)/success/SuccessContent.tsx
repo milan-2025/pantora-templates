@@ -214,7 +214,7 @@ export function SuccessContent(p: Props) {
           Back to home
         </Link>
       </div>
-      <p className="mt-6 font-mono text-xs text-charcoal/50">Order ID: {p.orderId}</p>
+      <p className="mt-6 font-mono text-xs text-charcoal/70">Order ID: {p.orderId}</p>
     </motion.div>
   );
 }

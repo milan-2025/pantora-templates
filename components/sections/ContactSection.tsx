@@ -82,7 +82,8 @@ export function ContactSection({
 
         <Reveal delay={0.1} className="min-w-0">
           <div className="card relative rounded-3xl p-6 md:p-8">
-            <AnimatePresence mode="wait">
+            {/* initial={false}: the form is visible as soon as the page arrives; only later swaps animate. */}
+            <AnimatePresence mode="wait" initial={false}>
               {status === "sent" ? (
                 <motion.div
                   key="sent"
@@ -111,7 +112,7 @@ export function ContactSection({
                   </div>
                   <label className="block">
                     <span className="mb-1.5 block text-sm font-semibold text-plum">
-                      Phone <span className="font-normal text-charcoal/50">(optional)</span>
+                      Phone <span className="font-normal text-charcoal/70">(optional)</span>
                     </span>
                     <input name="phone" type="tel" autoComplete="tel" className={input} />
                   </label>

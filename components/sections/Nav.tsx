@@ -74,7 +74,7 @@ export function Nav({ links, cta, menu = [] }: { links: NavLink[]; cta?: NavLink
                               <li key={i.url}>
                                 <SmartLink href={i.url} onClick={() => setProductsOn(null)} className="block leading-snug text-plum hover:text-teal">
                                   {i.title}
-                                  <span className="block text-[0.7rem] font-semibold uppercase tracking-wider text-charcoal/45">{i.kind === "app" ? "App" : i.kind === "tool" ? "Free tool" : "Template"}</span>
+                                  <span className="block text-[0.7rem] font-semibold uppercase tracking-wider text-charcoal/70">{i.kind === "app" ? "App" : i.kind === "tool" ? "Free tool" : "Template"}</span>
                                 </SmartLink>
                               </li>
                             ))}
@@ -115,7 +115,7 @@ export function Nav({ links, cta, menu = [] }: { links: NavLink[]; cta?: NavLink
         <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-plum/10 bg-cream px-4 pb-4 shadow-lift lg:hidden">
           {!!groups.length && (
             <div className="mx-auto max-w-6xl pt-2">
-              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.18em] text-charcoal/50">Products</p>
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.18em] text-charcoal/70">Products</p>
               {groups.map((g) => (
                 <details key={g.url} className="group rounded-xl">
                   <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-base font-semibold hover:bg-plum/5" style={{ color: g.accent }}>

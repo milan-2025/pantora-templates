@@ -30,7 +30,7 @@ export default async function BlogIndex() {
       </section>
       <section className="px-4 pb-24">
         <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.length === 0 && <p className="col-span-full text-center text-charcoal/60">No posts yet. Check back soon.</p>}
+          {posts.length === 0 && <p className="col-span-full text-center text-charcoal/70">No posts yet. Check back soon.</p>}
           {posts.map((post, i) => (
             <Reveal key={post.id} delay={i * 0.05}>
               <Link href={`/blog/${post.slug}`} className="card group block h-full overflow-hidden rounded-3xl transition-shadow hover:shadow-lift">

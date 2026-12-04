@@ -182,7 +182,7 @@ export function RecentPurchases({ enabled = true, productName }: { enabled?: boo
           <button
             onClick={() => setDismissed(true)}
             aria-label="Hide purchase notifications"
-            className="absolute right-2 top-2 rounded-full p-1 text-charcoal/40 hover:text-plum"
+            className="absolute right-2 top-2 rounded-full p-1 text-charcoal/70 hover:text-plum"
           >
             <X className="size-3.5" />
           </button>

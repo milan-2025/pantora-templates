@@ -160,7 +160,7 @@ export function AirbnbProfitCalculator() {
               ))}
             </tbody>
           </table>
-          <p className="mt-4 text-xs text-charcoal/55">
+          <p className="mt-4 text-xs text-charcoal/70">
             Estimates only, before income tax. Check your platform&rsquo;s fee in its payout report, and ask your CA about GST and income tax on rental income.
           </p>
         </div>
