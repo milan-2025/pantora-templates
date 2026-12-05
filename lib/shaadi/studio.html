@@ -538,6 +538,35 @@ body:not(.view) .edq{display:none}
 .edsc button{display:block;width:100%;padding:11px;border:0;border-radius:999px;background:#3B1F4A;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 .edsc button:disabled{opacity:.6}.edsc .edb{background:none;color:#3B1F4A;margin-top:4px}.edsc .edx{position:absolute;top:6px;right:8px;width:auto;background:none;color:#888;font-size:24px;padding:4px 8px}
 .edsc .edm{color:#b3261e;margin:8px 0 0;min-height:1em}
+/* ===== v21: designed opening covers ===== */
+.cover .cva{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.cover .dr::before{display:none!important}.cover .dr.l,.cover .dr.r{border:0!important}
+.cvt{position:absolute;left:0;right:0;top:11.5%;z-index:6;text-align:center;pointer-events:none;padding:0 13%;transition:opacity .35s;color:var(--a2)}
+.cover.open{background:transparent!important}.cover.open .cvt{opacity:0}.cvt>svg{display:block;margin:0 auto 8px}
+.cvk{font:600 10.5px/1.5 Inter,sans-serif;letter-spacing:.34em;text-transform:uppercase;margin-bottom:12px}
+.cvn{font:400 52px/1.08 var(--fn),'Great Vibes',cursive;text-shadow:0 2px 16px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.cvx{font:italic 500 19px/1.5 'Cormorant Garamond',serif;opacity:.9}
+.cvd{margin-top:14px;font:600 11px/1.5 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase}.cvd.cvc{margin-top:4px;opacity:.75}
+.cvn.foil{background:linear-gradient(100deg,var(--a) 20%,#fff7dc 38%,var(--a2) 50%,var(--a) 68%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:cvfoil 6s linear infinite}
+@keyframes cvfoil{to{background-position:-260% 0}}
+.cvn.glow{color:#fff8e8;text-shadow:0 0 16px var(--a),0 0 38px rgba(240,192,74,.55)}
+.cvfl{animation:cvfl 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes cvfl{from{opacity:.7;transform:scale(.93)}to{opacity:1;transform:scale(1.06)}}
+.cvtw{animation:cvtw 3s ease-in-out infinite alternate}@keyframes cvtw{from{opacity:.2}to{opacity:1}}
+.cvsk{animation:cvsk 16s linear infinite}@keyframes cvsk{from{transform:translateY(60px);opacity:0}12%{opacity:1}85%{opacity:1}to{transform:translateY(-300px);opacity:0}}
+.cvbl0{animation:cvbl 1.4s steps(1) infinite}.cvbl1{animation:cvbl 1.4s steps(1) -.7s infinite}@keyframes cvbl{50%{opacity:.2}}
+.seal svg.sr{inset:0;width:100%;height:100%;animation:spin 60s linear infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.cvn.foil,.cvfl,.cvtw,.cvsk,.cvbl0,.cvbl1,.seal svg.sr{animation:none}}
+[data-th=starry] .cvt{color:#f4f1ff;top:14.5%}
+[data-th=temple] .cvt{color:var(--p);top:14.5%}[data-th=temple] .cvn{font-size:40px;text-shadow:none}[data-th=temple] .cvk{color:var(--st)}
+[data-th=retro] .cvt{color:var(--p);top:17.5%}[data-th=retro] .cvn{font-size:50px;line-height:.95;text-shadow:3px 3px 0 var(--a);letter-spacing:.02em}[data-th=retro] .cvx{font:400 22px 'Bebas Neue',sans-serif;color:var(--p2)}[data-th=retro] .cvk{color:var(--p2);margin-bottom:6px}[data-th=retro] .cvd{color:var(--p2);margin-top:8px}
+[data-th=sikh] .cvt{color:var(--p);top:15%}[data-th=sikh] .cvn{font-size:40px;text-shadow:none}[data-th=sikh] .cvk,[data-th=sikh] .cvd{color:var(--st)}
+[data-th=christian] .cvt{color:var(--p);top:15.5%}[data-th=christian] .cvn{font-size:42px;text-shadow:none}[data-th=christian] .cvk,[data-th=christian] .cvd{color:var(--st)}
+[data-th=bengali] .cvt{color:var(--p);top:13%}[data-th=bengali] .cvn{font-size:42px;text-shadow:none}[data-th=bengali] .cvk,[data-th=bengali] .cvd{color:var(--st)}
+[data-th=floral] .cvt{color:var(--p);top:9.5%}[data-th=floral] .cvn{font-size:42px;text-shadow:0 1px 0 #fff}[data-th=floral] .cvk,[data-th=floral] .cvd{color:var(--st)}
+[data-th=minimal] .cvt{color:#1a1a1a;top:13%}[data-th=minimal] .cvn{font-size:46px;text-transform:uppercase;letter-spacing:.06em;text-shadow:none}[data-th=minimal] .cvx{font:400 11px Inter,sans-serif;letter-spacing:.4em;text-transform:uppercase;margin:6px 0}
+[data-th=mandir] .cvt{color:#c42a3a;top:17%}[data-th=mandir] .cvn{font-size:46px;text-shadow:none}[data-th=mandir] .cvk,[data-th=mandir] .cvd{color:#2f6b3f}
+[data-th=mahal] .cvt{color:#8a2f5a;top:16%}[data-th=mahal] .cvn{text-shadow:0 1px 0 #fff3}[data-th=mahal] .cvk,[data-th=mahal] .cvd{color:#6b2f57}
+[data-th=utsav] .cvt,[data-th=shahi] .cvt{color:#f6e7c2}
 </style><script src="/vendor/qrcode-generator-1.4.4.min.js"></script></head>
 <body data-v="ed">
 <div class="app">
@@ -691,7 +720,7 @@ function render(){var t=T[S.lang],h="";ri=0;
  var alt=0;S.ord.forEach(function(o){if(!o.on||!SEC[o.k])return;var x=STS(o.k)(t,alt%2?" l jl":"");if(x){h+=x;alt++}});
  h+=ST[S.th]?STF():('<section class="foot"><div class="orn">'+OR()+'</div><div class="nm">'+esc(S.b)+' &amp; '+esc(S.g)+'</div><p>'+esc(t.fo)+'</p><button class="btn" id="shb" style="color:var(--hl)">'+t.sh+'</button></section>');
  var v=$("inv");v.innerHTML=h;v.className="jl "+(S.lang!="en"?"hi ":"")+(opened?"go ":"")+(still?"still":"");$("phn").setAttribute("data-c",S.c);$("phn").setAttribute("data-th",S.th);
- $("sl").textContent=t.o;$("ini").textContent=(seg(S.b)[0]||"")+(seg(S.g)[0]||"");
+ $("sl").textContent=t.o;$("ini").textContent=(seg(S.b)[0]||"")+(seg(S.g)[0]||"");if(window.cvBuild&&window.CVS&&CVS.rajwada)cvBuild();
  [].forEach.call(v.querySelectorAll(".rv:not(.in)"),function(x){io.observe(x)});
  cdBuild();tick();sndUI();linkUI();
  var r=$("rsb");if(r)r.onclick=function(){var n=$("gn").value||"Guest",c=$("gc").value,ev=[].slice.call(v.querySelectorAll(".ea:checked")).map(function(x){return EVS()[x.value].n}).join(", ");burst(r);sfx("burst");if(LIVE&&VIEW)api("POST","/rsvp/"+SLUGP,{name:n,guests:+c,events:ev,meal:($("gm")||{}).value||"",side:(document.querySelector("input[name=sd]:checked")||{}).value||"",message:($("gt")||{}).value||"",guest:GUEST||""}).catch(function(){});
@@ -1632,4 +1661,263 @@ setTimeout(plUI,0);
  var warm=function(){var c=cred();if(c.slug&&c.token)fetch(API+"/mine/"+c.slug,{headers:{"x-edit-token":c.token}}).catch(function(){})};
  if(!navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",function(){setTimeout(warm,1500)});
  if(navigator.onLine)setTimeout(fl,3000)})();
+
+/* ===== v21: designed opening covers, one per theme =====
+   Each theme draws one 400×800 scene; the left door shows its left half and the right door its right half, so the artwork
+   splits down the middle when the seal is tapped. Colours follow the theme's palette (CSS variables) where it has one. */
+var CVS={},CVSEAL={},CVT={};
+function cvSym(g){return g+'<g transform="translate(400 0) scale(-1 1)">'+g+'</g>'}
+function cvR(n){var x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x)}
+function cvNest(svg,x,y,w,h,flip){var s=svg.replace(/^<svg[^>]*>/,function(t){return t.replace(/\s(class|width|height|x|y|style)="[^"]*"/g,"")}).replace(/^<svg /,'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" ');return flip?'<g transform="translate('+(2*x+w)+' 0) scale(-1 1)">'+s+'</g>':s}
+/* a pointed arch outline from (x0,ys) to (x1,ys), apex h above */
+function cvArchPts(x0,x1,ys,h,n,k){var xm=(x0+x1)/2,p=[];k=k==null?.95:k;for(var i=0;i<=n;i++){var u=i/n,v=u<.5?u*2:(1-u)*2,x=(1-v)*(1-v)*x0+2*(1-v)*v*x0+v*v*xm,y=(1-v)*(1-v)*ys+2*(1-v)*v*(ys-h*k)+v*v*(ys-h);if(u>.5)x=2*xm-x;p.push([+x.toFixed(1),+y.toFixed(1)])}return p}
+function cvArch(x0,x1,ys,h,k){var p=cvArchPts(x0,x1,ys,h,40,k);return"M"+p.map(function(q){return q.join(" ")}).join("L")}
+/* Mughal cusped arch: the same outline made of little lobes */
+function cvCusp(x0,x1,ys,h,n,k){var p=cvArchPts(x0,x1,ys,h,n,k),d="M"+p[0].join(" ");for(var i=1;i<p.length;i++){var dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],r=(Math.sqrt(dx*dx+dy*dy)*.62).toFixed(1);d+="A"+r+" "+r+" 0 0 0 "+p[i].join(" ")}return d}
+/* onion (ogee) arch */
+function cvOgee(x0,x1,ys,h){var xm=(x0+x1)/2,w=x1-x0;return"M"+x0+" "+ys+"C"+x0+" "+(ys-h*.55)+" "+(xm-w*.02)+" "+(ys-h*.62)+" "+(xm-w*.06)+" "+(ys-h*.84)+"Q"+(xm-w*.01)+" "+(ys-h*.95)+" "+xm+" "+(ys-h)+"Q"+(xm+w*.01)+" "+(ys-h*.95)+" "+(xm+w*.06)+" "+(ys-h*.84)+"C"+(xm+w*.02)+" "+(ys-h*.62)+" "+x1+" "+(ys-h*.55)+" "+x1+" "+ys}
+function cvDisc(id,c1,c2,c3){return'<radialGradient id="'+id+'" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:'+c1+'"/><stop offset=".55" style="stop-color:'+c2+'"/><stop offset="1" style="stop-color:'+c3+'"/></radialGradient>'}
+function cvStuds(x0,y0,cols,rows,dx,dy,r,fill){var s="";for(var i=0;i<cols;i++)for(var j=0;j<rows;j++)s+='<circle cx="'+(x0+i*dx)+'" cy="'+(y0+j*dy)+'" r="'+r+'" fill="'+fill+'"/>';return s}
+/* marigold toran: swags of flowers with strands and a mango leaf at the end */
+function cvToran(y,n,len){var s="",w=400/n,cs=["#f6a21a","#e8590c","#ffc93f"];for(var j=0;j<n;j++){var x0=j*w,x1=x0+w;for(var k=0;k<=12;k++){var u=k/12,x=x0+u*w,yy=y+Math.sin(u*Math.PI)*26;s+='<circle cx="'+x.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(k%2?5:6)+'" fill="'+cs[(k+j)%3]+'"/>'}}
+ for(j=0;j<=n;j++){var x=j*w,l=len+(j%2?0:16);for(var m=1;m<6;m++)s+='<circle cx="'+x+'" cy="'+(y+m*l/6)+'" r="4.5" fill="'+cs[m%3]+'"/>';s+='<path d="M'+x+' '+(y+l)+'c-7 8-7 20 0 28 7-8 7-20 0-28z" fill="#3f8a3a"/><path d="M'+x+' '+(y+l+2)+'v24" stroke="#2c6a2a" stroke-width="1"/>'}return s}
+/* soft watercolour-ish rose with leaves */
+function cvRose(x,y,r,c1,c2,c3){var s='<g transform="translate('+x+' '+y+')">';[[-1.5,.9,-30],[1.4,.8,40],[.2,1.5,100]].forEach(function(l){s+='<path transform="rotate('+l[2]+')" d="M0 0C'+(r*.6)+' '+(-r*.5)+' '+(r*1.6)+' '+(-r*.4)+' '+(r*2.1)+' 0 '+(r*1.6)+' '+(r*.4)+' '+(r*.6)+' '+(r*.5)+' 0 0z" fill="'+c3+'" opacity=".9"/>'});
+ s+='<circle r="'+r+'" fill="'+c1+'"/><circle cx="'+(-r*.15)+'" cy="'+(-r*.1)+'" r="'+(r*.72)+'" fill="'+c2+'" opacity=".55"/>';for(var i=0;i<3;i++){var q=r*(.62-i*.18);s+='<path d="M'+(-q)+' 0A'+q+' '+q+' 0 1 1 '+(q*.6)+' '+(q*.7)+'" fill="none" stroke="'+c2+'" stroke-width="'+(1.4-i*.3)+'" opacity=".8"/>'}return s+'</g>'}
+function cvLeafSpray(x,y,a,sc,col){var s='<g transform="translate('+x+' '+y+') rotate('+a+') scale('+sc+')"><path d="M0 0C10-30 14-60 8-92" fill="none" stroke="'+col+'" stroke-width="1.6"/>';for(var i=0;i<6;i++){var yy=-14-i*14,sd=i%2?1:-1;s+='<path transform="translate('+(sd*2+i*1.2)+' '+yy+') rotate('+(sd*48)+')" d="M0 0C5-6 5-15 0-20-5-15-5-6 0 0z" fill="'+col+'"/>'}return s+'</g>'}
+function cvPaisley(x,y,sc,a,col,fill){return'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+sc+')"><path d="M0 30C-22 30-30 8-20-8-10-24 12-30 22-14 30-2 24 10 18 18 26 4 14-10 4-6-8-2-8 12 2 14" fill="'+(fill||"none")+'" stroke="'+col+'" stroke-width="1.6"/><circle cx="2" cy="6" r="2.5" fill="'+col+'"/><path d="M0 30C-12 34-20 26-24 18" fill="none" stroke="'+col+'" stroke-width="1.2"/></g>'}
+/* a small hanging brass lamp with a flickering flame */
+function cvLamp(x,y,len,glow){return'<path d="M'+x+' 0V'+(y+len-26)+'" stroke="var(--a)" stroke-width="1.2" stroke-dasharray="3 2"/><g transform="translate('+x+' '+(y+len)+')"><circle r="34" fill="url(#cvGlow)" class="cvfl" opacity="'+(glow||.8)+'"/><path d="M-16-14H16L10 0H-10Z" fill="url(#cvBr)"/><path d="M-10 0H10L4 10H-4Z" fill="url(#cvBr)"/><path d="M0-14c-6-6-4-14 0-20 4 6 6 14 0 20z" fill="#ffd54a" class="cvfl"/><path d="M0-16c-3-3-2-8 0-11 2 3 3 8 0 11z" fill="#fff6c8"/><path d="M-20-26H20" stroke="url(#cvBr)" stroke-width="3"/></g>'}
+var CV_DEF='<linearGradient id="cvBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a2)"/><stop offset=".5" style="stop-color:var(--a)"/><stop offset="1" stop-color="#7a5414"/></linearGradient>'+
+ '<radialGradient id="cvGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset=".4" stop-color="#ffb84a" stop-opacity=".35"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>'+
+ cvDisc("cvStud","#fff3c4","var(--a)","#6b4a12");
+
+/* ---- Rajwada: a carved palace gate with a cusped arch, toran, hanging lamps and brass-studded panels ---- */
+CVS.rajwada=function(){var s='<defs><linearGradient id="cvRwBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient>'+
+ '<pattern id="cvRwLat" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 3 27 15 15 27 3 15Z" fill="none" style="stroke:var(--a)" stroke-opacity=".2"/><path d="M15 9 21 15 15 21 9 15Z" fill="none" style="stroke:var(--a)" stroke-opacity=".12"/><circle cx="15" cy="15" r="1.4" style="fill:var(--a)" opacity=".35"/></pattern>'+
+ '<radialGradient id="cvRwCalm" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--p)" stop-opacity=".95"/><stop offset=".7" style="stop-color:var(--p)" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--p)" stop-opacity="0"/></radialGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvRwBg)"/><rect width="400" height="800" fill="url(#cvRwLat)"/><ellipse cx="200" cy="215" rx="170" ry="120" fill="url(#cvRwCalm)"/>';
+ var arch=cvCusp(28,372,318,250,18,.9);
+ s+='<path d="M0 0H400V800H0Z'+arch.replace("M","M")+'V800H28Z" fill-rule="evenodd" fill="#000" opacity=".3"/>';
+ s+='<path d="'+arch+'" fill="none" style="stroke:var(--a)" stroke-width="2.4"/><path d="'+cvArch(40,360,318,232,.9)+'" fill="none" style="stroke:var(--a)" stroke-width="1" opacity=".7"/>';
+ s+=cvSym('<path d="M28 318V800M40 318V800" style="stroke:var(--a)" stroke-width="1.2" opacity=".8"/>'+cvPaisley(30,70,.9,20,"var(--a)")+'<path d="M8 120c20-30 30-60 24-100" fill="none" style="stroke:var(--a)" stroke-width="1" opacity=".6"/>'+
+  '<rect x="54" y="532" width="128" height="112" rx="3" fill="none" style="stroke:var(--a)" stroke-width="1.6"/><rect x="61" y="539" width="114" height="98" fill="#000" opacity=".12" style="stroke:var(--a)" stroke-width=".7"/>'+cvStuds(84,566,3,2,34,44,4.2,"url(#cvStud)")+
+  '<rect x="54" y="660" width="128" height="118" rx="3" fill="none" style="stroke:var(--a)" stroke-width="1.6"/><path d="M118 672 166 719 118 766 70 719Z" fill="none" style="stroke:var(--a)" stroke-width="1.2"/><circle cx="118" cy="719" r="10" fill="url(#cvStud)"/>'+cvStuds(76,682,2,2,84,74,3,"url(#cvStud)")+
+  '<circle cx="176" cy="590" r="7" fill="url(#cvStud)"/><circle cx="176" cy="610" r="15" fill="none" stroke="url(#cvBr)" stroke-width="3.5"/>'+cvLamp(50,0,214,.9));
+ s+='<rect x="198" y="318" width="4" height="482" style="fill:var(--a)"/>'+cvStuds(200,520,1,8,0,36,3.4,"url(#cvStud)")+'<g transform="translate(0 -6)">'+cvToran(6,4,40)+'</g>';
+ return s};
+CVSEAL.rajwada='<svg class="sr" viewBox="-60 -60 120 120"><g fill="none" style="stroke:var(--p2)" stroke-width="1" opacity=".55">'+(function(){var s="";for(var i=0;i<16;i++)s+='<path transform="rotate('+i*22.5+')" d="M0-52C6-46 6-40 0-36-6-40-6-46 0-52z"/>';return s})()+'<circle r="33"/></g></svg>';
+CVSEAL.mandir=CVSEAL.utsav=CVSEAL.mahal=CVSEAL.shahi=CVSEAL.rajwada;
+CVT.rajwada={k:"sv",cls:"foil"};
+
+/* ---- Nikah: geometric star lattice, an onion arch and glowing lanterns ---- */
+CVS.nikah=function(){var s='<defs><linearGradient id="cvNkBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient>'+
+ '<pattern id="cvNkStar" width="44" height="44" patternUnits="userSpaceOnUse"><g transform="translate(22 22)" fill="none" style="stroke:var(--a)" stroke-opacity=".28" stroke-width=".9"><rect x="-11" y="-11" width="22" height="22"/><rect x="-11" y="-11" width="22" height="22" transform="rotate(45)"/><circle r="4"/></g><path d="M0 22H6M38 22H44M22 0V6M22 38V44" style="stroke:var(--a)" stroke-opacity=".28"/></pattern>'+
+ '<radialGradient id="cvNkCalm" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--p)"/><stop offset=".75" style="stop-color:var(--p)" stop-opacity=".7"/><stop offset="1" style="stop-color:var(--p)" stop-opacity="0"/></radialGradient></defs>';
+ var og=cvOgee(36,364,360,320);
+ s+='<rect width="400" height="800" fill="url(#cvNkBg)"/><rect width="400" height="800" fill="url(#cvNkStar)"/><path d="'+og+'V800H36Z" style="fill:var(--p2)" opacity=".55"/><ellipse cx="200" cy="225" rx="150" ry="125" fill="url(#cvNkCalm)"/>';
+ s+='<path d="'+og+'" fill="none" style="stroke:var(--a)" stroke-width="2.4"/><path d="'+cvOgee(48,352,360,300)+'" fill="none" style="stroke:var(--a)" stroke-width="1" opacity=".7"/>';
+ s+=cvSym('<path d="M36 360V800M48 360V800" style="stroke:var(--a)" stroke-width="1.3"/>'+
+  '<g transform="translate(118 690)" fill="none" style="stroke:var(--a)" stroke-width="1.3"><path d="'+cvOgee(-50,50,70,150)+'" /><rect x="-30" y="-30" width="60" height="60" transform="rotate(45) translate(0 0)" opacity=".7"/><rect x="-30" y="-30" width="60" height="60" opacity=".7"/><circle r="12"/></g>'+
+  '<path d="M0 0" />');
+ [[44,170,"#f2a33a"],[88,96,"#e8590c"],[356,140,"#f2a33a"],[312,80,"#d9473c"]].forEach(function(l){s+='<path d="M'+l[0]+' 0V'+l[1]+'" style="stroke:var(--a)" stroke-width="1"/><circle cx="'+l[0]+'" cy="'+(l[1]+26)+'" r="40" fill="url(#cvGlow)" class="cvfl"/>'+cvNest(lantern(l[2]),l[0]-15,l[1],30,60)});
+ s+='<rect x="198.5" y="360" width="3" height="440" style="fill:var(--a)"/>';return s};
+CVSEAL.nikah='<svg class="sr" viewBox="-60 -60 120 120"><g fill="none" style="stroke:var(--p2)" stroke-width="1.1" opacity=".5"><rect x="-30" y="-30" width="60" height="60"/><rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/></g></svg>';
+CVT.nikah={k:"Nikah",ic:'<svg viewBox="0 0 40 40" width="30" height="30"><path d="M26 6a14 14 0 1 0 8 25A12 12 0 1 1 26 6z" style="fill:var(--a2)"/><path d="M30 12l1.5 3.5 3.5.3-2.7 2.3.9 3.6-3.2-2-3.2 2 .9-3.6-2.7-2.3 3.5-.3z" style="fill:var(--a2)"/></svg>',cls:"foil"};
+
+/* ---- Starry: a night sky, a crescent moon, fairy lights and floating sky lanterns ---- */
+CVS.starry=function(){var s='<defs><linearGradient id="cvStBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060818"/><stop offset=".55" stop-color="#151a44"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--p) 70%,#1a1240)"/></linearGradient>'+
+ '<radialGradient id="cvMoon" cx=".4" cy=".4"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#f1dea0"/></radialGradient><radialGradient id="cvBulb"><stop offset="0" stop-color="#fff3c4"/><stop offset=".3" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvStBg)"/>';
+ for(var i=0;i<150;i++){var x=cvR(i)*400,y=cvR(i+300)*620,r=.4+cvR(i+600)*1.3;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff" opacity="'+(.35+cvR(i+900)*.6).toFixed(2)+'"'+(i%9==0?' class="cvtw" style="animation-delay:-'+(i%7)+'s"':"")+'/>'}
+ s+='<g opacity=".9"><circle cx="322" cy="96" r="46" fill="#f1dea0" opacity=".12"/><circle cx="322" cy="96" r="32" fill="url(#cvMoon)"/><circle cx="336" cy="86" r="28" fill="#0a0d26"/></g>';
+ s+='<path d="M60 170 92 150 128 162 150 132M250 520 286 500 318 512" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>';
+ /* fairy lights in swags */
+ var sw=[[0,26,200,26,70],[200,26,400,26,70],[0,6,400,6,150]];sw.forEach(function(q,j){s+='<path d="M'+q[0]+' '+q[1]+'Q'+(q[0]+q[2])/2+' '+(q[1]+q[4]*2)+' '+q[2]+' '+q[3]+'" fill="none" stroke="#3a3350" stroke-width="1.2"/>';for(var k=1;k<12;k++){var u=k/12,xx=(1-u)*(1-u)*q[0]+2*u*(1-u)*(q[0]+q[2])/2+u*u*q[2],yy=(1-u)*(1-u)*q[1]+2*u*(1-u)*(q[1]+q[4]*2)+u*u*q[3];s+='<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="9" fill="url(#cvBulb)" class="cvtw" style="animation-delay:-'+((k*3+j)%5)+'s"/><circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="2.2" fill="#fff6d8"/>'}});
+ /* sky lanterns drifting up */
+ [[70,610,1],[150,700,.8],[300,640,1.1],[350,740,.7],[40,470,.6],[250,760,.9]].forEach(function(l,j){s+='<g class="cvsk" style="animation-delay:-'+(j*2.3)+'s"><g transform="translate('+l[0]+' '+l[1]+') scale('+l[2]+')"><circle r="30" fill="url(#cvGlow)"/><path d="M-10-14H10L13 12H-13Z" fill="#ff9a3c"/><path d="M-10-14H10L11-4H-11Z" fill="#ffc46b" opacity=".8"/><ellipse cy="12" rx="13" ry="3" fill="#ffd98a"/></g></g>'});
+ s+='<path d="M0 800V720C60 690 120 700 170 716 230 736 300 690 400 706V800Z" fill="#05060f" opacity=".9"/><path d="M0 800V752C80 738 150 760 220 750 300 740 350 756 400 748V800Z" fill="#020208"/>';
+ return s};
+CVSEAL.starry='<svg class="sr" viewBox="-60 -60 120 120"><g style="fill:var(--p2)" opacity=".5">'+(function(){var s="";for(var i=0;i<12;i++)s+='<path transform="rotate('+i*30+') translate(0 -44)" d="M0-6 1.6-1.6 6 0 1.6 1.6 0 6-1.6 1.6-6 0-1.6-1.6z"/>';return s})()+'</g></svg>';
+CVT.starry={k:"wi",cls:"glow"};
+
+/* ---- Temple: carved teak doors with brass bosses under a gopuram, bells and lamps ---- */
+CVS.temple=function(){var s='<defs><linearGradient id="cvTpW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a230f"/><stop offset=".5" stop-color="#6b3418"/><stop offset="1" stop-color="#4a230f"/></linearGradient>'+
+ '<pattern id="cvTpG" width="12" height="800" patternUnits="userSpaceOnUse"><path d="M3 0C5 200 1 400 4 800M9 0C7 260 11 520 8 800" fill="none" stroke="#2e1406" stroke-opacity=".35"/></pattern></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvTpW)"/><rect width="400" height="800" fill="url(#cvTpG)"/>';
+ /* gopuram crown above the plaque */
+ var g='';for(var i=0;i<3;i++){var w=250-i*70,y=74-i*24;g+='<path d="M'+(200-w/2)+' '+y+'H'+(200+w/2)+'L'+(200+w/2-10)+' '+(y-22)+'H'+(200-w/2+10)+'Z" style="fill:var(--p)"/><path d="M'+(200-w/2)+' '+y+'H'+(200+w/2)+'" style="stroke:var(--a)" stroke-width="2.5"/>';for(var k=0;k<Math.floor(w/22);k++)g+='<rect x="'+(200-w/2+12+k*22)+'" y="'+(y-18)+'" width="8" height="14" rx="4" style="fill:var(--a)" opacity=".8"/>'}
+ g+='<path d="M176 26Q200-2 224 26Z" style="fill:var(--a)"/><circle cx="200" cy="6" r="4" style="fill:var(--a)"/>';s+=g;
+ s+='<rect x="0" y="74" width="400" height="10" style="fill:var(--a)"/>';
+ /* cream plaque for the names */
+ s+='<path d="M50 330V130Q50 100 80 100H320Q350 100 350 130V330Z" style="fill:var(--s)"/><path d="M60 322V136Q60 110 86 110H314Q340 110 340 136V322Z" fill="none" style="stroke:var(--a)" stroke-width="1.5"/><path d="M50 330H350" style="stroke:var(--a)" stroke-width="5"/>';
+ s+=cvSym((function(){var b="";for(var i=0;i<4;i++){var x=76+i*34,l=18+(i%2)*10;b+='<path d="M'+x+' 334V'+(334+l)+'" stroke="#8a6212" stroke-width="1"/><path d="M'+(x-6)+' '+(346+l)+'Q'+x+' '+(328+l)+' '+(x+6)+' '+(346+l)+'Z" fill="url(#cvBr)"/><circle cx="'+x+'" cy="'+(348+l)+'" r="2" fill="#6b4a12"/>'}return b})()+
+  '<rect x="34" y="400" width="150" height="380" fill="none" style="stroke:var(--a)" stroke-width="2"/>'+cvStuds(60,440,4,9,32,38,6,"url(#cvStud)")+'<path d="M16 84V800" style="stroke:var(--a)" stroke-width="5"/><path d="M16 84V800" stroke="#000" stroke-opacity=".2" stroke-width="1"/>'+
+  '<g transform="translate(8 720)"><path d="M0 0C-14-40-6-110 6-150" fill="none" stroke="#3f7a35" stroke-width="3"/>'+[0,1,2,3,4].map(function(i){return'<path transform="translate('+(i*2)+' '+(-20-i*28)+') rotate('+(-60+i*8)+')" d="M0 0C14-4 34 0 46 10 30 14 12 10 0 0z" fill="#4f9a43"/>'}).join("")+'</g>');
+ s+='<rect x="198" y="330" width="4" height="470" style="fill:var(--a)"/>';return s};
+CVSEAL.temple='<svg class="sr" viewBox="-60 -60 120 120"><g fill="none" style="stroke:var(--p2)" stroke-width="1" opacity=".5"><rect x="-38" y="-38" width="76" height="76" rx="8"/><circle r="30"/>'+(function(){var s="";for(var i=0;i<8;i++)s+='<path transform="rotate('+i*45+')" d="M0-30C4-36 4-42 0-46-4-42-4-36 0-30z"/>';return s})()+'</g></svg>';
+CVT.temple={k:"sv",plain:1};
+
+/* ---- Retro: a cinema with velvet curtains, a valance and a marquee of bulbs ---- */
+CVS.retro=function(){var s='<defs><linearGradient id="cvRtC" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat" gradientUnits="userSpaceOnUse" x2u="0"><stop offset="0" stop-color="#5a0a12"/><stop offset=".35" stop-color="#b3172a"/><stop offset=".55" stop-color="#d8283c"/><stop offset="1" stop-color="#5a0a12"/></linearGradient>'+
+ '<pattern id="cvRtF" width="34" height="800" patternUnits="userSpaceOnUse"><rect width="34" height="800" fill="url(#cvRtC2)"/></pattern><linearGradient id="cvRtC2" x1="0" x2="1"><stop offset="0" stop-color="#4a0710"/><stop offset=".4" stop-color="#b3172a"/><stop offset=".6" stop-color="#e03346"/><stop offset="1" stop-color="#4a0710"/></linearGradient>'+
+ '<radialGradient id="cvRtB"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffb800" stop-opacity="0"/></radialGradient><linearGradient id="cvRtSp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6d0" stop-opacity=".35"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></linearGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvRtF)"/><path d="M0 770Q8 790 17 770T34 770T51 770T68 770T85 770T102 770T119 770T136 770T153 770T170 770T187 770T204 770T221 770T238 770T255 770T272 770T289 770T306 770T323 770T340 770T357 770T374 770T391 770T408 770V800H0Z" fill="#2a0408"/>';
+ for(var i=0;i<80;i++)s+='<path d="M'+(i*5+2)+' 752V'+(772+(i%3)*4)+'" style="stroke:var(--a)" stroke-width="2"/>';
+ s+='<path d="M0 748H400" style="stroke:var(--a)" stroke-width="5"/>';
+ s+='<path d="M0 0H400V70Q350 110 300 70Q250 110 200 70Q150 110 100 70Q50 110 0 70Z" fill="#7d0d1c"/><path d="M0 70Q50 110 100 70Q150 110 200 70Q250 110 300 70Q350 110 400 70" fill="none" style="stroke:var(--a)" stroke-width="4"/>'+[100,200,300].map(function(x){return'<path d="M'+x+' 70V98" style="stroke:var(--a)" stroke-width="2"/><path d="M'+(x-7)+' 98H'+(x+7)+'L'+(x+4)+' 118H'+(x-4)+'Z" style="fill:var(--a)"/>'}).join("");
+ s+='<path d="M0 800L120 480 170 480 110 800Z" fill="url(#cvRtSp)"/><path d="M400 800L280 480 230 480 290 800Z" fill="url(#cvRtSp)"/>';
+ /* marquee board */
+ s+='<rect x="42" y="128" width="316" height="206" rx="18" fill="#1d0b08"/><rect x="52" y="138" width="296" height="186" rx="12" style="fill:var(--a2)"/><rect x="60" y="146" width="280" height="170" rx="8" fill="none" style="stroke:var(--p)" stroke-width="1.5"/>';
+ for(i=0;i<34;i++){var u=i/34,x,y;if(u<.31){x=48+u/.31*304;y=133}else if(u<.5){x=353;y=133+(u-.31)/.19*196}else if(u<.81){x=353-(u-.5)/.31*304;y=329}else{x=48;y=329-(u-.81)/.19*196}s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" fill="url(#cvRtB)" class="cvbl'+(i%2)+'"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.4" fill="#fffbe0"/>'}
+ return s};
+CVT.retro={k:"Now showing",plain:1};
+
+/* ---- Sikh: phulkari embroidery, a cream cartouche and silk tassels ---- */
+CVS.sikh=function(){var tri=function(x,y,c){return'<path d="M'+x+' '+(y-9)+'L'+(x+9)+' '+y+'L'+x+' '+(y+9)+'L'+(x-9)+' '+y+'Z" fill="'+c+'"/>'};
+ var s='<defs><pattern id="cvPk" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" style="fill:var(--p)"/>'+
+ '<g transform="translate(24 24)"><path d="M0-20 20 0 0 20-20 0Z" fill="#f4b324"/><path d="M0-20 20 0H0Z" fill="#ffd34d"/><path d="M0 20-20 0H0Z" fill="#e39b12"/><path d="M0-9 9 0 0 9-9 0Z" style="fill:var(--p)"/><path d="M0-5 5 0 0 5-5 0Z" fill="#ff6a8a"/></g>'+
+ tri(0,0,"#ff8a1f")+tri(48,0,"#ff8a1f")+tri(0,48,"#ff8a1f")+tri(48,48,"#ff8a1f")+'<path d="M24 0V4M24 44V48M0 24H4M44 24H48" stroke="#2fa37a" stroke-width="2"/></pattern>'+
+ '<pattern id="cvPkB" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#f4b324"/><path d="M0 16 8 0 16 16Z" fill="#e2508a"/></pattern></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvPk)"/><rect width="400" height="800" style="fill:var(--p)" opacity=".2"/>';
+ s+=cvSym('<rect x="0" y="0" width="16" height="800" fill="url(#cvPkB)"/><rect x="16" y="0" width="3" height="800" style="fill:var(--a)"/>');
+ s+='<rect x="0" y="0" width="400" height="16" fill="url(#cvPkB)"/><rect x="0" y="784" width="400" height="16" fill="url(#cvPkB)"/>';
+ s+='<path d="M58 330V170Q58 96 200 92Q342 96 342 170V330Q200 352 58 330Z" style="fill:var(--s)"/><path d="M68 322V174Q68 106 200 102Q332 106 332 174V322Q200 342 68 322Z" fill="none" style="stroke:var(--a)" stroke-width="1.5"/>';
+ s+=cvSym('<g transform="translate(70 560)"><path d="M0 0V140" stroke="#8a1f3a" stroke-width="2"/>'+[0,1,2].map(function(i){return'<circle cy="'+(36+i*36)+'" r="9" fill="'+["#f4b324","#e2508a","#ff8a1f"][i]+'"/>'}).join("")+'<path d="M-10 140H10L16 200H-16Z" fill="#e2508a"/><path d="M-12 160H12" stroke="#f4b324" stroke-width="3"/></g>');
+ s+='<rect x="198.5" y="330" width="3" height="470" style="fill:var(--a)"/>';return s};
+CVT.sikh={k:"Anand Karaj",plain:1};
+
+/* ---- Christian: a cathedral door with a rose window, gothic arch and white florals ---- */
+CVS.christian=function(){var s='<defs><linearGradient id="cvChBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--a) 18%,#fffdf8)"/></linearGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvChBg)"/>';
+ var ga=cvArch(40,360,330,300,.55);
+ s+='<path d="'+ga+'V800H40Z" fill="#fff" opacity=".7"/><path d="'+ga+'" fill="none" style="stroke:var(--a)" stroke-width="2.4"/><path d="'+cvArch(54,346,330,278,.55)+'" fill="none" style="stroke:var(--a)" stroke-width="1"/>';
+ /* rose window */
+ var rw='<g transform="translate(200 58) scale(.62)"><circle r="56" fill="#fff" style="stroke:var(--a)" stroke-width="2"/>';var cols=["#c9dff2","#f3d1dc","#f8e7b8","#d6ead0"];for(var i=0;i<12;i++)rw+='<path transform="rotate('+i*30+')" d="M0-14C10-24 10-40 0-50-10-40-10-24 0-14z" fill="'+cols[i%4]+'" style="stroke:var(--a)" stroke-width="1"/>';rw+='<circle r="12" fill="#f8e7b8" style="stroke:var(--a)" stroke-width="1.2"/><circle r="56" fill="none" style="stroke:var(--a)" stroke-width="1" stroke-dasharray="2 4"/></g>';s+=rw;
+ s+=cvSym('<path d="M40 330V800M54 330V800" style="stroke:var(--a)" stroke-width="1.4"/>'+'<path d="'+cvArch(76,176,560,70,.55)+'V770H76Z" fill="none" style="stroke:var(--a)" stroke-width="1.3"/>'+'<path d="'+cvArch(90,162,560,52,.55)+'V756H90Z" fill="none" style="stroke:var(--a)" stroke-width=".8" opacity=".7"/>'+
+  cvLeafSpray(34,410,-8,1.1,"#9bb08a")+cvLeafSpray(46,300,30,.9,"#b4c4a3")+cvRose(40,330,14,"#ffffff","#e7d9d0","#a9bb98")+cvRose(70,262,10,"#fdf4ef","#ecd6cf","#a9bb98")+cvRose(28,392,9,"#ffffff","#e7d9d0","#a9bb98")+
+  cvLeafSpray(26,790,-20,1.3,"#9bb08a")+cvRose(36,770,16,"#ffffff","#e7d9d0","#a9bb98")+cvRose(70,780,11,"#fdf4ef","#ecd6cf","#a9bb98"));
+ s+='<path d="M200 330V800" style="stroke:var(--a)" stroke-width="2"/>';return s};
+CVSEAL.christian='<svg class="sr" viewBox="-60 -60 120 120"><path d="'+(function(){var d="";for(var i=0;i<=36;i++){var a=i/36*Math.PI*2,r=i%2?54:58;d+=(i?"L":"M")+(Math.sin(a)*r).toFixed(1)+" "+(-Math.cos(a)*r).toFixed(1)}return d})()+'Z" fill="none" style="stroke:var(--a2)" stroke-width="1" opacity=".5"/></svg>';
+CVT.christian={k:"The wedding of",plain:1};
+
+/* ---- Bengali: laal-paar white and red, alpana swirls, paisleys and conch shells ---- */
+CVS.bengali=function(){var s='<rect width="400" height="800" fill="#fffdf8"/>',fl=function(x,y){return'<g transform="translate('+x+' '+y+')" fill="#fff">'+[0,90,180,270].map(function(a){return'<path transform="rotate('+a+')" d="M0-2C3-5 3-9 0-11-3-9-3-5 0-2z"/>'}).join("")+'<circle r="1.6" style="fill:var(--a)"/></g>'};
+ var band='<rect x="0" y="0" width="34" height="800" style="fill:var(--p)"/><path d="M38 0V800" style="stroke:var(--a)" stroke-width="2"/><path d="M43 0V800" style="stroke:var(--p)" stroke-width="1"/>';
+ for(var i=0;i<24;i++)band+=i%2?fl(17,18+i*34):'<g fill="#fff"><circle cx="17" cy="'+(12+i*34)+'" r="1.8"/><circle cx="17" cy="'+(24+i*34)+'" r="1.8"/></g>';
+ s+=cvSym(band);s+='<rect x="0" y="0" width="400" height="44" style="fill:var(--p)"/><path d="M0 48H400" style="stroke:var(--a)" stroke-width="2"/>';for(i=0;i<12;i++)s+=fl(17+i*34,22);
+ /* alpana lotus at the bottom, spanning both doors */
+ var al='<g transform="translate(200 800)" fill="none" style="stroke:var(--p)" stroke-width="1.6">';for(i=0;i<13;i++){var a=-90+i*15;al+='<path transform="rotate('+a+')" d="M0-40C16-70 16-110 0-140-16-110-16-70 0-40z"/><path transform="rotate('+a+')" d="M0-60C7-78 7-100 0-118-7-100-7-78 0-60z" opacity=".6"/><circle transform="rotate('+a+')" cy="-156" r="4" style="fill:var(--p)"/>'}al+='<circle r="40"/><circle r="30" stroke-dasharray="2 5"/><path d="M-180 0A180 180 0 0 1 180 0" stroke-dasharray="1 7" stroke-width="3"/></g>';s+=al;
+ /* shankha (conch) beside the seal, paisleys below */
+ var sh='<g transform="translate(78 400)" fill="none" style="stroke:var(--p)" stroke-width="1.4">'+[0,1,2,3,4,5,6,7].map(function(i){return'<path transform="rotate('+i*45+')" d="M0-8C7-14 7-24 0-30-7-24-7-14 0-8z"/><circle transform="rotate('+(i*45+22.5)+')" cy="-26" r="2" style="fill:var(--p)"/>'}).join('')+'<circle r="5" style="fill:var(--a)"/><circle r="36" stroke-dasharray="1 5" stroke-width="2.4"/></g>';
+ var pa=function(x,y,sc,a){return'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+sc+')" fill="none" style="stroke:var(--p)" stroke-width="1.6"><path d="M0 36C-22 36-26 8-14-8C-6-20 6-30 2-44C16-34 22-18 20-2C18 20 14 36 0 36Z"/><path d="M1 26C-12 26-14 10-7 0-2-8 5-13 4-22C11-14 13-6 12 4 11 16 9 26 1 26Z" opacity=".7"/><circle cx="2" cy="12" r="3" style="fill:var(--p)"/></g>'};
+ s+=cvSym(sh+pa(84,540,1.1,-20)+pa(122,610,.7,25));
+ s+='<path d="M200 330V800" style="stroke:var(--p)" stroke-width="2"/>';return s};
+CVT.bengali={k:"sv",plain:1};
+
+/* ---- Phool (floral): a cream envelope with a gilded flap and garden roses ---- */
+CVS.floral=function(){var s='<defs><linearGradient id="cvFlT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--a) 22%,var(--s))"/><stop offset="1" style="stop-color:var(--s)"/></linearGradient></defs>';
+ s+='<rect width="400" height="800" style="fill:var(--s)"/><path d="M0 800 200 520 400 800Z" style="fill:color-mix(in srgb,var(--a) 14%,var(--s))"/><path d="M0 400 200 520 400 400" fill="none" style="stroke:var(--a)" stroke-width="1" opacity=".5"/><path d="M0 800 200 520 400 800" fill="none" style="stroke:var(--a)" stroke-width="1" opacity=".6"/>';
+ s+='<path d="M0 0H400V200L200 398 0 200Z" fill="url(#cvFlT)"/><path d="M0 200 200 398 400 200" fill="none" style="stroke:var(--a)" stroke-width="2.2"/><path d="M14 0V194L200 380 386 194V0" fill="none" style="stroke:var(--a)" stroke-width=".8" opacity=".7"/>';
+ var fl=function(x,y,sc,a){return'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+sc+')">'+cvLeafSpray(-6,10,-50,1,"#8fa77a")+cvLeafSpray(10,6,40,.8,"#a9bb98")+cvLeafSpray(0,14,170,.7,"#8fa77a")+cvRose(-14,4,22,"#f4b7c1","#e48a9c","#8fa77a")+cvRose(20,18,15,"#fbd9c4","#ef9f84","#8fa77a")+cvRose(4,-22,12,"#fff1ea","#f0c0b6","#8fa77a")+'<circle cx="34" cy="-10" r="4" fill="#e48a9c"/><circle cx="-34" cy="26" r="3" style="fill:var(--a)"/></g>'};
+ s+=fl(34,30,1.3,10)+fl(370,34,1.2,100)+fl(40,770,1.2,-80)+fl(364,766,1.3,190);
+ return s};
+CVSEAL.floral='<svg class="sr" viewBox="-60 -60 120 120"><path d="'+(function(){var d="";for(var i=0;i<=40;i++){var a=i/40*Math.PI*2,r=52+((i*7)%5)-(i%3);d+=(i?"L":"M")+(Math.sin(a)*r).toFixed(1)+" "+(-Math.cos(a)*r).toFixed(1)}return d})()+'Z" style="fill:var(--p)"/><circle r="40" fill="none" style="stroke:var(--a2)" stroke-width="1" opacity=".6"/></svg>';
+CVT.floral={k:"wi",plain:1};
+
+/* ---- Minimal: an editorial card, fine rules, generous space ---- */
+CVS.minimal=function(){var s='<rect width="400" height="800" fill="#fbfaf7"/><rect x="22" y="22" width="356" height="756" fill="none" stroke="#1a1a1a" stroke-width=".8"/><rect x="30" y="30" width="340" height="740" fill="none" stroke="#1a1a1a" stroke-width=".4"/>';
+ s+=cvSym('<path d="M22 60H44M60 22V44" stroke="#1a1a1a" stroke-width=".8"/><path d="M22 740H44M60 778V756" stroke="#1a1a1a" stroke-width=".8"/>');
+ s+='<path d="M200 500V700" stroke="#1a1a1a" stroke-width=".6"/><circle cx="200" cy="710" r="2.5" fill="#1a1a1a"/>';return s};
+CVT.minimal={k:"Together with their families",plain:1,city:1};
+
+/* ---- Mandir (story): a painted temple gate with elephants, marigolds and a lotus pond ---- */
+CVS.mandir=function(){var s='<defs><linearGradient id="cvMdSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ea"/><stop offset=".6" stop-color="#cdeef0"/><stop offset="1" stop-color="#bfe3b5"/></linearGradient><linearGradient id="cvMdD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2453c"/><stop offset="1" stop-color="#b8262f"/></linearGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvMdSky)"/>';
+ s+='<path d="M24 800V176Q200 -14 376 176V800" fill="url(#cvMdD)"/><path d="M24 176Q200 -14 376 176" fill="none" stroke="#f2c14e" stroke-width="10"/><path d="M40 800V188Q200 14 360 188V800" fill="none" stroke="#f2c14e" stroke-width="2.5"/>';
+ s+='<path d="M64 336V186Q200 60 336 186V336Z" fill="#fff6e4"/><path d="M72 328V192Q200 74 328 192V328Z" fill="none" stroke="#e2a72e" stroke-width="1.5"/><path d="M60 340H340" stroke="#f2c14e" stroke-width="6"/>';
+ s+=cvSym(cvStuds(66,440,4,7,34,40,4.5,"#f2c14e")+'<rect x="50" y="420" width="134" height="290" rx="6" fill="none" stroke="#f2c14e" stroke-width="2"/>');
+ s+=cvNest(garland(4),0,-12,400,100);
+ s+='<path d="M0 720Q200 690 400 720V800H0Z" fill="#3d93b3"/><path d="M0 736Q200 712 400 736" fill="none" stroke="#7cc6dc" stroke-width="3"/>';
+ s+=cvNest(elephant(),-20,606,156,116)+cvNest(elephant(1),264,606,156,116);
+ [[130,748],[200,760],[270,748]].forEach(function(p){s+=cvNest(lotus(60),p[0]-30,p[1]-30,60,30)});
+ s+='<rect x="198" y="340" width="4" height="380" fill="#f2c14e"/>';return s};
+CVT.mandir={k:"sv",plain:1};
+
+/* ---- Utsav (story): a midnight-blue gate with gold peacocks and lanterns ---- */
+CVS.utsav=function(){var s='<defs><radialGradient id="cvUtBg" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#2a5aa8"/><stop offset="1" stop-color="#0d2550"/></radialGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvUtBg)"/><ellipse cx="200" cy="215" rx="150" ry="120" fill="#1f4a92" opacity=".55"/>';for(var i=0;i<60;i++)s+='<circle cx="'+(cvR(i)*400).toFixed(1)+'" cy="'+(cvR(i+50)*780).toFixed(1)+'" r="'+(.5+cvR(i+99)).toFixed(2)+'" fill="#fff" opacity=".5"/>';
+ var og=cvOgee(34,366,380,330);s+='<path d="'+og+'" fill="none" stroke="#f0c04a" stroke-width="3"/><path d="'+cvOgee(46,354,380,310)+'" fill="none" stroke="#f0c04a" stroke-width="1" stroke-dasharray="4 4"/>';
+ s+=cvSym('<path d="M34 380V800M46 380V800" stroke="#f0c04a" stroke-width="1.6"/><g transform="translate(118 690)" fill="none" stroke="#d9a441" stroke-width="1.2"><path d="M-60 90V-10Q0-70 60-10V90"/></g>');
+ [[42,150,"#e8590c"],[86,84,"#f2a33a"],[314,84,"#f2a33a"],[358,150,"#e8590c"]].forEach(function(l){s+='<path d="M'+l[0]+' 0V'+l[1]+'" stroke="#d9a441" stroke-width="1"/><circle cx="'+l[0]+'" cy="'+(l[1]+26)+'" r="36" fill="url(#cvGlow)" class="cvfl"/>'+cvNest(lantern(l[2]),l[0]-15,l[1],30,60)});
+ s+=cvNest(peacock(),18,590,150,178)+cvNest(peacock(1),232,590,150,178);
+ s+='<rect x="198.5" y="380" width="3" height="420" fill="#f0c04a"/>';return s};
+CVT.utsav={k:"wi",cls:"foil"};
+
+/* ---- Mahal (story): a pink sandstone palace gate with marble inlay, cypress and peacocks ---- */
+CVS.mahal=function(){var s='<defs><linearGradient id="cvMhBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd6cf"/><stop offset="1" stop-color="#e99aa9"/></linearGradient><linearGradient id="cvMhM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#fbe9e0"/></linearGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvMhBg)"/>';
+ var ca=cvCusp(52,348,330,250,16,.92);s+='<rect x="22" y="40" width="356" height="760" fill="url(#cvMhM)"/><rect x="30" y="48" width="340" height="752" fill="none" stroke="#d4a84b" stroke-width="1.5"/>';
+ for(var i=0;i<22;i++){s+='<g transform="translate('+(42+i*15.2)+' 62)"><path d="M0-5C3-3 3 3 0 5-3 3-3-3 0-5z" fill="#b8456a"/></g>'}
+ s+='<path d="'+ca+'V800H52Z" fill="#f4b3c0"/><path d="'+ca+'" fill="none" stroke="#d4a84b" stroke-width="2.5"/>';
+ s+=cvSym('<path d="M38 100V800" stroke="#d4a84b" stroke-width="1"/>'+(function(){var v="";for(var i=0;i<11;i++)v+='<g transform="translate(37 '+(120+i*62)+')"><path d="M0-12C8-6 8 6 0 12-8 6-8-6 0-12z" fill="#7aa56b"/><circle r="3" fill="#b8456a"/></g>';return v})()+
+  '<path d="M86 760V560Q86 520 118 506Q150 520 150 560V760Z" fill="#fbe1e6" stroke="#d4a84b" stroke-width="1.3"/><path d="M118 520V760" stroke="#d4a84b" stroke-width=".8"/>');
+ s+='<g opacity=".95">'+cvNest(palace(),70,560,260,150)+'</g><rect x="52" y="706" width="296" height="94" fill="#b9dbe6"/><path d="M52 712H348" stroke="#fff" stroke-width="2" opacity=".8"/><rect x="190" y="712" width="20" height="88" fill="#fff" opacity=".35"/>';
+ s+=cvNest(peacock(),-10,640,120,142)+cvNest(peacock(1),290,640,120,142);
+ s+='<rect x="198.5" y="330" width="3" height="470" fill="#d4a84b" opacity=".8"/>';return s};
+CVT.mahal={k:"wi",plain:1};
+
+/* ---- Shahi (story): a royal teal shamiana with gold block print, tassels and camels on the dunes ---- */
+CVS.shahi=function(){var s='<defs><linearGradient id="cvShBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa3a8"/><stop offset="1" stop-color="#07304a"/></linearGradient>'+
+ '<pattern id="cvShP" width="40" height="46" patternUnits="userSpaceOnUse"><g transform="translate(20 23)" fill="#f0c04a" opacity=".3"><path d="M0-12C6-6 6 2 0 8-6 2-6-6 0-12z"/><circle cy="12" r="2"/><circle cx="-14" r="1.6"/><circle cx="14" r="1.6"/></g></pattern>'+
+ '<radialGradient id="cvShCalm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0d6f80" stop-opacity=".95"/><stop offset=".7" stop-color="#0d6f80" stop-opacity=".6"/><stop offset="1" stop-color="#0d6f80" stop-opacity="0"/></radialGradient></defs>';
+ s+='<rect width="400" height="800" fill="url(#cvShBg)"/><rect width="400" height="800" fill="url(#cvShP)"/><ellipse cx="200" cy="215" rx="165" ry="125" fill="url(#cvShCalm)"/>';
+ var sc="",sc2="";for(var i=10;i>=0;i--)sc+="Q"+(i*40+20)+" 78 "+(i*40)+" 56";for(i=0;i<10;i++)sc2+="Q"+(i*40+20)+" 78 "+(i*40+40)+" 56";
+ s+='<path d="M0 0H400V56'+sc+'Z" fill="#0b4d63"/><path d="M0 56'+sc2+'" fill="none" stroke="#f0c04a" stroke-width="3"/>';
+ for(i=0;i<=10;i++)s+='<path d="M'+(i*40)+' 56V70" stroke="#f0c04a" stroke-width="1.5"/><path d="M'+(i*40-4)+' 70H'+(i*40+4)+'L'+(i*40+3)+' 84H'+(i*40-3)+'Z" fill="#e9506b"/>';
+ for(i=0;i<40;i++)s+='<circle cx="'+(i*10+5)+'" cy="46" r="2" fill="#f0c04a"/>';
+ s+=cvSym('<path d="M200 90Q110 400 30 800" fill="none" stroke="#f0c04a" stroke-width="2"/><path d="M200 90Q122 400 50 800" fill="none" stroke="#f0c04a" stroke-width="1" opacity=".6"/><g transform="translate(96 470)"><circle r="16" fill="none" stroke="#f0c04a" stroke-width="1.5"/><path d="M-6 16H6L10 54H-10Z" fill="#e9506b"/><path d="M-8 30H8" stroke="#f0c04a" stroke-width="2"/></g>');
+ s+='<path d="M0 800V700Q100 660 200 690T400 680V800Z" fill="#c98b4a"/><path d="M0 800V740Q120 712 240 734T400 726V800Z" fill="#b07436"/>';
+ s+=cvNest(camel(),20,600,150,116)+'<g opacity=".9">'+cvNest(camel(),250,628,110,85,1)+'</g>';
+ s+='<rect x="198.5" y="330" width="3" height="470" fill="#f0c04a"/>';return s};
+CVT.shahi={k:"wi",cls:"foil"};
+
+/* builds the cover for the current theme, names and date (only when one of them changed) */
+var cvKey="";
+function cvBuild(){var cv=$("cv");if(!cv)return;var th=CVS[S.th]?S.th:"rajwada",d=new Date(S.date),ev=EVS(),city=((ev[ev.length-1]||{}).v||"").split(",").pop().trim(),key=[th,S.b,S.g,S.date,S.lang,city].join("|");if(key==cvKey)return;cvKey=key;
+ var art=CVS[th](),dl=cv.querySelector(".dr.l"),dr=cv.querySelector(".dr.r"),vert=th=="floral";
+ var svg=function(vb,par){return'<svg class="cva" viewBox="'+vb+'" preserveAspectRatio="'+par+' slice" aria-hidden="true"><defs>'+CV_DEF+'</defs>'+art+'</svg>'};
+ dl.innerHTML=vert?svg("0 0 400 400","xMidYMax"):svg("0 0 200 800","xMaxYMid");dr.innerHTML=vert?svg("0 400 400 400","xMidYMin"):svg("200 0 200 800","xMinYMid");
+ var t=CVT[th]||{},L=T[S.lang]||T.en,k=t.k=="sv"?X("sv")||"Shubh Vivah":t.k=="wi"||S.lang!="en"?X("wi")||"Wedding invitation":t.k,
+  dt=isNaN(d)?"":th=="minimal"||th=="retro"?[d.getDate(),d.getMonth()+1,d.getFullYear()].map(function(n){return n<10?"0"+n:n}).join(th=="retro"?" · ":"."):d.toLocaleDateString(loc(),{day:"numeric",month:"long",year:"numeric"});
+ var el=$("cvt");if(!el){el=document.createElement("div");el.id="cvt";el.className="cvt";cv.insertBefore(el,$("seal"))}
+ el.innerHTML=(t.ic||"")+'<div class="cvk">'+esc(k)+'</div><div class="cvn '+(t.cls||"")+'">'+esc(S.b)+'</div><div class="cvx">'+esc(L.and||"&")+'</div><div class="cvn '+(t.cls||"")+'">'+esc(S.g)+'</div>'+(dt?'<div class="cvd">'+esc(dt)+'</div>':"")+(t.city&&city?'<div class="cvd cvc">'+esc(city)+'</div>':"");
+ var sl=$("seal"),old=sl.querySelector(".sr");if(old)old.remove();if(CVSEAL[th])sl.insertAdjacentHTML("afterbegin",CVSEAL[th])}
+cvBuild();
+/* the reel opens on the invite's own designed cover: its artwork, names and seal, which split open like the invite */
+function rlCovLoad(cb){var th=CVS[S.th]?S.th:"rajwada",ph=$("phn"),cs=getComputedStyle(ph),res=function(x){return x.replace(/var\((--[\w-]+)\)/g,function(m,k){return cs.getPropertyValue(k).trim()||"#000"})};
+ RL.covTh=th;RL.covA=cs.getPropertyValue("--a").trim()||"#d9a441";RL.covT=null;
+ try{var el=$("cvt"),pr=ph.getBoundingClientRect();if(el&&pr.height>0){var cl=el.cloneNode(true),L=[];cl.removeAttribute("id");cl.style.cssText="visibility:hidden;opacity:1;transition:none;animation:none";ph.appendChild(cl);
+  var s=Math.max(pr.width/400,pr.height/800);[].forEach.call(cl.children,function(n){if(n.tagName.toLowerCase()=="svg")return;var r=n.getBoundingClientRect(),st=getComputedStyle(n),tx=n.textContent;if(!tx.trim())return;
+   L.push({t:st.textTransform=="uppercase"?tx.toUpperCase():tx,x:(r.left+r.width/2-pr.left-pr.width/2)/s+200,y:(r.top+r.height/2-pr.top-(pr.height-800*s)/2)/s,st:st.fontStyle,w:st.fontWeight,fs:parseFloat(st.fontSize)/s,ff:st.fontFamily,ls:(parseFloat(st.letterSpacing)||0)/s,col:st.color,foil:n.classList.contains("foil"),glow:n.classList.contains("glow"),sh:st.textShadow&&st.textShadow!="none"})});
+  cl.remove();RL.covT=L}}catch(e){}
+ var sl=$("seal"),ss=getComputedStyle(sl),ini=$("ini");RL.covSeal={sq:th=="minimal",star:th=="retro",col:th=="bengali"||th=="floral"?cs.getPropertyValue("--p").trim():th=="mandir"?"#e9506b":th=="minimal"?"#1a1a1a":"",ink:getComputedStyle(ini).color,font:getComputedStyle(ini).fontFamily};
+ RL.cov=rlImg('<svg viewBox="0 0 400 800" width="1080" height="2160"><defs>'+res(CV_DEF)+'</defs>'+res(CVS[th]())+'</svg>',cb)}
+var _rlLoad21=rlLoad;rlLoad=function(cb){_rlLoad21(function(){try{rlCovLoad(function(){cb()})}catch(e){cb()}})};
+var rlDoorsPlain=rlDoors;
+rlDoors=function(c,W,H,t,P){if(!rlOk(RL.cov)||RL.covTh!=(CVS[S.th]?S.th:"rajwada"))return rlDoorsPlain(c,W,H,t,P);if(t>2.8)return;
+ var o=rlIO((t-1.05)/1.5),k=Math.max(W/400,H/800),aw=400*k,ah=800*k,ox=(W-aw)/2,oy=(H-ah)/2,im=RL.cov,nw=im.naturalWidth||1080,nh=im.naturalHeight||2160;
+ c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=o>0?30:0;
+ if(RL.covTh=="floral"){var dh=H/2*o;c.drawImage(im,0,0,nw,nh/2,ox,oy-dh,aw,ah/2);c.drawImage(im,0,nh/2,nw,nh/2,ox,oy+ah/2+dh,aw,ah/2)}
+ else if(RL.covTh=="minimal"){var dy=H*o;c.drawImage(im,0,0,nw/2,nh,ox,oy-dy,aw/2,ah);c.drawImage(im,nw/2,0,nw/2,nh,ox+aw/2,oy-H*rlIO((t-1.2)/1.5),aw/2,ah)}
+ else{var dw=W/2*o;c.drawImage(im,0,0,nw/2,nh,ox-dw,oy,aw/2,ah);c.drawImage(im,nw/2,0,nw/2,nh,ox+aw/2+dw,oy,aw/2,ah)}c.restore();
+ var ta=1-rlE(t,.85,1.25);if(ta>0&&RL.covT){c.save();c.globalAlpha=ta;c.textAlign="center";c.textBaseline="middle";RL.covT.forEach(function(l){var fs=l.fs*k;c.font=l.st+" "+l.w+" "+fs.toFixed(1)+"px "+l.ff;try{c.letterSpacing=(l.ls*k).toFixed(1)+"px"}catch(e){}
+   var x=ox+l.x*k,y=oy+l.y*k,tw=c.measureText(l.t).width;c.shadowColor="transparent";
+   if(l.foil){c.fillStyle=rlFoil(c,x-tw/2,x+tw/2,RL.covA,t+1);c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=8;c.shadowOffsetY=2}else{c.fillStyle=l.col;if(l.glow){c.shadowColor=RL.covA;c.shadowBlur=18}else if(l.sh){c.shadowColor="rgba(0,0,0,.3)";c.shadowBlur=12;c.shadowOffsetY=2}}
+   c.fillText(l.t,x,y)});try{c.letterSpacing="0px"}catch(e){}c.restore()}
+ var sa=1-rlE(t,.95,1.45);if(sa>0){var sd=RL.covSeal||{},R=59*k*.98,s=1+.035*Math.sin(t*3)+.25*(1-sa),gold=RL.covA;c.save();c.globalAlpha=sa;c.translate(W/2,H/2);c.scale(s,s);c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=24;c.shadowOffsetY=6;
+  var g=c.createRadialGradient(-R*.3,-R*.4,4,0,0,R);if(sd.col){g.addColorStop(0,rlMix(sd.col,"#ffffff",.25));g.addColorStop(1,sd.col)}else{g.addColorStop(0,rlMix(gold,"#ffffff",.55));g.addColorStop(.6,gold);g.addColorStop(1,rlMix(gold,"#000000",.3))}c.fillStyle=g;c.beginPath();
+  if(sd.sq)c.rect(-R*.82,-R*.82,R*1.64,R*1.64);else if(sd.star){for(var i=0;i<=24;i++){var a=i/24*Math.PI*2,r=i%2?R*.8:R*1.15;c[i?"lineTo":"moveTo"](Math.sin(a)*r,-Math.cos(a)*r)}c.closePath()}else c.arc(0,0,R,0,7);c.fill();c.shadowColor="transparent";
+  if(!sd.sq&&!sd.star){c.strokeStyle=sd.col?rlMix(sd.col,"#ffffff",.4):rlMix(gold,"#ffffff",.4);c.globalAlpha=sa*.7;c.lineWidth=1.5;c.beginPath();c.arc(0,0,R+10,0,7);c.stroke();c.globalAlpha=sa}
+  c.font="400 "+(sd.sq?30:44)*k+"px "+(sd.font||RL.nf);c.textAlign="center";c.textBaseline="middle";c.fillStyle=sd.ink||rlMix(gold,"#000000",.6);c.fillText((seg(S.b)[0]||"")+(seg(S.g)[0]||""),0,3*k);c.restore()}};
 </script></body></html>
