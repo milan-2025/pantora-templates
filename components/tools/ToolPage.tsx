@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { FAQ } from "@/components/sections/FAQ";
 import { LinkCards } from "@/components/sections/LinkCards";
 import { FeatureIcon } from "@/components/ui/FeatureIcon";
+import { SmartLink } from "@/components/ui/SmartLink";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/cms/seo";
 import { FREE_TOOLS, categoryByKey, relatedLandingPages, type FreeTool } from "@/lib/siteLinks";
 import { breadcrumbJsonLd, siteUrl } from "@/lib/structuredData";
@@ -23,9 +24,9 @@ export function toolMetadata(key: FreeTool["key"], title: string): Metadata {
   };
 }
 
-/** A free calculator's page: heading, the calculator, a short guide, FAQ and the category's apps. */
+/** A free calculator's page: heading, the calculator, a short guide, FAQ, the category's other free tools and its apps. */
 export function ToolPage({
-  toolKey, eyebrow, heading, intro, children, guide, faq,
+  toolKey, eyebrow, heading, intro, children, guide, faq, appCategory = "FinanceApplication",
 }: {
   toolKey: FreeTool["key"];
   eyebrow: string;
@@ -34,9 +35,12 @@ export function ToolPage({
   children: ReactNode;
   guide: { title: string; text: string }[];
   faq: { question: string; answer: string }[];
+  /** schema.org applicationCategory: a money calculator by default. */
+  appCategory?: string;
 }) {
   const t = tool(toolKey);
   const c = categoryByKey(t.category)!;
+  const siblings = FREE_TOOLS.filter((x) => x.category === t.category && x.key !== t.key);
   return (
     <SiteShell>
       <JsonLd
@@ -53,7 +57,7 @@ export function ToolPage({
           name: t.label,
           url: `${siteUrl()}${t.url}`,
           description: t.description,
-          applicationCategory: "FinanceApplication",
+          applicationCategory: appCategory,
           operatingSystem: "Web",
           isAccessibleForFree: true,
           offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
@@ -86,6 +90,42 @@ export function ToolPage({
         </div>
       </section>
       <FAQ eyebrow="Questions" heading="Good to know" items={faq} />
+      {siblings.length ? (
+        <section className="px-4 pb-4 pt-2" aria-labelledby="more-tools">
+          <div className="mx-auto max-w-6xl rounded-3xl p-6 md:p-10" style={{ background: c.tint }}>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: c.accent }}>
+                  Free · no sign-up
+                </p>
+                <h2 id="more-tools" className="font-display text-3xl md:text-4xl">
+                  More free tools
+                </h2>
+              </div>
+              {c.hub ? (
+                <SmartLink href={c.hub.url} className="text-sm font-semibold underline-offset-4 hover:underline" style={{ color: c.accent }}>
+                  {c.hub.label} →
+                </SmartLink>
+              ) : null}
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {siblings.map((x) => (
+                <li key={x.key}>
+                  <SmartLink href={x.url} className="group flex h-full items-center gap-3 rounded-2xl bg-paper p-4 shadow-soft transition-shadow hover:shadow-lift">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: c.tint, color: c.accent }}>
+                      <FeatureIcon name={x.icon} className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1 font-semibold leading-snug text-plum">{x.label}</span>
+                    <span className="text-charcoal/40 transition-transform group-hover:translate-x-1" aria-hidden>
+                      →
+                    </span>
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
       <LinkCards
         eyebrow="Next step"
         heading="Do the rest in an app"

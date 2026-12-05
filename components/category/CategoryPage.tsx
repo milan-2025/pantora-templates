@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { LinkCards } from "@/components/sections/LinkCards";
 import { CategoryTiles } from "@/components/sections/CategoryTiles";
 import { FeatureIcon } from "@/components/ui/FeatureIcon";
+import { SmartLink } from "@/components/ui/SmartLink";
 import { getCatalogue } from "@/lib/cms/queries";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/cms/seo";
 import { categoryByKey, type CategoryKey } from "@/lib/siteLinks";
@@ -61,6 +62,17 @@ export async function CategoryPage({ categoryKey }: { categoryKey: CategoryKey }
           </p>
           <h1 className="font-display text-5xl leading-tight md:text-6xl">{c.label}</h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-charcoal/75">{c.description}</p>
+          {c.hub ? (
+            <SmartLink
+              href={c.hub.url}
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-semibold shadow-soft ring-1 ring-plum/5 transition-all hover:-translate-y-0.5 hover:shadow-lift"
+              style={{ color: c.accent }}
+            >
+              {c.hub.label}
+              {tools.length ? <span className="rounded-full px-2 py-0.5 text-xs" style={{ background: c.tint }}>{tools.length} free tools</span> : null}
+              <span aria-hidden>→</span>
+            </SmartLink>
+          ) : null}
         </div>
       </section>
       <LinkCards

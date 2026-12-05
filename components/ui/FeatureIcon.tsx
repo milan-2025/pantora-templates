@@ -10,16 +10,22 @@ import {
   Dumbbell,
   FileSpreadsheet,
   Gift,
+  HandCoins,
   Heart,
   House,
   Image as ImageIcon,
+  ListChecks,
   Mail,
+  PiggyBank,
   RefreshCw,
+  Scale,
   ShoppingBag,
   Smartphone,
   Sparkles,
   Users,
+  UtensilsCrossed,
   Wallet,
+  Wine,
 } from "lucide-react";
 
 const icons = {
@@ -44,6 +50,12 @@ const icons = {
   Briefcase,
   BedDouble,
   Building2,
+  Scale,
+  HandCoins,
+  ListChecks,
+  UtensilsCrossed,
+  Wine,
+  PiggyBank,
 };
 
 export function FeatureIcon({ name, className }: { name?: string | null; className?: string }) {

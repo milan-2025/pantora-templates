@@ -64,6 +64,13 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
                   </SmartLink>
                 </li>
               ))}
+              {c.hub && (
+                <li>
+                  <SmartLink href={c.hub.url} className="inline-block py-3 font-semibold text-cream hover:text-marigold lg:py-0">
+                    {c.hub.label} →
+                  </SmartLink>
+                </li>
+              )}
             </ul>
           </nav>
         ))}
