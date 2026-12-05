@@ -12,10 +12,16 @@ Guest register with IDs, bookings and calendar, online guest check-in, regular t
 | Booking website (public) | `/h/<name>` (host home) and `/h/<name>/<listing>` (one place, with free dates and the WhatsApp enquiry box) |
 | API | `/api/hostbook/<path>` (one route file) |
 
+## Landing page (`/hostbook`)
+- Code: `app/(hostbook)/hostbook/page.tsx`; plans and prices are read live from **HostBook plans**.
+- The free plan is a trial: the page says "Free trial, ₹0 for 30 days" (from `freeTrialDays`), after which the app pauses until the host picks a plan. Nothing is deleted.
+- The screenshots in `public/hostbook/shots/` (today, money, guests, calendar) were taken from a demo account filled with made-up data ("Pine View Stays"). Retake them the same way if the app's screens change; never use real guests' data.
+- Plan cards list only what each plan adds ("Everything in X, plus:"); the full table is under **Compare every feature**.
+
 ## Admin (`/admin` → HostBook)
 - **HostBook plans**: add, rename, hide or reorder plans. Each has a price (₹ a year), listings, staff, how long ID photos are kept, and a tick list of features. Changes apply straight away; removing a feature only locks it (data stays). The four starting plans are created the first time HostBook runs.
 - **Host accounts**: one per host. Give a plan by hand by picking it and an end date. Staff and extra listings are here too.
-- **HostBook settings**: price of an extra listing, which plan Stays hosts get free (`starter`), renewal reminder days, WhatsApp number, offer line.
+- **HostBook settings**: free trial length (days, 30 by default; 0 makes Free a lasting plan), price of an extra listing, which plan Stays hosts get free (`starter`), renewal reminder days, WhatsApp number, offer line.
 - **Coupon codes**: product deal type "HostBook plan" (one plan or all).
 
 ## Booking website (/h/<name>)

@@ -19,6 +19,7 @@ Log in at **pandoratemplates.com/admin**. Every change is live a few seconds aft
 | Upload the file buyers get | **Shop → Product files**, then pick it in the product's "Download file" field. For more than one file or link, add rows under **More files & links** (each row: button text + a file, a link, or both). Buyers get them all on the thank-you page and in the email. |
 | Make a new page (e.g. `/ultimateweddingplanner`) | **Content → Pages → Create new**. Set the slug (the page address), add sections with the **+** button, click **Publish**. |
 | Edit the homepage | **Content → Pages → Home**. The **Our products (links)** section shows one tile per category, listing every app and product by itself; add your own cards to it to choose them instead. |
+| Show numbers on the homepage (e.g. "1,200+ weddings planned") | **Content → Pages → Home → Hero → Numbers**: up to 4, each a number and a label. The strip stays hidden until you add one. Use only real numbers. The hero's **Show app screens** box shows three real app screens when the hero has no image. |
 | Show customer reviews on an app page (invite maker, photo sharing, workout, HostBook) | **Content → Reviews → Create new**: pick the app, the person's name, a short detail (e.g. *Bride · Jaipur*) and their words. Ticked reviews show on that app's page; the section stays hidden until there is one. Only use real words from real customers, with their permission. The online planner's reviews are under **Wedding planner → Landing page**. |
 | Give a blog post a cover image | Blog posts → (post) → **Cover image**. Posts without one get a cover from `content/blog-covers/` by the content release; to draw new covers in the same style, add the slug to `scripts/make-blog-covers.mjs` and run `node scripts/make-blog-covers.mjs`. |
 | Email past sheet buyers an offer for the matching app | 1. **Shop → Affiliates → Create new**: a coupon code (e.g. SHEET500) with a product deal for the planner plans (and another for the workout plans). 2. **Settings → Past buyer offers**: put the codes in, write what each gives, tick the campaigns and **Sending is on**. 3. Open **/api/admin/buyer-offers** (logged in): see how many people each campaign will email, preview the email, **send a test to yourself**, then **Send today's batch now**. After that the daily job sends the next batch each day (up to the daily limit) until everyone has had it once. People who already use the app, or unsubscribed, are skipped. |
@@ -62,7 +63,7 @@ First-time visitors to `/planner` (and every ad click) see a landing page: hero,
 2. They start a **free trial**: an empty plan, the sample data, their filled-in Pandora Excel, or what they already typed on that device.
 3. Everything saves automatically. Other devices and family members see changes within a few seconds; edits to different rows never overwrite each other.
 4. **Upgrade** opens Razorpay from inside the planner. The plan switches as soon as payment is confirmed (also via the webhook).
-5. On a paid plan the owner can invite family under **Sharing** ("Can edit" or "View only"). Each person signs in with their own email.
+5. The owner can invite family under **Sharing** (3 people on the free trial and on Family, 10 on Grand) ("Can edit" or "View only"). Each person signs in with their own email.
 6. **Activity & Restore** shows who changed what, and can put the planner back to an earlier restore point (kept automatically every 30 minutes of editing, before imports and before deleting 5+ rows).
 7. Every list has a **⚙ Columns** button: show/hide, rename, reorder, and add their own columns (text, number, date, dropdown, yes/no). Dropdown choices are editable under **Setup & Data**.
 8. On phones, lists become tap-to-open cards; no sideways scrolling.
@@ -88,7 +89,7 @@ When a trial or plan ends, the planner turns **read-only**: nothing is deleted, 
 ### Running it from /admin (Wedding planner)
 | I want to… | Do this |
 |---|---|
-| Change trial length (7 or 14 days) or trial limits | **Planner plans → Free trial**: "Valid for (days)" and the Limits. |
+| Change trial length (31 days) or trial limits | **Planner plans → Free trial**: "Valid for (days)" and the Limits. |
 | Change prices, limits, how many family members a plan allows | **Planner plans → (plan)**. Empty limit = unlimited. Applies at once to everyone on that plan. |
 | Add a new plan / stop selling one | **Planner plans → Create new**, or untick "Show on the upgrade screen". Keep exactly one plan ticked as the free trial. |
 | Change a customer's plan | **Customer planners → (customer)** → pick the plan → Save. Validity restarts from today unless you also type a "Valid until" date. |
@@ -105,7 +106,7 @@ When a trial or plan ends, the planner turns **read-only**: nothing is deleted, 
 | Show testimonials | **Planner landing page → Testimonials**: replace a sample with a real customer's words and tick **Show on page**. The section is hidden while none are ticked. |
 | See which ad brought a customer | **Customer planners → (customer) → Came from** (utm_source / campaign / content of their first visit). |
 
-The starting plans (Free trial 14 days/30 guests, Family ₹1,499, Grand ₹2,999) are created automatically the first time the planner is opened; edit them freely.
+The starting plans (Free trial 31 days, 30 guests and 3 family members; Family ₹1,999; Grand ₹4,999) are created automatically the first time the planner is opened; edit them freely.
 
 No new environment variables: the planner uses `PAYLOAD_SECRET`, `BREVO_API_KEY` (sign-in codes and invites), the Razorpay keys and the existing Razorpay webhook. Without `BREVO_API_KEY`, in development the sign-in code is filled in for you.
 
@@ -145,6 +146,7 @@ npm run dev                    # http://localhost:3000 (admin at /admin)
 | Emails | `lib/email.ts` |
 | Starting content | `scripts/seed.ts` |
 | Link map: landing pages outside the admin, old addresses that redirect, robots.txt rules | `lib/siteLinks.ts` (used by `next.config.ts`, the footer, the homepage block, the sitemap and robots.txt) |
+| The shared look of every landing page (cream and plum, DM Serif headings, Poppins text; each app keeps one accent colour) | `public/brand/pandora.css` (fonts and `--pt-*` colours); `lib/brand.ts` adds it to the Shaadi and Photos pages, the CRM pages link it, and `scripts/build-workout.mjs` inlines it for `/workout`. The apps themselves, after sign-in, keep their own look. |
 | Search-engine data (breadcrumbs, organisation, website) | `lib/structuredData.ts`, `lib/cms/seo.ts`, `lib/cms/pageText.ts` |
 
 ### Upgrading an existing database
@@ -171,7 +173,7 @@ Use a separate Atlas database (or cluster) for local development, so testing nev
 The site is organised into four categories, each with its own page and accent colour on the shared plum/cream base: **Weddings & Events** (`/weddings`), **Self-Improvement** (`/self-improvement`), **Business Software** (`/business`) and **Hosts & Hospitality** (`/hospitality`).
 - They are defined, with every app, in `lib/siteLinks.ts` (`CATEGORIES`, `LANDING_PAGES`). The Products menu, the footer, the homepage "Our products" tiles, the category pages and "You might also like" on product pages are all built from there plus the published shop products, so a new product appears everywhere by itself.
 - A shop product's category: **Shop → Products → (product) → Category**. Left empty, it is worked out from the address and name.
-- One-time content updates (the homepage and menu wording) live in `lib/content/` and are listed in `RELEASES` in `lib/content/autoPublish.ts`. Each runs once on Hostinger after deploy, and only replaces text that still has its old default wording.
+- One-time content updates (the homepage and menu wording) live in `lib/content/` and are listed in `RELEASES` in `lib/content/autoPublish.ts`. Each runs once on Hostinger after deploy, and only replaces text that still has its old default wording. The December 2026 ones: `2026-12-landing-fixes` (Workout tracker card image, workout plan lines), `2026-12-plans-prices` (planner trial 31 days with 3 family members, Family ₹1,999, bundle ₹2,499, Shaadi pack ₹4,499, LeadFlow ₹499 / ₹999), `2026-12-workout-free-months` (Workout pledges and money back removed; showing up all year earns free months) and `2026-12-home` (app screens in the hero, apps-first buttons, "Pick where to start").
 
 ### Ad links (headline versions)
 Add `?v=<version>` to an ad's link and the page's headline matches the ad. No `v`, or one not in this table, shows the main headline. The version is sent to Meta with every Pixel event as `ad_variant`, and remembered for the visit, so sign-ups and purchases are credited to the headline that brought the visitor. Combine with UTM tags as usual, e.g. `/shaadi?v=rsvp&utm_source=meta&utm_campaign=invites`.
@@ -209,10 +211,15 @@ Server events (Conversions API) are already reaching the same Pixel and are matc
 The live site runs as a **Node.js app on Hostinger** (hPanel → Websites → pandoratemplates.com). Hostinger builds and deploys every merge to `main` by itself (Git auto-deploy, `npm run build`, Node 22); there is nothing to upload by hand. Its CDN (hcdn) sits in front of the site.
 
 - **Environment variables:** hPanel → Websites → pandoratemplates.com → **Node.js → Environment variables**. Changing one restarts the app; a `NEXT_PUBLIC_…` value is built into the pages, so start a new build afterwards (Deployments → Rebuild, or merge any change).
-- **Needed there:** `DATABASE_URI`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL` (`https://pandoratemplates.com`; `www.` is allowed automatically), `CLOUDINARY_URL`, `BREVO_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, **`RAZORPAY_WEBHOOK_SECRET`** (see Payments below), `CRON_SECRET`, the `PHOTOS_…` storage keys, and `AUTO_PUBLISH_CONTENT=1` (publishes a new content pack by itself on the first start after a deploy).
+- **Needed there:** `DATABASE_URI`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL` (`https://pandoratemplates.com`; `www.` is allowed automatically, and a trailing `/` does no harm), `CLOUDINARY_URL`, `BREVO_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, **`RAZORPAY_WEBHOOK_SECRET`** (see Payments below), `CRON_SECRET`, the `PHOTOS_…` storage keys, and `AUTO_PUBLISH_CONTENT=1` (publishes a new content pack by itself on the first start after a deploy).
 - **MongoDB Atlas → Network Access:** allow `0.0.0.0/0`, or Hostinger's outgoing IP for the site (shared hosting IPs can change, so `0.0.0.0/0` with a strong password is the reliable choice). Add a database name to the connection string (e.g. `/pandora?`).
 - **Cloudinary:** images and videos load from Cloudinary's CDN; paid product files are stored as *private* and only reachable through the paid-order download link. Uploads go straight from the browser to Cloudinary, so big files never pass through the site's own request-size limit (Cloudinary's free plan allows up to 10 MB per image/file and 100 MB per video).
-- **Scheduled jobs:** hPanel → Advanced → **Cron jobs** call the `/api/…/cron/…` addresses with `Authorization: Bearer <CRON_SECRET>` (see docs/hostbook and the workout and invite docs for each job).
+- **Scheduled jobs:** hPanel → Advanced → **Cron jobs** call the `/api/…/cron/…` addresses with `Authorization: Bearer <CRON_SECRET>` (details for HostBook in `docs/hostbook/README.md`, for Photos in `docs/photos/README.md`, for the CRM sheet sync in `docs/crm/META_TO_SHEET_TO_CRM.md`). The jobs:
+  - `/api/hostbook/cron`: every 5 minutes (calendar sync, notifications, morning summary).
+  - `/CRM/api.php?r=sheet_cron`: every 5 minutes (new rows from each company's Google Sheet become leads).
+  - `/api/photos/cron`: once a day (gallery expiry emails and clean-up).
+  - `/api/workout/cron/reminders`: every hour (each person's reminder at their chosen hour, and the 9 pm "streak at risk" alert).
+  - `/api/shaadi/cron/reminders`: once a day (invite reminders and today's batch of past buyer offers).
 - **Service workers:** Hostinger does not send the `Service-Worker-Allowed` header, so the planner, workout and HostBook apps register their offline workers from the site root (`/planner-sw.js`, `/workout-sw.js`, `/hostbook-sw.js`).
 - **First run on an empty database:** `npm run seed` once against it (with its `DATABASE_URI` in `.env.local`), then create the first admin login at `/admin`.
 - **New domain:** update `NEXT_PUBLIC_SITE_URL` and rebuild, or admin logins on the new domain are refused.
