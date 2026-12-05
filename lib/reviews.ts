@@ -1,13 +1,16 @@
 /** Which app pages can show reviews from the admin (Content → Reviews). Client-safe: no server imports. */
 export const REVIEW_PRODUCTS = [
+  { key: "planner", label: "Online Wedding Planner (/planner)" },
   { key: "invites", label: "Wedding Invite Maker (/shaadi)" },
   { key: "photos", label: "Wedding Photo Sharing (/photos)" },
   { key: "workout", label: "Pandora Workout (/workout)" },
   { key: "hostbook", label: "HostBook (/hostbook)" },
-  { key: "crm", label: "LeadFlow CRM" },
+  { key: "crm", label: "LeadFlow CRM (/crm-software and /real-estate-crm)" },
 ] as const;
 export type ReviewProduct = (typeof REVIEW_PRODUCTS)[number]["key"];
 export type Review = { name: string; detail: string; quote: string };
+
+export const isReviewProduct = (v: unknown): v is ReviewProduct => REVIEW_PRODUCTS.some((p) => p.key === v);
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

@@ -24,7 +24,8 @@ export const AD_VARIANTS = {
     albums: { h: "Haldi, Mehendi, Sangeet, wedding: an album for each", p: "Photos and videos sorted by function, in full quality, with a PIN if you want it private. Share one link instead of fifty WhatsApp forwards." },
   },
   hostbook: {
-    main: { h: "Every guest, booking and rupee. One book.", p: "Keep a proper guest register with IDs, sync your Airbnb calendar, hand jobs to your caretaker and finally see what each listing really earns." },
+    main: { h: "Guest IDs, police register and Form C. Sorted.", p: "Guests send their details and IDs from a link before they arrive, the register prints in one tap, and every booking and rupee sits in the same book, with real profit for each listing." },
+    book: { h: "Every guest, booking and rupee. One book.", p: "Keep a proper guest register with IDs, sync your Airbnb calendar, hand jobs to your caretaker and finally see what each listing really earns." },
     register: { h: "Guest IDs and the police register, without the paper", p: "Guests fill in their details and ID photos from a link before they arrive. Aadhaar and other IDs are checked, and the register prints in one tap." },
     website: { h: "Your own booking website. No commission", p: "A page with your photos, prices and free dates at pandoratemplates.com/h/your-name. Guests message you on WhatsApp and book direct." },
     profit: { h: "Finally see what each listing really earns", p: "Payouts, platform fees, cleaning, bills and repairs in one place, with profit per listing and a statement your CA will like." },

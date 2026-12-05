@@ -14,7 +14,7 @@ describe("app page pieces", () => {
     const h = reviewsHtml([{ name: "Riya <b>", detail: "Bride", quote: 'Loved it "a lot"' }], "Couples");
     expect(h).toContain("Riya &lt;b&gt;");
     expect(h).toContain("&quot;a lot&quot;");
-    expect(REVIEW_PRODUCTS.map((p) => p.key)).toEqual(["invites", "photos", "workout", "hostbook", "crm"]);
+    expect(REVIEW_PRODUCTS.map((p) => p.key)).toEqual(["planner", "invites", "photos", "workout", "hostbook", "crm"]);
   });
   it("hides the phone button over the closing section and on wide screens", () => {
     const h = stickyCtaHtml('Make "it"', "/shaadi/create?x=1&y=2", { bg: "#7a1424", fg: "#fff" });

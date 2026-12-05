@@ -53,6 +53,15 @@ summary{font-weight:600;color:var(--pt-plum)}
 .cap{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:26px}@media(max-width:820px){.shots{grid-template-columns:1fr}}.shots h3{margin:14px 0 4px}.shots p{margin:0;color:var(--mut);font-size:15px}
 .hero{grid-template-columns:1fr 1.05fr}@media(max-width:860px){.hero{grid-template-columns:1fr}}
+
+/* proof + price pill + phone hero (added with the landing-page review) */
+.ppill{display:inline-flex;gap:6px;align-items:center;margin:14px 0 0;font-size:14.5px;background:#ecfdf3;color:#14532d;border:1px solid #bbf7d0;border-radius:99px;padding:6px 12px}.ppill b{font-weight:750}
+.lfproof{margin:16px 0 0;font-size:14.5px;color:var(--mut);max-width:540px}.lfproof b{color:var(--tx)}.lfproof[hidden],#lf-reviews[hidden]{display:none}
+.rvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.rvg figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}.rvg blockquote{margin:0 0 10px}.rvg figcaption b{display:block}.rvg figcaption span{font-size:13px;color:var(--mut)}
+.phone{width:min(300px,78vw);margin:0 auto;border:10px solid #141821;border-radius:38px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(20,40,90,.45);background:#fff;aspect-ratio:520/900}.phone img{display:block;width:100%;height:auto}
+@media(max-width:860px){.hero>div:last-child{order:0}.phone{width:min(240px,64vw);aspect-ratio:520/600}}
+@media(max-width:600px){.hero{padding-top:22px;gap:22px}h1{font-size:34px}.lead{font-size:16.5px;margin-bottom:20px}.trust{margin-top:16px}}
+.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;font-size:15px}.cmp th,.cmp td{padding:12px 14px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}.cmp thead th{background:var(--soft);font-size:14px}.cmp td:nth-child(2){font-weight:600}.cmpw{overflow-x:auto}
 </style><script src="/pt-track.js" data-id="crm" data-variants="main,followup,team,ads,price" data-name="LeadFlow CRM" data-category="business" defer></script></head><body>
 <header><div class="w"><nav><a class="brand" href="/crm-software">Lead<span>Flow</span> CRM</a><div class="nl"><a class="hide" href="#features">Features</a><a class="hide" href="#plans">Plans</a><a class="hide" href="#faq">FAQ</a><a href="/CRM/login.html">Log in</a><a class="btn sm" href="/CRM/signup.html">Start free trial</a></div></nav></div></header>
 
@@ -64,8 +73,10 @@ summary{font-weight:600;color:var(--pt-plum)}
 <script>/* Ad headline versions (?v=…). Keep in step with the README table. */(function(){var V={"followup": {"h": "Call every ad lead <em>within 5 minutes.<\/em>", "p": "New Facebook and Instagram leads land on your team's Today screen with a one-tap call and WhatsApp button. Overdue follow-ups go to the top, so nobody is forgotten."}, "team": {"h": "Know who called whom, <em>and what was said.<\/em>", "p": "Every caller sees only their own leads; you see every call, note and follow-up, with a team report that shows who is converting."}, "ads": {"h": "See which ads bring buyers, <em>not just clicks.<\/em>", "p": "Leads, qualified and won for every campaign, so you move budget to the ads that sell. Import your Meta leads or connect a Google Sheet in minutes."}, "price": {"h": "A CRM for your whole team <em>at ₹499 a month.<\/em>", "p": "Not per user: one price for the company. Leads, follow-ups, WhatsApp templates and reports, with a 14-day free trial and no card needed."}};try{var v=new URLSearchParams(location.search).get("v");if(v&&V[v]){document.getElementById("pt-h1").innerHTML=V[v].h;document.getElementById("pt-lead").textContent=V[v].p}}catch(e){}})();</script>
 <div class="cta"><a class="btn" href="/CRM/signup.html">Start your free 14-day trial</a><a class="btn o" href="#how">See how it works</a></div>
 <p class="note">No credit card needed. Set up in one afternoon.</p>
-<div class="trust"><span>Works on any phone</span><span>One-tap WhatsApp</span><span>Each company's data kept separate</span></div></div>
-<div><figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/crm-shots/leads-today.webp" width="1000" height="590" alt="LeadFlow Today screen: overdue and due follow-ups with call and WhatsApp buttons (demo data)" fetchpriority="high"></figure><p class="cap">The real app, with demo data.</p></div>
+<div class="trust"><span>Works on any phone</span><span>One-tap WhatsApp</span><span>Each company's data kept separate</span></div>
+<p class="ppill"><b>₹499/month for your whole team</b> · not per user</p>
+<p class="lfproof" id="lf-proof" hidden></p></div>
+<div><div class="phone"><img src="/home/crm-phone.webp" width="520" height="1125" alt="LeadFlow on a phone: today's overdue follow-ups with Call and WhatsApp buttons (demo data)" fetchpriority="high"></div><p class="cap">The real app on a phone, with demo data.</p></div>
 </div></div>
 
 <section class="alt"><div class="w"><h2>Ad leads go cold fast</h2><p class="sub">You pay for every lead. Most of them are lost after the ad has done its job.</p>
@@ -96,6 +107,7 @@ summary{font-weight:600;color:var(--pt-plum)}
 <ul class="ck"><li>Projects and a colour-coded unit grid: available, on hold, blocked, booked, sold</li><li>Hold a unit for a lead (holds expire on their own) so two people can never sell the same flat</li><li>Site visit scheduled, site visit done, negotiation and booked stages</li><li>Shareable project, unit and catalogue pages whose enquiries become leads automatically</li><li>Channel partners with their own logins and commission tracking</li><li>Documents per unit: agreements, KYC, floor plans and receipts</li></ul>
 </div></div></section>
 
+<section id="lf-reviews" hidden><div class="w"><h2>Teams using LeadFlow</h2><p class="sub">Real words from real customers.</p><div class="rvg"></div></div></section>
 <section id="plans" class="alt"><div class="w"><h2>Start free. Grow when you're ready.</h2><p class="sub">Try everything for 14 days. Then pick the plan that fits your team: ₹499 or ₹999 a month for the whole company, not per user. Both plans have every feature; they differ only in users and leads. Pay inside the app with UPI, card or net banking; no calls, no paperwork.</p>
 <div class="plans">
 <div class="pl f"><h3>Free trial</h3><div class="big">14 days</div><p>Every feature, no card needed.</p><ul class="ck"><li>Up to 5 users</li><li>Up to 500 leads</li><li>Real estate mode included</li></ul><a class="btn" href="/CRM/signup.html">Start free trial</a></div>
@@ -116,5 +128,6 @@ summary{font-weight:600;color:var(--pt-plum)}
 </main>
 
 <footer><div class="w"><p>© LeadFlow CRM by <a href="/">Pandora Templates</a> · <a href="/CRM/login.html">Log in</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/blog">Blog</a></p>
-<p>More from Pandora: <a href="/business">Business Software</a> · <a href="/real-estate-crm">LeadFlow for Real Estate</a> · <a href="/hospitality">Tools for hosts</a> · <a href="/weddings">Weddings & Events</a></p></div></footer>
+<p>More from Pandora: <a href="/business">Business Software</a> · <a href="/real-estate-crm">LeadFlow for Real Estate</a></p></div></footer>
+<script>/* Real reviews ticked in Content → Reviews (LeadFlow). Nothing shows until one is ticked. */(function(){fetch("/api/reviews?product=crm").then(function(r){return r.ok?r.json():{reviews:[]}}).then(function(j){var l=(j.reviews||[]).slice(0,6);if(!l.length)return;var e=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};var s=document.getElementById("lf-reviews");s.querySelector(".rvg").innerHTML=l.map(function(r){return'<figure><blockquote>“'+e(r.quote)+'”</blockquote><figcaption><b>'+e(r.name)+'</b>'+(r.detail?'<span>'+e(r.detail)+'</span>':'')+'</figcaption></figure>'}).join("");s.hidden=false;var b=l.reduce(function(a,q){return q.quote.length<a.quote.length?q:a},l[0]),p=document.getElementById("lf-proof");if(p&&b.quote.length<=140){p.innerHTML="“"+e(b.quote)+"” <b>"+e(b.name)+"</b>"+(b.detail?" · "+e(b.detail):"");p.hidden=false}}).catch(function(){})})();</script>
 </body></html>

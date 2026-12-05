@@ -13,6 +13,8 @@ function showApp() {
 function afterStart() {
   saveAuthForWorker();
   pollInbox();
+  // a short review, asked at a happy moment: a 7-day streak, or after using the app on a few different days
+  try { if (window.PTReview) { if (streakInfo().cur >= 7) window.PTReview.ask(); else window.PTReview.seen(); } } catch (e) { /* never break the app */ }
   if (doHash()) return;
   const join = store.get('wk_join');
   if (join) { joinFlow(join); return; }

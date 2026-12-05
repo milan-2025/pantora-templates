@@ -295,3 +295,20 @@ a.lp-link{font-weight:600}
 .lp-bundles{margin-top:34px}
 .lp-bundles h3{color:var(--plum);font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 16px}
 .lp-plans.two .lp-plan{flex:0 1 340px}
+/* proof line under the hero buttons: the shortest real testimonial ticked in the admin */
+.lp-proof{margin:14px 0 0;font-size:14px;color:var(--ink,#3B1F4A);line-height:1.45;max-width:520px}
+.lp-proof b{color:var(--plum);font-weight:600}
+.lp-proof[hidden]{display:none}
+/* pricing: Shaadi pack first, then the planner on its own */
+.lp-or{margin:34px 0 18px;font-size:20px}
+.lp-after{font-size:13px;color:var(--muted);margin:-4px 0 14px;line-height:1.45}
+@media (max-width:760px){
+  /* keep the dashboard on the first screen: less air above it */
+  .lp-hero{padding:22px 0 40px}
+  .lp-hero h1{margin-bottom:12px}
+  .lp-hero-in{gap:18px}
+  .lp-proof{margin-left:auto;margin-right:auto;font-size:13px}
+  /* WhatsApp button only once the sticky bar is up, so it never covers the hero text */
+  .lp-wa{opacity:0;pointer-events:none;transition:bottom .25s,opacity .2s}
+  .lp-sticky.on~.lp-wa{opacity:1;pointer-events:auto}
+}

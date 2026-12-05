@@ -16,7 +16,7 @@ export const DEFAULT_PLANS: PlanDefault[] = [
       { text: "Share on WhatsApp + QR code for printed cards" },
       { text: "All themes and colours" },
       { text: "Events, maps, countdown, photos and music" },
-      { text: "Hindi and English" },
+      { text: "10 Indian languages, from Hindi to Malayalam" },
     ],
   },
   {

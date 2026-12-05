@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { HostBookApp } from "@/components/hostbook/App";
 import { AppPixel } from "@/components/AppPixel";
 
@@ -15,6 +16,7 @@ export default function HostBookAppPage() {
     <>
       <AppPixel product="hostbook" view={false} />
       <HostBookApp />
+      <Script src="/pt-review.js" data-product="hostbook" data-app="HostBook" strategy="afterInteractive" />
     </>
   );
 }

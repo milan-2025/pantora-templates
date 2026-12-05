@@ -1742,14 +1742,14 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Real words from real customers, shown on each app's page. The online planner's reviews stay under Wedding planner → Landing page.
+ * Real words from real customers, shown on each app's page. Reviews sent from inside the apps arrive here unticked: read them, then tick "Show on the page" for the ones to publish. The planner page also shows the ones under Wedding planner → Landing page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reviews".
  */
 export interface Review {
   id: string;
-  product: 'invites' | 'photos' | 'workout' | 'hostbook' | 'crm';
+  product: 'planner' | 'invites' | 'photos' | 'workout' | 'hostbook' | 'crm';
   /**
    * First name, or first name + initial
    */
@@ -1760,6 +1760,16 @@ export interface Review {
   detail?: string | null;
   quote: string;
   show?: boolean | null;
+  /**
+   * Stars the customer gave (1–5), if they sent it from the app
+   */
+  rating?: number | null;
+  source?: ('admin' | 'app') | null;
+  /**
+   * Never shown on the page. Only to thank them or ask a follow-up.
+   */
+  email?: string | null;
+  consent?: boolean | null;
   /**
    * Lower numbers show first
    */
@@ -3172,6 +3182,10 @@ export interface ReviewsSelect<T extends boolean = true> {
   detail?: T;
   quote?: T;
   show?: T;
+  rating?: T;
+  source?: T;
+  email?: T;
+  consent?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;

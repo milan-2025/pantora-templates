@@ -53,6 +53,15 @@ summary{font-weight:600;color:var(--pt-plum)}
 .cap{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:26px}@media(max-width:820px){.shots{grid-template-columns:1fr}}.shots h3{margin:14px 0 4px}.shots p{margin:0;color:var(--mut);font-size:15px}
 .hero{grid-template-columns:1fr 1.05fr}@media(max-width:860px){.hero{grid-template-columns:1fr}}
+
+/* proof + price pill + phone hero (added with the landing-page review) */
+.ppill{display:inline-flex;gap:6px;align-items:center;margin:14px 0 0;font-size:14.5px;background:#ecfdf3;color:#14532d;border:1px solid #bbf7d0;border-radius:99px;padding:6px 12px}.ppill b{font-weight:750}
+.lfproof{margin:16px 0 0;font-size:14.5px;color:var(--mut);max-width:540px}.lfproof b{color:var(--tx)}.lfproof[hidden],#lf-reviews[hidden]{display:none}
+.rvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.rvg figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}.rvg blockquote{margin:0 0 10px}.rvg figcaption b{display:block}.rvg figcaption span{font-size:13px;color:var(--mut)}
+.phone{width:min(300px,78vw);margin:0 auto;border:10px solid #141821;border-radius:38px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(20,40,90,.45);background:#fff;aspect-ratio:520/900}.phone img{display:block;width:100%;height:auto}
+@media(max-width:860px){.hero>div:last-child{order:0}.phone{width:min(240px,64vw);aspect-ratio:520/600}}
+@media(max-width:600px){.hero{padding-top:22px;gap:22px}h1{font-size:34px}.lead{font-size:16.5px;margin-bottom:20px}.trust{margin-top:16px}}
+.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;font-size:15px}.cmp th,.cmp td{padding:12px 14px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}.cmp thead th{background:var(--soft);font-size:14px}.cmp td:nth-child(2){font-weight:600}.cmpw{overflow-x:auto}
 </style><script src="/pt-track.js" data-id="crm-real-estate" data-variants="main,inventory,visits,partners,pages" data-name="LeadFlow for Real Estate" data-category="business" defer></script></head><body>
 <header><div class="w"><nav><a class="brand" href="/real-estate-crm">Lead<span>Flow</span><small class="re"> Real Estate</small></a><div class="nl"><a class="hide" href="#features">Features</a><a class="hide" href="#plans">Plans</a><a class="hide" href="#faq">FAQ</a><a href="/CRM/login.html">Log in</a><a class="btn sm" href="/CRM/signup.html?for=real-estate">Start free trial</a></div></nav></div></header>
 
@@ -64,7 +73,9 @@ summary{font-weight:600;color:var(--pt-plum)}
 <script>/* Ad headline versions (?v=…). Keep in step with the README table. */(function(){var V={"inventory": {"h": "Live inventory. <em>No double-booked flats.<\/em>", "p": "Every unit in a colour-coded grid: available, on hold, booked, sold. Holds expire on their own, so two people can never promise the same flat."}, "visits": {"h": "Every site visit followed up, <em>every time.<\/em>", "p": "Schedule visits, see them on your Today screen, and move buyers from visit to negotiation to booking, with notes from every call in one place."}, "partners": {"h": "Channel partners on one app, <em>commissions sorted.<\/em>", "p": "Partners register their buyers with their own login and see only their own. You see who brought whom and the commission due, without a spreadsheet."}, "pages": {"h": "Share a project page. <em>Get leads, not just likes.<\/em>", "p": "Photos, videos, map and live availability for each project and unit. Every enquiry from the page becomes a lead, linked to the unit."}};try{var v=new URLSearchParams(location.search).get("v");if(v&&V[v]){document.getElementById("pt-h1").innerHTML=V[v].h;document.getElementById("pt-lead").textContent=V[v].p}}catch(e){}})();</script>
 <div class="cta"><a class="btn" href="/CRM/signup.html?for=real-estate">Start your free 14-day trial</a><a class="btn o" href="#how">See how it works</a></div>
 <p class="note">No credit card needed. Add your first project in minutes.</p>
-<div class="trust"><span>Works on any phone</span><span>No double-booked flats</span><span>Each company's data kept separate</span></div></div>
+<div class="trust"><span>Works on any phone</span><span>No double-booked flats</span><span>Each company's data kept separate</span></div>
+<p class="ppill"><b>₹499/month for your whole team</b> · not per user</p>
+<p class="lfproof" id="lf-proof" hidden></p></div>
 <div><figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/crm-shots/units.webp" width="1000" height="663" alt="LeadFlow units grid for a project: available, on hold, booked and sold flats (demo data)" fetchpriority="high"></figure><p class="cap">The real app, with demo data.</p></div>
 </div></div>
 
@@ -96,6 +107,13 @@ summary{font-weight:600;color:var(--pt-plum)}
 <ul class="ck"><li>Switch real estate features on or off at any time, from the menu</li><li>Nothing is deleted when you switch: projects, units and lead details come back when you turn it on again</li><li>One login for your whole team, with roles for callers, managers and partners</li></ul>
 </div></div></section>
 
+<section><div class="w"><h2>Built for small property teams</h2><p class="sub">The big real estate CRMs are made for large developers. LeadFlow is for brokers and builders who want to start today.</p><div class="cmpw"><table class="cmp"><thead><tr><th></th><th>LeadFlow for Real Estate</th><th>Large real estate CRMs</th></tr></thead><tbody>
+<tr><th>Getting started</th><td>Sign up and add your first project today</td><td>Usually a demo call, a quote and onboarding first</td></tr>
+<tr><th>Price</th><td>₹499 or ₹999 a month for the whole team</td><td>Often per user, or a custom quote</td></tr>
+<tr><th>Commitment</th><td>14 days free, then pay for 1, 3, 6 or 12 months. Nothing renews by itself</td><td>Often a yearly contract</td></tr>
+<tr><th>Your team needs</th><td>A phone. If they use WhatsApp, they can use LeadFlow</td><td>Training sessions</td></tr>
+</tbody></table></div></div></section>
+<section id="lf-reviews" hidden><div class="w"><h2>Teams using LeadFlow</h2><p class="sub">Real words from real customers.</p><div class="rvg"></div></div></section>
 <section id="plans" class="alt"><div class="w"><h2>Start free. Grow when you're ready.</h2><p class="sub">Try everything for 14 days, with your own projects. Then pick the plan that fits your team: ₹499 or ₹999 a month for the whole company, not per user. Both plans have every feature; they differ only in users and leads. Pay inside the app with UPI, card or net banking; no calls, no paperwork.</p>
 <div class="plans">
 <div class="pl f"><h3>Free trial</h3><div class="big">14 days</div><p>Every feature, no card needed.</p><ul class="ck"><li>Up to 5 users</li><li>Up to 500 leads</li><li>Projects, units and partner logins</li></ul><a class="btn" href="/CRM/signup.html?for=real-estate">Start free trial</a></div>
@@ -116,5 +134,6 @@ summary{font-weight:600;color:var(--pt-plum)}
 </main>
 
 <footer><div class="w"><p>© LeadFlow for Real Estate by <a href="/">Pandora Templates</a> · <a href="/CRM/login.html">Log in</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/blog/real-estate-lead-management">Real estate lead management guide</a></p>
-<p>More from Pandora: <a href="/business">Business Software</a> · <a href="/crm-software">LeadFlow CRM</a> · <a href="/hospitality">Tools for hosts</a> · <a href="/weddings">Weddings & Events</a></p></div></footer>
+<p>More from Pandora: <a href="/business">Business Software</a> · <a href="/crm-software">LeadFlow CRM</a></p></div></footer>
+<script>/* Real reviews ticked in Content → Reviews (LeadFlow). Nothing shows until one is ticked. */(function(){fetch("/api/reviews?product=crm").then(function(r){return r.ok?r.json():{reviews:[]}}).then(function(j){var l=(j.reviews||[]).slice(0,6);if(!l.length)return;var e=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};var s=document.getElementById("lf-reviews");s.querySelector(".rvg").innerHTML=l.map(function(r){return'<figure><blockquote>“'+e(r.quote)+'”</blockquote><figcaption><b>'+e(r.name)+'</b>'+(r.detail?'<span>'+e(r.detail)+'</span>':'')+'</figcaption></figure>'}).join("");s.hidden=false;var b=l.reduce(function(a,q){return q.quote.length<a.quote.length?q:a},l[0]),p=document.getElementById("lf-proof");if(p&&b.quote.length<=140){p.innerHTML="“"+e(b.quote)+"” <b>"+e(b.name)+"</b>"+(b.detail?" · "+e(b.detail):"");p.hidden=false}}).catch(function(){})})();</script>
 </body></html>

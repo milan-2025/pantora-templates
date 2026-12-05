@@ -67,3 +67,11 @@
 #lp .lp-board>b .lpi{color:var(--gold);margin-right:4px}
 #lp .lp-nav .btn.sm{min-height:44px;display:inline-flex;align-items:center}#lp .lp-brand{padding:4px 0}
 #lp .lp-foot a{display:inline-block;padding:12px 4px}
+/* proof line under the hero buttons: the shortest real review ticked in the admin */
+.lp-proof{margin:14px 0 0;font-size:14px;line-height:1.45;opacity:.85;max-width:34em}.lp-proof b{color:var(--ac)}.lp-proof[hidden]{display:none}
+@media (max-width:600px){
+  /* phones: tighter hero so the buttons and the top of the phone both fit on the first screen */
+  .lp-hero{padding-top:14px;gap:18px}
+  #lp .lp-hero h1{font-size:40px;margin-bottom:12px}
+  .lp-hero .lp-sub{font-size:16px}
+}
