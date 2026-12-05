@@ -40,6 +40,13 @@ export function HostBookApp() {
   const [state, setState] = useState<"loading" | "out" | "in">("loading");
   const [err, setErr] = useState("");
 
+  // A host using HostBook on several different days gets asked once for a short review (public/pt-review.js).
+  useEffect(() => {
+    if (state !== "in") return;
+    const t = setTimeout(() => (window as Window & { PTReview?: { seen: () => void } }).PTReview?.seen(), 3000);
+    return () => clearTimeout(t);
+  }, [state]);
+
   const load = useCallback(async () => {
     if (!session.token()) { setState("out"); return; }
     const fetchMe = async () => {

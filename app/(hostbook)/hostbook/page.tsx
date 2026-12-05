@@ -68,6 +68,8 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
   const [{ plans, extraListingPrice, freeTrialDays, offerText }, reviews] = await Promise.all([publicPlans(payload), getReviews(payload, "hostbook")]);
   // The free plan is a trial when HostBook settings give it a number of days (the account pauses after that).
   const trial = freeTrialDays > 0;
+  const proof = reviews.filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0] ?? null;
+  const cheapest = plans.filter((p) => !p.isFree && p.price > 0).sort((a, b) => a.price - b.price)[0] ?? null;
   const freeLine = trial ? `Free for ${freeTrialDays} days` : "Start free: 1 listing";
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
   const ld = appJsonLd({
@@ -95,20 +97,27 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
         </nav>
       </header>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 md:grid-cols-[1.15fr_.85fr] md:pt-12">
+      <section className="mx-auto grid max-w-6xl items-center gap-6 px-5 pb-16 pt-2 md:grid-cols-[1.15fr_.85fr] md:gap-10 md:pt-12">
         <div>
           <p className="mb-3 inline-block rounded-full bg-mist px-3 py-1 text-xs font-semibold text-teal">For Airbnb, homestay & serviced-apartment hosts</p>
-          <h1 className="font-serif text-5xl leading-[1.05] text-[#3b1f4a] md:text-6xl">{hero.h}</h1>
-          <p className="mt-5 max-w-xl text-lg text-ink/70">{hero.p}</p>
+          <h1 className="font-serif text-[40px] leading-[1.05] text-[#3b1f4a] sm:text-5xl md:text-6xl">{hero.h}</h1>
+          <p className="mt-4 max-w-xl text-base text-ink/70 sm:mt-5 sm:text-lg">{hero.p}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href={signup} className="rounded-full bg-teal px-6 py-3 font-semibold text-white">{freeLine}</Link>
             <a href="#plans" className="rounded-full border border-ink/15 bg-white px-6 py-3 font-semibold">See plans</a>
           </div>
           {offerText && <p className="mt-4 text-sm font-semibold text-rust">{offerText}</p>}
           <p className="mt-4 text-xs text-muted">{trial ? `${freeTrialDays}-day free trial, then a yearly plan · ` : ""}No card needed · Works on your phone, even offline · No auto-renewal</p>
+          {proof && (
+            <p className="mt-4 max-w-xl text-sm text-ink/75">
+              “{proof.quote}” <b className="text-[#3b1f4a]">{proof.name}</b>{proof.detail ? ` · ${proof.detail}` : ""}
+            </p>
+          )}
         </div>
         <div>
-          <Phone src="/hostbook/shots/today.webp" alt="HostBook's Today screen: guests arriving and leaving, and this month's profit (demo data)" priority />
+          <div className="max-h-[360px] overflow-hidden [mask-image:linear-gradient(#000_78%,transparent)] md:max-h-none md:[mask-image:none]">
+            <Phone src="/hostbook/shots/today.webp" alt="HostBook's Today screen: guests arriving and leaving, and this month's profit (demo data)" priority />
+          </div>
           <p className="mt-3 text-center text-xs text-muted">The real app, with demo guests and numbers.</p>
         </div>
       </section>
@@ -121,6 +130,20 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
           </div>
         </div>
       </section>
+
+      {reviews.length ? (
+        <section className="mx-auto max-w-6xl px-5 pt-16">
+          <h2 className="mb-6 font-serif text-3xl text-[#3b1f4a]">Hosts using HostBook</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((r) => (
+              <figure key={r.name + r.quote} className="rounded-3xl bg-white p-5 shadow-sm">
+                <blockquote className="leading-relaxed">“{r.quote}”</blockquote>
+                <figcaption className="mt-3 text-sm"><b>{r.name}</b>{r.detail ? <span className="block text-muted">{r.detail}</span> : null}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="py-16">
         <div className="mx-auto max-w-6xl px-5">
@@ -147,6 +170,26 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
           </div>
         </div>
       </section>
+
+      {cheapest && (
+        <section className="mx-auto max-w-6xl px-5 pt-16">
+          <h2 className={H2}>Made for hosts in India</h2>
+          <p className="mt-2 max-w-2xl text-ink/65">Most host software is built for calendars and pricing abroad. HostBook starts with what Indian hosts are asked for: the guest register, IDs and Form C.</p>
+          <div className="mt-8 overflow-x-auto rounded-3xl bg-white shadow-sm">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead><tr className="border-b border-line bg-mist/60"><th className="p-4 font-semibold"></th><th className="p-4 font-semibold text-teal">HostBook</th><th className="p-4 font-semibold">Typical channel manager</th></tr></thead>
+              <tbody>
+                <tr className="border-b border-line"><th className="p-4 font-semibold">Police guest register</th><td className="p-4">Prints for any dates, in one tap</td><td className="p-4 text-ink/60">Usually not included</td></tr>
+                <tr className="border-b border-line"><th className="p-4 font-semibold">Guest IDs</th><td className="p-4">Collected before arrival and checked as typed (Aadhaar, PAN, passport…)</td><td className="p-4 text-ink/60">Usually not included</td></tr>
+                <tr className="border-b border-line"><th className="p-4 font-semibold">Form C for foreign guests</th><td className="p-4">Details ready to copy, with a 24-hour reminder</td><td className="p-4 text-ink/60">Usually not included</td></tr>
+                <tr className="border-b border-line"><th className="p-4 font-semibold">Profit per listing</th><td className="p-4">Income, every expense and a statement for your CA</td><td className="p-4 text-ink/60">Often bookings and payouts only</td></tr>
+                <tr><th className="p-4 font-semibold">Price</th><td className="p-4"><b>{inr(cheapest.price)} a year</b> (about {inr(cheapest.price / 12)} a month), no auto-renewal</td><td className="p-4 text-ink/60">Usually billed every month, often per listing</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-muted">HostBook syncs Airbnb and Booking.com calendars. It does not push prices to booking sites; if you need that, use it alongside your channel manager.</p>
+        </section>
+      )}
 
       <section id="plans" className="mx-auto max-w-6xl px-5 py-16">
         <h2 className={H2}>Simple yearly plans</h2>
@@ -192,19 +235,6 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
         </details>
       </section>
 
-      {reviews.length ? (
-        <section className="mx-auto max-w-6xl px-5 pb-16">
-          <h2 className="mb-6 font-serif text-3xl text-[#3b1f4a]">Hosts using HostBook</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {reviews.map((r) => (
-              <figure key={r.name + r.quote} className="rounded-3xl bg-white p-5 shadow-sm">
-                <blockquote className="leading-relaxed">“{r.quote}”</blockquote>
-                <figcaption className="mt-3 text-sm"><b>{r.name}</b>{r.detail ? <span className="block text-muted">{r.detail}</span> : null}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ) : null}
       <section className="mx-auto max-w-3xl px-5 pb-16">
         <h2 className="mb-6 font-serif text-3xl text-[#3b1f4a]">Questions</h2>
         {[

@@ -5,6 +5,7 @@ import { bundleInfo, packInfo } from "@/lib/invitePlanner";
 import { getPhotoPlans, planOf } from "@/lib/photos/plans";
 import { getPlanConfig } from "@/lib/invites";
 import { SAMPLE_TESTIMONIALS } from "@/globals/PlannerLanding";
+import { getReviews } from "@/lib/reviewsServer";
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -34,8 +35,12 @@ export const GET = route(async () => {
     photos: { freeMax: freePhotos.maxPhotos, freeDays: freePhotos.freeDays, freeGraceDays: photoCfg.freeGraceDays, paidGraceDays: photoCfg.paidGraceDays },
     offerText: String(g.offerText ?? "").trim() || null,
     whatsapp: wa ? { number: wa, message: String(g.whatsappMessage ?? "") } : null,
-    testimonials: (g.testimonials ?? [])
-      .filter((t: Doc) => t.show && t.name && t.quote)
-      .map((t: Doc) => ({ name: String(t.name), detail: String(t.detail ?? ""), quote: String(t.quote) })),
+    // Ticked ones from the landing-page settings, then ticked ones sent from inside the planner (Content → Reviews).
+    testimonials: [
+      ...(g.testimonials ?? [])
+        .filter((t: Doc) => t.show && t.name && t.quote)
+        .map((t: Doc) => ({ name: String(t.name), detail: String(t.detail ?? ""), quote: String(t.quote) })),
+      ...(await getReviews(payload, "planner")),
+    ],
   };
 });

@@ -14,7 +14,8 @@ export const Reviews: CollectionConfig = {
     group: "Content",
     useAsTitle: "name",
     defaultColumns: ["name", "product", "show", "quote"],
-    description: "Real words from real customers, shown on each app's page. The online planner's reviews stay under Wedding planner → Landing page.",
+    description:
+      "Real words from real customers, shown on each app's page. Reviews sent from inside the apps arrive here unticked: read them, then tick \"Show on the page\" for the ones to publish. The planner page also shows the ones under Wedding planner → Landing page.",
   },
   defaultSort: "order",
   access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated },
@@ -29,6 +30,19 @@ export const Reviews: CollectionConfig = {
     },
     { name: "quote", type: "textarea", required: true, maxLength: 400 },
     { name: "show", type: "checkbox", defaultValue: true, label: "Show on the page", admin: { position: "sidebar" } },
+    { name: "rating", type: "number", min: 1, max: 5, admin: { position: "sidebar", description: "Stars the customer gave (1–5), if they sent it from the app" } },
+    {
+      name: "source",
+      type: "select",
+      defaultValue: "admin",
+      options: [
+        { label: "Added in the admin", value: "admin" },
+        { label: "Sent from the app", value: "app" },
+      ],
+      admin: { position: "sidebar", readOnly: true },
+    },
+    { name: "email", type: "email", admin: { position: "sidebar", description: "Never shown on the page. Only to thank them or ask a follow-up." } },
+    { name: "consent", type: "checkbox", label: "Agreed to be quoted on the website", admin: { position: "sidebar", readOnly: true } },
     { name: "order", type: "number", defaultValue: 0, admin: { position: "sidebar", description: "Lower numbers show first" } },
   ],
 };

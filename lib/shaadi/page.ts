@@ -32,7 +32,8 @@ export function studioResponse(
   let html = STUDIO_HTML.replace(/<title>[^<]*<\/title>/, () => tags);
   if (guest) html = html.replace('<body data-v="ed">', '<body data-v="ed" class="view boot">');
   // The couple's editor reports payments to the Pixel (guests opening an invite are not tracked).
-  else html = html.replace("</head>", () => `${trackingScript("invites", { view: false })}</head>`);
+  // The couple (never guests) also gets asked once for a short review after using the editor on a few days.
+  else html = html.replace("</head>", () => `${trackingScript("invites", { view: false })}<script src="/pt-review.js" data-product="invites" data-app="your invite" data-auto defer></script></head>`);
   const headers: Record<string, string> = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
   if (!opts.indexable) headers["x-robots-tag"] = "noindex";
   return new Response(html, { headers });
