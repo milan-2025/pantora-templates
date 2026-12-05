@@ -22,6 +22,8 @@ export type Category = {
   tint: string;
   /** lucide icon name (see components/ui/FeatureIcon). */
   icon: string;
+  /** A page that gathers every app and free tool of the category, when it has one (the menu links it instead of listing each tool). */
+  hub?: { label: string; url: string };
 };
 
 export const CATEGORIES: readonly Category[] = [
@@ -34,6 +36,7 @@ export const CATEGORIES: readonly Category[] = [
     accent: "#A23A2F",
     tint: "#F8E1DD",
     icon: "CalendarHeart",
+    hub: { label: "All wedding apps & free tools", url: "/wedding-tools" },
   },
   {
     key: "self-improvement",
@@ -169,7 +172,15 @@ export const LANDING_PAGES: readonly LandingPage[] = [
 ];
 
 /** Free calculators: no sign-in, found on Google, each leads to the app in its category. */
-export type FreeTool = { key: "wedding-budget" | "airbnb-profit"; label: string; url: string; description: string; cta: string; icon: string; category: CategoryKey };
+export type FreeTool = {
+  key: "wedding-budget" | "wedding-split" | "shagun" | "wedding-checklist" | "wedding-catering" | "wedding-bar" | "wedding-savings" | "airbnb-profit";
+  label: string;
+  url: string;
+  description: string;
+  cta: string;
+  icon: string;
+  category: CategoryKey;
+};
 
 export const FREE_TOOLS: readonly FreeTool[] = [
   {
@@ -179,6 +190,60 @@ export const FREE_TOOLS: readonly FreeTool[] = [
     description: "Pick your city, guest count and functions, and see what an Indian wedding costs, split into venue, food, decor, outfits and more.",
     cta: "Work out my budget",
     icon: "Calculator",
+    category: "weddings",
+  },
+  {
+    key: "wedding-split",
+    label: "Wedding Cost Splitter",
+    url: "/wedding-cost-splitter",
+    description: "List the wedding costs, choose who pays for each (or split them by ratio or guest count), and see who owes whom between the two families.",
+    cta: "Split our costs",
+    icon: "Scale",
+    category: "weddings",
+  },
+  {
+    key: "shagun",
+    label: "Shagun Calculator",
+    url: "/shagun-calculator",
+    description: "How much shagun to give: pick how close you are, who is going and how grand the wedding is, and get an amount that ends in a lucky 1.",
+    cta: "Find my shagun",
+    icon: "HandCoins",
+    category: "weddings",
+  },
+  {
+    key: "wedding-checklist",
+    label: "Wedding Checklist & Countdown",
+    url: "/wedding-checklist",
+    description: "Put in the wedding date and get a countdown and a month-by-month checklist: what to book now, what is late, and what comes next.",
+    cta: "Make my checklist",
+    icon: "ListChecks",
+    category: "weddings",
+  },
+  {
+    key: "wedding-catering",
+    label: "Wedding Catering Calculator",
+    url: "/wedding-catering-calculator",
+    description: "How many plates to book and how much food to order: rice, dal, paneer, rotis, sweets, drinks and water, worked out from your guest list.",
+    cta: "Count my plates",
+    icon: "UtensilsCrossed",
+    category: "weddings",
+  },
+  {
+    key: "wedding-bar",
+    label: "Wedding Bar Calculator",
+    url: "/wedding-bar-calculator",
+    description: "Bottles of whisky, vodka, beer and wine, plus mixers, soft drinks and ice for the sangeet or reception, with the cost.",
+    cta: "Plan the bar",
+    icon: "Wine",
+    category: "weddings",
+  },
+  {
+    key: "wedding-savings",
+    label: "Wedding Savings Planner",
+    url: "/wedding-savings-calculator",
+    description: "How much to save each month to pay for the wedding, what a loan would cost instead, and a fair split between the two of you.",
+    cta: "Plan my savings",
+    icon: "PiggyBank",
     category: "weddings",
   },
   {
@@ -262,7 +327,14 @@ export const SITEMAP_LANDING_PAGES: readonly { url: string; priority: number; ch
   { url: "/real-estate-crm", priority: 0.7, changeFrequency: "monthly" },
   { url: "/hostbook", priority: 0.8, changeFrequency: "monthly" },
   { url: "/shaadi-pack", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/wedding-tools", priority: 0.8, changeFrequency: "monthly" },
   { url: "/wedding-budget-calculator", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/wedding-cost-splitter", priority: 0.7, changeFrequency: "monthly" },
+  { url: "/shagun-calculator", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/wedding-checklist", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/wedding-catering-calculator", priority: 0.7, changeFrequency: "monthly" },
+  { url: "/wedding-bar-calculator", priority: 0.7, changeFrequency: "monthly" },
+  { url: "/wedding-savings-calculator", priority: 0.7, changeFrequency: "monthly" },
   { url: "/airbnb-profit-calculator", priority: 0.8, changeFrequency: "monthly" },
 ];
 

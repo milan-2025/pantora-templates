@@ -1,10 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-/** Small form pieces shared by the free calculators (/wedding-budget-calculator, /airbnb-profit-calculator). */
+/** Small form pieces shared by the free calculators (see FREE_TOOLS in lib/siteLinks.ts). */
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-plum">{label}</span>
@@ -114,4 +114,104 @@ export function Bars({ rows, accent, format }: { rows: { key: string; label: str
       ))}
     </ul>
   );
+}
+
+/** A compact segmented control (one choice), for choices inside a row. */
+export function Segmented<T extends string>({
+  options, value, onChange, accent, tint, label,
+}: {
+  options: { key: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  accent: string;
+  tint: string;
+  /** Read out by screen readers for the whole group. */
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl border border-plum/15 bg-paper p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          role="radio"
+          aria-checked={value === o.key}
+          onClick={() => onChange(o.key)}
+          className="rounded-[0.6rem] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors"
+          style={value === o.key ? { background: tint, color: accent } : { color: "rgba(42,42,42,.7)" }}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A plain number box (people, %, months), clamped to its range. */
+export function NumberBox({
+  value, onChange, min = 0, max, step = 1, suffix, label,
+}: { value: number; onChange: (n: number) => void; min?: number; max?: number; step?: number; suffix?: string; label?: string }) {
+  return (
+    <span className="flex items-center rounded-xl border border-plum/15 bg-paper focus-within:border-plum/50">
+      <input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        step={step}
+        aria-label={label}
+        value={Number.isFinite(value) ? value : 0}
+        onChange={(e) => {
+          const n = Number(e.target.value) || 0;
+          onChange(Math.max(min, max === undefined ? n : Math.min(max, n)));
+        }}
+        className="w-full bg-transparent px-3 py-2.5 outline-none"
+      />
+      {suffix ? <span className="pr-3 text-xs whitespace-nowrap text-charcoal/70">{suffix}</span> : null}
+    </span>
+  );
+}
+
+/** Opens WhatsApp with a message (the app on phones, WhatsApp Web on computers). */
+export function shareOnWhatsApp(text: string) {
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+}
+
+/** The two buttons under every result: the app that does the rest (the lead), and sharing the result on WhatsApp. */
+export function ResultActions({ cta, href, onShare }: { cta: string; href: string; onShare: () => void }) {
+  return (
+    <div className="mt-6 flex flex-wrap gap-2">
+      <a href={href} className="rounded-full bg-marigold px-5 py-2.5 font-semibold text-plum transition-transform hover:-translate-y-0.5">
+        {cta}
+      </a>
+      <button type="button" onClick={onShare} className="rounded-full px-5 py-2.5 font-semibold ring-1 ring-cream/40 hover:bg-cream/10">
+        Share on WhatsApp
+      </button>
+    </div>
+  );
+}
+
+/**
+ * State that is kept on this device (localStorage), so a half-filled list is still there next time.
+ * It starts from `initial` (as the server rendered it) and loads the saved copy after the page has loaded.
+ */
+export function useSaved<T extends object>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(initial);
+  const ready = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- loading the saved copy once, after hydration
+      if (saved) setValue({ ...initial, ...JSON.parse(saved) });
+    } catch {}
+    ready.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per key
+  }, [key]);
+  useEffect(() => {
+    if (!ready.current) return;
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {}
+  }, [key, value]);
+  return [value, setValue] as const;
 }
