@@ -23,8 +23,10 @@ const faq = (o: { freeDays: number; freeGrace: number; paidGrace: number }): [st
 ];
 
 /** /photos: the landing page, with sign-up and sign-in. */
-export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number }) {
+export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number; pack?: { on: boolean; price: number; photoPlan?: string } | null }) {
   const hero = pickVariant("photos", o.v).headline;
+  // The shortest real review (ticked in the admin) becomes a proof line under the hero buttons.
+  const proof = (o.reviews ?? []).filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0];
   const paid = o.plans.filter((p) => p.id !== "free");
   const free = o.plans.find((p) => p.id === "free")!;
   const FAQ = faq({ freeDays: free.freeDays, freeGrace: o.freeGraceDays ?? 14, paidGrace: o.paidGraceDays ?? 31 });
@@ -54,6 +56,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
   <p class="lead">${esc(hero.p)}</p>
   <div class="ctas"><a class="btn btn-p" href="#start">Create my gallery, free</a><a class="btn btn-g" href="/photos/demo" data-demo="hero-button">See a sample gallery</a></div>
   <p class="small">Free for ${free.freeDays} days from your first photo, with up to ${free.maxPhotos} photos. No card needed. Included free in the <a href="/planner">Pandora wedding planner</a>.</p>
+  ${proof ? `<p class="proof">“${esc(proof.quote)}” <b>${esc(proof.name)}</b>${proof.detail ? ` · ${esc(proof.detail)}` : ""}</p>` : ""}
  </div>
  <a class="mock" href="/photos/demo" data-demo="hero-mock" aria-label="Open a sample wedding gallery">
   <div class="mock-top"><b>Aditi & Kabir</b><span>12 Feb 2027</span></div>
@@ -84,6 +87,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 <section id="plans" class="band"><div class="w">
  <h2>Plans</h2><p class="small">One-time payment. Keep it online longer for ${inr(o.renewalPrice)} a year.</p>
  <div class="plans">${cards}</div>
+ ${o.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, a digital invite and a ${esc(o.plans.find((p) => p.id === (o.pack?.photoPlan ?? "premium"))?.name ?? "Premium")} photo gallery for ${inr(o.pack.price)}, in one payment. <span>See the Shaadi Pack →</span></a>` : ""}
 </div></section>
 
 <section id="start" class="w start" data-pt-final>
@@ -135,6 +139,10 @@ h1,h2,h3{font-family:var(--pt-serif);font-weight:400;color:var(--plum)}
 .lead{font-size:19px;color:var(--mut);margin:20px 0 28px;max-width:32em}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}.small{font-size:15px;color:var(--mut);margin-top:14px}
 .hero>*{min-width:0}@media (max-width:900px){.hero{grid-template-columns:1fr}}
+/* phones: smaller type so the buttons and the top of the sample gallery both fit on the first screen */
+@media (max-width:600px){.hero{gap:18px;padding-top:6px}.hero h1{font-size:36px}.lead{font-size:16px;margin:12px 0 20px}.small{font-size:13.5px;margin-top:10px}.kicker{font-size:12px}}
+.proof{font-size:14px;color:var(--ink);margin-top:14px;max-width:34em}.proof b{color:var(--plum)}
+.packcta{display:block;margin:22px auto 0;max-width:760px;text-align:center;background:var(--card,#fff);border:1px dashed var(--sindoor);border-radius:18px;padding:16px 20px;color:var(--ink);text-decoration:none;line-height:1.5}.packcta b{color:var(--plum)}.packcta span{display:block;color:var(--sindoor);font-weight:600;margin-top:4px}
 .mock{display:block;position:relative;color:inherit;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 30px 60px -30px #7a142455;transform:rotate(1.5deg);transition:transform .3s,box-shadow .3s}
 .mock:hover{transform:rotate(0) translateY(-4px);box-shadow:0 36px 70px -30px #7a142477}
 .mock-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--pt-serif);font-size:24px;color:var(--plum);padding:4px 6px 10px}.mock-top span{font:14px var(--pt-sans);color:var(--mut)}

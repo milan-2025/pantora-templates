@@ -9,28 +9,40 @@ import type { Plan } from "@/lib/invites";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
-/** Themes shown on the phone. Colours follow the editor's own themes. */
+/** Every theme in the editor, with who it is made for. Colours follow the editor's own themes (each can be recoloured there). */
 const THEMES = [
-  { id: "rajwada", name: "Rajwada", bg1: "#7a1424", bg2: "#3d0a12", tx: "#fbf0dc", hl: "#e8b54a" },
-  { id: "mahal", name: "Mahal", bg1: "#fbd6cf", bg2: "#fdeee0", tx: "#6b2f57", hl: "#b8456a" },
-  { id: "nikah", name: "Nikah", bg1: "#0f3b33", bg2: "#082621", tx: "#f3ecd8", hl: "#e0c068" },
-  { id: "shahi", name: "Shahi", bg1: "#1fa3a8", bg2: "#07304a", tx: "#f6e7c2", hl: "#f0c04a" },
-  { id: "starry", name: "Starry", bg1: "#2a1f4f", bg2: "#0d1433", tx: "#f3ecff", hl: "#f0c04a" },
-  { id: "mandir", name: "Mandir", bg1: "#8fd0ea", bg2: "#d8f0c8", tx: "#2f4a3a", hl: "#d6263f" },
+  { id: "rajwada", name: "Rajwada", tag: "Royal Hindu wedding", bg1: "#7a1424", bg2: "#3d0a12", tx: "#fbf0dc", hl: "#e8b54a" },
+  { id: "mahal", name: "Mahal", tag: "Palace · scratch the date", bg1: "#fbd6cf", bg2: "#fdeee0", tx: "#6b2f57", hl: "#b8456a" },
+  { id: "shahi", name: "Shahi", tag: "Jharokha · reel style", bg1: "#1fa3a8", bg2: "#07304a", tx: "#f6e7c2", hl: "#f0c04a" },
+  { id: "mandir", name: "Mandir", tag: "Temple garden · reel style", bg1: "#8fd0ea", bg2: "#d8f0c8", tx: "#2f4a3a", hl: "#d6263f" },
+  { id: "utsav", name: "Utsav", tag: "Arch door · reel style", bg1: "#fde7c7", bg2: "#f6b26b", tx: "#5a1a2e", hl: "#c2410c" },
+  { id: "nikah", name: "Mehrab", tag: "Muslim · Nikah", bg1: "#0f3b33", bg2: "#082621", tx: "#f3ecd8", hl: "#e0c068" },
+  { id: "sikh", name: "Anand", tag: "Sikh · Anand Karaj", bg1: "#fff1dc", bg2: "#ffd29a", tx: "#6b1f2a", hl: "#e0672a" },
+  { id: "temple", name: "Kasavu", tag: "South Indian · Kerala", bg1: "#fbf6e9", bg2: "#f1e3bb", tx: "#3d2a10", hl: "#b8860b" },
+  { id: "bengali", name: "Shubho", tag: "Bengali · alpona", bg1: "#fffdf8", bg2: "#fff1dc", tx: "#7a1424", hl: "#c8102e" },
+  { id: "christian", name: "Chapel", tag: "Christian · church wedding", bg1: "#fbf8f3", bg2: "#efe2e7", tx: "#3b2a3a", hl: "#a0526b" },
+  { id: "floral", name: "Phool", tag: "Garden florals", bg1: "#fdf1ec", bg2: "#f6d7cf", tx: "#6b2236", hl: "#c0475e" },
+  { id: "starry", name: "Sitara", tag: "Starry night", bg1: "#2a1f4f", bg2: "#0d1433", tx: "#f3ecff", hl: "#f0c04a" },
+  { id: "retro", name: "Filmy", tag: "Retro Bollywood poster", bg1: "#f2c14e", bg2: "#e8a93a", tx: "#2b1a35", hl: "#c0392b" },
+  { id: "minimal", name: "Minimal", tag: "Modern and simple", bg1: "#fbfaf7", bg2: "#f1eee6", tx: "#1a1a1a", hl: "#8a6d3b" },
 ];
+
+/** The languages the editor writes the invite in. */
+const LANGUAGES = ["English", "Hindi", "Gujarati", "Marathi", "Tamil", "Telugu", "Bengali", "Punjabi", "Kannada", "Malayalam"];
 
 const FAQ: [string, string][] = [
   ["Do I pay before I start?", "No. Design the whole invite for free and see exactly how guests will see it. You pay only when you want to publish it on your own link."],
   ["How do guests open it?", "It is a link, like pandoratemplates.com/i/aditi-kabir. Send it on WhatsApp, Instagram or SMS. Guests don't need an app or an account."],
   ["Can I change things after sending it?", "Yes. Change a venue, a time or a photo whenever you like. Everyone who opens the link sees the latest version."],
   ["Can some guests see only some functions?", "On Premium and Royal, yes. Keep the Haldi for family only and send everyone else the Sangeet and the wedding."],
-  ["Is it in Hindi?", "Every invite can be in Hindi or English, and guests can switch between them."],
+  ["Which languages can I write it in?", `Any of ${LANGUAGES.length}: ${LANGUAGES.join(", ")}. Pick one in the editor and the invite's words (the greeting, the RSVP, the countdown) change to it.`],
   ["Can I use it with the wedding planner?", "Yes. Every Pandora wedding planner has a Wedding Invite page with this same editor inside it. Design it there for free, choose which family members may edit it, and RSVPs land straight in your guest list. Publishing still needs a plan, or the Shaadi Pack."],
 ];
 
 /** The wedding invite maker's landing page (/shaadi). `qs` is the visitor's query string, passed on to the editor links. */
-export function landingHtml(opts: { plans: Plan[]; banner: string; months: number; site: string; qs: string; reviews?: Review[]; v?: string | null }) {
+export function landingHtml(opts: { plans: Plan[]; banner: string; months: number; site: string; qs: string; reviews?: Review[]; v?: string | null; pack?: { on: boolean; price: number } | null }) {
   const hero = pickVariant("invites", opts.v).headline;
+  const proof = (opts.reviews ?? []).filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0];
   // NEXT_PUBLIC_SITE_URL may end in "/": without this the addresses read ".com//shaadi".
   const site = opts.site.replace(/\/+$/, "");
   const create = "/shaadi/create" + (opts.qs ? "?" + opts.qs : "");
@@ -129,6 +141,11 @@ p{margin:0 0 14px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
 .small{font-size:15px;color:var(--mut);margin-top:16px}
 @media (max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:12px}}
+/* phones: smaller type so the buttons and the top of the invite both fit on the first screen */
+@media (max-width:600px){.hero{gap:16px;padding:4px 0 48px}.hero h1{font-size:36px}.hero .lead{font-size:16px;margin:14px 0 20px}.small{font-size:13.5px;margin-top:10px}.phone{width:250px}}
+.proof{font-size:14px;color:var(--ink);margin-top:14px;max-width:32em}.proof b{color:var(--plum)}
+.packcta{display:block;margin:24px auto 0;max-width:780px;text-align:center;background:#ffffff14;border:1px dashed currentColor;border-radius:18px;padding:16px 20px;color:inherit;text-decoration:none;line-height:1.5}.packcta span{display:block;font-weight:600;margin-top:4px;text-decoration:underline}
+.live{font-weight:600;color:var(--sindoor);text-decoration:none}.live:hover{text-decoration:underline}
 
 /* the phone */
 .stage{display:flex;flex-direction:column;align-items:center;gap:18px}
@@ -203,6 +220,7 @@ p{margin:0 0 14px}
 .tmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 6px 4px}
 .tmeta b{font:400 22px var(--pt-serif);color:var(--plum)}
 .tmeta span{color:var(--sindoor);font-weight:600;font-size:15px}
+.tmeta{flex-wrap:wrap}.ttag{flex-basis:100%;order:3;color:var(--mut);font-size:13px;margin-top:-4px}
 @media (max-width:860px){.tgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.tgrid{gap:12px}.tcard{padding:8px;border-radius:16px}.tprev{aspect-ratio:1}.tprev strong{font-size:22px}.tprev small,.tprev em{font-size:10px}.tmeta{flex-direction:column;align-items:flex-start;gap:0}.tmeta b{font-size:19px}.tmeta span{font-size:13px}}
 
@@ -239,6 +257,7 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
     <p class="lead">${esc(hero.p)}</p>
     <div class="ctas"><a class="btn btn-p" href="${esc(create)}">Start designing, free</a><a class="btn btn-g" href="#prices">See prices</a></div>
     <p class="small">Free to design. Pay once to publish, from ${inr(from)}. No app needed for you or your guests.</p>
+    ${proof ? `<p class="proof">“${esc(proof.quote)}” <b>${esc(proof.name)}</b>${proof.detail ? ` · ${esc(proof.detail)}` : ""}</p>` : ""}
   </div>
   <div class="stage">
     <div class="phone" aria-label="A sample invite"><div class="scr">
@@ -257,8 +276,9 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
       <div class="rsvp">Will you join us? RSVP</div>
     </div></div>
     <p class="swlabel" id="swname">Theme: ${esc(t0.name)}</p>
+    <a class="live" href="${esc(withTheme(t0.id))}">Open the live sample invite →</a>
     <div class="swatches" role="group" aria-label="Try a theme">
-      ${THEMES.map((t, i) => `<button type="button" class="sw" aria-pressed="${i === 0}" aria-label="${esc(t.name)} theme" data-t='${esc(JSON.stringify(t))}' style="background:linear-gradient(135deg,${t.bg1} 50%,${t.hl} 50%)"></button>`).join("")}
+      ${THEMES.slice(0, 8).map((t, i) => `<button type="button" class="sw" aria-pressed="${i === 0}" aria-label="${esc(t.name)} theme" data-t='${esc(JSON.stringify(t))}' style="background:linear-gradient(135deg,${t.bg1} 50%,${t.hl} 50%)"></button>`).join("")}
     </div>
   </div>
 </section>
@@ -280,17 +300,17 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
     <div><h3>Every function, its own page</h3><p>Haldi, Mehendi, Sangeet, Pheras, Reception. Each with time, venue, dress code and directions.</p></div>
     <div><h3>RSVPs without phone calls</h3><p>Guests tap to reply and say how many are coming. You see the headcount for each function.</p></div>
     <div><h3>The right functions for the right guests</h3><p>Send family a link with the Haldi, and friends a link with the Sangeet and the wedding.</p></div>
-    <div><h3>Hindi or English</h3><p>Guests read it in the language they prefer, and switch any time.</p></div>
+    <div><h3>In your language</h3><p>${LANGUAGES.length} languages: ${LANGUAGES.slice(1).join(", ")} and English.</p></div>
     <div><h3>Change it any time</h3><p>Venue moved? Update it once and everyone who opens the link sees the new one.</p></div>
     <div><h3>A reel for your status</h3><p>On Royal, download a short video invite for Instagram and WhatsApp status.</p></div>
   </div>
 </div></section>
 
 <section class="gal" id="themes"><div class="w">
-  <h2>Pick a look to start from</h2>
-  <p class="intro">Each theme opens the editor with a sample invite already filled in, so you can see it on a phone before you type a word. Colours, fonts and music can all be changed.</p>
+  <h2>${THEMES.length} looks, for every kind of wedding</h2>
+  <p class="intro">Hindu, Sikh, Muslim, Christian, Bengali and South Indian weddings, plus reel-style themes with scenes that move. Each one opens the editor with a sample invite already filled in, so you can scroll it on a phone before you type a word. Colours, fonts and music can all be changed.</p>
   <div class="tgrid">
-    ${THEMES.map((t) => `<a class="tcard" href="${esc(withTheme(t.id))}"><div class="tprev" style="background:linear-gradient(170deg,${t.bg1},${t.bg2});color:${t.tx}"><small style="color:${t.hl}">Save the date</small><strong>Aanya <span style="color:${t.hl}">&amp;</span> Rohan</strong><em>14 February 2027</em></div><div class="tmeta"><b>${esc(t.name)}</b><span>Try this theme →</span></div></a>`).join("")}
+    ${THEMES.map((t) => `<a class="tcard" href="${esc(withTheme(t.id))}"><div class="tprev" style="background:linear-gradient(170deg,${t.bg1},${t.bg2});color:${t.tx}"><small style="color:${t.hl}">Save the date</small><strong>Aanya <span style="color:${t.hl}">&amp;</span> Rohan</strong><em>14 February 2027</em></div><div class="tmeta"><b>${esc(t.name)}</b><small class="ttag">${esc(t.tag)}</small><span>Try this theme →</span></div></a>`).join("")}
   </div>
 </div></section>
 
@@ -298,6 +318,7 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
   <h2>Pay once, when you publish</h2>
   <p class="intro">Design as long as you like for free. Your invite stays live for ${opts.months} months after you publish. Upgrade later and pay only the difference.</p>
   <div class="plans">${plans}</div>
+  ${opts.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, this invite on Premium and a photo gallery for ${inr(opts.pack.price)}, in one payment. Your guest list fills the invite, and RSVPs come back into it. <span>See the Shaadi Pack →</span></a>` : ""}
 </div></section>
 
 ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}
@@ -325,6 +346,7 @@ ${stickyCtaHtml("Make my invite, free", create, { bg: "var(--sindoor)", fg: "#ff
     ["bg1","bg2","tx","hl"].forEach(function(k){root.style.setProperty("--"+k,t[k])});
     btns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
     label.textContent="Theme: "+t.name;
+    var live=document.querySelector(".live");if(live)live.href=live.href.replace(/theme=[a-z]+/,"theme="+t.id);
   })});
   /* A couple who already started an invite on this device goes straight back to it. */
   try{

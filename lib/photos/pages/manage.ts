@@ -351,5 +351,5 @@ function paid(){toast("Payment received. Thank you!");return A("").then(function
 boot();
 `;
 
-  return page({ title: `${o.names} · Gallery dashboard`, body, css, js, noindex: true, head: trackingScript("photos", { view: false }) });
+  return page({ title: `${o.names} · Gallery dashboard`, body, css, js, noindex: true, head: trackingScript("photos", { view: false }) + `<script src="/pt-review.js" data-product="photos" data-app="your photo gallery" data-auto defer></script>` });
 }

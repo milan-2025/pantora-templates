@@ -25,6 +25,7 @@ try { document.documentElement.classList.add(localStorage.getItem('pp_token') ||
 if (document.documentElement.classList.contains('boot-out') && !/^\/planner\/(login|signup)/.test(location.pathname)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = '/planner/lp/dash.webp'; l.fetchPriority = 'high'; document.head.appendChild(l); }</script>
 <style>/*CSS*/</style>
 <script src="/pt-track.js" data-id="planner" data-variants="main,family,budget,guests,invite" data-name="Online Wedding Planner" data-category="weddings" data-view="off" defer></script>
+<script src="/pt-review.js" data-product="planner" data-app="the wedding planner" defer></script>
 </head>
 <body>
 <div class="top"><button id="burger" aria-label="Menu">☰</button><b>Pandora Wedding Planner</b><span class="sp"></span><button id="undo-m" class="tb" hidden aria-label="Undo">↶</button><button id="srch-m" class="tb" aria-label="Search">🔍</button><span id="sync-m"></span></div>

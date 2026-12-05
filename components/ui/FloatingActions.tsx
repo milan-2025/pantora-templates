@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { MessageCircle } from "lucide-react";
@@ -16,6 +16,8 @@ export function FloatingActions({
   buy?: { href: string; price: number; label: string } | null;
 }) {
   const [show, setShow] = useState(false);
+  // On phones the bubble waits until the visitor scrolls, so it never sits on top of the hero's text and buttons.
+  const late = useLateOnPhones();
   // On product pages the live price wins (offer ending, referral discount).
   const current = useCurrentPrice({ active: false, price: buy?.price ?? 0, regularPrice: buy?.price ?? 0 });
 
@@ -43,7 +45,7 @@ export function FloatingActions({
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
           initial={{ scale: 0 }}
-          animate={{ scale: 1, bottom: show ? 92 : 20 }}
+          animate={{ scale: late ? 0 : 1, bottom: show ? 92 : 20 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="fixed right-4 z-40 grid size-14 place-items-center rounded-full bg-teal text-cream shadow-lift transition-transform hover:scale-105 md:right-6 md:bottom-6!"
         >
@@ -76,5 +78,29 @@ export function FloatingActions({
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+/** True on phones until the page has been scrolled a little (used to hold back floating buttons). */
+export function useLateOnPhones() {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const upd = () => setLate(mq.matches && window.scrollY < window.innerHeight * 0.5);
+    upd();
+    window.addEventListener("scroll", upd, { passive: true });
+    mq.addEventListener("change", upd);
+    return () => { window.removeEventListener("scroll", upd); mq.removeEventListener("change", upd); };
+  }, []);
+  return late;
+}
+
+/** A plain floating link that, on phones, only appears once the visitor scrolls (server pages can use it). */
+export function LateFab({ href, label, className, children }: { href: string; label: string; className: string; children: ReactNode }) {
+  const late = useLateOnPhones();
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={`${className} transition-[opacity,transform] duration-200 ${late ? "pointer-events-none scale-0 opacity-0" : ""}`}>
+      {children}
+    </a>
   );
 }

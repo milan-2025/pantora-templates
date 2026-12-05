@@ -30,6 +30,40 @@ const ACCENT = "#A23A2F";
 const TINT = "#F8E1DD";
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 const SIGNUP = "/planner/signup?pack=1&utm_source=shaadi-pack";
+
+/** What each part looks like: the planner's real dashboard, the invite (as on /shaadi) and real sample gallery photos. */
+function PartVisual({ kind }: { kind: "planner" | "invite" | "photos" }) {
+  if (kind === "planner")
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/planner/lp/dash.webp" alt="The planner's dashboard: 406 guests, 286 confirmed, budget and payments (demo wedding)" width={600} height={1298} loading="lazy" className="h-full w-full object-cover object-top" />
+    );
+  if (kind === "invite")
+    return (
+      <div className="grid h-full place-items-center bg-gradient-to-b from-[#7a1424] to-[#3d0a12] px-6 text-center text-[#fbf0dc]" aria-label="A sample digital wedding invite">
+        <div>
+          <p className="text-[11px] tracking-[0.2em] text-[#e8b54a]">॥ श्री गणेशाय नमः ॥</p>
+          <p className="mt-2 font-display text-3xl leading-tight">Aditi <span className="text-[#e8b54a]">&amp;</span> Kabir</p>
+          <p className="mt-1 text-xs opacity-80">14 February 2027 · Jaipur</p>
+          <div className="mx-auto mt-3 grid max-w-[200px] gap-1 text-left text-xs">
+            {[["Haldi", "12 Feb"], ["Sangeet", "13 Feb"], ["Pheras", "14 Feb"]].map(([f, d]) => (
+              <div key={f} className="flex justify-between border-b border-white/15 pb-1"><b className="font-semibold">{f}</b><span>{d}</span></div>
+            ))}
+          </div>
+          <span className="mt-3 inline-block rounded-full bg-[#e8b54a] px-4 py-1.5 text-xs font-semibold text-[#3d0a12]">Will you join us? RSVP</span>
+        </div>
+      </div>
+    );
+  const pics = ["bride-namaste", "bridal-bangles", "fairy-lights", "bridal-jewellery"];
+  return (
+    <div className="grid h-full grid-cols-2 gap-1 bg-white p-1">
+      {pics.map((f) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={f} src={`/photos/samples/${f}-t.webp`} alt="" loading="lazy" className="h-full w-full rounded-lg object-cover" />
+      ))}
+    </div>
+  );
+}
 const LOGIN = "/planner/login?pack=1&utm_source=shaadi-pack";
 
 /** Live prices from the admin: the pack, and what the three parts cost on their own. */
@@ -57,6 +91,7 @@ export default async function Page() {
   const products = [
     {
       icon: "CalendarHeart",
+      kind: "planner" as const,
       name: "Online Wedding Planner",
       plan: p?.family ? `${p.family.name} plan` : "Family plan",
       price: p?.family?.price,
@@ -70,6 +105,7 @@ export default async function Page() {
     },
     {
       icon: "Mail",
+      kind: "invite" as const,
       name: "Digital Wedding Invite",
       plan: p?.invite ? `${p.invite.name} plan` : "Premium plan",
       price: p?.invite?.price,
@@ -77,6 +113,7 @@ export default async function Page() {
       points: ["Designed with your names, functions, map and music", "A personal link for every family, showing only their functions", "Share on WhatsApp", "RSVPs and blessings fill in the planner's guest list"],
     },
     {
+      kind: "photos" as const,
       icon: "Image",
       name: "Wedding Photo Gallery",
       plan: p ? `${p.photo.name} plan` : "Premium plan",
@@ -150,7 +187,9 @@ export default async function Page() {
       <section className="px-4 py-16 md:py-20">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
           {products.map((x) => (
-            <div key={x.name} className="card flex flex-col rounded-3xl p-6 md:p-7" style={{ borderTop: `4px solid ${ACCENT}` }}>
+            <div key={x.name} className="card flex flex-col overflow-hidden rounded-3xl" style={{ borderTop: `4px solid ${ACCENT}` }}>
+              <div className="h-56 overflow-hidden" style={{ background: TINT }}><PartVisual kind={x.kind} /></div>
+              <div className="flex flex-1 flex-col p-6 md:p-7">
               <span className="mb-4 grid size-12 place-items-center rounded-2xl" style={{ background: TINT, color: ACCENT }}>
                 <FeatureIcon name={x.icon} className="size-6" />
               </span>
@@ -170,6 +209,7 @@ export default async function Page() {
               <SmartLink href={x.href} className="mt-5 text-sm font-semibold hover:underline" style={{ color: ACCENT }}>
                 See {x.name.toLowerCase()} →
               </SmartLink>
+              </div>
             </div>
           ))}
         </div>
