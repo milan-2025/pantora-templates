@@ -148,6 +148,9 @@ Browser checks (run against a production build with a real MongoDB; scripts not 
 
 # Administrator guide
 
+### The guest home page (/stays)
+The home page adapts to how many stays are live. With 1 to 4 it shows one "Our stays" section, plus a WhatsApp "Looking for something else?" card while there are fewer than 4. From 5 on it shows the usual rows by type and area. Property IDs (`LAC-…`, `HST-…`) are shown only to admins, never to guests. The map loads only when a visitor scrolls near it, and card photos come in two sizes so phones download the small one.
+
 ### Add your own property
 **+ Add property** → Basics (title, type) → Ownership: *My own property* → Location (address, locality, city; paste the Google Maps link or tap the map, or press *I'm at the property* when you're there) → Rooms, Amenities, Standout features, House rules → **Pricing and margin**: landing price (what the owner gets; for your own flat, your cost) and listing price (what guests pay). The margin is worked out as you type. → **Create property**. Then add photos (drag them in, or *Choose files* / *Take a photo* on your phone; ★ makes a photo the cover; arrows reorder) → **Publish**.
 
