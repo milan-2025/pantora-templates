@@ -272,6 +272,8 @@ async function openPlanner(id, preload) {
     saveCache(); // keep a copy on this device straight away, so the planner opens with no internet next time
     INV = { linked: false, loaded: false }; INV_AT = 0;
     hideLanding(); ungate(); renderAll(); setSync(CLOUD.readOnly ? 'ro' : 'saved'); startPolling(); maybeTour(); invAfterOpen();
+    // a signed-in family using their planner on several days: ask once for a short review (not in support sessions)
+    try { if (window.PTReview && !sessionStorage.getItem('pp_support')) window.PTReview.seen(); } catch (e) { /* never break the planner */ }
     if (!CLOUD.readOnly && diffOps(CLOUD.base, stripLocal(S)).length) schedulePush();
   } catch (e) {
     if (e.status === 401) return signOut(true);

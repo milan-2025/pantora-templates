@@ -22,7 +22,7 @@ describe("ad headline versions", () => {
     const re = readFileSync("public/real-estate-crm.html", "utf8");
     expect(re).toContain('data-variants="main,inventory,visits,partners,pages"');
     const w = readFileSync("workout-app/shell.html", "utf8");
-    expect(w).toContain('data-variants="main,home,family,streak,beginner"');
+    expect(w).toContain('data-variants="main,home,family,streak,beginner,shaadi,festive"');
     const p = readFileSync("planner-app/shell.html", "utf8");
     expect(p).toContain('data-variants="main,family,budget,guests,invite"');
   });

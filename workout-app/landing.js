@@ -21,6 +21,14 @@ const LP_HERO = {
  "beginner": {
   "h": "New to workouts?<br><span>Start with 10 minutes a day.</span>",
   "p": "Beginner challenges start gentle and grow with you. Every move has an easier version, and \"too hard\" makes the next workouts lighter."
+ },
+ "shaadi": {
+  "h": "Shaadi coming up?<br><span>Get outfit-ready at home.</span>",
+  "p": "Shaadi Fit is a wedding countdown plan: toned arms and back for the outfit, cardio for the sangeet and yoga for calm on the big day. No gym, no equipment."
+ },
+ "festive": {
+  "h": "Fit for the festive season.<br><span>Garba, bhangra and 21 days.</span>",
+  "p": "Navratri Dance Cardio and Diwali Glow 21: short full-body circuits and dance moves you do at home, sized to your level, with streaks and gifts to keep you going."
  }
 };
 const lpVariant = () => { try { const v = new URLSearchParams(location.search).get('v') || sessionStorage.getItem('wk_v'); return v && Object.prototype.hasOwnProperty.call(LP_HERO, v) ? v : 'main'; } catch (e) { return 'main'; } };
@@ -106,7 +114,10 @@ function lpFill() {
   if (d.whatsapp) { const w = $('#lp-wa'); if (w) { w.href = `https://wa.me/${d.whatsapp.number}?text=${encodeURIComponent(d.whatsapp.message)}`; w.hidden = false; } }
   // Real reviews from the admin (Content → Reviews); the section stays hidden when there are none.
   const rv = $('#lp-reviews');
-  if (rv && d.reviews && d.reviews.length) { rv.innerHTML = `<h2 class="c">People keeping their streaks</h2><div class="lp-rv-grid">${d.reviews.map((r) => `<figure class="lp-rv"><blockquote>“${esc(r.quote)}”</blockquote><figcaption><b>${esc(r.name)}</b>${r.detail ? `<span>${esc(r.detail)}</span>` : ''}</figcaption></figure>`).join('')}</div>`; rv.hidden = false; }
+  if (rv && d.reviews && d.reviews.length) { rv.innerHTML = `<h2 class="c">People keeping their streaks</h2><div class="lp-rv-grid">${d.reviews.map((r) => `<figure class="lp-rv"><blockquote>“${esc(r.quote)}”</blockquote><figcaption><b>${esc(r.name)}</b>${r.detail ? `<span>${esc(r.detail)}</span>` : ''}</figcaption></figure>`).join('')}</div>`; rv.hidden = false;
+    const best = d.reviews.filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0], pf = $('#lp-proof');
+    if (best && pf) { pf.innerHTML = `“${esc(best.quote)}” <b>${esc(best.name)}</b>${best.detail ? ` · ${esc(best.detail)}` : ''}`; pf.hidden = false; }
+  }
   lpStructuredData(d);
   lpBind();
 }
@@ -116,10 +127,11 @@ function landingHtml() {
   return `<header class="lp-nav"><a href="/workout" class="lp-brand"><span class="g-logo">${LOGO}</span><b>Pandora <span>Workout</span></b></a><span class="sp"></span><button class="iconbtn lp-mode" type="button" aria-label="Light or dark"></button><a href="#" class="lp-in" data-go="login">Sign in</a><a href="#" class="btn sm" data-go="signup">Start free</a></header>
   <section class="lp-hero"><div class="lp-hero-t"><p class="lp-eye">9 to 100-day workout challenges · made for India · works offline</p>
     <h1>${LP_HERO[lpVariant()].h}</h1>
-    <p class="lp-sub">A plan for every day, a coach that counts with you, streaks and gifts that make you want to show up, and friends who notice when you don’t.</p>
+    <p class="lp-sub">${LP_HERO[lpVariant()].p}</p>
     <p class="lp-offer" id="lp-offer" hidden></p>
     <div class="lp-cta"><a href="#" class="btn big" data-go="signup"><span>Start your <b data-free>14</b>-day challenge free</span></a><a href="#lp-how" class="btn ghost big">See how it works</a></div>
-    <div class="lp-trust"><span>✓ No card needed</span><span>✓ No equipment to start</span><span>✓ Install it like an app</span></div></div>
+    <div class="lp-trust"><span>✓ No card needed</span><span>✓ No equipment to start</span><span>✓ Install it like an app</span></div>
+    <p class="lp-proof" id="lp-proof" hidden></p></div>
     <div class="lp-phone rv"><div class="lp-screen">
       <div class="lp-mini-top"><b>Day 12 of 30</b><span class="flame hot"><span class="f">${lpi('flame')}</span>12</span></div>
       <div class="lp-mini-card">${figureSvg('squat')}<div><small>Build phase</small><b>Full body · 18 min</b><div class="lp-mini-bar"><i></i></div></div></div>
@@ -129,6 +141,7 @@ function landingHtml() {
       <div class="lp-mini-week">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => `<span><small>${d}</small><i class="${i < 4 ? 'c' : i === 4 ? 't' : ''}">${i < 4 ? '✓' : ''}</i></span>`).join('')}</div>
       <div class="lp-toast">${lpi('sparkle')} <b>Riya</b> cheered you on</div></div></div></section>
 
+  <section class="lp-reviews" id="lp-reviews" hidden></section>
   <section class="lp-sec lp-pain" id="lp-how"><h2 class="rv">Most challenges don’t fail on day 1.<br><span>They fade out by week 2.</span></h2>
     <div class="lp-grid4">${[['lost', 'You don’t know what to do today, so you skip it', 'The app shows today’s workout, sized for your level and phase.'], ['down', 'You can’t see progress, so motivation drops', 'Streaks, levels, tests and a year heatmap show every win.'], ['hidden', 'Nobody notices when you stop', 'Your group sees your tick. Your buddy nudges you.'], ['tired', 'One missed day becomes a missed week', 'Streak freezes and comeback mode get you back on track.']].map(([e, a, b]) => `<div class="lp-card rv"><span class="e">${lpi(e)}</span><b>${a}</b><p>${b}</p></div>`).join('')}</div></section>
 
@@ -156,7 +169,6 @@ function landingHtml() {
 
   <section class="lp-sec lp-faqs"><h2 class="c">Questions</h2>${[['Do I need a gym or equipment?', 'No. Most challenges need nothing but you. Couch to 5K needs running shoes; yoga, a mat or towel.'], ['I’m a complete beginner. Is this for me?', 'Yes. Start with Walking or Beginner Home Workout. Every move has an easier version, and “too hard” makes the next workouts lighter.'], ['How does sharing with family work?', 'Buy a plan and add people by email from the app: 3 on Basic, 7 on Pro. They sign in with their own email and get everything free for the year.'], ['How do I get free months?', 'On a yearly plan, the days you log on the day (or by the next day) are counted. Reach the target in your year and claim your free months; once we check your log, they are added to your plan.'], ['Does it work without internet?', 'Yes. After the first visit, install it to your home screen. Workouts and logging work offline and sync when you’re back online.'], ['Is my data private?', 'Your log and photos are private to you. Friends in a group only see your first name, streak, level and today’s tick.'], ['Is this medical advice?', 'No. It’s a planning and tracking app. Check with your doctor before starting a new exercise plan, and stop if anything hurts.']].map(([q, a]) => `<div class="lp-faq"><button>${q}<span>+</span></button><p>${a}</p></div>`).join('')}</section>
 
-  <section class="lp-reviews" id="lp-reviews" hidden></section>
   <section class="lp-final" data-pt-final><h2>Your streak starts today.</h2><p>Pick a challenge, press play. We’ll handle the rest.</p><a href="#" class="btn big" data-go="signup"><span>Start <b data-free>14</b> days free</span></a></section>
   <div class="lp-sticky" id="lp-sticky"><a href="#" class="btn big" data-go="signup"><span>Start your <b data-free>14</b>-day challenge free</span></a></div>
   <footer class="lp-foot"><span>© Pandora Templates</span><a href="/">pandoratemplates.com</a><a href="/workout_challange">Excel tracker</a><a href="/planner">Wedding planner</a><a id="lp-wa" target="_blank" rel="noopener" hidden>WhatsApp us</a></footer>`;
