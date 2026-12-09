@@ -33,6 +33,13 @@ describe("event photo, icon and Google Maps link", () => {
   });
 });
 
+describe("event order", () => {
+  it("keeps the manual-order flag only when it is exactly true", () => {
+    expect(cleanState({ b: "A", g: "B", evm: true })!.evm).toBe(true);
+    expect(cleanState({ b: "A", g: "B", evm: "yes" })!.evm).toBeUndefined();
+  });
+});
+
 describe("link preview image", () => {
   it("uses the chosen picture, cropped to the WhatsApp shape", () => {
     expect(ogImage({ og: `${C}/og.jpg`, ph: [`${C}/p1.jpg`] })).toBe(
