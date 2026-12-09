@@ -124,6 +124,8 @@ export function cleanState(input: unknown): InviteState | null {
   if (Array.isArray(o.ph)) o.ph = o.ph.filter(mediaOk).slice(0, 14);
   if (o.og !== undefined && !cloudImageOk(o.og)) delete o.og;
   // Events: photo must be our own upload, map link must be Google Maps, icon is a short key.
+  // evm = the couple set their own event order; otherwise events show by date and time.
+  if (o.evm !== true) delete o.evm;
   if (Array.isArray(o.ev)) {
     o.ev = (o.ev as Record<string, unknown>[]).slice(0, 30).map((raw) => {
       const e = { ...raw };
