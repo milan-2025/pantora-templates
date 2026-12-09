@@ -536,7 +536,7 @@ body:not(.view) .edq{display:none}
 .edsc h3{margin:0 0 6px;font:700 22px 'Cormorant Garamond',Georgia,serif}.edsc p{margin:0 0 12px;font-size:14px;line-height:1.45;color:#555}
 .edsc input{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border:1px solid #ddd;border-radius:12px;margin:0 0 10px}
 .edsc button{display:block;width:100%;padding:11px;border:0;border-radius:999px;background:#3B1F4A;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
-.edsc button:disabled{opacity:.6}.edsc .edb{background:none;color:#3B1F4A;margin-top:4px}.edsc .edx{position:absolute;top:6px;right:8px;width:auto;background:none;color:#888;font-size:24px;padding:4px 8px}
+.edsc .edh{font-weight:600;color:#3B1F4A;background:#f5eefa;border-radius:10px;padding:8px 10px}.edsc button:disabled{opacity:.6}.edsc .edb{background:none;color:#3B1F4A;margin-top:4px}.edsc .edx{position:absolute;top:6px;right:8px;width:auto;background:none;color:#888;font-size:24px;padding:4px 8px}
 .edsc .edm{color:#b3261e;margin:8px 0 0;min-height:1em}
 /* ===== v21: designed opening covers ===== */
 .cover .cva{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -1631,11 +1631,12 @@ setTimeout(plUI,0);
  function edBox(sl,host,inline){
   var w=document.createElement("div");w.className=inline?"edsi edin":"edsi";
   w.innerHTML='<div class="edsc" role="dialog" aria-modal="true" aria-label="Sign in to edit"><button type="button" class="edx" aria-label="Close">×</button><h3>Edit this invite</h3><p>Enter the email you used for this invite (or for your wedding planner). We’ll send you a 6-digit code.</p>'
-   +'<form class="ed1"><input type="email" required autocomplete="email" placeholder="you@email.com"><button>Send code</button></form>'
+   +'<p class="edh" hidden></p><form class="ed1"><input type="email" required autocomplete="email" placeholder="you@email.com"><button>Send code</button></form>'
    +'<form class="ed2" hidden><p class="eds"></p><input inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6-digit code"><button>Open editor</button><button type="button" class="edb">Use another email</button></form><p class="edm" aria-live="polite"></p></div>';
   (host||document.body).appendChild(w);
   var f1=w.querySelector(".ed1"),f2=w.querySelector(".ed2"),m=w.querySelector(".edm"),em="";
   var say=function(t){m.textContent=t||""};
+  api("GET","/edit-access/"+encodeURIComponent(sl)).then(function(r){var h=w.querySelector(".edh");if(r&&r.hint&&h){h.textContent="Code goes to the email this invite was made with: "+r.hint;h.hidden=false}}).catch(function(){});
   var x=w.querySelector(".edx");if(inline)x.remove();else{x.onclick=function(){w.remove()};w.addEventListener("click",function(e){if(e.target===w)w.remove()})}
   f1.onsubmit=function(e){e.preventDefault();em=f1.querySelector("input").value.trim();var b=f1.querySelector("button");b.disabled=true;say("");
    api("POST","/edit-access/"+encodeURIComponent(sl),{email:em}).then(function(r){f1.hidden=true;f2.hidden=false;w.querySelector(".eds").textContent="If "+em+" is on this invite, a code is on its way. Check spam too.";var ci=f2.querySelector("input");if(r.devCode)ci.value=r.devCode;ci.focus()})

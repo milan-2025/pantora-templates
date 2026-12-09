@@ -35,6 +35,21 @@ async function editorsOf(payload: Payload, invite: Doc) {
   return out;
 }
 
+/** "ak•••••00@gmail.com": first and last few letters of the name part, domain kept, so the couple can recognise which email to use. */
+export function maskEmail(raw: unknown) {
+  const email = normEmail(raw), at = email.lastIndexOf("@");
+  if (at < 1) return "";
+  if (at === 1) return `•••${email.slice(at)}`;
+  const local = email.slice(0, at), n = local.length >= 8 ? 3 : local.length >= 5 ? 2 : 1;
+  return `${local.slice(0, n)}${"•".repeat(Math.max(3, Math.min(local.length - 2 * n, 6)))}${local.length > 2 * n ? local.slice(-n) : ""}${email.slice(at)}`;
+}
+
+/** The masked contact email for an invite, or "" if there is none. */
+export async function editHint(payload: Payload, slug: string) {
+  const invite = (await findInvite(payload, slug)) as Doc | null;
+  return invite?.editToken ? maskEmail(invite.contactEmail) : "";
+}
+
 const key = (invite: Doc, email: string) => `invite:${invite.id}:${email}`;
 
 /** Emails a code if this email may edit the invite. Says the same either way, so it doesn't reveal who the couple is. */
@@ -47,7 +62,7 @@ export async function startEditAccess(payload: Payload, slug: string, raw: unkno
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0"), k = key(invite, email);
   await payload.delete({ collection: "planner-logins", where: { email: { equals: k } }, overrideAccess: true }).catch(() => null);
   await payload.create({ collection: "planner-logins", data: { email: k, codeHash: hashCode(secret(), k, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(), attempts: 0 } as never, overrideAccess: true });
-  await sendWithBrevo({
+  const res = await sendWithBrevo({
     to: [{ email }],
     subject: `${code} is your code to edit your wedding invite`,
     html: `<!doctype html><html><body style="margin:0;background:#FBF5EA;font-family:Arial,Helvetica,sans-serif;color:#2A2A2A"><div style="max-width:520px;margin:0 auto;padding:32px 20px"><div style="background:#FFFDF8;border:1px solid #EBE2EF;border-radius:24px;padding:28px">
@@ -56,6 +71,11 @@ export async function startEditAccess(payload: Payload, slug: string, raw: unkno
       <p style="font-size:13px;color:#666">It works for ${CODE_MINUTES} minutes. Didn't ask for it? You can ignore this email; nobody can edit without the code.</p></div></div></body></html>`,
     text: `Your code to edit your wedding invite is ${code}. It works for ${CODE_MINUTES} minutes.`,
   });
+  // A real key is set but Brevo refused the email: say so instead of pretending a code is on its way.
+  if (!res.sent && process.env.BREVO_API_KEY) {
+    await payload.delete({ collection: "planner-logins", where: { email: { equals: k } }, overrideAccess: true }).catch(() => null);
+    throw new EditAccessError("We couldn’t send the email just now. Please try again in a minute.", 502);
+  }
   return { ok: true, ...(process.env.BREVO_API_KEY || process.env.NODE_ENV === "production" ? {} : { devCode: code }) };
 }
 

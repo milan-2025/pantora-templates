@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/cms/queries";
-import { EditAccessError, startEditAccess, verifyEditAccess } from "@/lib/shaadi/editAccess";
+import { EditAccessError, editHint, startEditAccess, verifyEditAccess } from "@/lib/shaadi/editAccess";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+
+/** Masked contact email ("ak•••••00@gmail.com") shown in the sign-in box so the couple knows which email to type. */
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!rateLimit(`invite-edit-hint:${clientIp(req)}`, 30, 15 * 60_000)) return NextResponse.json({ error: "Too many tries. Please wait a few minutes." }, { status: 429 });
+  try {
+    return NextResponse.json({ hint: await editHint(await getPayloadClient(), slug) }, { headers: { "cache-control": "no-store" } });
+  } catch (e) {
+    console.error("[invite-edit-access]", e);
+    return NextResponse.json({ hint: "" }, { headers: { "cache-control": "no-store" } });
+  }
+}
 
 /**
  * The hidden "edit" button on a guest invite. { email } → emails a code (if that email may edit);
