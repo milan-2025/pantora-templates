@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HostBook ad 3: One calendar and your own booking website</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .big { font-family: "DM Serif Display", serif; color: var(--plum); font-size: 100px; line-height: 1.04; }
+  .note { position: absolute; left: 130px; width: 820px; padding: 26px 32px; display: flex; gap: 24px; align-items: center; }
+  .dot { width: 24px; height: 24px; border-radius: 50%; flex: none; }
+  .note .t { font-size: 27px; color: var(--muted); font-weight: 500; }
+  .note .t b { display: block; font-size: 32px; color: var(--ink); font-weight: 600; }
+  .note .when { margin-left: auto; font-size: 24px; color: var(--muted); }
+  .air { background: #e0565b; } .bdc { background: #2c4fb3; } .dir { background: var(--teal); } .wa { background: #25a35a; }
+
+  .sub2 { font-size: 34px; color: var(--ink); opacity: .75; font-weight: 500; padding: 0 100px; line-height: 1.4; }
+  .linkpill { position: absolute; left: 160px; padding: 20px 30px; font-size: 30px; font-weight: 600; border-radius: 22px; background: #fff; display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 20px 40px -18px rgba(31,42,46,.45); }
+  .linkpill small { font-size: 22px; color: var(--muted); font-weight: 500; }
+  .cal { position: absolute; left: 50px; width: 980px; padding: 30px 0 26px; overflow: hidden; }
+  .cal .hd, .cal .rowc { display: grid; grid-template-columns: 250px repeat(7, 1fr); }
+  .cal .hd div { text-align: center; font-size: 24px; font-weight: 600; color: var(--muted); padding-bottom: 16px; line-height: 1.25; }
+  .cal .hd div b { display: block; font-size: 32px; color: var(--ink); }
+  .cal .rowc { height: 120px; border-top: 1px solid var(--line); position: relative; }
+  .cal .rowc .nm { font-size: 28px; font-weight: 600; padding-left: 30px; display: flex; align-items: center; }
+  .cal .rowc .c { border-left: 1px solid var(--line); }
+  .bk { position: absolute; top: 22px; height: 76px; border-radius: 16px; color: #fff; font-size: 26px; font-weight: 600; display: flex; align-items: center; padding: 0 18px; transform-origin: left center; white-space: nowrap; overflow: hidden; }
+  .legend { display: flex; gap: 34px; justify-content: center; font-size: 26px; font-weight: 500; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 10px; }
+
+  /* Booking website on a phone */
+  .urlbar { position: absolute; top: 70px; left: 24px; right: 24px; height: 64px; border-radius: 20px; background: #fff; display: flex; align-items: center; gap: 12px; padding: 0 22px; font-size: 22px; font-weight: 500; color: var(--muted); z-index: 3; }
+  .hero { position: absolute; top: 0; left: 0; right: 0; height: 470px; background: linear-gradient(#bfe0e4, #f6e6c8 75%); overflow: hidden; }
+  .hill { position: absolute; border-radius: 50%; }
+  .pine { position: absolute; width: 0; height: 0; border-left: 34px solid transparent; border-right: 34px solid transparent; border-bottom: 120px solid #2f6b55; }
+  .house { position: absolute; left: 220px; top: 270px; width: 150px; height: 100px; background: #fbf5ea; }
+  .house::before { content: ""; position: absolute; left: -16px; top: -62px; border-left: 91px solid transparent; border-right: 91px solid transparent; border-bottom: 64px solid var(--rust); }
+  .house i { position: absolute; left: 58px; bottom: 0; width: 34px; height: 54px; background: var(--sun); }
+  .site { position: absolute; top: 440px; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 36px 36px 0 0; padding: 34px 32px; }
+  .site h4 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 54px; }
+  .site .by { font-size: 22px; color: var(--muted); margin-bottom: 20px; }
+  .lst { padding: 24px; border-radius: 26px; }
+  .lst .row1 { display: flex; justify-content: space-between; align-items: baseline; }
+  .lst .nm { font-size: 30px; font-weight: 700; }
+  .lst .pr { font-size: 30px; font-weight: 700; color: var(--teal); }
+  .lst .pr small { font-size: 20px; color: var(--muted); font-weight: 500; }
+  .lst .meta { font-size: 22px; color: var(--muted); margin: 4px 0 16px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .day { text-align: center; border-radius: 12px; padding: 8px 0; font-size: 18px; font-weight: 600; }
+  .day b { display: block; font-size: 26px; }
+  .day.free { background: #e3f1e8; color: var(--green); }
+  .day.taken { background: #efeae2; color: #aaa39a; text-decoration: line-through; }
+  .wabtn { margin-top: 26px; width: 100%; height: 92px; font-size: 32px; background: #25a35a; gap: 14px; }
+  .stamp { position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 8px solid var(--rust); color: var(--rust); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: "DM Serif Display", serif; text-align: center; background: rgba(251,245,234,.9); }
+  .stamp b { font-size: 108px; line-height: .9; font-weight: 400; }
+  .stamp span { font-family: Poppins; font-weight: 700; font-size: 25px; letter-spacing: 2px; text-transform: uppercase; }
+  .wabub { position: absolute; padding: 26px 32px; border-radius: 34px 34px 34px 8px; background: #fff; font-size: 32px; font-weight: 500; width: 470px; line-height: 1.35;
+    box-shadow: 0 24px 50px -20px rgba(31,42,46,.45); }
+  .wabub small { display: block; font-size: 22px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+
+  /* Caretaker */
+  .ct { position: absolute; left: 560px; width: 470px; padding: 34px; }
+  .ct .k { font-size: 22px; font-weight: 600; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; }
+  .ct h4 { font-size: 36px; font-weight: 700; margin: 4px 0 18px; }
+  .ci { display: flex; gap: 16px; align-items: center; font-size: 28px; font-weight: 600; padding: 14px 0; border-top: 1px solid var(--line); }
+  .ci .tick { width: 40px; height: 40px; font-size: 22px; flex: none; }
+  .ci .lock { width: 40px; height: 40px; border-radius: 50%; background: #efeae2; display: flex; align-items: center; justify-content: center; flex: none; }
+  .ci.off { color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="width:700px;height:700px;left:-260px;top:300px;background:#cfe5e0"></div>
+  <div class="blob" style="width:620px;height:620px;right:-240px;top:1150px;background:#f7dfb8"></div>
+  <div class="blob" style="width:500px;height:500px;right:-200px;top:-120px;background:#f3d6d2"></div>
+
+  <div class="brand" id="brand" data-logo>HostBook</div>
+
+  <!-- 1. Hook -->
+  <div class="scene" id="s1">
+    <div class="abs center" style="top:330px"><span class="kicker" id="k1">Hosting on more than one app?</span></div>
+    <div class="abs center big" id="big" style="top:470px">Bookings in<br>three places?</div>
+    <div class="card note" id="n1" style="top:820px"><i class="dot air"></i><div class="t"><b>New booking · Airbnb</b>Pine View 2BHK · 12 – 14 Dec</div><div class="when">9:41</div></div>
+    <div class="card note" id="n2" style="top:990px"><i class="dot bdc"></i><div class="t"><b>New booking · Booking.com</b>Cedar Cottage · 13 – 16 Dec</div><div class="when">10:05</div></div>
+    <div class="card note" id="n3" style="top:1160px"><i class="dot wa"></i><div class="t"><b>WhatsApp · Rahul</b>Is Pine View free 15 Dec? 4 of us</div><div class="when">10:12</div></div>
+    <div class="card note" id="n4" style="top:1330px"><i class="dot air"></i><div class="t"><b>New booking · Airbnb</b>Studio 7 · 12 – 14 Dec</div><div class="when">11:30</div></div>
+  </div>
+
+  <!-- 2. One calendar -->
+  <div class="scene" id="s2">
+    <div class="abs center h2" id="h2" style="top:290px">One calendar for<br>every booking.</div>
+    <div class="linkpill" id="lp1" style="top:520px"><i class="dot air"></i>Airbnb calendar link <small>…/ical/pine-view.ics</small></div>
+    <div class="linkpill" id="lp2" style="top:620px"><i class="dot bdc"></i>Booking.com calendar link <small>…/ical/cedar.ics</small></div>
+    <div class="card cal" id="cal" style="top:760px">
+      <div class="hd"><div></div><div>Sat<b>12</b></div><div>Sun<b>13</b></div><div>Mon<b>14</b></div><div>Tue<b>15</b></div><div>Wed<b>16</b></div><div>Thu<b>17</b></div><div>Fri<b>18</b></div></div>
+      <div class="rowc"><div class="nm">Pine View 2BHK</div><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i>
+        <div class="bk air" id="b0" style="left:262px; width:184px">Neha S.</div>
+        <div class="bk dir" id="b1" style="left:575px; width:289px">Rahul · direct</div></div>
+      <div class="rowc"><div class="nm">Cedar Cottage</div><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i>
+        <div class="bk bdc" id="b2" style="left:366px; width:289px">Tom W.</div></div>
+      <div class="rowc"><div class="nm">Studio 7</div><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i>
+        <div class="bk air" id="b3" style="left:262px; width:184px">Priya K.</div>
+        <div class="bk dir" id="b4" style="left:679px; width:289px">Vikram · direct</div></div>
+      <div class="legend" style="margin-top:22px"><span><i class="dot air"></i>Airbnb</span><span><i class="dot bdc"></i>Booking.com</span><span><i class="dot dir"></i>Direct</span></div>
+    </div>
+    <div class="abs center sub2" id="sub2" style="top:1380px">Paste your calendar links once. New bookings come in on their own.</div>
+    <div class="demo-note center" id="dn2" style="top:1830px">Demo bookings</div>
+  </div>
+
+  <!-- 3. Booking website -->
+  <div class="scene" id="s3">
+    <div class="abs center h2" id="h3" style="top:290px">Your own booking<br>website. No commission.</div>
+    <div class="phone" id="p3" style="left:70px; top:560px; transform-origin:0 0">
+      <div class="screen">
+        <div class="urlbar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7774" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>pandoratemplates.com/h/pine-view</div>
+        <div class="hero">
+          <div class="hill" style="left:-200px; top:300px; width:700px; height:400px; background:#9cc7a4"></div>
+          <div class="hill" style="left:200px; top:330px; width:600px; height:400px; background:#7fb592"></div>
+          <div class="pine" style="left:60px; top:210px"></div>
+          <div class="pine" style="left:120px; top:240px; transform:scale(.8)"></div>
+          <div class="pine" style="left:420px; top:200px"></div>
+          <div class="pine" style="left:470px; top:250px; transform:scale(.7)"></div>
+          <div class="house"><i></i></div>
+        </div>
+        <div class="site">
+          <h4>Pine View Stays</h4>
+          <div class="by">3 homes · book direct with the host</div>
+          <div class="card lst">
+            <div class="row1"><span class="nm">Pine View 2BHK</span><span class="pr">₹3,500 <small>/ night</small></span></div>
+            <div class="meta">Sleeps 4 · 2 bedrooms · Wi-Fi · Parking</div>
+            <div class="days">
+              <div class="day taken">Sat<b>12</b></div><div class="day taken">Sun<b>13</b></div><div class="day free">Mon<b>14</b></div><div class="day taken">Tue<b>15</b></div><div class="day taken">Wed<b>16</b></div><div class="day taken">Thu<b>17</b></div><div class="day free">Fri<b>18</b></div>
+            </div>
+          </div>
+          <div class="btn wabtn" id="wabtn">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
+            Book on WhatsApp</div>
+          <div class="tap" id="tap3" style="left:248px; top:440px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stamp" id="stamp" style="left:720px; top:600px"><b>0%</b><span>commission</span></div>
+    <div class="wabub" id="wab" style="left:560px; top:1270px"><small>New message</small>Hi! Is Pine View free 18 – 20 Dec? We're 4.</div>
+    <div class="demo-note" id="dn3" style="left:70px; top:1830px">Example page · demo listing</div>
+  </div>
+
+  <!-- 4. Caretaker -->
+  <div class="scene" id="s4">
+    <div class="abs center h2" id="h4" style="top:290px">Your caretaker sees<br>only what you allow.</div>
+    <div class="phone" id="p4" style="left:40px; top:560px; transform-origin:0 0">
+      <div class="screen"><img src="../../public/hostbook/shots/today.webp" alt=""></div>
+    </div>
+    <div class="card ct" id="ct" style="top:700px">
+      <div class="k">Caretaker sign-in</div>
+      <h4>Ramesh</h4>
+      <div class="ci" id="c0"><span class="tick">✓</span>Today's check-ins</div>
+      <div class="ci" id="c1"><span class="tick">✓</span>Cleaning list</div>
+      <div class="ci" id="c2"><span class="tick">✓</span>Tasks &amp; reminders</div>
+      <div class="ci off" id="c3"><span class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7774" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Guest IDs: private</div>
+      <div class="ci off" id="c4"><span class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7774" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Money: private</div>
+    </div>
+    <div class="demo-note" id="dn4" style="left:60px; top:1830px">The real app · demo data</div>
+  </div>
+
+  <!-- 5. End card -->
+  <div class="scene endcard" style="opacity:0">
+    <div class="abs center logo-big" data-logo style="top:380px"></div>
+    <div class="abs center h1" style="top:620px; padding:0 80px">Every guest, booking and rupee. One book.</div>
+    <div class="abs center" style="top:1060px"><span class="cta">Try HostBook free</span></div>
+    <div class="abs center url" style="top:1230px">pandoratemplates.com/hostbook</div>
+    <div class="abs center fine" style="top:1300px">No card needed · Works on your phone</div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.DURATION = 18.5;
+splitWords(".endcard .h1");
+["#h2", "#h3", "#h4"].forEach(splitWords);
+
+window.renderFrame = (t) => {
+  drift(t);
+  tf("#brand", { o: 1 - P(t, 14.6, 0.4) });
+
+  // 1. Hook (0 – 3.3)
+  tf("#s1", { o: 1 - P(t, 3.0, 0.35, E.inOut), y: -P(t, 3.0, 0.35, E.in) * 80 });
+  tf("#k1", { o: P(t, 0, 0.4), y: (1 - P(t, 0, 0.4)) * 30 });
+  tf("#big", { o: P(t, 0.15, 0.35), y: (1 - P(t, 0.15, 0.5, E.back)) * 60 });
+  ["#n1", "#n2", "#n3", "#n4"].forEach((id, i) => {
+    const a = 0.5 + i * 0.4;
+    const shake = t > a + 0.4 && t < 2.9 ? Math.sin(t * 22 + i * 2) * 3 : 0;
+    tf(id, { y: (1 - P(t, a, 0.5, E.back)) * -120, o: P(t, a, 0.2), r: shake * 0.4 + (i % 2 ? 1.2 : -1.2) * P(t, a, 0.5), x: shake });
+  });
+
+  // 2. One calendar (3.2 – 7.8)
+  tf("#s2", { o: vis(t, 3.2, 7.85) });
+  riseWords("#h2", t, 3.25, 0.06);
+  [["#lp1", 3.6, 4.5], ["#lp2", 3.8, 4.75]].forEach(([id, a, f]) => {
+    const fly = P(t, f, 0.45, E.inOut);
+    tf(id, { x: (1 - P(t, a, 0.5, E.back)) * -900 + fly * 200, y: fly * 380, s: 1 - fly * 0.5, o: Math.min(P(t, a, 0.2), 1 - P(t, f + 0.3, 0.15)) });
+  });
+  tf("#cal", { y: (1 - P(t, 3.5, 0.6)) * 300, o: P(t, 3.5, 0.35) });
+  [5.05, 5.25, 5.45, 5.65, 5.85].forEach((a, i) => {
+    const el = $("#b" + i);
+    el.style.transform = `scaleX(${P(t, a, 0.45, E.out)})`;
+    el.style.opacity = P(t, a, 0.15);
+  });
+  tf("#sub2", { o: P(t, 6.1, 0.4), y: (1 - P(t, 6.1, 0.4)) * 30 });
+  tf("#dn2", { o: P(t, 5.0, 0.4) });
+
+  // 3. Booking website (7.7 – 12.6)
+  tf("#s3", { o: vis(t, 7.7, 12.6) });
+  riseWords("#h3", t, 7.75, 0.06);
+  // the page scrolls a little, like a guest looking around
+  tf("#p3", { y: (1 - P(t, 7.8, 0.7)) * 900, s: 0.92 });
+  tf("#p3 .site", { y: -P(t, 8.9, 0.8, E.inOut) * 140 });
+  tf("#p3 .hero", { y: -P(t, 8.9, 0.8, E.inOut) * 70 });
+  tf("#stamp", { o: P(t, 8.6, 0.2), s: lerp(2.2, 1, P(t, 8.6, 0.35, E.out)), r: lerp(-30, -12, P(t, 8.6, 0.35)) });
+  tapAt("#tap3", t, 10.0);
+  tf("#wabtn", { s: 1 - Math.sin(clamp((t - 10.0) / 0.25) * Math.PI) * 0.05 });
+  tf("#wab", { o: P(t, 10.4, 0.25), y: (1 - P(t, 10.4, 0.5, E.back)) * 80, s: lerp(0.8, 1, P(t, 10.4, 0.5, E.back)) });
+  tf("#dn3", { o: P(t, 8.3, 0.4) });
+
+  // 4. Caretaker (12.5 – 15.0)
+  tf("#s4", { o: vis(t, 12.5, 15.0) });
+  riseWords("#h4", t, 12.55, 0.06);
+  tf("#p4", { y: (1 - P(t, 12.6, 0.7)) * 900, s: 0.82 });
+  tf("#ct", { x: (1 - P(t, 12.9, 0.55, E.back)) * 600, o: P(t, 12.9, 0.3) });
+  [0, 1, 2, 3, 4].forEach((i) => tf("#c" + i, { o: P(t, 13.2 + i * 0.16, 0.25), x: (1 - P(t, 13.2 + i * 0.16, 0.3)) * 30 }));
+  tf("#dn4", { o: P(t, 13.0, 0.4) });
+
+  // 5. End card
+  endCard(t, 14.7);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>

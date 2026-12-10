@@ -45,5 +45,7 @@ export default defineConfig([
     "public/planner-sw.js",
     "public/planner/sw.js",
     "public/workout-sw.js",
+    // video ad sources, rendered offline by marketing/hostbook-ads/render.cjs (not part of the site)
+    "marketing/**",
   ]),
 ]);

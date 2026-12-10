@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HostBook ad 2: What each listing really earns</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .big { font-family: "DM Serif Display", serif; color: var(--plum); font-size: 104px; line-height: 1.04; }
+  .big .num { color: var(--green); }
+  .q { font-family: "DM Serif Display", serif; color: var(--teal); font-size: 84px; line-height: 1.08; }
+  .payout { position: absolute; left: 150px; width: 780px; padding: 26px 32px; display: flex; align-items: center; gap: 24px; }
+  .payout .ic { width: 76px; height: 76px; border-radius: 22px; background: #e3f1e8; display: flex; align-items: center; justify-content: center; color: var(--green); font-size: 40px; font-weight: 700; flex: none; }
+  .payout .t { font-size: 28px; color: var(--muted); font-weight: 500; }
+  .payout .t b { display: block; color: var(--ink); font-size: 32px; font-weight: 600; }
+  .payout .amt { margin-left: auto; font-size: 38px; font-weight: 700; color: var(--green); }
+
+  .ledger { position: absolute; left: 90px; width: 900px; padding: 44px 50px; }
+  .lrow { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0; font-size: 36px; font-weight: 600; }
+  .lrow .lab { color: var(--muted); font-weight: 600; font-size: 30px; text-transform: uppercase; letter-spacing: 1px; }
+  .lrow .val { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 66px; }
+  .hr { height: 3px; background: var(--ink); opacity: .85; margin: 8px 0; }
+  .glow { position: absolute; inset: -6px -14px; border-radius: 28px; background: #e3f1e8; z-index: -1; }
+  .margin { font-size: 28px; font-weight: 600; color: var(--green); background: #e3f1e8; padding: 8px 20px; border-radius: 999px; }
+  .exp { position: absolute; padding: 20px 30px; font-size: 32px; font-weight: 600; border-radius: 999px; background: #fff; display: flex; gap: 14px; align-items: center;
+    box-shadow: 0 20px 40px -18px rgba(31,42,46,.45); white-space: nowrap; }
+  .exp i { font-style: normal; color: var(--rust); }
+
+  .ring { position: absolute; border: 6px solid var(--sun); border-radius: 30px; }
+  .side { position: absolute; left: 600px; width: 420px; padding: 32px; }
+  .side .k { font-size: 22px; font-weight: 600; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; margin-bottom: 14px; }
+  .opt { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 600; padding: 14px 0; border-top: 1px solid var(--line); }
+  .opt:first-of-type { border-top: 0; }
+  .rad { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #c9d9d5; flex: none; display: flex; align-items: center; justify-content: center; }
+  .rad b { width: 18px; height: 18px; border-radius: 50%; background: var(--teal); }
+  .callout { position: absolute; left: 600px; width: 420px; padding: 30px 32px; }
+  .callout .v { font-family: "DM Serif Display", serif; font-size: 64px; color: var(--green); line-height: 1; }
+  .callout .s { font-size: 26px; color: var(--muted); font-weight: 500; margin-top: 8px; }
+
+  .stmt { position: absolute; left: 90px; width: 900px; padding: 40px 44px; }
+  .stmt h3 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 46px; }
+  .stmt .sub { font-size: 24px; color: var(--muted); margin-bottom: 18px; }
+  .stmt table { width: 100%; border-collapse: collapse; font-size: 26px; }
+  .stmt th { text-align: left; font-size: 20px; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; padding: 10px 6px; border-bottom: 2px solid var(--ink); }
+  .stmt th:last-child, .stmt td:last-child { text-align: right; }
+  .stmt td { padding: 16px 6px; border-bottom: 1px solid var(--line); font-weight: 500; }
+  .in { color: var(--green); font-weight: 600; }
+  .outv { color: var(--rust); font-weight: 600; }
+  .file { position: absolute; width: 400px; padding: 30px; display: flex; gap: 24px; align-items: center; }
+  .doc { width: 96px; height: 120px; border-radius: 14px; background: #f3efe8; position: relative; flex: none; }
+  .doc b { position: absolute; left: -10px; bottom: 16px; color: #fff; font-size: 24px; font-weight: 700; padding: 4px 12px; border-radius: 8px; }
+  .file .n { font-size: 26px; font-weight: 600; word-break: break-all; line-height: 1.3; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="width:700px;height:700px;left:-260px;top:300px;background:#d3eadc"></div>
+  <div class="blob" style="width:620px;height:620px;right:-240px;top:1150px;background:#f7dfb8"></div>
+  <div class="blob" style="width:500px;height:500px;right:-200px;top:-120px;background:#cfe5e0"></div>
+
+  <div class="brand" id="brand" data-logo>HostBook</div>
+
+  <!-- 1. Hook -->
+  <div class="scene" id="s1">
+    <div class="abs center" style="top:330px"><span class="kicker" id="k1">For Airbnb &amp; homestay hosts</span></div>
+    <div class="abs center big" id="big" style="top:470px"><span class="num" id="n1">₹0</span> came in<br>this month.</div>
+    <div class="abs center q" id="q1" style="top:810px">How much did you<br>actually keep?</div>
+    <div class="card payout" id="po1" style="top:1150px"><div class="ic">₹</div><div class="t"><b>Payout received</b>Cedar Cottage · Arjun Nair</div><div class="amt">₹15,600</div></div>
+    <div class="card payout" id="po2" style="top:1320px"><div class="ic">₹</div><div class="t"><b>Payout received</b>Pine View 2BHK · Riya Mehta</div><div class="amt">₹10,150</div></div>
+    <div class="card payout" id="po3" style="top:1490px"><div class="ic">₹</div><div class="t"><b>Payout received</b>Studio 7 · James Clarke</div><div class="amt">₹4,760</div></div>
+  </div>
+
+  <!-- 2. Expenses into the ledger -->
+  <div class="scene" id="s2">
+    <div class="abs center h2" id="h2" style="top:290px">Cleaning, bills, repairs.<br>Counted, not guessed.</div>
+    <div class="card ledger" id="ledger" style="top:600px">
+      <div class="lrow"><span class="lab">Income</span><span class="val" style="color:var(--green)">₹69,300</span></div>
+      <div class="lrow" id="exprow"><span class="lab">Expenses</span><span class="val" style="color:var(--rust)" id="expv">₹0</span></div>
+      <div class="hr"></div>
+      <div class="lrow" style="position:relative"><i class="glow" id="glow"></i><span class="lab" style="color:var(--ink)">Real profit <span class="margin" id="margin">90% margin</span></span><span class="val" style="color:var(--green)" id="profv">₹69,300</span></div>
+    </div>
+    <div class="exp" id="e0" style="left:80px; top:1250px">Cleaning <i>₹1,800</i></div>
+    <div class="exp" id="e1" style="left:520px; top:1300px">Electricity bill <i>₹2,140</i></div>
+    <div class="exp" id="e2" style="left:140px; top:1430px">Wi-Fi <i>₹799</i></div>
+    <div class="exp" id="e3" style="left:480px; top:1480px">Laundry <i>₹650</i></div>
+    <div class="exp" id="e4" style="left:250px; top:1610px">AC service <i>₹1,500</i></div>
+    <div class="demo-note center" id="dn2" style="top:1830px">Demo numbers</div>
+  </div>
+
+  <!-- 3. Money screen -->
+  <div class="scene" id="s3">
+    <div class="abs center h2" id="h3" style="top:290px">Real profit for<br>every listing.</div>
+    <div class="phone" id="p3" style="left:40px; top:560px; transform-origin:0 0">
+      <div class="screen"><img src="../../public/hostbook/shots/money.webp" alt="">
+        <div class="ring" id="ring1" style="left:16px; top:658px; width:262px; height:142px"></div>
+        <div class="ring" id="ring2" style="left:281px; top:658px; width:262px; height:142px"></div>
+      </div>
+    </div>
+    <div class="card side" id="side" style="top:640px">
+      <div class="k">Show</div>
+      <div class="opt" id="o0"><span class="rad"><b id="r0"></b></span>All listings</div>
+      <div class="opt" id="o1"><span class="rad"><b id="r1"></b></span>Pine View 2BHK</div>
+      <div class="opt" id="o2"><span class="rad"><b id="r2"></b></span>Cedar Cottage</div>
+      <div class="opt" id="o3"><span class="rad"><b id="r3"></b></span>Studio 7, Old Town</div>
+    </div>
+    <div class="card callout" id="co1" style="top:1110px"><div class="v">Any dates</div><div class="s">This month, or any dates you pick</div></div>
+    <div class="card callout" id="co2" style="top:1340px"><div class="v" style="color:var(--plum)">Occupancy</div><div class="s">and nightly rate, worked out for you</div></div>
+    <div class="demo-note" id="dn3" style="left:60px; top:1830px">The real app · demo numbers</div>
+  </div>
+
+  <!-- 4. Statement for the CA -->
+  <div class="scene" id="s4">
+    <div class="abs center h2" id="h4" style="top:290px">A statement your<br>CA will like.</div>
+    <div class="card stmt" id="stmt" style="top:600px">
+      <h3>Statement</h3>
+      <div class="sub">All listings · December 2026</div>
+      <table>
+        <tr><th>Date</th><th>Details</th><th>Amount</th></tr>
+        <tr class="rw"><td>1 Dec</td><td>Payout · Arjun Nair</td><td class="in">+₹15,600</td></tr>
+        <tr class="rw"><td>2 Dec</td><td>Cleaning</td><td class="outv">−₹1,800</td></tr>
+        <tr class="rw"><td>3 Dec</td><td>Electricity bill</td><td class="outv">−₹2,140</td></tr>
+        <tr class="rw"><td>4 Dec</td><td>Payout · Riya Mehta</td><td class="in">+₹10,150</td></tr>
+        <tr class="rw"><td>4 Dec</td><td>Payout · James Clarke</td><td class="in">+₹4,760</td></tr>
+      </table>
+    </div>
+    <div class="card file" id="f1" style="left:90px; top:1300px"><div class="doc"><b style="background:var(--rust)">PDF</b></div><div class="n">Statement<br>Dec 2026.pdf</div></div>
+    <div class="card file" id="f2" style="left:590px; top:1300px"><div class="doc"><b style="background:var(--green)">XLSX</b></div><div class="n">HostBook<br>Dec 2026.xlsx</div></div>
+    <div class="demo-note center" id="dn4" style="top:1830px">Demo numbers</div>
+  </div>
+
+  <!-- 5. End card -->
+  <div class="scene endcard" style="opacity:0">
+    <div class="abs center logo-big" data-logo style="top:380px"></div>
+    <div class="abs center h1" style="top:620px; padding:0 80px">Finally see what each listing really earns.</div>
+    <div class="abs center" style="top:1060px"><span class="cta">Try HostBook free</span></div>
+    <div class="abs center url" style="top:1230px">pandoratemplates.com/hostbook</div>
+    <div class="abs center fine" style="top:1300px">No card needed · Works on your phone</div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.DURATION = 18;
+splitWords(".endcard .h1");
+["#h2", "#h3", "#h4"].forEach(splitWords);
+
+const EXP = [1800, 2140, 799, 650, 1500];
+const FLY = [5.0, 5.4, 5.8, 6.2, 6.6];
+
+window.renderFrame = (t) => {
+  drift(t);
+  tf("#brand", { o: 1 - P(t, 14.2, 0.4) });
+
+  // 1. Hook (0 – 3.4)
+  tf("#s1", { o: 1 - P(t, 3.05, 0.35, E.inOut), y: -P(t, 3.05, 0.35, E.in) * 80 });
+  tf("#k1", { o: P(t, 0, 0.4), y: (1 - P(t, 0, 0.4)) * 30 });
+  tf("#big", { o: P(t, 0.15, 0.35), y: (1 - P(t, 0.15, 0.5, E.back)) * 60 });
+  countUp("#n1", 0, 69300, t, 0.25, 1.2);
+  tf("#q1", { o: P(t, 1.6, 0.35), y: (1 - P(t, 1.6, 0.5, E.back)) * 60, r: t > 2.1 ? Math.sin((t - 2.1) * 9) * 1.2 * (1 - P(t, 2.1, 0.8)) : 0 });
+  ["#po1", "#po2", "#po3"].forEach((id, i) => {
+    const a = 0.45 + i * 0.3;
+    tf(id, { x: (1 - P(t, a, 0.55, E.back)) * (i % 2 ? 900 : -900), o: P(t, a, 0.2) });
+  });
+
+  // 2. Expenses (3.3 – 8.0)
+  tf("#s2", { o: vis(t, 3.3, 8.05) });
+  riseWords("#h2", t, 3.35, 0.06);
+  tf("#ledger", { y: (1 - P(t, 3.4, 0.6)) * 200, o: P(t, 3.4, 0.35) });
+  let spent = 0;
+  EXP.forEach((v, i) => {
+    const el = $("#e" + i);
+    const pop = P(t, 3.8 + i * 0.12, 0.45, E.back);
+    const f = P(t, FLY[i], 0.45, E.inOut);
+    // fly from its spot up to the expenses value in the ledger (≈ x 760, y 760)
+    const r = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+    tf(el, { x: (760 - r.x - 120) * f, y: (745 - r.y) * f, s: pop * (1 - f * 0.6), o: Math.min(P(t, 3.8 + i * 0.12, 0.2), 1 - P(t, FLY[i] + 0.3, 0.15)) });
+    // the running total eases up as each chip lands
+    spent += v * P(t, FLY[i] + 0.35, 0.3);
+  });
+  $("#expv").textContent = inr(spent);
+  $("#profv").textContent = inr(69300 - spent);
+  tf("#exprow", { s: 1 + FLY.reduce((m, a) => m + Math.sin(clamp((t - a - 0.35) / 0.25) * Math.PI) * 0.03, 0) });
+  tf("#glow", { o: P(t, 7.1, 0.4) });
+  tf("#margin", { o: P(t, 7.2, 0.3), s: lerp(0.5, 1, P(t, 7.2, 0.4, E.back)) });
+  tf("#dn2", { o: P(t, 3.8, 0.4) });
+
+  // 3. Money screen (7.9 – 12.4)
+  tf("#s3", { o: vis(t, 7.9, 12.45) });
+  riseWords("#h3", t, 7.95, 0.06);
+  tf("#p3", { y: (1 - P(t, 8.0, 0.7)) * 900, s: 0.86 });
+  tf("#ring1", { o: Math.min(P(t, 8.9, 0.3), 1 - P(t, 11.9, 0.3)), s: lerp(1.15, 1, P(t, 8.9, 0.4, E.back)) });
+  tf("#ring2", { o: Math.min(P(t, 9.5, 0.3), 1 - P(t, 11.9, 0.3)), s: lerp(1.15, 1, P(t, 9.5, 0.4, E.back)) });
+  tf("#side", { x: (1 - P(t, 8.5, 0.55, E.back)) * 500, o: P(t, 8.5, 0.3) });
+  const sel = t < 10.0 ? 0 : t < 10.6 ? 1 : t < 11.2 ? 2 : 3;
+  [0, 1, 2, 3].forEach((i) => tf("#r" + i, { o: i === sel ? 1 : 0, s: i === sel ? 1 : 0.3 }));
+  tf("#co1", { x: (1 - P(t, 9.2, 0.55, E.back)) * 500, o: P(t, 9.2, 0.3) });
+  tf("#co2", { x: (1 - P(t, 9.7, 0.55, E.back)) * 500, o: P(t, 9.7, 0.3) });
+  tf("#dn3", { o: P(t, 8.5, 0.4) });
+
+  // 4. Statement (12.3 – 14.6)
+  tf("#s4", { o: vis(t, 12.3, 14.6) });
+  riseWords("#h4", t, 12.35, 0.06);
+  tf("#stmt", { y: (1 - P(t, 12.4, 0.6)) * 260, o: P(t, 12.4, 0.3) });
+  $$("#stmt .rw").forEach((r, i) => tf(r, { o: P(t, 12.7 + i * 0.12, 0.25) }));
+  tf("#f1", { y: (1 - P(t, 13.3, 0.5, E.back)) * 200, o: P(t, 13.3, 0.25), r: -2 });
+  tf("#f2", { y: (1 - P(t, 13.5, 0.5, E.back)) * 200, o: P(t, 13.5, 0.25), r: 2 });
+  tf("#dn4", { o: P(t, 12.8, 0.4) });
+
+  // 5. End card
+  endCard(t, 14.3);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>

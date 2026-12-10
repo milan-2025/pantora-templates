@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HostBook ad 1: Guest IDs, police register and Form C</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Hook */
+  .hook-line { font-family: "DM Serif Display", serif; font-size: 84px; color: var(--plum); position: relative; display: inline-block; line-height: 1.1; }
+  .strike { position: absolute; left: -10px; right: -10px; top: 54%; height: 12px; background: var(--rust); border-radius: 6px; transform-origin: left center; }
+  .mess { position: absolute; background: #fff; border-radius: 18px; box-shadow: 0 20px 40px -20px rgba(31,42,46,.4); }
+  .ledger { width: 470px; height: 330px; background: #fffdf6; padding: 30px 34px; }
+  .ledger .row { height: 2px; background: #d9cdb8; margin: 34px 0 0; position: relative; }
+  .ledger .row span { position: absolute; bottom: 6px; left: 6px; font-family: "DM Serif Display", serif; font-style: italic; font-size: 30px; color: #6a5a7a; }
+  .idcard { width: 400px; height: 250px; padding: 26px; display: flex; gap: 22px; background: #f3ece0; }
+  .idcard .ph { width: 120px; height: 150px; border-radius: 12px; background: #d8cfc0; }
+  .idcard .ln { height: 16px; border-radius: 8px; background: #d8cfc0; margin: 12px 0 18px; }
+  .bubble-mess { padding: 24px 30px; font-size: 32px; font-weight: 500; width: 430px; background: #e6f3ea; }
+
+  /* Check-in phone */
+  .chat-top { height: 170px; background: var(--teal); color: #fff; display: flex; align-items: flex-end; padding: 0 34px 26px; gap: 20px; font-weight: 600; font-size: 32px; }
+  .chat-top .av { width: 64px; height: 64px; border-radius: 50%; background: #fff3; display: flex; align-items: center; justify-content: center; }
+  .chat-body { position: absolute; top: 170px; left: 0; right: 0; bottom: 0; background: #efe7db; padding: 40px 30px; }
+  .out { margin-left: 70px; background: #dff3e6; border-radius: 30px 30px 6px 30px; padding: 26px 30px; font-size: 29px; line-height: 1.4; }
+  .out .lnk { color: #1d63b8; text-decoration: underline; word-break: break-all; }
+  .out .meta { text-align: right; font-size: 22px; color: #5d7a6c; margin-top: 8px; }
+  .form { position: absolute; inset: 0; background: var(--paper); padding: 110px 36px 0; }
+  .form .small { font-size: 24px; color: var(--muted); font-weight: 500; }
+  .form .title { font-family: "DM Serif Display", serif; font-size: 58px; color: var(--ink); margin: 4px 0 26px; }
+  .field { margin-bottom: 24px; }
+  .field label { display: block; font-size: 22px; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 8px; }
+  .field .box { height: 78px; background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 0 22px; display: flex; align-items: center; font-size: 32px; font-weight: 500; position: relative; }
+  .field .box.ok { border-color: var(--green); }
+  .okmsg { font-size: 24px; color: var(--green); font-weight: 600; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .upload { height: 150px; border: 3px dashed #c9d9d5; border-radius: 22px; background: #fff; display: flex; align-items: center; gap: 22px; padding: 0 22px; }
+  .thumb { width: 150px; height: 100px; border-radius: 12px; background: linear-gradient(135deg, #f3ece0, #d8cfc0); display: flex; gap: 10px; padding: 12px; }
+  .thumb i { display: block; width: 44px; height: 60px; background: #c4b9a8; border-radius: 6px; }
+  .bar { height: 12px; width: 230px; background: var(--mist); border-radius: 8px; overflow: hidden; }
+  .bar b { display: block; height: 100%; background: var(--teal); transform-origin: left; }
+  .rules { display: flex; align-items: center; gap: 18px; font-size: 28px; font-weight: 500; margin: 26px 0; }
+  .cb { width: 48px; height: 48px; border-radius: 12px; border: 3px solid var(--teal); display: flex; align-items: center; justify-content: center; }
+  .cb b { width: 100%; height: 100%; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; border-radius: 8px; }
+  .send { width: 100%; height: 92px; font-size: 34px; }
+  .chip { position: absolute; background: #fff; padding: 22px 30px; font-size: 30px; border-radius: 26px; display: flex; align-items: center; gap: 16px; font-weight: 600; box-shadow: 0 24px 50px -20px rgba(31,42,46,.4); }
+
+  /* Register */
+  .printbtn { font-size: 34px; padding: 26px 40px; background: var(--ink); color: #fff; }
+  .sheet { position: absolute; width: 600px; background: #fff; border-radius: 10px; padding: 40px 36px; box-shadow: 0 40px 70px -30px rgba(31,42,46,.5); }
+  .sheet h3 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 46px; color: var(--ink); }
+  .sheet .sub { font-size: 22px; color: var(--muted); margin-bottom: 22px; }
+  .sheet table { width: 100%; border-collapse: collapse; font-size: 22px; }
+  .sheet th { text-align: left; font-size: 18px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 8px 6px; border-bottom: 2px solid var(--ink); }
+  .sheet td { padding: 14px 6px; border-bottom: 1px solid var(--line); font-weight: 500; }
+
+  /* Form C */
+  .fc { position: absolute; left: 90px; width: 900px; padding: 44px; }
+  .fc .head { display: flex; align-items: center; gap: 24px; margin-bottom: 30px; }
+  .fc .av { width: 96px; height: 96px; border-radius: 50%; background: var(--mist); color: var(--teal); font-weight: 600; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+  .fc .name { font-size: 44px; font-weight: 700; }
+  .tag { font-size: 24px; font-weight: 600; padding: 6px 16px; border-radius: 999px; background: #efeae2; color: var(--muted); margin-right: 8px; }
+  .fc .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 30px; }
+  .fc .k { font-size: 20px; text-transform: uppercase; color: var(--muted); font-weight: 600; letter-spacing: .5px; }
+  .fc .v { font-size: 32px; font-weight: 600; }
+  .copy { margin-top: 36px; width: 100%; height: 96px; font-size: 34px; gap: 16px; }
+  .notif { position: absolute; left: 110px; width: 860px; padding: 30px 34px; display: flex; gap: 26px; align-items: center; }
+  .notif .ic { width: 86px; height: 86px; border-radius: 24px; background: #fdf0dc; display: flex; align-items: center; justify-content: center; flex: none; }
+  .notif b { font-size: 32px; display: block; }
+  .notif span { font-size: 27px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="width:700px;height:700px;left:-260px;top:260px;background:#cfe5e0"></div>
+  <div class="blob" style="width:620px;height:620px;right:-240px;top:1150px;background:#f7dfb8"></div>
+  <div class="blob" style="width:500px;height:500px;right:-200px;top:-120px;background:#e9dcef"></div>
+
+  <div class="brand" id="brand" data-logo>HostBook</div>
+
+  <!-- 1. Hook -->
+  <div class="scene" id="s1">
+    <div class="abs center" style="top:330px"><span class="kicker" id="k1">Hosting guests in India?</span></div>
+    <div class="abs center" style="top:470px; display:flex; flex-direction:column; align-items:center; gap:34px">
+      <div class="hook-line" id="l1">ID photos in WhatsApp.<i class="strike"></i></div>
+      <div class="hook-line" id="l2">Register on paper.<i class="strike"></i></div>
+      <div class="hook-line" id="l3">Form C at midnight.<i class="strike"></i></div>
+    </div>
+    <div class="mess ledger" id="m1" style="left:60px; top:1180px">
+      <div style="font-family:'DM Serif Display';font-size:34px;color:var(--ink)">Guest register</div>
+      <div class="row"><span>R. Mehta — ID?</span></div>
+      <div class="row"><span>J. Clarke — passport…</span></div>
+      <div class="row"><span>A. Nair — Kochi</span></div>
+      <div class="row"></div>
+    </div>
+    <div class="mess idcard" id="m2" style="left:600px; top:1270px"><div class="ph"></div><div style="flex:1"><div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div></div></div>
+    <div class="mess bubble-mess" id="m3" style="left:330px; top:1560px">Bhaiya, ID ki photo blur hai, phir se bhejo?</div>
+    <div class="abs center" style="top:1060px; font-size:46px; font-weight:600; color:var(--teal)" id="easier">There's an easier way.</div>
+  </div>
+
+  <!-- 2. Check-in link -->
+  <div class="scene" id="s2">
+    <div class="abs center h2" id="h2" style="top:290px">Send a check-in link<br>before they arrive.</div>
+    <div class="phone" id="p2" style="left:242px; top:560px">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="chat-top"><div class="av">R</div>Riya Mehta</div>
+        <div class="chat-body">
+          <div class="out" id="bub">Hi Riya! Please fill in your check-in details before you arrive:<br><span class="lnk">pandoratemplates.com/hostbook/c/PV7K2</span><div class="meta">11:02</div></div>
+        </div>
+        <div class="tap" id="tap2a" style="left:300px; top:470px"></div>
+        <div class="form" id="form">
+          <div class="small">Pine View Stays · 4 Dec → 7 Dec</div>
+          <div class="title">Check-in details</div>
+          <div class="field"><label>Full name</label><div class="box"><span id="f-name"></span></div></div>
+          <div class="field"><label>Phone</label><div class="box"><span id="f-phone"></span></div></div>
+          <div class="field"><label>Aadhaar number</label><div class="box" id="aad-box"><span id="f-aad"></span><span class="tick" id="aad-tick" style="position:absolute; right:18px">✓</span></div>
+            <div class="okmsg" id="aad-ok">12 valid digits</div></div>
+          <div class="field"><label>ID photo</label>
+            <div class="upload"><div class="thumb" id="thumb"><i></i><div style="flex:1"><div style="height:10px;background:#c4b9a8;border-radius:5px;margin:8px 0"></div><div style="height:10px;width:70%;background:#c4b9a8;border-radius:5px"></div></div></div>
+              <div><div style="font-size:26px;font-weight:600" id="up-label">Uploading…</div><div class="bar" style="margin-top:12px"><b id="up-bar"></b></div></div></div></div>
+          <div class="rules"><div class="cb"><b id="cbx">✓</b></div>I accept the house rules</div>
+          <div class="btn send" id="send">Send details</div>
+          <div class="tap" id="tap2b" style="left:280px; top:1150px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="chip" id="chip2" style="left:600px; top:1210px"><span class="tick">✓</span>Checked as it's typed</div>
+    <div class="demo-note center" id="dn2" style="top:1830px">Demo guest</div>
+  </div>
+
+  <!-- 3. Register -->
+  <div class="scene" id="s3">
+    <div class="abs center h2" id="h3" style="top:290px">Your police register.<br>Printed in one tap.</div>
+    <div class="phone" id="p3" style="left:60px; top:560px; transform-origin:0 0">
+      <div class="screen"><img src="../../public/hostbook/shots/guests.webp" alt=""></div>
+    </div>
+    <div class="sheet" id="sheet" style="left:420px; top:900px">
+      <h3>Guest register</h3>
+      <div class="sub">Pine View Stays · 1 – 7 Dec 2026</div>
+      <table>
+        <tr><th>Guest</th><th>From</th><th>ID</th></tr>
+        <tr class="rw"><td>Riya Mehta</td><td>Delhi</td><td>Aadhaar</td></tr>
+        <tr class="rw"><td>James Clarke</td><td>London</td><td>Passport</td></tr>
+        <tr class="rw"><td>Arjun Nair</td><td>Kochi</td><td>Driving lic.</td></tr>
+        <tr class="rw"><td>Sana Kapoor</td><td>Mumbai</td><td>Aadhaar</td></tr>
+        <tr class="rw"><td>Kabir Sethi</td><td>Chandigarh</td><td>Voter ID</td></tr>
+        <tr class="rw"><td>Meera Iyer</td><td>Bengaluru</td><td>Aadhaar</td></tr>
+      </table>
+    </div>
+    <div class="pill btn printbtn" id="printbtn" style="position:absolute; left:610px; top:640px">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+      Print register</div>
+    <div class="tap" id="tap3" style="left:810px; top:690px"></div>
+    <div class="demo-note" id="dn3" style="left:60px; top:1830px">The real app · demo guests</div>
+  </div>
+
+  <!-- 4. Form C -->
+  <div class="scene" id="s4">
+    <div class="abs center h2" id="h4" style="top:290px">Foreign guest?<br>Form C, ready to copy.</div>
+    <div class="card fc" id="fc" style="top:600px">
+      <div class="head"><div class="av">J</div><div><div class="name">James Clarke</div><span class="tag">British</span><span class="tag">Passport</span></div></div>
+      <div class="grid">
+        <div class="fcf"><div class="k">Passport no.</div><div class="v">K4X 219087</div></div>
+        <div class="fcf"><div class="k">Nationality</div><div class="v">British</div></div>
+        <div class="fcf"><div class="k">Arrived</div><div class="v">4 Dec 2026</div></div>
+        <div class="fcf"><div class="k">Staying until</div><div class="v">6 Dec 2026</div></div>
+        <div class="fcf"><div class="k">Coming from</div><div class="v">London, UK</div></div>
+        <div class="fcf"><div class="k">Staying at</div><div class="v">Studio 7, Old Town</div></div>
+      </div>
+      <div class="btn copy" id="copy"><span id="copy-t">Copy all details</span></div>
+      <div class="tap" id="tap4" style="left:450px; top:640px"></div>
+    </div>
+    <div class="card notif" id="notif" style="top:1390px">
+      <div class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#e9a23b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+      <div><b>Form C reminder</b><span>James Clarke arrived 4 Dec. Submit within 24 hours.</span></div>
+    </div>
+    <div class="demo-note center" id="dn4" style="top:1830px">Demo guest</div>
+  </div>
+
+  <!-- 5. End card -->
+  <div class="scene endcard" style="opacity:0">
+    <div class="abs center logo-big" data-logo style="top:380px"></div>
+    <div class="abs center h1" style="top:620px; padding:0 70px">Guest IDs, police register and Form C. Sorted.</div>
+    <div class="abs center" style="top:1060px"><span class="cta">Try HostBook free</span></div>
+    <div class="abs center url" style="top:1230px">pandoratemplates.com/hostbook</div>
+    <div class="abs center fine" style="top:1300px">No card needed · Works on your phone</div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.DURATION = 18.5;
+splitWords(".endcard .h1");
+splitWords("#h2"); splitWords("#h3"); splitWords("#h4");
+
+window.renderFrame = (t) => {
+  drift(t);
+  tf("#brand", { o: 1 - P(t, 14.6, 0.4) });
+
+  // 1. Hook (0 – 3.3)
+  const s1 = 1 - P(t, 3.0, 0.35, E.inOut);
+  tf("#s1", { o: s1, y: -P(t, 3.0, 0.35, E.in) * 80 });
+  tf("#k1", { o: P(t, 0, 0.4), y: (1 - P(t, 0, 0.4)) * 30 });
+  ["#l1", "#l2", "#l3"].forEach((id, i) => {
+    const a = 0.25 + i * 0.5;
+    tf(id, { o: P(t, a, 0.35), y: (1 - P(t, a, 0.45, E.back)) * 50 });
+    const st = $(id).querySelector(".strike");
+    st.style.transform = `scaleX(${P(t, 1.9 + i * 0.18, 0.3, E.inOut)})`;
+  });
+  [["#m1", -7, -200], ["#m2", 9, 220], ["#m3", -3, 0]].forEach(([id, r, x0], i) => {
+    const k = P(t, 0.3 + i * 0.25, 0.6, E.back);
+    tf(id, { x: (1 - k) * x0 + Math.sin(t * 1.2 + i) * 6, y: (1 - k) * 260 + Math.cos(t * 1.1 + i) * 6, r: r + Math.sin(t + i) * 1.5, o: P(t, 0.3 + i * 0.25, 0.3) });
+  });
+  tf("#easier", { o: P(t, 2.45, 0.3), s: lerp(0.8, 1, P(t, 2.45, 0.4, E.back)) });
+
+  // 2. Check-in link (3.2 – 8.4)
+  const v2 = vis(t, 3.2, 8.45);
+  tf("#s2", { o: v2 });
+  riseWords("#h2", t, 3.25, 0.06);
+  tf("#p2", { y: (1 - P(t, 3.3, 0.7, E.out)) * 900, o: 1 });
+  tf("#bub", { o: P(t, 3.8, 0.3), y: (1 - P(t, 3.8, 0.4, E.back)) * 40, s: lerp(0.9, 1, P(t, 3.8, 0.4)) });
+  tapAt("#tap2a", t, 4.55);
+  tf("#form", { x: (1 - P(t, 4.85, 0.45, E.inOut)) * 560 });
+  typeText("#f-name", "Riya Mehta", t, 5.25, 22);
+  typeText("#f-phone", "98100 00001", t, 5.75, 26);
+  typeText("#f-aad", "4821 7305 9164", t, 6.2, 20);
+  const aOk = t >= 6.95;
+  $("#aad-box").classList.toggle("ok", aOk);
+  tf("#aad-tick", { o: P(t, 6.95, 0.2), s: lerp(0.4, 1, P(t, 6.95, 0.35, E.back)) });
+  tf("#aad-ok", { o: P(t, 7.0, 0.25) });
+  tf("#chip2", { o: P(t, 7.0, 0.3), x: (1 - P(t, 7.0, 0.5, E.back)) * 120 });
+  tf("#thumb", { o: P(t, 7.2, 0.25), s: lerp(0.6, 1, P(t, 7.2, 0.35, E.back)) });
+  $("#up-bar").style.transform = `scaleX(${P(t, 7.2, 0.6, E.inOut)})`;
+  $("#up-label").textContent = t < 7.85 ? (t < 7.2 ? "Add a photo" : "Uploading…") : "Uploaded";
+  tf("#cbx", { o: P(t, 7.95, 0.15), s: lerp(0.3, 1, P(t, 7.95, 0.3, E.back)) });
+  tapAt("#tap2b", t, 8.1);
+  tf("#send", { s: 1 - Math.sin(clamp((t - 8.1) / 0.25) * Math.PI) * 0.05 });
+  tf("#dn2", { o: P(t, 3.8, 0.4) });
+
+  // 3. Register (8.3 – 12.4)
+  tf("#s3", { o: vis(t, 8.3, 12.45) });
+  riseWords("#h3", t, 8.35, 0.06);
+  tf("#p3", { y: (1 - P(t, 8.35, 0.7)) * 900, s: 0.82 });
+  tf("#printbtn", { o: P(t, 9.0, 0.3), s: lerp(0.6, 1, P(t, 9.0, 0.45, E.back)) * (1 - Math.sin(clamp((t - 9.55) / 0.25) * Math.PI) * 0.06) });
+  tapAt("#tap3", t, 9.55);
+  const sh = P(t, 9.85, 0.75, E.out);
+  tf("#sheet", { x: (1 - sh) * -260, y: (1 - sh) * 140, r: lerp(-10, 3, sh), o: P(t, 9.85, 0.2) });
+  $$("#sheet .rw").forEach((r, i) => tf(r, { o: P(t, 10.3 + i * 0.13, 0.25) }));
+  tf("#dn3", { o: P(t, 8.8, 0.4) });
+
+  // 4. Form C (12.3 – 15.0)
+  tf("#s4", { o: vis(t, 12.3, 15.0) });
+  riseWords("#h4", t, 12.35, 0.06);
+  tf("#fc", { y: (1 - P(t, 12.4, 0.6, E.out)) * 300, o: P(t, 12.4, 0.35) });
+  $$("#fc .fcf").forEach((f, i) => tf(f, { o: P(t, 12.7 + i * 0.08, 0.3), y: (1 - P(t, 12.7 + i * 0.08, 0.3)) * 20 }));
+  tapAt("#tap4", t, 13.5);
+  const copied = t >= 13.6;
+  $("#copy-t").textContent = copied ? "✓  Copied" : "Copy all details";
+  $("#copy").style.background = copied ? "var(--green)" : "var(--teal)";
+  tf("#notif", { y: (1 - P(t, 13.9, 0.55, E.back)) * 200, o: P(t, 13.9, 0.3) });
+  tf("#dn4", { o: P(t, 12.8, 0.4) });
+
+  // 5. End card
+  endCard(t, 14.7);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>

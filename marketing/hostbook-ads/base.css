@@ -1,0 +1,70 @@
+/* Shared look for the HostBook video ads: 1080 × 1920 (9:16), HostBook brand colours and fonts. */
+@font-face { font-family: "DM Serif Display"; src: url(fonts/DMSerifDisplay-Regular.ttf); font-weight: 400; }
+@font-face { font-family: Poppins; src: url(fonts/Poppins-Regular.ttf); font-weight: 400; }
+@font-face { font-family: Poppins; src: url(fonts/Poppins-Medium.ttf); font-weight: 500; }
+@font-face { font-family: Poppins; src: url(fonts/Poppins-SemiBold.ttf); font-weight: 600; }
+@font-face { font-family: Poppins; src: url(fonts/Poppins-Bold.ttf); font-weight: 700; }
+
+:root {
+  --cream: #fbf5ea;
+  --paper: #f6f1e9;
+  --teal: #1f5f5b;
+  --teal-2: #2b7a74;
+  --mist: #e3efec;
+  --plum: #3b1f4a;
+  --sun: #e9a23b;
+  --rust: #c0563b;
+  --ink: #1f2a2e;
+  --muted: #6b7774;
+  --green: #2f8a57;
+  --line: #e7dfd2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+body { font-family: Poppins, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+.abs { position: absolute; }
+.scene { position: absolute; inset: 0; }
+.center { left: 0; right: 0; text-align: center; }
+
+/* Soft drifting colour blobs behind everything. */
+.blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+
+.serif { font-family: "DM Serif Display", serif; font-weight: 400; letter-spacing: -.5px; }
+.h1 { font-family: "DM Serif Display", serif; color: var(--plum); font-size: 92px; line-height: 1.04; }
+.h2 { font-family: "DM Serif Display", serif; color: var(--plum); font-size: 76px; line-height: 1.06; }
+.kicker { display: inline-block; background: var(--mist); color: var(--teal); font-weight: 600; font-size: 30px; padding: 12px 28px; border-radius: 999px; }
+.w { display: inline-block; will-change: transform; }
+
+/* Brand mark, top of every frame. */
+.brand { position: absolute; top: 150px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 16px;
+  font-family: "DM Serif Display", serif; font-size: 50px; color: var(--plum); }
+.brand svg { width: 66px; height: 66px; }
+
+/* Phone mockup holding a real app screenshot (520 × 1125) or a built screen. */
+.phone { position: absolute; width: 596px; height: 1248px; background: #1f2a2e; border-radius: 74px; padding: 18px;
+  box-shadow: 0 50px 90px -30px rgba(31, 42, 46, .45), 0 18px 40px -20px rgba(31, 42, 46, .35); }
+.phone .screen { position: relative; width: 560px; height: 1212px; border-radius: 58px; overflow: hidden; background: var(--paper); }
+.phone .screen > img { display: block; width: 560px; height: 1212px; }
+.phone .notch { position: absolute; top: 30px; left: 50%; margin-left: -70px; width: 140px; height: 36px; background: #1f2a2e; border-radius: 20px; z-index: 5; }
+
+.card { background: #fff; border-radius: 34px; box-shadow: 0 24px 50px -24px rgba(31, 42, 46, .35); }
+.pill { display: inline-flex; align-items: center; gap: 12px; border-radius: 999px; font-weight: 600; }
+.btn { background: var(--teal); color: #fff; font-weight: 600; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
+.tick { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 700; font-size: 26px; }
+
+/* Finger tap. */
+.tap { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(31, 95, 91, .28); border: 4px solid rgba(31, 95, 91, .55); opacity: 0; }
+
+.caret::after { content: ""; display: inline-block; width: 3px; height: 1em; background: var(--teal); margin-left: 3px; vertical-align: -0.12em; }
+
+.demo-note { position: absolute; font-size: 24px; color: var(--muted); font-weight: 500; }
+
+/* End card */
+.endcard .logo-big svg { width: 170px; height: 170px; }
+.cta { background: var(--teal); color: #fff; font-weight: 600; font-size: 44px; padding: 30px 64px; border-radius: 999px; display: inline-block;
+  box-shadow: 0 24px 40px -18px rgba(31, 95, 91, .7); }
+.url { font-weight: 600; color: var(--teal); font-size: 38px; }
+.fine { font-size: 28px; color: var(--muted); }
