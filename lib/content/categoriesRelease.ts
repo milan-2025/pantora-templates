@@ -41,7 +41,7 @@ export const NEW_HOME_TITLE = "Pandora Templates: apps and templates for wedding
 
 /** Menu links the new Products menu now covers; removed only while they still have their default label and address. */
 const MENU_COVERED = [
-  { label: "Wedding Planner", urls: ["/wedding_planner_sheet", "/wedding_planner"] },
+  { label: "Wedding Planner", urls: ["/wedding-planner-spreadsheet", "/wedding_planner_sheet", "/wedding_planner"] },
   { label: "Online Planner", urls: ["/planner"] },
   { label: "Invites", urls: ["/shaadi"] },
   { label: "Stays", urls: ["/stays"] },

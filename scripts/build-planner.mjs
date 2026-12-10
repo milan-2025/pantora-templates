@@ -2,6 +2,7 @@
 // Run `npm run build-planner` after editing anything in planner-app/.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+import vm from "node:vm";
 
 const src = (f) => readFileSync(new URL(`../planner-app/${f}`, import.meta.url), "utf8");
 const seed = src("seed.json").trim();
@@ -9,7 +10,23 @@ const seed = src("seed.json").trim();
 const js = ["core.js", "io.js", "grid.js", "ui.js", "cloud.js", "explainer.js", "landing.js", "views1.js", "contacts.js", "daytools.js", "profiles.js", "invite.js", "apps.js", "tour.js", "views2.js"]
   .map((f) => `/* ===== ${f} ===== */\n${f === "core.js" ? src(f).replace("/*SEED*/null", () => seed) : src(f)}`)
   .join("\n");
-const html = src("shell.html").replace("/*CSS*/", () => src("style.css") + "\n" + src("landing.css") + "\n" + src("explainer.css")).replace("/*APP*/", () => js);
+const shell = src("shell.html");
+// The landing page's main version, written into the page itself (landing.js's lpMarkup), so search engines and the
+// first paint see the real page. landing.js keeps it when the visitor is signed out and asked for that version.
+const brand = /<div class="brand">([\s\S]*?)\n {4}<\/div>/.exec(shell)[1];
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const landing = vm.runInNewContext(`${src("landing.js")}\n;lpMarkup(BRAND, "main", "")`, {
+  BRAND: brand,
+  esc,
+  store: { get: () => null, set: () => {} },
+  location: { search: "", pathname: "/planner", hash: "" },
+  URLSearchParams,
+  window: {},
+});
+const html = shell
+  .replace('<div id="lp"><!--LANDING--></div>', () => `<div id="lp" data-pre="main">${landing}</div>`)
+  .replace("/*CSS*/", () => src("style.css") + "\n" + src("landing.css") + "\n" + src("explainer.css"))
+  .replace("/*APP*/", () => js);
 mkdirSync(new URL("../public/planner/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../public/planner/index.html", import.meta.url), html);
 // The offline worker's version follows the page, so phones pick up each new build.

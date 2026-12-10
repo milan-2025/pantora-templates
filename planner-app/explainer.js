@@ -187,7 +187,11 @@
       if (playing()) { t = (t + dt) % TOTAL; render(); }
       requestAnimationFrame(frame);
     }
-    function sync() { stage.classList.toggle('px-paused', !playing()); }
+    // Until it first plays (scrolled into view, tab in front), the scene shows its finished state, not a blank first frame.
+    function sync() {
+      stage.classList.toggle('px-paused', !playing());
+      if (playing() && stage.classList.contains('px-fresh')) { stage.classList.remove('px-fresh'); const i = cur; cur = -1; sc[i].classList.remove('on'); show(i); }
+    }
     function setPaused(p) {
       userPaused = p;
       sync();
@@ -202,8 +206,9 @@
       new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { threshold: 0.3 }).observe(stage);
     } else visible = true;
 
-    setPaused(userPaused);
+    stage.classList.add('px-fresh');
     render();
+    setPaused(userPaused);
     requestAnimationFrame((n) => { last = n; requestAnimationFrame(frame); });
     el.__px = { destroy() { done = true; el.innerHTML = ''; el.__px = null; } };
     return el.__px;

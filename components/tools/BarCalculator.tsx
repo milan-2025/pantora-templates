@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Choices, Field, Money, ResultActions, Slider, shareOnWhatsApp } from "@/components/tools/ToolUi";
+import { Choices, Field, Money, ResultActions, ResultBar, Slider, shareOnWhatsApp } from "@/components/tools/ToolUi";
 import { DEFAULT_BAR, MIXES, barPlan, drinksPerDrinker, type BarInput } from "@/lib/tools/bar";
 import { lakh } from "@/lib/tools/weddingBudget";
 
@@ -37,7 +37,8 @@ export function BarCalculator() {
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr]">
+    <div className="grid gap-6 pb-20 lg:pb-0 lg:grid-cols-[1fr_1.05fr]">
+      <ResultBar target="bar-result" label="The bar will cost about" value={lakh(r.total)} href="/planner/signup?utm_source=bar-calculator&utm_content=result-bar" />
       <div className="card grid content-start gap-6 rounded-3xl p-6 md:p-8">
         <Field label="Guests at the party">
           <Slider value={v.guests} onChange={(x) => set("guests", x)} min={20} max={1500} step={10} accent={ACCENT} />
@@ -69,7 +70,7 @@ export function BarCalculator() {
       </div>
 
       <div className="grid content-start gap-6">
-        <div className="rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
+        <div id="bar-result" className="scroll-mt-24 rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cream/70">The bar will cost about</p>
           <p className="mt-2 font-display text-5xl leading-tight text-marigold md:text-6xl">{lakh(r.total)}</p>
           <p className="mt-2 text-cream/80">

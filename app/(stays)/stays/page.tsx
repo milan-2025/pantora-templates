@@ -8,6 +8,7 @@ import { CardGrid, Footer, Header } from "@/components/stays/ui";
 import { SearchBar } from "@/components/stays/SearchBar";
 import { HomeMap } from "@/components/stays/HomeMap";
 import { waLink } from "@/lib/stays/core";
+import { BOOK_DIRECT, OLD_TAGLINE } from "@/lib/stays/constants";
 import { AppPixel } from "@/components/AppPixel";
 import { LateFab } from "@/components/ui/FloatingActions";
 
@@ -34,6 +35,7 @@ export default async function StaysHome() {
   const admin = await browsingAdmin(await headers());
   const { site, featured, recent, destinations, types, categories, showCount, total, mapPoints } = await loadHome(admin);
   const s = site.settings;
+  const subhead = !s.tagline || s.tagline === OLD_TAGLINE ? BOOK_DIRECT : s.tagline;
   const wa = waLink(s.whatsappNumber, s.templates.general);
   // With only a few stays, one section shows them all (no "Featured" and "Recently added" splitting two homes,
   // no "See all" that leads to the same cards), with a card inviting guests to ask for what they need.
@@ -56,12 +58,12 @@ export default async function StaysHome() {
       <Header site={s} active="home" admin={!!admin} />
       <main>
         <section className="relative overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 sm:pt-20">
+          <div className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6 sm:pb-10 sm:pt-20">
             {showCount && <p className="s-chip !bg-neutral-100 !text-charcoal"><Sparkles className="size-3.5" /> {total} handpicked stays</p>}
             {small && placeLine ? (
               <>
                 <h1 className="mt-4 max-w-3xl font-display text-4xl leading-[1.05] sm:text-6xl">Handpicked stays in <em className="text-coral">{placeLine}</em>.</h1>
-                <p className="mt-4 max-w-xl text-lg text-muted">{s.tagline}</p>
+                <p className="mt-3 max-w-xl text-base text-muted sm:mt-4 sm:text-lg">{subhead}</p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <a href="#stays" className="s-btn s-btn-primary">See the stays <ArrowRight className="size-4" /></a>
                   {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="s-btn s-btn-wa"><MessageCircle className="size-4" /> Ask on WhatsApp</a>}
@@ -69,9 +71,9 @@ export default async function StaysHome() {
               </>
             ) : (
               <>
-                <h1 className="mt-4 max-w-3xl font-display text-4xl leading-[1.05] sm:text-6xl">Find a stay that feels like it was <em className="text-coral">kept for you</em>.</h1>
-                <p className="mt-4 max-w-xl text-lg text-muted">{s.tagline}</p>
-                <div className="mt-8 max-w-5xl"><SearchBar types={s.propertyTypes} /></div>
+                <h1 className="mt-3 max-w-3xl font-display text-[2rem] leading-[1.05] sm:mt-4 sm:text-6xl">Find a stay that feels like it was <em className="text-coral">kept for you</em>.</h1>
+                <p className="mt-3 max-w-xl text-base text-muted sm:mt-4 sm:text-lg">{subhead}</p>
+                <div className="mt-5 max-w-5xl sm:mt-8"><SearchBar types={s.propertyTypes} /></div>
               </>
             )}
           </div>
@@ -98,7 +100,7 @@ export default async function StaysHome() {
         )}
 
         {!few && featured.length > 0 && (
-          <section id="stays" className="mx-auto mt-12 max-w-7xl scroll-mt-20 px-4 sm:px-6">
+          <section id="stays" className="mx-auto mt-6 max-w-7xl scroll-mt-20 px-4 sm:mt-12 sm:px-6">
             <SectionHead title="Featured stays" href="/stays/search?featured=1" />
             <CardGrid cards={featured} />
             <SeeAllMobile href="/stays/search?featured=1" />

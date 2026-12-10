@@ -82,9 +82,14 @@ export const DEFAULT_TEMPLATES = {
 };
 export type TemplateKey = keyof typeof DEFAULT_TEMPLATES;
 
+/** Why a guest should book here: the line under the home page heading. */
+export const BOOK_DIRECT = "Book straight with the host on WhatsApp: no booking site in the middle, no service fee, quick answers.";
+/** The tagline stays used to start with; while it is unchanged in the admin, the home page shows BOOK_DIRECT instead. */
+export const OLD_TAGLINE = "Handpicked homes and stays, shared personally.";
+
 export const DEFAULT_SETTINGS = {
   siteName: "Pandora Stays",
-  tagline: "Handpicked homes and stays, shared personally.",
+  tagline: BOOK_DIRECT,
   logoUrl: "",
   contactNumber: "8437512120",
   whatsappNumber: "8437512120",

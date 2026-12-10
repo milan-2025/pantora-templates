@@ -4,7 +4,7 @@
  * - Its icons, fonts and files: from the cache, refreshed in the background.
  * - /api/*: never cached here. The app keeps its own copy of your log and syncs when back online.
  * - Pushes carry no data: the worker asks /api/workout/inbox what's new and shows it. */
-const VERSION = 'a69b16b0aa48';
+const VERSION = '38b5f25cdc1e';
 const CACHE = 'wk-' + VERSION;
 const PAGE = '/workout';
 const PAGES = ['/workout', '/workout/', '/workout/signup', '/workout/login'];

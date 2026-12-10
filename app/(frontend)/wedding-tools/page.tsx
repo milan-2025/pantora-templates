@@ -64,9 +64,10 @@ export default async function Page() {
     app: Object.fromEntries(WEDDING_APPS.map((a) => [a.key, { label: a.label, url: a.url, icon: a.icon }])),
   };
   const [first, ...rest] = tools;
+  const budgetTool = tools.find((t) => t.key === "wedding-budget");
 
   return (
-    <SiteShell>
+    <SiteShell cta={{ label: "Plan my wedding free", url: "/planner/signup?utm_source=wedding-tools&utm_content=header" }}>
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -89,26 +90,47 @@ export default async function Page() {
       />
 
       {/* Hero */}
-      <section className="relative overflow-hidden px-4 pb-16 pt-32 md:pb-24 md:pt-40" style={{ background: `linear-gradient(180deg, ${TINT} 0%, var(--cream) 85%)` }}>
+      <section className="relative overflow-hidden px-4 pb-12 pt-24 md:pb-24 md:pt-40" style={{ background: `linear-gradient(180deg, ${TINT} 0%, var(--cream) 85%)` }}>
         <Toran />
         <div className="relative mx-auto max-w-3xl text-center">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: ACCENT }}>
             The wedding toolkit
           </p>
-          <h1 className="font-display text-5xl leading-[1.05] md:text-7xl">
+          <h1 className="font-display text-[2.6rem] leading-[1.05] sm:text-5xl md:text-7xl">
             Everything for your wedding, <span style={{ color: ACCENT }}>in one place</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-charcoal/75 md:text-xl">
+          <p className="mx-auto mt-4 max-w-2xl text-base text-charcoal/75 sm:mt-6 sm:text-lg md:text-xl">
             Free calculators for the questions every couple asks, and the apps to plan, invite and share photos with your whole family. Made for Indian weddings.
           </p>
-          <ul className="mt-8 flex flex-wrap justify-center gap-2 text-sm">
+          {/* Phones: one real answer from a calculator first, so the page shows what you get before any list. */}
+          {examples["wedding-budget"] && budgetTool ? (
+            <a href={budgetTool.url} className="card mx-auto mt-6 block max-w-sm rounded-3xl p-5 text-left md:hidden">
+              <span className="flex items-center gap-2 text-sm font-semibold text-plum">
+                <span className="grid size-8 place-items-center rounded-lg" style={{ background: TINT, color: ACCENT }}>
+                  <FeatureIcon name={budgetTool.icon} className="size-4" />
+                </span>
+                {budgetTool.label}
+              </span>
+              <span className="mt-3 block text-sm text-charcoal/70">{examples["wedding-budget"].q}</span>
+              <span className="mt-1 block font-display text-3xl" style={{ color: ACCENT }}>
+                {examples["wedding-budget"].a}
+              </span>
+              <span className="mt-2 block text-sm font-semibold" style={{ color: ACCENT }}>
+                Work out yours →
+              </span>
+            </a>
+          ) : null}
+          <p className="mt-4 text-xs font-medium text-plum/70 md:hidden">
+            {tools.length} free calculators · No sign-up · {WEDDING_APPS.length} apps
+          </p>
+          <ul className="mt-8 hidden flex-wrap justify-center gap-2 text-sm md:flex">
             {[`${tools.length} free calculators`, "No sign-up for the tools", `${WEDDING_APPS.length} apps for the whole family`].map((x) => (
               <li key={x} className="rounded-full bg-paper/80 px-4 py-2 font-medium text-plum shadow-sm ring-1 ring-plum/5">
                 {x}
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3 md:mt-8">
             <a href="#free-tools" className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-semibold text-paper shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift" style={{ background: ACCENT }}>
               Try a free tool <span aria-hidden>↓</span>
             </a>

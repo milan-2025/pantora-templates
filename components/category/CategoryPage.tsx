@@ -37,7 +37,7 @@ export async function CategoryPage({ categoryKey }: { categoryKey: CategoryKey }
   const all = [...apps, ...templates, ...tools];
 
   return (
-    <SiteShell>
+    <SiteShell cta={apps[0] ? { label: apps[0].cta, url: apps[0].url } : undefined}>
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -52,20 +52,20 @@ export async function CategoryPage({ categoryKey }: { categoryKey: CategoryKey }
           itemListElement: all.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.title, url: `${siteUrl()}${item.url}` })),
         }}
       />
-      <section className="px-4 pb-14 pt-32 md:pb-20 md:pt-40" style={{ background: `linear-gradient(180deg, ${c.tint} 0%, var(--cream) 100%)` }}>
+      <section className="px-4 pb-8 pt-24 md:pb-12 md:pt-36" style={{ background: `linear-gradient(180deg, ${c.tint} 0%, var(--cream) 100%)` }}>
         <div className="mx-auto max-w-3xl text-center">
-          <span className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-paper shadow-sm" style={{ color: c.accent }}>
+          <span className="mx-auto mb-5 hidden size-14 place-items-center rounded-2xl bg-paper shadow-sm md:grid" style={{ color: c.accent }}>
             <FeatureIcon name={c.icon} className="size-7" />
           </span>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: c.accent }}>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] md:mb-3" style={{ color: c.accent }}>
             {c.tagline}
           </p>
-          <h1 className="font-display text-5xl leading-tight md:text-6xl">{c.label}</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-charcoal/75">{c.description}</p>
+          <h1 className="font-display text-4xl leading-tight md:text-6xl">{c.label}</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-base text-charcoal/75 md:mt-5 md:text-lg">{c.description}</p>
           {c.hub ? (
             <SmartLink
               href={c.hub.url}
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-semibold shadow-soft ring-1 ring-plum/5 transition-all hover:-translate-y-0.5 hover:shadow-lift"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-semibold shadow-soft ring-1 ring-plum/5 transition-all hover:-translate-y-0.5 hover:shadow-lift"
               style={{ color: c.accent }}
             >
               {c.hub.label}
@@ -75,14 +75,38 @@ export async function CategoryPage({ categoryKey }: { categoryKey: CategoryKey }
           ) : null}
         </div>
       </section>
-      <LinkCards
-        id="apps"
-        eyebrow="Software"
-        heading={apps.length === 1 ? "The app" : "Apps"}
-        text="Online tools you open on any phone or laptop. Start free, and your whole family or team can join."
-        cards={apps.map((a) => ({ title: a.title, text: a.text, url: a.url, cta: a.cta, icon: a.icon }))}
-        accent={accent}
-      />
+      {/* The apps sit right under the heading, so the first screen already shows what each one is, what it costs and where to start. */}
+      <section id="apps" className="scroll-mt-16 px-4 pb-16 md:pb-24">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="sr-only">{apps.length === 1 ? "The app" : "Apps"}</h2>
+          <div className={`grid gap-5 sm:grid-cols-2 ${apps.length > 2 ? "lg:grid-cols-3" : "mx-auto max-w-4xl"}`}>
+            {apps.map((a, i) => (
+              <SmartLink key={a.url} href={a.url} className="card group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl transition-shadow hover:shadow-lift">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={a.shot}
+                  alt={`${a.title}: a look at the app`}
+                  width={1200}
+                  height={630}
+                  loading={i < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                  className="aspect-[40/21] w-full border-b border-plum/5 object-cover object-top"
+                />
+                <div className="flex flex-1 flex-col p-5 md:p-6">
+                  <h3 className="font-display text-2xl leading-snug">{a.title}</h3>
+                  <p className="mt-2 inline-flex w-fit rounded-full px-3 py-1 text-sm font-semibold" style={{ background: c.tint, color: c.accent }}>
+                    {a.offer}
+                  </p>
+                  <p className="mt-3 flex-1 text-charcoal/70">{a.text}</p>
+                  <span className="mt-5 inline-flex w-fit items-center gap-1 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-transform group-hover:translate-x-1" style={{ background: c.accent }}>
+                    {a.cta} <span aria-hidden>→</span>
+                  </span>
+                </div>
+              </SmartLink>
+            ))}
+          </div>
+        </div>
+      </section>
       <LinkCards
         id="templates"
         eyebrow="Templates"

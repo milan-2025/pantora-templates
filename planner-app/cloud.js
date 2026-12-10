@@ -335,13 +335,19 @@ function loadRazorpay() {
   RZP_LOADING = RZP_LOADING || new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => { RZP_LOADING = null; bad(new Error('Couldn’t load the payment window. Check your connection.')); }; document.body.appendChild(s); });
   return RZP_LOADING;
 }
-async function upgradeModal(reason) {
+/** The plan window. only = 'pack' shows just the Shaadi pack (bought from /shaadi-pack), with a link to every plan. */
+async function upgradeModal(reason, only) {
   if (!CLOUD.on) { go('account'); return; }
   const m = modal('<h2>Choose your plan</h2>' + (reason ? '<div class="banner">' + esc(reason) + '</div>' : '') + '<div class="plans"><div class="empty">Loading plans…</div></div>');
   let plans = [];
   try { if (typeof invLoad === 'function') await invLoad(); plans = (await api('/plans')).plans.filter(p => !p.isTrial); } catch (e) { $('.plans', m).innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
   const owner = CLOUD.meta.role === 'owner', cur = CLOUD.meta.plan;
-  $('.plans', m).innerHTML = plans.map(p => '<div class="plan' + (p.badge ? ' hot' : '') + '">' + (p.badge ? '<span class="pb">' + esc(p.badge) + '</span>' : '') + '<h3>' + esc(p.name) + '</h3><div class="pp">' + inr(p.price) + '</div><div class="note">' + esc(p.tagline) + ' · valid ' + (p.durationDays % 365 === 0 ? (p.durationDays / 365) + ' year' + (p.durationDays > 365 ? 's' : '') : p.durationDays + ' days') + '</div><ul>' + p.features.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
+  const packOnly = only === 'pack' && typeof invPackCard === 'function' && owner && invPackCard(owner);
+  if (packOnly) {
+    $('.plans', m).innerHTML = invPackCard(owner);
+    $('.plans', m).insertAdjacentHTML('afterend', '<p class="note" style="margin-top:10px"><a href="#" data-allplans>See every plan</a> · or keep using the free trial and buy later from Plan &amp; billing.</p>');
+    $('[data-allplans]', m).onclick = e => { e.preventDefault(); m.remove(); upgradeModal(reason); };
+  } else $('.plans', m).innerHTML = plans.map(p => '<div class="plan' + (p.badge ? ' hot' : '') + '">' + (p.badge ? '<span class="pb">' + esc(p.badge) + '</span>' : '') + '<h3>' + esc(p.name) + '</h3><div class="pp">' + inr(p.price) + '</div><div class="note">' + esc(p.tagline) + ' · valid ' + (p.durationDays % 365 === 0 ? (p.durationDays / 365) + ' year' + (p.durationDays > 365 ? 's' : '') : p.durationDays + ' days') + '</div><ul>' + p.features.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
     (owner ? '<button class="btn pri wide keep" data-buy="' + esc(p.id) + '">' + (cur.id === p.id && CLOUD.meta.status !== 'expired' ? 'Renew' : 'Choose ' + esc(p.name)) + '</button>' : '') + '</div>').join('') + (typeof invBundleCard === 'function' ? invBundleCard(owner) : '');
   $('.plans', m).insertAdjacentHTML('afterend', owner ? '<div class="row2" style="margin-top:12px;align-items:flex-end"><label class="field">Promo code (optional)<input class="inp" data-coupon style="text-transform:uppercase" value="' + esc(savedCode()) + '"></label></div>' : '<p class="note">Only the planner’s owner (' + esc(CLOUD.meta.owner) + ') can upgrade. Ask them to open Plan &amp; billing.</p>');
   $$('[data-buy]', m).forEach(b => b.onclick = async () => {

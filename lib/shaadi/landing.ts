@@ -176,6 +176,7 @@ p{margin:0 0 14px}
 .venue{font-size:12px;opacity:.85;margin:12px 0 14px}
 .rsvp{margin-top:auto;width:100%;border-radius:999px;padding:10px;background:var(--hl);color:var(--bg2);font-weight:600;font-size:14px;transition:background .5s,color .5s}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.more-th{display:block;text-align:center;margin-top:10px;color:var(--sindoor);font-weight:600;font-size:15px;text-decoration:none}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 .sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--sindoor)}
 .swlabel{font-size:15px;color:var(--mut);margin:0}
@@ -218,7 +219,7 @@ p{margin:0 0 14px}
 /* theme gallery */
 .gal{padding:80px 0 20px}
 .gal .intro{color:var(--mut);max-width:38em}
-.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
 .tcard{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:var(--pt-shadow);transition:transform .2s}
 .tcard:hover{transform:translateY(-3px)}
 .tprev{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px}
@@ -229,8 +230,8 @@ p{margin:0 0 14px}
 .tmeta b{font:400 22px var(--pt-serif);color:var(--plum)}
 .tmeta span{color:var(--sindoor);font-weight:600;font-size:15px}
 .tmeta{flex-wrap:wrap}.ttag{flex-basis:100%;order:3;color:var(--mut);font-size:13px;margin-top:-4px}
-@media (max-width:860px){.tgrid{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.tgrid{gap:12px}.tcard{padding:8px;border-radius:16px}.tprev{aspect-ratio:1}.tprev strong{font-size:22px}.tprev small,.tprev em{font-size:10px}.tmeta{flex-direction:column;align-items:flex-start;gap:0}.tmeta b{font-size:19px}.tmeta span{font-size:13px}}
+@media (max-width:860px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.tgrid{gap:12px}.tcard{padding:8px;border-radius:16px}.tprev{aspect-ratio:1}.tprev strong{font-size:22px}.tprev small,.tprev em{font-size:10px}.tmeta{flex-direction:column;align-items:flex-start;gap:0}.tmeta b{font-size:19px}.tmeta span{font-size:13px}.ttag{flex-basis:auto;max-width:100%;margin-top:2px}}
 
 /* faq */
 .faq{padding:80px 0}
@@ -288,6 +289,7 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
     <div class="swatches" role="group" aria-label="Try a theme">
       ${THEMES.slice(0, 8).map((t, i) => `<button type="button" class="sw" aria-pressed="${i === 0}" aria-label="${esc(t.name)} theme" data-t='${esc(JSON.stringify(t))}' style="background:linear-gradient(135deg,${t.bg1} 50%,${t.hl} 50%)"></button>`).join("")}
     </div>
+    <a class="more-th" href="#themes">See all ${THEMES.length} themes →</a>
   </div>
 </section>
 </main>
@@ -343,7 +345,7 @@ ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}
 ${stickyCtaHtml("Make my invite, free", create, { bg: "var(--sindoor)", fg: "#fff" })}
 <footer><div class="w">
   <span>Pandora Templates</span>
-  <span><a href="/planner">Wedding planner</a>, <a href="/wedding_planner_sheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a></span>
+  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a></span>
 </div></footer>
 
 <script>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Choices, Field, Money, ResultActions, shareOnWhatsApp } from "@/components/tools/ToolUi";
+import { Choices, Field, Money, ResultActions, ResultBar, shareOnWhatsApp } from "@/components/tools/ToolUi";
 import { DEFAULT_SHAGUN, GRANDEUR, PARTIES, RELATIONS, auspicious, rupees, suggestShagun, type ShagunInput } from "@/lib/tools/shagun";
 
 const ACCENT = "#A23A2F";
@@ -20,7 +20,8 @@ export function ShagunCalculator() {
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+    <div className="grid gap-6 pb-20 lg:pb-0 lg:grid-cols-[1fr_1fr]">
+      <ResultBar target="shagun-result" label="Suggested shagun" value={rupees(r.suggested)} href="/planner/signup?utm_source=shagun-calculator&utm_content=result-bar" />
       <div className="card grid content-start gap-6 rounded-3xl p-6 md:p-8">
         <Field label="Whose wedding is it?">
           <Choices options={RELATIONS} value={v.relation} onChange={(x) => set("relation", x)} accent={ACCENT} tint={TINT} />
@@ -48,7 +49,7 @@ export function ShagunCalculator() {
       </div>
 
       <div className="grid content-start gap-6">
-        <div className="relative overflow-hidden rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
+        <div id="shagun-result" className="scroll-mt-24 relative overflow-hidden rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
           {/* The envelope flap */}
           <svg className="pointer-events-none absolute inset-x-0 top-0 h-16 w-full text-cream/[0.06]" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden>
             <path d="M0 0 L200 64 L400 0 Z" fill="currentColor" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, LANDING_PAGES, LEGACY_REDIRECTS, PRODUCT_SLUG_ALIASES, ROBOTS_DISALLOW, SITEMAP_LANDING_PAGES, categoryByKey, isStandalonePage, productCategory, relatedLandingPages } from "../lib/siteLinks";
+import { CATEGORIES, LANDING_PAGES, LEGACY_REDIRECTS, PRODUCT_PATHS, PRODUCT_SLUG_ALIASES, productPath, productSlugForPath, ROBOTS_DISALLOW, SITEMAP_LANDING_PAGES, categoryByKey, isStandalonePage, productCategory, relatedLandingPages } from "../lib/siteLinks";
 import robots from "../app/robots";
 import nextConfig from "../next.config";
 import { fixUrl, PRODUCT_HUB_BLOCK, planHomeLayout, planMenu } from "../lib/cms/homeUpgrade";
@@ -36,6 +36,15 @@ describe("link map", () => {
       expect(r.source).not.toBe(r.destination);
       expect(sources.has(r.destination), `${r.destination} is also redirected`).toBe(false);
     }
+  });
+  it("shows the two spreadsheet products at readable addresses and still finds them by slug", () => {
+    expect(productPath("wedding_planner_sheet")).toBe("/wedding-planner-spreadsheet");
+    expect(productPath("workout_challange")).toBe("/workout-challenge-tracker");
+    expect(productPath("other")).toBe("/other");
+    expect(productSlugForPath("wedding-planner-spreadsheet")).toBe("wedding_planner_sheet");
+    expect(productSlugForPath("terms")).toBe("terms");
+    const moved = Object.fromEntries(LEGACY_REDIRECTS.map((r) => [r.source, r.destination]));
+    for (const [slug, path] of Object.entries(PRODUCT_PATHS)) expect(moved[`/${slug}`]).toBe(path);
   });
   it("finds moved products by their old slug at checkout", () => {
     expect(PRODUCT_SLUG_ALIASES).toEqual({ wedding_planner: "wedding_planner_sheet", workout_challenge: "workout_challange" });
@@ -97,8 +106,10 @@ describe("next.config routes", () => {
     const redirects = await nextConfig.redirects!();
     expect(redirects).toEqual(
       expect.arrayContaining([
-        { source: "/wedding_planner", destination: "/wedding_planner_sheet", permanent: true },
-        { source: "/workout_challenge", destination: "/workout_challange", permanent: true },
+        { source: "/wedding_planner", destination: "/wedding-planner-spreadsheet", permanent: true },
+        { source: "/wedding_planner_sheet", destination: "/wedding-planner-spreadsheet", permanent: true },
+        { source: "/workout_challenge", destination: "/workout-challenge-tracker", permanent: true },
+        { source: "/workout_challange", destination: "/workout-challenge-tracker", permanent: true },
         { source: "/crm-software.html", destination: "/crm-software", permanent: true },
         { source: "/real-estate-crm.html", destination: "/real-estate-crm", permanent: true },
       ]),
@@ -136,11 +147,11 @@ describe("homepage upgrade", () => {
   ];
 
   it("points old addresses at their new ones, keeping ?ref= and #anchors", () => {
-    expect(fixUrl("/wedding_planner")).toBe("/wedding_planner_sheet");
-    expect(fixUrl("/wedding_planner/")).toBe("/wedding_planner_sheet");
-    expect(fixUrl("/wedding_planner?ref=AB")).toBe("/wedding_planner_sheet?ref=AB");
-    expect(fixUrl("https://pandoratemplates.com/wedding_planner#faq")).toBe("https://pandoratemplates.com/wedding_planner_sheet#faq");
-    for (const u of ["/wedding_planner_sheet", "/planner", "/#products", "https://wa.me/91", "/blog"]) expect(fixUrl(u)).toBe(u);
+    expect(fixUrl("/wedding_planner")).toBe("/wedding-planner-spreadsheet");
+    expect(fixUrl("/wedding_planner/")).toBe("/wedding-planner-spreadsheet");
+    expect(fixUrl("/wedding_planner?ref=AB")).toBe("/wedding-planner-spreadsheet?ref=AB");
+    expect(fixUrl("https://pandoratemplates.com/wedding_planner#faq")).toBe("https://pandoratemplates.com/wedding-planner-spreadsheet#faq");
+    for (const u of ["/wedding-planner-spreadsheet", "/planner", "/#products", "https://wa.me/91", "/blog"]) expect(fixUrl(u)).toBe(u);
   });
 
   it("adds the products block after the hero, fixes links and updates a starter hero", () => {
@@ -148,7 +159,7 @@ describe("homepage upgrade", () => {
     expect(layout.map((b) => b.blockType)).toEqual(["hero", "productHub", "productCards", "cta"]);
     expect(layout[1]).toMatchObject(PRODUCT_HUB_BLOCK);
     expect(layout[0]).toMatchObject({ primaryUrl: "/#products", secondaryUrl: "/planner", heading: "Open the box." });
-    expect(layout[3].buttonUrl).toBe("https://pandoratemplates.com/wedding_planner_sheet?ref=AB#top");
+    expect(layout[3].buttonUrl).toBe("https://pandoratemplates.com/wedding-planner-spreadsheet?ref=AB#top");
     expect(changes.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -174,7 +185,7 @@ describe("homepage upgrade", () => {
     ];
     const footer = [{ label: "Terms", url: "/terms" }];
     const first = planMenu(nav, footer);
-    expect(first.navLinks.map((l) => l.url)).toEqual(["/wedding_planner_sheet", "/planner", "/shaadi", "/stays", "/blog", "/contact"]);
+    expect(first.navLinks.map((l) => l.url)).toEqual(["/wedding-planner-spreadsheet", "/planner", "/shaadi", "/stays", "/blog", "/contact"]);
     expect(first.footerLinks).toEqual(footer);
     expect(nav[0].url).toBe("/wedding_planner"); // the input is not changed
     const second = planMenu(first.navLinks, first.footerLinks);

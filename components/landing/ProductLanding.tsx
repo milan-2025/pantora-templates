@@ -19,6 +19,7 @@ import { Footer } from "@/components/sections/Footer";
 import { FloatingActions } from "@/components/ui/FloatingActions";
 import { TrackEvent } from "@/components/TrackEvent";
 import { LiveDataProvider } from "./LiveData";
+import { productPath } from "@/lib/siteLinks";
 import { RecentPurchases } from "./OfferWidgets";
 import { RefCapture } from "./RefCapture";
 import { RelatedLinks } from "./RelatedLinks";
@@ -26,7 +27,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
 import { checkoutHref } from "./types";
 
-/** The animated sales page for one product, e.g. /wedding_planner_sheet. All content comes from the admin. */
+/** The animated sales page for one product, e.g. /wedding-planner-spreadsheet. All content comes from the admin. */
 export async function ProductLanding({ product, settings }: { product: Product; settings: SiteSetting }) {
   const payload = await getPayloadClient();
   const [offer, live] = await Promise.all([getOfferState(payload, product), getLiveData(payload, product)]);
@@ -42,7 +43,7 @@ export async function ProductLanding({ product, settings }: { product: Product; 
   return (
     <LiveDataProvider slug={product.slug} initial={live}>
       <RefCapture />
-      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: product.name, path: `/${product.slug}` }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: product.name, path: productPath(product.slug) }])} />
       <TrackEvent event="ViewContent" value={offer.price} name={product.name} id={product.slug} />
       <Nav links={links} cta={{ label: "Buy now", url: checkoutHref(product) }} />
       <main>

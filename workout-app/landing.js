@@ -67,7 +67,9 @@ const LP_PROG_ICON = { home: 'house', walk: 'walk', c25k: 'run', yoga: 'lotus', 
 let LANDING = null;
 function showLanding() {
   const lp = $('#lp');
-  lp.innerHTML = landingHtml();
+  // index.html already holds the main version (scripts/build-workout.mjs runs landingHtml); keep it rather than build it again.
+  if (lp.dataset.pre !== lpVariant()) lp.innerHTML = landingHtml();
+  delete lp.dataset.pre;
   animateFigures(); lpBind(); applyMode();
   try { (window.ptq = window.ptq || []).push(['ViewContent']); } catch (e) { /* tracking never breaks the page */ }
   api('plans').then((d) => { LANDING = d; lpFill(); }).catch(() => {});
@@ -96,7 +98,10 @@ function lpBind() {
   $$('#lp [data-go]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); gate(b.dataset.go); }));
   $$('#lp .lp-faq button').forEach((b) => (b.onclick = () => b.parentElement.classList.toggle('open')));
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.15 }) : null;
-  $$('#lp .rv').forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
+  // Anything already on the first screen shows at once (no fade), so the hero never opens faint; the rest fades in on scroll.
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#lp').classList.add('lp-js');
+  $$('#lp .rv').forEach((el) => (io && !still && el.getBoundingClientRect().top > innerHeight ? io.observe(el) : el.classList.add('in', 'now')));
 }
 const lpPrice = (n) => '₹' + Number(n).toLocaleString('en-IN');
 function lpFill() {
@@ -171,5 +176,5 @@ function landingHtml() {
 
   <section class="lp-final" data-pt-final><h2>Your streak starts today.</h2><p>Pick a challenge, press play. We’ll handle the rest.</p><a href="#" class="btn big" data-go="signup"><span>Start <b data-free>14</b> days free</span></a></section>
   <div class="lp-sticky" id="lp-sticky"><a href="#" class="btn big" data-go="signup"><span>Start your <b data-free>14</b>-day challenge free</span></a></div>
-  <footer class="lp-foot"><span>© Pandora Templates</span><a href="/">pandoratemplates.com</a><a href="/workout_challange">Excel tracker</a><a href="/planner">Wedding planner</a><a id="lp-wa" target="_blank" rel="noopener" hidden>WhatsApp us</a></footer>`;
+  <footer class="lp-foot"><span>© Pandora Templates</span><a href="/">pandoratemplates.com</a><a href="/workout-challenge-tracker">Excel tracker</a><a href="/planner">Wedding planner</a><a id="lp-wa" target="_blank" rel="noopener" hidden>WhatsApp us</a></footer>`;
 }

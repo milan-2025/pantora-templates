@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
-import { Choices, Field, Money, NumberBox, ResultActions, Segmented, Slider, shareOnWhatsApp, useSaved } from "@/components/tools/ToolUi";
+import { Choices, Field, Money, NumberBox, ResultActions, ResultBar, Segmented, Slider, shareOnWhatsApp, useSaved } from "@/components/tools/ToolUi";
 import { lakh } from "@/lib/tools/weddingBudget";
 import { DEFAULT_SPLIT, SPLIT_RULES, lineId, splitCosts, type PaidBy, type Payer, type Side, type SplitInput, type SplitLine } from "@/lib/tools/weddingSplit";
 
@@ -46,7 +46,8 @@ export function WeddingCostSplitter() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+    <div className="grid gap-6 pb-20 lg:pb-0 lg:grid-cols-[1.25fr_1fr]">
+      <ResultBar target="split-result" label="Wedding costs" value={lakh(r.total)} href="/planner/signup?utm_source=cost-splitter&utm_content=result-bar" />
       <div className="grid content-start gap-6">
         <section className="card grid gap-6 rounded-3xl p-6 md:p-8" aria-label="The two sides">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -134,7 +135,7 @@ export function WeddingCostSplitter() {
       </div>
 
       <div className="grid content-start gap-6 lg:sticky lg:top-24">
-        <div className="rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
+        <div id="split-result" className="scroll-mt-24 rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cream/70">Wedding costs</p>
           <p className="mt-2 font-display text-4xl leading-tight md:text-[2.6rem]">{lakh(r.total)}</p>
           <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-cream/15" aria-hidden>

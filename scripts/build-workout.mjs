@@ -2,6 +2,7 @@
 // Run `npm run build-workout` after editing anything in workout-app/.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+import vm from "node:vm";
 
 const src = (f) => readFileSync(new URL(`../workout-app/${f}`, import.meta.url), "utf8");
 // The orange square is a CSS gradient, not an SVG <linearGradient>: the mark appears more than once on a page,
@@ -10,7 +11,24 @@ const LOGO = `<svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"
 // Order matters: later files use what earlier ones define.
 const files = ["programs.js", "foods.js", "core.js", "cloud.js", "today.js", "player.js", "progress.js", "food.js", "social.js", "rewards.js", "me.js", "extras.js", "landing.js", "main.js"];
 const js = `const LOGO = ${JSON.stringify(LOGO)};\n` + files.map((f) => `/* ===== ${f} ===== */\n${src(f)}`).join("\n");
+// The landing page's main version, written into the page itself, so search engines and the first paint see the real
+// page. landing.js keeps it when the visitor is signed out and asked for that version (?v=... builds its own).
+const landing = vm.runInNewContext(`${src("programs.js")}\n${src("core.js")}\n${src("landing.js")}\n;landingHtml()`, {
+  LOGO,
+  location: { search: "", pathname: "/workout", hash: "" },
+  sessionStorage: { getItem: () => null },
+  localStorage: { getItem: () => null, setItem: () => {} },
+  URLSearchParams,
+  window: {},
+  navigator: {},
+  document: { documentElement: { dataset: {}, classList: { add() {}, contains: () => false } }, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} },
+  matchMedia: () => ({ matches: false, addEventListener() {} }),
+  addEventListener() {},
+  setTimeout() {},
+  console,
+});
 const html = src("shell.html")
+  .replace('<div id="lp"></div>', () => `<div id="lp" data-pre="main">${landing}</div>`)
   // The shared Pandora fonts and colours (public/brand/pandora.css) come first; landing.css uses them before sign-in only.
   .replace("/*CSS*/", () => readFileSync(new URL("../public/brand/pandora.css", import.meta.url), "utf8") + "\n" + src("style.css") + "\n" + src("landing.css"))
   .replace("/*LOGO*/", () => LOGO)

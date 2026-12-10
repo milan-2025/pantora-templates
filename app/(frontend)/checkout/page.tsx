@@ -14,6 +14,7 @@ import { REF_COOKIE } from "@/lib/referral";
 import { getPaymentProvider } from "@/lib/payments";
 import { readVisitorStart } from "@/lib/offerWindow";
 import { sheetPreview } from "@/lib/sheetPreview";
+import { productPath } from "@/lib/siteLinks";
 
 /** "live" only with live Razorpay keys; test keys and the mock gateway show a banner. */
 function paymentMode(): "live" | "test" | "demo" {
@@ -60,7 +61,7 @@ export default async function CheckoutPage({ searchParams }: Args) {
       <TrackEvent event="InitiateCheckout" value={q.total} name={product.name} id={product.slug} />
       <header className="mx-auto mb-8 flex max-w-5xl items-center justify-between">
         <Logo />
-        <Link href={`/${product.slug}`} className="flex items-center gap-1 text-sm font-medium text-plum hover:text-teal">
+        <Link href={productPath(product.slug)} className="flex items-center gap-1 text-sm font-medium text-plum hover:text-teal">
           <ArrowLeft className="size-4" /> Back
         </Link>
       </header>

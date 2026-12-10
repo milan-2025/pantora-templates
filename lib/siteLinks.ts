@@ -84,6 +84,10 @@ export type LandingPage = {
   /** lucide icon name (see components/ui/FeatureIcon). */
   icon: string;
   category: CategoryKey;
+  /** The free or price terms in a few words, shown on category page cards. */
+  offer: string;
+  /** A 1200×630 picture of the app (its share image), shown on category page cards. */
+  shot: string;
 };
 
 /** The apps (software) that live outside the admin, in the order they are shown. */
@@ -96,6 +100,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free trial",
     icon: "CalendarHeart",
     category: "weddings",
+    offer: "Free trial, no card needed",
+    shot: "/planner/lp/og.jpg",
   },
   {
     key: "invites",
@@ -105,6 +111,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Make your invite",
     icon: "Mail",
     category: "weddings",
+    offer: "Design free, pay only to share",
+    shot: "/shaadi/og.jpg",
   },
   {
     key: "photos",
@@ -114,6 +122,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free",
     icon: "Image",
     category: "weddings",
+    offer: "Free plan to start",
+    shot: "/photos/og.jpg",
   },
   {
     key: "shaadi-pack",
@@ -123,6 +133,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "See the pack",
     icon: "Gift",
     category: "weddings",
+    offer: "Planner, invite and photos for one price",
+    shot: "/planner/lp/desktop.webp",
   },
   {
     key: "workout",
@@ -132,6 +144,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free",
     icon: "Dumbbell",
     category: "self-improvement",
+    offer: "Start a challenge free",
+    shot: "/workout/og.jpg",
   },
   {
     key: "crm",
@@ -141,6 +155,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Try it free",
     icon: "Users",
     category: "business",
+    offer: "Free trial, then ₹499/month for the team",
+    shot: "/og/crm-software.jpg",
   },
   {
     key: "crm-real-estate",
@@ -150,6 +166,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Try it free",
     icon: "Building2",
     category: "business",
+    offer: "Free trial, then ₹499/month for the team",
+    shot: "/og/real-estate-crm.jpg",
   },
   {
     key: "hostbook",
@@ -159,6 +177,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free",
     icon: "BookOpen",
     category: "hospitality",
+    offer: "Free trial, no card needed",
+    shot: "/og/hostbook.jpg",
   },
   {
     key: "stays",
@@ -168,6 +188,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Find a stay",
     icon: "House",
     category: "hospitality",
+    offer: "Book direct with the host",
+    shot: "/og/stays.jpg",
   },
 ];
 
@@ -279,22 +301,34 @@ export function productCategory(p: { slug?: string | null; name?: string | null;
  * Only list a source that is not a live page: a redirect wins over a page with the same address.
  */
 export const LEGACY_REDIRECTS: readonly { source: string; destination: string }[] = [
-  // The wedding planner sheet's sales page moved from /wedding_planner to /wedding_planner_sheet.
-  { source: "/wedding_planner", destination: "/wedding_planner_sheet" },
-  // The workout page's address is spelt "challange"; send the correct spelling there too.
-  { source: "/workout_challenge", destination: "/workout_challange" },
+  // The two spreadsheet sales pages have readable addresses (see PRODUCT_PATHS); every older address goes straight there.
+  { source: "/wedding_planner", destination: "/wedding-planner-spreadsheet" },
+  { source: "/wedding_planner_sheet", destination: "/wedding-planner-spreadsheet" },
+  { source: "/workout_challenge", destination: "/workout-challenge-tracker" },
+  { source: "/workout_challange", destination: "/workout-challenge-tracker" },
   // The CRM sales page has a clean address.
   { source: "/crm-software.html", destination: "/crm-software" },
   { source: "/real-estate-crm.html", destination: "/real-estate-crm" },
 ];
 
 /** Product slugs that moved: old checkout links (?product=wedding_planner) still find the product. */
-export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = Object.fromEntries(
-  LEGACY_REDIRECTS.filter((r) => /^\/[a-z0-9_-]+$/.test(r.source) && /^\/[a-z0-9_-]+$/.test(r.destination)).map((r) => [
-    r.source.slice(1),
-    r.destination.slice(1),
-  ]),
-);
+export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = { wedding_planner: "wedding_planner_sheet", workout_challenge: "workout_challange" };
+
+/**
+ * Products shown at a readable address instead of their admin slug. The slug itself stays as it is, so orders,
+ * promo codes, affiliate links (?ref=CODE is kept by the redirect) and checkout (?product=<slug>) are untouched.
+ */
+export const PRODUCT_PATHS: Readonly<Record<string, string>> = {
+  wedding_planner_sheet: "/wedding-planner-spreadsheet",
+  workout_challange: "/workout-challenge-tracker",
+};
+
+/** The public address of a product's sales page. */
+export const productPath = (slug: string): string => PRODUCT_PATHS[slug] ?? `/${slug}`;
+
+/** The admin slug behind an address segment ("wedding-planner-spreadsheet" → "wedding_planner_sheet"); other segments are returned as they are. */
+export const productSlugForPath = (segment: string): string =>
+  Object.entries(PRODUCT_PATHS).find(([, path]) => path === `/${segment}`)?.[0] ?? segment;
 
 /**
  * Paths search engines should skip: dashboards, APIs, checkout, private share links and the CRM app.

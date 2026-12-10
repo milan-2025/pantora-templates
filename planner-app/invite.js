@@ -209,7 +209,10 @@ function invAfterOpen() {
     let pk = null; try { pk = JSON.parse(store.get('pp_pack') || 'null'); } catch (e) { pk = null; }
     if (pk && Date.now() - pk.t < 30 * 864e5) {
       store.del('pp_pack');
-      if (INV.pack && INV.pack.on && CLOUD.meta.role === 'owner') upgradeModal('🎁 Shaadi pack: Planner + Invite + Photo gallery in one payment. Choose it below, or start with the free trial and upgrade any time.');
+      if (INV.pack && INV.pack.on && CLOUD.meta.role === 'owner') {
+        if (pk.buy) upgradeModal('🎁 Your Shaadi pack: Planner + Invite + Photo gallery in one payment.', 'pack');
+        else upgradeModal('🎁 Shaadi pack: Planner + Invite + Photo gallery in one payment. Choose it below, or start with the free trial and upgrade any time.');
+      }
     }
     if (!ik) return;
     try { sessionStorage.removeItem('pp_ik'); } catch (e) { /* ignore */ }

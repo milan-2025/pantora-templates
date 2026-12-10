@@ -178,6 +178,28 @@ export function shareOnWhatsApp(text: string) {
 }
 
 /** The two buttons under every result: the app that does the rest (the lead), and sharing the result on WhatsApp. */
+/**
+ * Phones and tablets: the answer stays in view at the bottom of the screen while the form is filled in,
+ * with the way into the planner next to it. Tapping the number scrolls to the full result.
+ */
+export function ResultBar({ target, label, value, href, cta = "Track in planner" }: { target: string; label: string; value: string; href: string; cta?: string }) {
+  return (
+    <div
+      data-result-bar
+      className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 bg-plum px-4 py-2.5 text-cream shadow-lift md:pr-24 lg:hidden"
+      style={{ paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))" }}
+    >
+      <a href={`#${target}`} className="min-w-0 flex-1">
+        <span className="block text-xs text-cream/70">{label}</span>
+        <span className="block truncate font-display text-xl leading-tight tabular-nums">{value}</span>
+      </a>
+      <a href={href} className="shrink-0 rounded-full bg-marigold px-4 py-2 text-sm font-semibold text-plum">
+        {cta} →
+      </a>
+    </div>
+  );
+}
+
 export function ResultActions({ cta, href, onShare }: { cta: string; href: string; onShare: () => void }) {
   return (
     <div className="mt-6 flex flex-wrap gap-2">

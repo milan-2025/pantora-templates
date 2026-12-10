@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { loadSitemap } from "@/lib/stays/pages";
-import { SITEMAP_LANDING_PAGES } from "@/lib/siteLinks";
+import { SITEMAP_LANDING_PAGES, productPath } from "@/lib/siteLinks";
 import { getPublicSite } from "@/lib/hostbook/server";
 import { SITE_PATH, listingPath } from "@/lib/hostbook/site";
 
@@ -26,7 +26,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       payload.find({ collection: "products", where: published, limit: 500, depth: 0 }),
       payload.find({ collection: "posts", where: published, limit: 1000, depth: 0 }),
     ]);
-    for (const d of [...pages.docs, ...products.docs]) if (d.slug && d.slug !== "home") out.push({ url: `${base}/${d.slug}`, lastModified: d.updatedAt });
+    for (const d of pages.docs) if (d.slug && d.slug !== "home") out.push({ url: `${base}/${d.slug}`, lastModified: d.updatedAt });
+    for (const d of products.docs) if (d.slug) out.push({ url: `${base}${productPath(d.slug)}`, lastModified: d.updatedAt });
     if (posts.docs.length) out.push({ url: `${base}/blog` });
     for (const d of posts.docs) out.push({ url: `${base}/blog/${d.slug}`, lastModified: d.updatedAt });
   } catch (e) {

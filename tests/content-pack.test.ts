@@ -7,7 +7,7 @@ import { LEGACY_REDIRECTS } from "../lib/siteLinks";
 import { pageBlocks } from "../blocks";
 
 // Pages that exist on the live site (admin pages, products, landing pages and the blog itself).
-const LIVE_PAGES = new Set(["/", "/blog", "/planner", "/shaadi", "/stays", "/crm-software", "/wedding_planner_sheet", "/workout_challange", "/contact", "/refund", "/#products"]);
+const LIVE_PAGES = new Set(["/", "/blog", "/planner", "/shaadi", "/stays", "/crm-software", "/wedding-planner-spreadsheet", "/workout-challenge-tracker", "/contact", "/refund", "/#products"]);
 const slugs = new Set(BLOG_POSTS.map((p) => p.slug));
 
 describe("markdown → rich text", () => {

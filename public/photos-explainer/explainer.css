@@ -274,3 +274,6 @@
   .pe *{animation:none!important;transition:none!important}
   .pe-petals{display:none}
 }
+
+/* Before the first play: show each animated part at its end state (see sync() in explainer.js). */
+.pe-fresh .pe-scene.on *,.pe-fresh .pe-scene.on *::before,.pe-fresh .pe-scene.on *::after{animation-delay:-30s!important}

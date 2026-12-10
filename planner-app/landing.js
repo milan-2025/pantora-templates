@@ -20,7 +20,8 @@ const lpVariant = () => { try { const v = new URLSearchParams(location.search).g
 (function rememberSource() {
   try {
     const q = new URLSearchParams(location.search);
-    if (q.get('pack') === '1') store.set('pp_pack', JSON.stringify({ t: Date.now() }));
+    // ?pack=1: show the Shaadi pack in the plan window after sign-in. ?pack=buy (the "Get the Shaadi Pack" button): open straight to its payment.
+    if (q.get('pack') === '1' || q.get('pack') === 'buy') store.set('pp_pack', JSON.stringify({ t: Date.now(), buy: q.get('pack') === 'buy' }));
     const code = (q.get('code') || '').trim().toUpperCase();
     if (/^[A-Z0-9_-]{3,30}$/.test(code)) store.set('pp_code', JSON.stringify({ c: code, t: Date.now() }));
     const parts = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(k => q.get(k)).filter(Boolean);
@@ -42,7 +43,7 @@ function track(ev, params) {
 
 /* ---------- page ---------- */
 function hideLanding() {
-  document.body.classList.remove('lp-on'); document.documentElement.classList.remove('boot-out');
+  document.body.classList.remove('lp-on'); document.documentElement.classList.remove('boot-out', 'boot-lp');
   const l = $('#lp'); if (l) { const x = $('.lp-how-x', l); if (x && x.__px) x.__px.destroy(); l.innerHTML = ''; }
   if (SIGN_PAGE()) { try { history.replaceState(null, '', '/planner' + location.hash); } catch (e) { /* ignore */ } }
 }
@@ -83,22 +84,21 @@ const LP_ICONS = {
 };
 const lpI = (name, size = 20) => '<svg class="lp-ico" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + LP_ICONS[name] + '</svg>';
 
-function landingScreen() {
-  document.body.classList.add('lp-on');
-  const root = $('#lp');
-  const brand = $('.brand').innerHTML;
+/* The landing page's markup. Pure (no page access), so scripts/build-planner.mjs also runs it to put the main
+   version straight into index.html: search engines and the first paint get the real page, not an empty box. */
+function lpMarkup(brand, variant, year) {
   const F = LP_FEATURES;
-  root.innerHTML =
+  return (
     '<div class="lp-offerbar" hidden></div>' +
-    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free', 'sm', 'nav') + '</div></header>' +
+    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free trial', 'sm', 'nav') + '</div></header>' +
 
     // HERO
     '<section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt">' +
       '<p class="lp-eyebrow">Online Indian Wedding Planner</p>' +
-      '<h1>' + LP_HERO[lpVariant()].h + '</h1>' +
-      '<p class="lp-lead">' + LP_HERO[lpVariant()].p + '</p>' +
+      '<h1>' + LP_HERO[variant].h + '</h1>' +
+      '<p class="lp-lead">' + LP_HERO[variant].p + '</p>' +
       '<div class="lp-ctas">' + lpCta('Start your <span data-trial-days>31</span>-day free trial →', 'big', 'hero') + '<button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div>' +
-      '<p class="lp-micro">✓ No card needed &nbsp; ✓ Ready in 2 minutes &nbsp; ✓ Up to <span data-trial-guests>30</span> guests free</p>' +
+      '<p class="lp-micro">✓ No card needed &nbsp; ✓ Free for <span data-trial-days>31</span> days &nbsp; ✓ Ready in 2 minutes</p>' +
       '<p class="lp-proof" hidden></p>' +
     '</div><div class="lp-hero-vis">' + lpPhone('dash', 'Wedding dashboard: days to go, guests, budget and payments', true) +
       '<div class="lp-float f1"><b>286</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3">' + lpI('bell', 16) + ' 2 payments due this week</div>' +
@@ -175,12 +175,23 @@ function landingScreen() {
     // FINAL CTA
     '<section class="lp-final"><div class="lp-w lp-narrow c"><h2>When is the shaadi?</h2><p>Pick the date and see how much time you have.</p>' +
       '<div class="lp-date"><input type="date" class="inp" data-lp-date aria-label="Wedding date"><div class="lp-left" data-lp-left></div></div>' +
-      lpCta('Start planning free →', 'big', 'final') + '<p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section>' +
+      lpCta('Start your free trial →', 'big', 'final') + '<p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section>' +
 
-    '<footer class="lp-foot"><div class="lp-w">© ' + new Date().getFullYear() + ' Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.' +
-    '<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding_planner_sheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer>' +
+    '<footer class="lp-foot"><div class="lp-w">© <span data-lp-year>' + (year || '') + '</span> Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.' +
+    '<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding-planner-spreadsheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer>' +
     '<div class="lp-sticky">' + lpCta('Start free trial', '', 'sticky') + '</div>' +
-    '<a class="lp-wa" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.5-.4z"/></svg></a>';
+    '<a class="lp-wa" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.5-.4z"/></svg></a>');
+}
+
+function landingScreen() {
+  document.body.classList.add('lp-on');
+  const root = $('#lp');
+  const F = LP_FEATURES;
+  const variant = lpVariant();
+  // index.html already holds the main version (see lpMarkup); keep it rather than build it again.
+  if (root.dataset.pre !== variant) root.innerHTML = lpMarkup($('.brand').innerHTML, variant, new Date().getFullYear());
+  delete root.dataset.pre;
+  $$('[data-lp-year]', root).forEach(e => { e.textContent = new Date().getFullYear(); });
 
   $$('[data-lp-demo]', root).forEach(b => b.onclick = () => startLocal());
   // Smooth scroll for the in-page links in the header.
