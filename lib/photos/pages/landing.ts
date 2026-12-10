@@ -82,6 +82,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 
 <section id="how" class="how"><div class="w">
  <h2>Three steps from your camera roll to every phone</h2>
+ <div class="how-x" data-photos-explainer data-cta-href="#start" data-cta-text="Create my gallery, free"></div>
  <ol class="how-steps">
   <li><span class="how-n" aria-hidden="true">1</span><h3>Create your gallery</h3><p>Type your names. Your link is ready in seconds.</p>
    <div class="how-v" aria-hidden="true"><span class="mk-in">Aditi &amp; Kabir</span><span class="mk-link">${esc(host)}/p/aditi-kabir</span></div></li>
@@ -228,6 +229,8 @@ main h3{font-size:24px;line-height:1.2;margin:0}
 /* How it works: three real steps, each with its own small picture of what happens */
 .how{background:var(--card);border-top:1px solid var(--line);padding:84px 0 88px}
 .how h2{max-width:15em}
+/* the animated explainer (public/photos-explainer/) above the three steps */
+.how-x{margin:36px 0 12px}
 .how-steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;position:relative}
 .how-steps::before{content:"";position:absolute;left:22px;right:22px;top:22px;border-top:2px dashed #e7c79a}
 .how-steps li{position:relative;display:flex;flex-direction:column}
@@ -375,7 +378,7 @@ $("sVerify").onclick=function(){$("sErr2").textContent="";api("auth/verify",{bod
     description,
     canonical: `${o.site}/photos`,
     ogImage: `${o.site}/photos/og.jpg`,
-    head: `<script type="application/ld+json">${jsonScript(faqLd)}</script>${jsonLdScript(appJsonLd({ name: "Pandora Wedding Photo Sharing", url: `${o.site}/photos`, description, category: "PhotographyApplication", offers: o.plans.map((p) => ({ name: p.name, price: p.price })) }))}${trackingScript("photos")}<style>${REVIEWS_CSS}</style>`,
+    head: `<script type="application/ld+json">${jsonScript(faqLd)}</script>${jsonLdScript(appJsonLd({ name: "Pandora Wedding Photo Sharing", url: `${o.site}/photos`, description, category: "PhotographyApplication", offers: o.plans.map((p) => ({ name: p.name, price: p.price })) }))}${trackingScript("photos")}<style>${REVIEWS_CSS}</style><link rel="stylesheet" href="/photos-explainer/explainer.css"><script src="/photos-explainer/explainer.js" defer></script>`,
     body,
     css,
     js,

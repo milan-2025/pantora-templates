@@ -821,6 +821,300 @@ a.lp-link{font-weight:600}
   .lp-wa{opacity:0;pointer-events:none;transition:bottom .25s,opacity .2s}
   .lp-sticky.on~.lp-wa{opacity:1;pointer-events:auto}
 }
+/* How it works (animated explainer, explainer.css) */
+.lp-how{padding-bottom:40px}
+.lp-how-x{max-width:1100px;margin:30px auto 0}
+
+/* ===== "How it works" explainer (see explainer.js) ===== */
+.px-wrap{container-type:inline-size;width:100%}
+.px{
+  --plum:#3B1F4A;--plum2:#552C69;--marigold:#F2A93B;--coral:#E0675A;--teal:#1F7A74;--cream:#FBF5EA;--ink:#2A2A2A;
+  --line:#EADFC9;--muted:#7A6F80;--plum-soft:#EFE6F3;--teal-soft:#DDEEEC;--coral-soft:#FBE4E0;--gold-soft:#FDF0D5;--grey:#F4EFE6;
+  --serif:'DM Serif Display',Georgia,'Times New Roman',serif;--sans:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  position:relative;width:100%;aspect-ratio:16/9;container-type:size;overflow:hidden;border-radius:28px;
+  font-family:var(--sans);color:var(--ink);line-height:1.45;font-size:clamp(10.5px,1.22cqw,17px);
+  background:radial-gradient(60% 70% at 90% 10%,rgba(242,169,59,.18),transparent 60%),radial-gradient(55% 60% at 0% 100%,rgba(224,103,90,.12),transparent 60%),var(--cream);
+  box-shadow:0 30px 80px -30px rgba(59,31,74,.35),inset 0 0 0 1px var(--line);
+}
+.px *,.px *::before,.px *::after{box-sizing:border-box}
+.px h3,.px p,.px ul{margin:0;padding:0}
+.px ul{list-style:none}
+.px em{font-style:normal;color:var(--coral)}
+.px small{font-size:.82em;color:var(--muted)}
+.px-row{display:flex;align-items:center;gap:.8em}
+.px-sp{flex:1}
+
+/* hanging toran of dots, like the landing hero */
+.px-toran{position:absolute;top:0;left:0;right:0;height:1.4em;z-index:3;pointer-events:none;
+  background:radial-gradient(circle at 50% 30%,var(--marigold) .32em,transparent .34em) 0 0/3.6em 1.4em,
+             radial-gradient(circle at 50% 30%,var(--coral) .32em,transparent .34em) 1.2em 0/3.6em 1.4em,
+             radial-gradient(circle at 50% 30%,var(--teal) .32em,transparent .34em) 2.4em 0/3.6em 1.4em;opacity:.85}
+.px-toran::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--marigold);opacity:.5}
+
+/* scenes */
+.px-scene{position:absolute;inset:0;display:grid;grid-template-columns:34% 1fr;gap:5%;align-items:center;padding:5.5% 5.5% 10%;
+  opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+.px-scene.on{opacity:1;visibility:visible;transition:opacity .5s ease .1s}
+.px-vis{position:relative;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+
+/* caption */
+.px-step{display:inline-block;font-size:.78em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);background:var(--teal-soft);border-radius:99px;padding:.35em 1em}
+.px-cap h3{font-family:var(--serif);font-weight:400;color:var(--plum);font-size:2.6em;line-height:1.08;margin:.45em 0 .4em}
+.px-cap p{color:#4b4350;font-size:1.08em;max-width:26em}
+.px-cta{display:inline-block;margin-top:1.3em;background:var(--marigold);color:var(--plum);font-weight:600;text-decoration:none;border-radius:99px;padding:.85em 1.6em;box-shadow:0 .5em 1.4em rgba(242,169,59,.4)}
+.px-cta:hover{transform:translateY(-1px)}
+
+/* app window */
+.px-win{width:100%;height:min(100%,34em);background:#fff;border-radius:1.2em;box-shadow:0 1.6em 3.5em -1.4em rgba(59,31,74,.35),0 0 0 1px var(--line);overflow:hidden;display:flex;flex-direction:column}
+.px-bar{display:flex;align-items:center;gap:.4em;padding:.8em 1.1em;background:var(--plum);color:var(--cream)}
+.px-bar>i{width:.55em;height:.55em;border-radius:50%;background:rgba(251,245,234,.35)}
+.px-bar b{font-family:var(--serif);font-weight:400;font-size:1.15em;margin-left:.5em}
+.px-bar>span{margin-left:auto;font-size:.85em;opacity:.95}
+.px-main{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);min-height:0}
+.px-body{padding:1.2em 1.3em 1.3em;display:flex;flex-direction:column;gap:1em;min-height:0;overflow:hidden}
+.px-rail{position:relative;display:flex;flex-direction:column;gap:.3em;padding:.8em .45em;background:#FCF8F1;border-right:1px solid var(--line)}
+.px-rail span{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.2em;width:4.6em;padding:.55em 0;color:var(--muted);border-radius:.7em}
+.px-rail svg{width:1.45em;height:1.45em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.px-rail small{font-size:.62em;color:inherit;font-weight:500}
+.px-rail .on{color:var(--plum);background:var(--plum-soft)}
+.px-rail .on small{font-weight:600}
+.px-chip{display:inline-block;font-size:.8em;font-weight:600;border-radius:99px;padding:.35em .9em;white-space:nowrap}
+.px-gold{background:var(--gold-soft);color:#9a6312}
+.px-teal{background:var(--teal-soft);color:var(--teal)}
+.px-list{display:flex;flex-direction:column;gap:.45em}
+.px-av{flex:none;display:inline-grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:var(--plum-soft);color:var(--plum);font-size:.8em;font-weight:600}
+
+/* scene 0: hook */
+.px-hook{display:block;--sx:15cqw;--sy:13cqh}
+.px-chaos{position:absolute;left:50%;top:46%;opacity:0;font-size:.95em;max-width:15em;padding:.7em 1em;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--sx)),calc(var(--y)*var(--sy))) rotate(var(--r))}
+.px-note{background:#FFE9A8;color:#5a4410;font-weight:500;box-shadow:0 .4em 1em rgba(0,0,0,.08);border-radius:.2em}
+.px-note2{background:var(--coral-soft);color:#8a3328}
+.px-chat{background:#DCF8C6;color:#1d3b12;border-radius:1em 1em 1em .2em;box-shadow:0 .4em 1em rgba(0,0,0,.08)}
+.px-chat2{background:#fff}
+.px-sheet{background:#fff;border:1px solid #cfe3d3;border-radius:.4em;width:13em;box-shadow:0 .4em 1em rgba(0,0,0,.08)}
+.px-sheet b{display:block;font-size:.82em;color:#1e6b3a;margin-bottom:.4em}
+.px-sheet i{display:block;height:.55em;margin:.3em 0;background:repeating-linear-gradient(90deg,#e7efe9 0 3em,#fff 3em 3.2em)}
+.px-brand{display:inline-flex;text-align:left;align-items:center;gap:.9em;background:var(--plum);color:var(--cream);padding:1.2em 1.8em 1.2em 1.3em;border-radius:1.2em;box-shadow:0 1.5em 3em -1em rgba(59,31,74,.5)}
+.px-hook .px-brand{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)}
+.px-brand svg{width:3.6em;height:3.6em}
+.px-brand b{display:block;font-family:var(--serif);font-weight:400;font-size:2.3em;line-height:1}
+.px-brand small{display:block;color:var(--marigold);letter-spacing:.3em;text-transform:uppercase;font-size:.68em;margin-top:.4em}
+.px-pills{position:absolute;left:0;right:0;top:66%;display:flex;flex-wrap:wrap;justify-content:center;gap:.5em}
+.px-pills span{background:#fff;border:1px solid var(--line);color:var(--plum);font-weight:500;font-size:.88em;border-radius:99px;padding:.4em 1em}
+
+/* scene 1: checklist */
+.px-head b{display:block;color:var(--plum)}
+.px-head .px-chip{margin-left:auto}
+.px-ring{position:relative;width:4.4em;height:4.4em;flex:none}
+.px-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.px-ring circle{fill:none;stroke:var(--grey);stroke-width:4.5}
+.px-ring .px-arc{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:32}
+.px-ring .px-num{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--plum);font-size:.95em}
+.px-task{display:flex;align-items:center;gap:.8em;padding:.6em .8em;border-radius:.7em;background:#fff;border:1px solid var(--line)}
+.px-task small{margin-left:auto;white-space:nowrap}
+.px-chk{flex:none;width:1.35em;height:1.35em;border-radius:.4em;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
+.px-chk svg{width:80%;height:80%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.px-t{background:linear-gradient(var(--muted),var(--muted)) 0 55%/0 1.5px no-repeat}
+.done .px-chk,.px-chk.on{background:var(--teal);border-color:var(--teal)}
+.done .px-chk svg,.px-chk.on svg{stroke-dashoffset:0}
+.done .px-t{color:var(--muted);background-size:100% 1.5px}
+.done{background:var(--grey)}
+
+/* scene 2: budget */
+.px-tiles{gap:.8em}
+.px-tile{flex:1;background:var(--grey);border-radius:.8em;padding:.7em 1em}
+.px-tile small{display:block}
+.px-tile b{font-size:1.45em;color:var(--plum);font-variant-numeric:tabular-nums}
+.px-tile.px-plum{background:var(--plum)}.px-tile.px-plum small{color:rgba(251,245,234,.7)}.px-tile.px-plum b{color:var(--cream)}
+.px-cats{display:flex;flex-direction:column;gap:.85em}
+.px-cat b{font-weight:500;color:var(--plum)}
+.px-cat small{font-variant-numeric:tabular-nums;color:var(--ink)}
+.px-cat small i{font-style:normal;color:var(--muted)}
+.px-track{height:.6em;border-radius:99px;background:var(--grey);margin-top:.35em;overflow:hidden}
+.px-track span{display:block;height:100%;width:var(--w);border-radius:99px;background:var(--teal);transform-origin:left}
+.over .px-track span{background:var(--coral)}
+.px-flag{font-size:.75em;font-weight:600;color:var(--coral);background:var(--coral-soft);border-radius:99px;padding:.15em .6em}
+
+/* scene 3: RSVP */
+.px-stats{justify-content:space-between;background:var(--grey);border-radius:.8em;padding:.7em 1.1em}
+.px-stats>div{text-align:center;flex:1}
+.px-stats b{display:block;font-size:1.7em;line-height:1.1;font-variant-numeric:tabular-nums}
+.px-c-teal{color:var(--teal)}.px-c-gold{color:#c27f12}.px-c-coral{color:var(--coral)}
+.px-guest{display:flex;align-items:center;gap:.8em;padding:.4em 0;border-bottom:1px solid var(--grey)}
+.px-guest:last-child{border-bottom:0}
+
+.px-guest b{display:block;font-weight:500;color:var(--plum);line-height:1.2}
+.px-pill{margin-left:auto;display:grid;font-size:.78em;font-weight:600}
+.px-pill i{grid-area:1/1;font-style:normal;border-radius:99px;padding:.3em .9em;text-align:center}
+.px-pill .pend{background:var(--gold-soft);color:#9a6312}
+.px-pill .yes{background:var(--teal-soft);color:var(--teal)}
+.px-pill.flip .pend{opacity:0}
+.px-body{position:relative}
+.px-toast{align-self:flex-end;margin-top:-.2em;background:var(--plum);color:var(--cream);font-size:.85em;border-radius:.8em;padding:.6em 1em;box-shadow:0 .8em 2em -.6em rgba(59,31,74,.5);opacity:0}
+
+/* scene 4: together */
+.px-team{justify-content:space-between}
+.px-avs{display:flex}
+.px-avs .px-av{width:2.6em;height:2.6em;color:#fff;border:2px solid #fff;margin-left:-.5em}
+.px-avs .px-av:first-child{margin-left:0}
+.px-shared li{display:flex;align-items:center;gap:.8em;padding:.65em .8em;border-radius:.7em;border:1px solid var(--line);position:relative}
+.px-edit{background:var(--gold-soft);border-color:#f3d79e!important}
+.px-add{color:var(--teal);font-weight:600}
+.px-cursor{position:absolute;right:12%;top:60%;display:flex;align-items:flex-start;pointer-events:none}
+.px-cursor svg{width:1.1em;height:1.4em;fill:var(--teal);stroke:#fff;stroke-width:1.2}
+.px-cursor b{font-size:.72em;background:var(--teal);color:#fff;border-radius:.4em;padding:.15em .5em;margin:1.1em 0 0 -.2em}
+.px-comment{display:flex;gap:.7em;align-items:flex-start}
+.px-comment .px-av{color:#fff;font-size:.7em}
+.px-comment p{background:var(--plum-soft);color:var(--plum);border-radius:.2em 1em 1em 1em;padding:.6em 1em;font-size:.92em}
+.px-live{color:#9fe0c9;font-weight:600}
+
+/* controls */
+.px-ctl{position:absolute;left:5.5%;right:5.5%;bottom:3.2%;display:flex;align-items:center;gap:1em;z-index:4}
+.px-segs{flex:1;display:flex;gap:.5em}
+.px-segs button{flex:1;border:0;padding:.5em 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:.45em;background:linear-gradient(var(--line),var(--line)) 0 .5em/100% .3em no-repeat;text-align:left;font:inherit}
+.px-segs small{font-size:.68em;color:var(--muted);transition:color .3s}
+.px-segs .cur small{color:var(--plum);font-weight:600}
+.px-segs span{display:block;width:100%;height:.3em;border-radius:99px;background:var(--plum);transform-origin:left;transform:scaleX(0)}
+.px-play{flex:none;width:2.2em;height:2.2em;border-radius:50%;border:0;background:var(--plum);cursor:pointer;position:relative}
+.px-play::before,.px-play::after{content:"";position:absolute;top:32%;height:36%;width:12%;background:var(--cream);border-radius:1px}
+.px-play::before{left:35%}.px-play::after{right:35%}
+.px-play.is-paused::after{display:none}
+.px-play.is-paused::before{left:38%;width:0;height:0;border-radius:0;background:none;border-style:solid;border-width:.42em 0 .42em .7em;border-color:transparent transparent transparent var(--cream);top:31%}
+.px button:focus-visible,.px a:focus-visible{outline:2px solid var(--marigold);outline-offset:2px}
+
+/* ---------- motion (only while a scene is on; final state is the default) ---------- */
+@keyframes px-in{from{opacity:0;transform:translateY(.9em)}}
+@keyframes px-pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}}
+@keyframes px-fadein{from{opacity:0}}
+@keyframes px-fadeout{to{opacity:0}}
+@keyframes px-show{to{opacity:1}}
+@keyframes px-chaos{
+  0%{opacity:0;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--sx)),calc(var(--y)*var(--sy))) rotate(var(--r)) scale(.7)}
+  14%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--sx)),calc(var(--y)*var(--sy))) rotate(var(--r)) scale(1)}
+  40%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--sx)*1.06),calc(var(--y)*var(--sy)*1.08)) rotate(calc(var(--r)*-1))}
+  58%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--sx)),calc(var(--y)*var(--sy))) rotate(var(--r))}
+  80%,100%{opacity:0;transform:translate(-50%,-50%) scale(.15)}}
+@keyframes px-arc{from{stroke-dashoffset:60}}
+@keyframes px-box{from{background:#fff;border-color:var(--line)}}
+@keyframes px-tick{from{stroke-dashoffset:1}}
+@keyframes px-strike{from{background-size:0 1.5px;color:var(--ink)}}
+@keyframes px-row{from{background:#fff}}
+@keyframes px-bar{from{transform:scaleX(0)}}
+@keyframes px-cursor{0%{opacity:0;transform:translate(9em,7em)}15%{opacity:1}60%,100%{transform:none}}
+@keyframes px-add{from{opacity:0;max-width:0}to{max-width:8em}}
+@keyframes px-hl{from{background:#fff;border-color:var(--line)}}
+
+.px-scene.on .px-cap:not(.px-swap)>*{animation:px-in .7s cubic-bezier(.2,.8,.2,1) both}
+.px-scene.on .px-cap h3{animation-delay:.1s}
+.px-scene.on .px-cap p{animation-delay:.22s}
+.px-s1.on .px-win{animation:px-in .8s cubic-bezier(.2,.8,.2,1) .15s both}
+.px-scene.on .px-chaos{animation:px-chaos 2.6s ease-in-out var(--d) both}
+.px-s0.on .px-brand{animation:px-pop .7s cubic-bezier(.2,.8,.2,1) 2.05s both}
+.px-scene.on .px-pills span{animation:px-in .5s ease var(--d) both}
+.px-scene.on .px-arc{animation:px-arc 2.2s cubic-bezier(.3,.7,.3,1) .6s both}
+.px-scene.on .px-task.done:not(.pre){animation:px-row .3s ease var(--d) both}
+.px-scene.on .px-task.done:not(.pre) .px-chk{animation:px-box .25s ease var(--d) both}
+.px-scene.on .px-task.done:not(.pre) .px-chk svg{animation:px-tick .3s ease calc(var(--d) + .1s) both}
+.px-scene.on .px-task.done:not(.pre) .px-t{animation:px-strike .4s ease calc(var(--d) + .2s) both}
+.px-scene.on .px-track span{animation:px-bar 1.4s cubic-bezier(.3,.7,.3,1) var(--d) both}
+.px-scene.on .px-popd{animation:px-pop .55s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.px-scene.on .px-fade{animation:px-fadein .5s ease var(--d) both}
+.px-pill.flip .yes{opacity:1}
+.px-scene.on .px-pill.flip .pend{animation:px-pend .25s ease var(--d) both}
+@keyframes px-pend{from{opacity:1}to{opacity:0}}
+.px-scene.on .px-pill.flip .yes{animation:px-pop .45s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.px-toast{opacity:1}
+.px-scene.on .px-toast{animation:px-in .5s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.px-scene.on .px-cursor{animation:px-cursor 1.6s cubic-bezier(.4,0,.2,1) .6s both}
+.px-add{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:bottom}
+.px-scene.on .px-add{animation:px-add .7s steps(12) 2s both}
+.px-scene.on .px-edit{animation:px-hl .4s ease 1.9s both}
+.px-scene.on .px-comment{animation:px-in .5s cubic-bezier(.2,.8,.2,1) 2.7s both}
+.px-paused .px-scene *,.px-paused .px-scene *::after{animation-play-state:paused!important}
+
+/* ---------- phone: tall stage, caption on top ---------- */
+@container (max-width: 640px){
+  .px{aspect-ratio:auto;height:min(88svh,880px);min-height:560px;border-radius:22px;font-size:clamp(11px,3.6cqw,15.5px)}
+  .px-scene{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:1.1em;align-items:stretch;padding:2.6em 1.2em 4.2em}
+  .px-cap h3{font-size:1.9em;margin:.35em 0 .3em}
+  .px-cap p{font-size:.98em}
+  .px-cta{margin-top:.8em;padding:.75em 1.4em}
+  .px-vis{align-items:flex-start}
+  .px-chaos{max-width:12em;font-size:.88em}
+  .px-hook{min-height:22em;--sx:22cqw;--sy:9cqh}
+  .px-pills{top:72%}
+  .px-task small{display:none}
+  .px-ctl{bottom:1.2em;left:1.2em;right:1.2em}
+}
+@media (prefers-reduced-motion: reduce){
+  .px *{animation:none!important;transition:none!important}
+}
+
+/* ---------- v2 additions ---------- */
+/* slow drifting light behind everything */
+.px::before{content:"";position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(30% 35% at 30% 40%,rgba(242,169,59,.16),transparent 70%),radial-gradient(28% 30% at 70% 70%,rgba(31,122,116,.08),transparent 70%);animation:px-drift 18s ease-in-out infinite alternate}
+@keyframes px-drift{to{transform:translate(8%,-6%) rotate(8deg)}}
+.px-paused::before{animation-play-state:paused}
+
+/* hook caption: problem, then promise */
+.px-swap{display:grid}
+.px-swap>div{grid-area:1/1}
+.px-swap .a{opacity:0}
+.px-scene.on .px-swap .a{animation:px-swapout 2.2s ease both}
+.px-scene.on .px-swap .b{animation:px-in .7s cubic-bezier(.2,.8,.2,1) 2.25s both}
+@keyframes px-swapout{0%{opacity:0;transform:translateY(.9em)}18%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.7em)}}
+
+/* moving highlight on the app's tab rail */
+.px-rail .on{--slide:0 -100%}
+.px-scene.on .px-rail .on{animation:px-tab .55s cubic-bezier(.3,.7,.3,1) .15s both}
+.px-s1.on .px-rail .on{animation:px-fadein .4s ease .6s both}
+@keyframes px-tab{from{translate:var(--slide);background:transparent;color:var(--muted)}}
+
+/* tap ripples */
+.px-chk{position:relative}
+.px-chk::after,.px-send::after{content:"";position:absolute;inset:-.35em;border-radius:50%;border:2px solid var(--teal);opacity:0;pointer-events:none}
+.px-scene.on .px-task.done:not(.pre) .px-chk::after{animation:px-ripple .6s ease-out var(--d) both}
+@keyframes px-ripple{0%{opacity:.7;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
+.px-send{position:relative;display:grid;font-size:.8em;font-weight:600}
+.px-send i{grid-area:1/1;font-style:normal;border-radius:99px;padding:.35em .95em;text-align:center;white-space:nowrap}
+.px-send .pre{background:var(--marigold);color:var(--plum);opacity:0}
+.px-send .post{background:var(--teal-soft);color:var(--teal)}
+.px-send::after{border-color:var(--marigold);border-radius:99px;inset:-.25em}
+.px-scene.on .px-send .pre{animation:px-press 1s ease both}
+@keyframes px-press{0%,55%{opacity:1;transform:none}65%{opacity:1;transform:scale(.92)}75%{opacity:1;transform:none}100%{opacity:0}}
+.px-scene.on .px-send .post{animation:px-pop .45s cubic-bezier(.2,.8,.2,1) .85s both}
+.px-scene.on .px-send::after{animation:px-ripple .6s ease-out .6s both}
+
+/* finale */
+.px-s5{grid-template-columns:1fr;justify-items:center;text-align:center}
+.px-fin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.2em;max-width:34em}
+.px-fin h3{font-family:var(--serif);font-weight:400;color:var(--plum);font-size:2.9em;line-height:1.08;margin:.6em 0 .3em}
+.px-fin p{color:#4b4350;font-size:1.1em}
+.px-fin .px-cta{margin-top:1.1em;font-size:1.1em}
+.px-scene.on .px-fin>*{animation:px-in .7s cubic-bezier(.2,.8,.2,1) both}
+.px-scene.on .px-fin .px-brand{animation:px-pop .7s cubic-bezier(.2,.8,.2,1) .1s both}
+.px-scene.on .px-fin h3{animation-delay:.45s}
+.px-scene.on .px-fin p{animation-delay:.65s}
+.px-scene.on .px-fin .px-cta{animation:px-pop .6s cubic-bezier(.2,.8,.2,1) 1s both}
+.px-petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.px-petals i{position:absolute;top:0;left:var(--l);width:calc(.9em * var(--s));height:calc(.6em * var(--s));background:var(--c);border-radius:0 100% 0 100%;opacity:0}
+.px-scene.on .px-petals i{animation:px-fall var(--t) linear var(--d) infinite}
+@keyframes px-fall{0%{opacity:0;transform:translate(0,-5cqh) rotate(var(--r))}10%{opacity:.9}100%{opacity:.9;transform:translate(6cqw,105cqh) rotate(calc(var(--r) + 540deg))}}
+
+/* phone: the rail becomes a bottom tab bar */
+@container (max-width: 640px){
+  .px-scene{padding-bottom:4.4em}
+  .px-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .px-rail{order:2;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:.4em .5em}
+  .px-rail span{width:auto;flex:1}
+  .px-rail .on{--slide:-100% 0}
+  .px-segs small{display:none}
+  .px-segs button{padding:0;height:1.6em;background-position:0 50%;justify-content:center}
+  .px-fin h3{font-size:2.2em}
+  .px-body{gap:.8em;padding:1em}
+  .px-win{height:auto;min-height:min(100%,31em);max-height:100%}
+}
+@media (prefers-reduced-motion: reduce){.px::before{animation:none}.px-petals{display:none}}
 </style>
 <script src="/pt-track.js" data-id="planner" data-variants="main,family,budget,guests,invite" data-name="Online Wedding Planner" data-category="weddings" data-view="off" defer></script>
 <script src="/pt-review.js" data-product="planner" data-app="the wedding planner" defer></script>
@@ -2186,6 +2480,224 @@ function passwordCard() {
   return c;
 }
 
+/* ===== explainer.js ===== */
+/* ===== "How it works" explainer: a ~33s looping motion graphic for the planner landing page =====
+   Self-contained: needs explainer.css. Mount with PandoraExplainer.mount(el, { ctaHref, ctaText }),
+   or put <div data-pandora-explainer data-cta-href="/planner/signup"></div> on the page (auto-mounts).
+   Wide 16:9 stage on laptops, ~88vh vertical stage on phones (switches on the container's width, not the viewport). */
+;(function () {
+  'use strict';
+  // Seconds per scene: hook, checklist, budget, RSVP, together, finale.
+  const DUR = [4.5, 6, 6, 6, 6, 4.5];
+  const START = DUR.reduce((a, d, i) => (a.push(i ? a[i - 1] + DUR[i - 1] : 0), a), []);
+  const TOTAL = DUR.reduce((a, b) => a + b, 0);
+  const LABELS = ['Intro', 'Checklist', 'Budget', 'Guests', 'Together', 'Start'];
+
+  const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+  const FMT = { inr, int: (n) => String(Math.round(n)), pct: (n) => Math.round(n) + '%' };
+  // A number that counts while its scene plays: driven by the same clock as everything else, so it pauses too.
+  const num = (from, to, at, dur, fmt) =>
+    `<span class="px-num" data-from="${from}" data-to="${to}" data-at="${at}" data-dur="${dur}" data-fmt="${fmt}">${FMT[fmt](to)}</span>`;
+
+  const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="12" width="34" height="25" rx="5" fill="#FBF5EA"/><rect x="3" y="12" width="34" height="8" rx="3" fill="#F2A93B"/><rect x="17.5" y="12" width="5" height="25" fill="#E0675A"/><path d="M20 12c-3-7-11-5-8 0 2 2 6 1 8 0zm0 0c3-7 11-5 8 0-2 2-6 1-8 0z" fill="none" stroke="#F2A93B" stroke-width="2.2" stroke-linejoin="round"/><text x="10" y="32" font-family="DM Serif Display,Georgia,serif" font-size="13" fill="#3B1F4A">P</text></svg>';
+  const BRAND = `<div class="px-brand">${LOGO}<div><b>Pandora</b><small>Wedding Planner</small></div></div>`;
+  const TICK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path pathLength="1" d="M2.5 6.4l2.3 2.3 4.7-5"/></svg>';
+  const CURSOR = '<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1l13 11h-6.5l-3.8 6.5z"/></svg>';
+  const ICON = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const TABS = [
+    ['Checklist', 'M9 6h11M9 12h11M9 18h11M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17'],
+    ['Budget', 'M19 7V5H5a2 2 0 0 0 0 4h15v10H5a2 2 0 0 1-2-2V7M16.5 14h.01'],
+    ['Guests', 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6'],
+    ['Family', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+  ];
+
+  const cap = (step, title, text, extra = '') =>
+    `<div class="px-cap"><span class="px-step">${step}</span><h3>${title}</h3><p>${text}</p>${extra}</div>`;
+  // The same app window in every feature scene; only the active tab and the body change, so it reads as one app.
+  const win = (tab, title, body, right = 'Riya &amp; Rohan') => {
+    const rail = TABS.map(([n, d], i) => `<span class="${i === tab ? 'on' : ''}">${ICON(d)}<small>${n}</small></span>`).join('');
+    return `<div class="px-win"><div class="px-bar"><i></i><i></i><i></i><b>${title}</b><span>${right}</span></div>` +
+      `<div class="px-main"><nav class="px-rail" style="--tab:${tab}">${rail}</nav><div class="px-body">${body}</div></div></div>`;
+  };
+
+  function scenes(o) {
+    // 0 — Hook: the mess of notes, chats and sheets folds into one place. The caption turns from problem to promise.
+    const chaos = [
+      ['px-note', 'Book caterer??', -1.1, -1, '-8deg', 0],
+      ['px-chat', 'Mummy: guest list kab bhejoge? 😅', 1, -1.15, '5deg', 0.12],
+      ['px-sheet', '<b>budget_final_v7.xlsx</b><i></i><i></i><i></i>', -1, 0.9, '6deg', 0.24],
+      ['px-chat px-chat2', 'Who is calling the decorator?', 1.1, 0.75, '-4deg', 0.36],
+      ['px-note px-note2', 'RSVP count = ??', 0.05, -1.75, '3deg', 0.3],
+    ]
+      .map(([c, t, x, y, r, d]) => `<div class="px-chaos ${c}" style="--x:${x};--y:${y};--r:${r};--d:${d}s">${t}</div>`)
+      .join('');
+    const pills = ['Checklist', 'Budget', 'Guests & RSVP', 'Family']
+      .map((p, i) => `<span style="--d:${2.6 + i * 0.15}s">${p}</span>`)
+      .join('');
+    const s0 =
+      `<div class="px-cap px-swap"><div class="a"><span class="px-step">How it works</span><h3>Planning a wedding gets <em>messy.</em></h3><p>WhatsApp threads, sticky notes and a budget sheet on its seventh version.</p></div>` +
+      `<div class="b"><span class="px-step">How it works</span><h3>One calm place <em>for all of it.</em></h3><p>Pandora keeps your checklist, budget and guests together, and shares them with everyone planning.</p></div></div>` +
+      `<div class="px-vis px-hook">${chaos}${BRAND}<div class="px-pills">${pills}</div></div>`;
+
+    // 1 — Checklist
+    const tasks = [
+      ['Book the venue', '9 months before', 'pre'],
+      ['Shortlist photographers', '6 months before', 0.9],
+      ['Send save-the-dates', '4 months before', 1.6],
+      ['Finalise mehendi artist', '3 months before', 2.3],
+      ['Order wedding cards', '2 months before', null],
+    ]
+      .map(([t, w, d]) => {
+        const cls = d === null ? '' : d === 'pre' ? ' done pre' : ' done';
+        return `<li class="px-task${cls}" style="--d:${typeof d === 'number' ? d : 0}s"><span class="px-chk">${TICK}</span><span class="px-t">${t}</span><small>${w}</small></li>`;
+      })
+      .join('');
+    const s1 =
+      cap('Step 1 of 4', 'Know what to do, <em>and when.</em>', 'A month-by-month checklist that tells you what’s next. Tick things off as you go.') +
+      `<div class="px-vis">${win(0, 'Checklist', `<div class="px-row px-head"><div class="px-ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="px-arc" cx="20" cy="20" r="16" pathLength="100"/></svg>${num(40, 68, 0.6, 2.2, 'pct')}</div><div><b>On track</b><small>Tasks done</small></div><span class="px-chip px-gold">74 days to go</span></div><ul class="px-list">${tasks}</ul>`)}</div>`;
+
+    // 2 — Budget (plan vs spent: 13.4L planned, 12.6L spent → 80k under)
+    const cats = [
+      ['Venue', 500000, 550000, 0.5],
+      ['Catering', 420000, 440000, 0.8],
+      ['Décor', 210000, 200000, 1.1],
+      ['Photography', 130000, 150000, 1.4],
+    ]
+      .map(([n, spent, plan, d]) => {
+        const over = spent > plan;
+        const pct = Math.min(100, (spent / plan) * 100).toFixed(1);
+        return `<div class="px-cat${over ? ' over' : ''}" style="--d:${d}s;--w:${pct}%"><div class="px-row"><b>${n}</b>${over ? `<span class="px-flag">+${inr(spent - plan)}</span>` : ''}<span class="px-sp"></span><small>${num(0, spent, d, 1.4, 'inr')} <i>/ ${inr(plan)}</i></small></div><div class="px-track"><span></span></div></div>`;
+      })
+      .join('');
+    const s2 =
+      cap('Step 2 of 4', 'Every rupee, <em>accounted for.</em>', 'Set a budget for each category and log what you spend. You’ll see an overspend before it hurts.') +
+      `<div class="px-vis">${win(1, 'Budget', `<div class="px-row px-tiles"><div class="px-tile"><small>Planned</small><b>${inr(1340000)}</b></div><div class="px-tile px-plum"><small>Spent so far</small><b>${num(0, 1260000, 0.5, 2.4, 'inr')}</b></div></div><div class="px-cats">${cats}</div><div class="px-row"><span class="px-chip px-teal px-popd" style="--d:3.2s">✓ ${inr(80000)} under plan</span></div>`)}</div>`;
+
+    // 3 — Guests & RSVP
+    const guests = [
+      ['SF', 'Sharma family', 'Bride’s side · 4', 1.1],
+      ['KU', 'Kapoor uncle', 'Groom’s side · 2', 1.7],
+      ['NA', 'Neha & Arjun', 'Friends · 2', 2.3],
+      ['GJ', 'Gupta ji', 'Groom’s side · 3', null],
+      ['DS', 'Dadi’s sisters', 'Bride’s side · 5', 2.9],
+    ]
+      .map(([ini, n, s, d]) => {
+        const pill =
+          d === null
+            ? '<span class="px-pill"><i class="pend">Pending</i></span>'
+            : `<span class="px-pill flip" style="--d:${d}s"><i class="pend">Pending</i><i class="yes">Attending</i></span>`;
+        return `<li class="px-guest"><span class="px-av">${ini}</span><div><b>${n}</b><small>${s}</small></div>${pill}</li>`;
+      })
+      .join('');
+    const send = '<span class="px-send"><i class="pre">Send invites</i><i class="post">Sent to 260 ✓</i></span>';
+    const s3 =
+      cap('Step 3 of 4', 'RSVPs that <em>count themselves.</em>', 'Send one invite link on WhatsApp. Replies land in your guest list and the head-count updates live.') +
+      `<div class="px-vis">${win(2, 'Guests & RSVP', `<div class="px-row px-stats"><div><b class="px-c-teal">${num(148, 212, 1.1, 2.2, 'int')}</b><small>Attending</small></div><div><b class="px-c-gold">${num(95, 31, 1.1, 2.2, 'int')}</b><small>Pending</small></div><div><b class="px-c-coral">17</b><small>Declined</small></div></div><ul class="px-list px-guests">${guests}</ul><div class="px-toast" style="--d:2.5s">💬 Neha replied: “We’ll be there! 🎉”</div>`, send)}</div>`;
+
+    // 4 — Together
+    const people = [
+      ['Me', 'var(--plum)'],
+      ['R', 'var(--teal)'],
+      ['Ma', 'var(--coral)'],
+      ['Di', 'var(--marigold)'],
+    ]
+      .map(([n, c], i) => `<span class="px-av px-popd" style="--d:${0.3 + i * 0.25}s;background:${c}">${n}</span>`)
+      .join('');
+    const s4 =
+      cap('Step 4 of 4', 'Plan it <em>together.</em>', 'Invite your partner and family. Everyone sees the same plan, live, on their own phone.') +
+      `<div class="px-vis">${win(3, 'Mehendi night', `<div class="px-row px-team"><div class="px-avs">${people}</div><small class="px-fade" style="--d:1.3s">4 people planning</small></div><ul class="px-list px-shared"><li><span class="px-chk on">${TICK}</span><span class="px-t">Book dhol players</span></li><li class="px-edit"><span class="px-chk"></span><span class="px-t">Make the dance playlist <span class="px-add">+ Punjabi set</span></span><span class="px-cursor">${CURSOR}<b>Rohan</b></span></li><li><span class="px-chk"></span><span class="px-t">Mehendi cones for 40 guests</span></li></ul><div class="px-comment"><span class="px-av" style="background:var(--coral)">Ma</span><p>Add Sharma uncle’s family too 🙏</p></div>`, '<span class="px-live">● Live</span>')}</div>`;
+
+    // 5 — Finale: brand, promise and the call to action, with petals.
+    const petals = Array.from({ length: 18 }, (_, i) => {
+      const c = ['var(--marigold)', 'var(--coral)', '#f6c76b', '#f19a8f'][i % 4];
+      return `<i style="--l:${(i * 37 + 7) % 100}%;--d:${((i * 0.53) % 3.6).toFixed(2)}s;--t:${(3.8 + (i % 5) * 0.55).toFixed(2)}s;--s:${(0.7 + (i % 3) * 0.25).toFixed(2)};--c:${c};--r:${(i * 47) % 360}deg"></i>`;
+    }).join('');
+    const s5 =
+      `<div class="px-petals" aria-hidden="true">${petals}</div><div class="px-fin">${BRAND}<h3>Your wedding, <em>sorted together.</em></h3><p>Checklist, budget, guests and family in one place. Free to start.</p><a class="px-cta" href="${o.ctaHref}">${o.ctaText} →</a></div>`;
+
+    return [s0, s1, s2, s3, s4, s5];
+  }
+
+  function mount(el, opts = {}) {
+    if (!el || el.__px) return;
+    const o = {
+      ctaHref: opts.ctaHref || el.dataset.ctaHref || '/planner/signup',
+      ctaText: opts.ctaText || el.dataset.ctaText || 'Start planning free',
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    el.classList.add('px-wrap');
+    el.innerHTML =
+      `<div class="px" role="region" aria-roledescription="animation" aria-label="How Pandora Wedding Planner works">` +
+      `<div class="px-toran" aria-hidden="true"></div>` +
+      scenes(o).map((s, i) => `<section class="px-scene px-s${i}" aria-hidden="true">${s}</section>`).join('') +
+      `<div class="px-ctl"><div class="px-segs">${LABELS.map((l) => `<button type="button" aria-label="Show ${l}"><span></span><small>${l}</small></button>`).join('')}</div>` +
+      `<button type="button" class="px-play" aria-label="Pause"></button></div></div>`;
+
+    const stage = el.firstElementChild;
+    const sc = [...stage.querySelectorAll('.px-scene')];
+    const segs = [...stage.querySelectorAll('.px-segs button')];
+    const fills = segs.map((b) => b.firstElementChild);
+    const nums = sc.map((s) => [...s.querySelectorAll('.px-num')]);
+    const play = stage.querySelector('.px-play');
+
+    let t = 0, cur = -1, last = 0, visible = false, userPaused = reduce.matches, done = false;
+    const playing = () => visible && !userPaused && !document.hidden;
+
+    function show(i) {
+      if (cur >= 0) { sc[cur].classList.remove('on'); sc[cur].setAttribute('aria-hidden', 'true'); }
+      void sc[i].offsetWidth; // restart this scene's CSS animations even if it was just shown
+      sc[i].classList.add('on');
+      sc[i].removeAttribute('aria-hidden');
+      segs.forEach((b, j) => b.classList.toggle('cur', j === i));
+      cur = i;
+    }
+    function render() {
+      let i = DUR.length - 1;
+      while (t < START[i]) i--;
+      if (i !== cur) show(i);
+      const local = userPaused && reduce.matches ? 99 : t - START[i];
+      fills.forEach((f, j) => (f.style.transform = `scaleX(${j < i ? 1 : j > i ? 0 : Math.min(1, local / DUR[i])})`));
+      for (const n of nums[i]) {
+        const p = Math.max(0, Math.min(1, (local - +n.dataset.at) / +n.dataset.dur));
+        const e = 1 - Math.pow(1 - p, 3);
+        n.textContent = FMT[n.dataset.fmt](+n.dataset.from + (+n.dataset.to - +n.dataset.from) * e);
+      }
+    }
+    function frame(now) {
+      if (done) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (playing()) { t = (t + dt) % TOTAL; render(); }
+      requestAnimationFrame(frame);
+    }
+    function sync() { stage.classList.toggle('px-paused', !playing()); }
+    function setPaused(p) {
+      userPaused = p;
+      sync();
+      play.setAttribute('aria-label', p ? 'Play' : 'Pause');
+      play.classList.toggle('is-paused', p);
+    }
+
+    segs.forEach((b, i) => b.addEventListener('click', () => { t = START[i] + 0.001; cur = -1; sc.forEach((s) => s.classList.remove('on')); render(); }));
+    play.addEventListener('click', () => setPaused(!userPaused));
+    document.addEventListener('visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { threshold: 0.3 }).observe(stage);
+    } else visible = true;
+
+    setPaused(userPaused);
+    render();
+    requestAnimationFrame((n) => { last = n; requestAnimationFrame(frame); });
+    el.__px = { destroy() { done = true; el.innerHTML = ''; el.__px = null; } };
+    return el.__px;
+  }
+
+  window.PandoraExplainer = { mount, duration: TOTAL };
+  const auto = () => document.querySelectorAll('[data-pandora-explainer]').forEach((el) => mount(el));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);
+  else auto();
+})();
+
 /* ===== landing.js ===== */
 /* ---------- landing page: what visitors (and ad clicks) see at /planner before signing in ---------- */
 // Settings come from Admin → Wedding planner → Planner landing page (via /api/planner/landing); prices from Planner plans.
@@ -2232,7 +2744,7 @@ function track(ev, params) {
 /* ---------- page ---------- */
 function hideLanding() {
   document.body.classList.remove('lp-on'); document.documentElement.classList.remove('boot-out');
-  const l = $('#lp'); if (l) l.innerHTML = '';
+  const l = $('#lp'); if (l) { const x = $('.lp-how-x', l); if (x && x.__px) x.__px.destroy(); l.innerHTML = ''; }
   if (SIGN_PAGE()) { try { history.replaceState(null, '', '/planner' + location.hash); } catch (e) { /* ignore */ } }
 }
 
@@ -2279,7 +2791,7 @@ function landingScreen() {
   const F = LP_FEATURES;
   root.innerHTML =
     '<div class="lp-offerbar" hidden></div>' +
-    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free', 'sm', 'nav') + '</div></header>' +
+    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free', 'sm', 'nav') + '</div></header>' +
 
     // HERO
     '<section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt">' +
@@ -2296,6 +2808,9 @@ function landingScreen() {
 
     // TESTIMONIALS (right under the hero, so proof comes first; filled only when some are ticked in the admin)
     '<section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section>' +
+
+    // HOW IT WORKS (animated explainer, explainer.js; mounted below once the page is in the DOM)
+    '<section class="lp-sec lp-how" id="lp-how"><div class="lp-w"><p class="lp-eyebrow c">How it works</p><h2 class="c">Your wedding plan, <em>in half a minute.</em></h2><div class="lp-how-x" data-cta-href="' + SIGNUP + '"></div></div></section>' +
 
     // BEFORE / AFTER
     '<section class="lp-sec lp-vs"><div class="lp-w"><p class="lp-eyebrow c">Sound familiar?</p><h2 class="c">Wedding planning, <em>before and after.</em></h2><div class="lp-vsgrid">' +
@@ -2385,6 +2900,8 @@ function landingScreen() {
   const stopAuto = () => { clearInterval(auto); auto = null; };
   $$('[data-ft]', root).forEach(b => b.onclick = () => { stopAuto(); showFeat(+b.dataset.ft); });
   showFeat(0);
+  const how = $('.lp-how-x', root);
+  if (how && window.PandoraExplainer) { try { window.PandoraExplainer.mount(how); const c = $('.px-cta', how); if (c) c.dataset.cta = 'explainer'; } catch (e) { /* the explainer must never break the page */ } }
   const featSec = $('#lp-features', root);
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let started = false;
