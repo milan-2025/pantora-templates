@@ -67,7 +67,7 @@ export default async function Page() {
   const budgetTool = tools.find((t) => t.key === "wedding-budget");
 
   return (
-    <SiteShell cta={{ label: "Plan my wedding free", url: "/planner/signup?utm_source=wedding-tools&utm_content=header" }}>
+    <SiteShell cta={{ label: "Plan it free", url: "/planner/signup?utm_source=wedding-tools&utm_content=header" }}>
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },

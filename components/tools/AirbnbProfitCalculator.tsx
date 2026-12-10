@@ -22,6 +22,7 @@ export function AirbnbProfitCalculator() {
       {/* Phones: the result stays in view while the form is filled in. */}
       <a
         href="#profit-result"
+        data-result-bar
         className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between px-5 py-3 text-cream shadow-lift lg:hidden"
         style={{ background: good ? "var(--plum)" : "#7A2620", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       >
