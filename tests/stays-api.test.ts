@@ -263,7 +263,8 @@ describe("10–13. visibility and share links", () => {
     const b = await loadShare(noP.json._id);
     expect(a?.property.price?.weekday).toBe(2500);
     expect(b?.property.price).toBeNull();
-    expect(JSON.stringify(b)).not.toMatch(/2500|3000/);
+    // whole numbers only: createdAt/updatedAt are millisecond timestamps that can contain these digits
+    expect(JSON.stringify(b)).not.toMatch(/(?<!\d)(2500|3000)(?!\d)/);
   });
   it("revoked share links stop working", async () => {
     const sh = await admin.post("share_create", { id: own, showPrice: true });
