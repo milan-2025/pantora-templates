@@ -112,7 +112,7 @@ Scanning reads photos from storage, so the bucket's CORS policy needs `GET` (as 
 
 ## Sample photos
 
-The landing page, `/photos/demo` (152 photos in seven albums: Mehendi, Haldi, Sangeet, Baraat, Wedding, Reception and Decor) and the share image (`public/photos/og.jpg`) use the photos in `public/photos/samples/` (`<name>.webp`, long edge 1400px, and `<name>-t.webp`, 640px). They are all CC0 / public domain, from the WordPress.org Photo Directory and rawpixel's public-domain collection; `lib/photos/samples.ts` lists each one with its source page, album and size. To add one: save both sizes there and add a line to that list (`tests/photos-pages.test.ts` checks the files exist).
+The landing page, `/photos/demo` (198 photos in seven albums: Mehendi, Haldi, Sangeet, Baraat, Wedding, Reception and Decor) and the share image (`public/photos/og.jpg`) use the photos in `public/photos/samples/` (`<name>.webp`, long edge 1400px, and `<name>-t.webp`, 640px). They are all CC0 / public domain, from the WordPress.org Photo Directory and rawpixel's public-domain collection; `lib/photos/samples.ts` lists each one with its source page, album and size. To add one: save both sizes there and add a line to that list (`tests/photos-pages.test.ts` checks the files exist).
 
 ## Not in version 1
 

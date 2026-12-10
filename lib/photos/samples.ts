@@ -1,5 +1,5 @@
 /**
- * Sample wedding photos for the /photos landing page and the /photos/demo gallery: 152 photos across seven functions.
+ * Sample wedding photos for the /photos landing page and the /photos/demo gallery: 198 photos across seven functions.
  * The first photo of each album is its cover in the demo.
  * Files live in public/photos/samples/<file>.webp (long edge 1400px) and <file>-t.webp (640px thumbnail).
  * All are CC0 / public domain (WordPress.org Photo Directory and rawpixel's public-domain collection);
@@ -52,6 +52,12 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
   { file: "red-glass-bangles", album: "mehendi", alt: "A stack of red glass bangles with rhinestones", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/5076a2421a/" },
   { file: "kolhapuri-saaj", album: "mehendi", alt: "A traditional Kolhapuri saaj necklace", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/484677fa27/" },
   { file: "bridal-dupatta", album: "mehendi", alt: "A bride's red dupatta and jewellery", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/6806387693/" },
+  { file: "oxidised-necklaces", album: "mehendi", alt: "Oxidised silver necklaces on a wooden stand", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/4846a2a609/" },
+  { file: "maroon-lehenga", album: "mehendi", alt: "A maroon lehenga with white embroidery", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/2568f718c4/" },
+  { file: "dupatta-rolls", album: "mehendi", alt: "Rolled dupattas stacked in every colour", w: 1049, h: 1400, source: "https://wordpress.org/photos/photo/3196a46b98/" },
+  { file: "paan-tray", album: "mehendi", alt: "Paan rolls arranged on a tray with cherries", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/616a82cdd5/" },
+  { file: "meetha-paan", album: "mehendi", alt: "A meetha paan held open, filled and topped with silver", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/1446a0bf95/" },
+  { file: "betel-leaf", album: "mehendi", alt: "A fresh green betel leaf", w: 1051, h: 1400, source: "https://wordpress.org/photos/photo/8926568459/" },
   // haldi
   { file: "marigold-brass-bowl", album: "haldi", alt: "A brass bowl of marigolds", w: 1200, h: 1400, source: "https://wordpress.org/photos/photo/1716a186af/" },
   { file: "haldi-backdrop", album: "haldi", alt: "A haldi and mehendi backdrop with green and yellow balloons", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/48366150ef/" },
@@ -65,6 +71,20 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
   { file: "yellow-marigold-hand", album: "haldi", alt: "A yellow marigold held in a hand", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/76869959dd/" },
   { file: "marigold-leaves", album: "haldi", alt: "Orange marigolds among green leaves", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/2966b1a422/" },
   { file: "puja-flowers", album: "haldi", alt: "A puja arrangement of rose petals and marigold garlands", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/3266b06ff5/" },
+  { file: "turmeric-roots", album: "haldi", alt: "A heap of bright yellow dried turmeric roots", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/2706a7b3fe/" },
+  { file: "turmeric-pile", album: "haldi", alt: "A pile of fresh turmeric roots", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/159694d23a/" },
+  { file: "turmeric-dried", album: "haldi", alt: "Dried turmeric roots packed close together", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/948691d6d5/" },
+  { file: "turmeric-basket", album: "haldi", alt: "A basket of turmeric with one root cut open", w: 787, h: 1400, source: "https://wordpress.org/photos/photo/403671f580/" },
+  { file: "turmeric-bananas", album: "haldi", alt: "Turmeric roots beside a bunch of green bananas", w: 1400, h: 787, source: "https://wordpress.org/photos/photo/764671f55a/" },
+  { file: "banana-leaf-offering", album: "haldi", alt: "Turmeric, sandal paste and red flowers on a banana leaf", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/7068db7de3/" },
+  { file: "kalash-mango-leaves", album: "haldi", alt: "A brass kalash tied with red and yellow thread", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/96689b6d2b/" },
+  { file: "urli-floating-flowers", album: "haldi", alt: "Flowers floating in a brass urli", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/55967b08b2/" },
+  { file: "marigold-bush", album: "haldi", alt: "Orange marigolds and buds on the plant", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/7436b0fd28/" },
+  { file: "marigold-bloom", album: "haldi", alt: "A single orange marigold in full bloom", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/5946aeec3e/" },
+  { file: "marigold-night", album: "haldi", alt: "An orange marigold against a dark background", w: 1045, h: 1400, source: "https://wordpress.org/photos/photo/7726a15d47/" },
+  { file: "marigold-pot", album: "haldi", alt: "A marigold in a terracotta pot", w: 1246, h: 1400, source: "https://wordpress.org/photos/photo/657695cba7/" },
+  { file: "marigold-field", album: "haldi", alt: "A bed of orange marigolds", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/59768b2b0b/" },
+  { file: "marigold-red-gold", album: "haldi", alt: "A red and gold marigold", w: 1400, h: 1225, source: "https://wordpress.org/photos/photo/1356852f3c/" },
   // sangeet
   { file: "sangeet-tree-lights", album: "sangeet", alt: "A tree hung with lights and marigolds", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/5736938627/" },
   { file: "sangeet-colour-lights", album: "sangeet", alt: "Coloured lights over the sangeet night", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/75264bbafc/" },
@@ -133,6 +153,11 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
   { file: "white-garlands", album: "wedding", alt: "White and red flower garlands", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/19466f3ba6/" },
   { file: "marigold-rose-garland", album: "wedding", alt: "A garland of marigolds and red roses", w: 1051, h: 1400, source: "https://wordpress.org/photos/photo/21065b9ef0/" },
   { file: "brass-kalash", album: "wedding", alt: "An ornate brass kalash", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/2796a298c5/" },
+  { file: "havan-fire", album: "wedding", alt: "The sacred fire burning during the pheras", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/23969d76ed/" },
+  { file: "havan-kund", album: "wedding", alt: "Flames rising from a havan kund", w: 1167, h: 1400, source: "https://wordpress.org/photos/photo/675638769b/" },
+  { file: "akshat-rice", album: "wedding", alt: "A handful of rice for the blessings", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/50268490fe/" },
+  { file: "lotus-urli", album: "wedding", alt: "A lotus and roses floating in a brass urli on red", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/3367dae759/" },
+  { file: "rose-petal-bowl", album: "wedding", alt: "A bowl full of red rose petals", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/20269913c9/" },
   // reception
   { file: "couple-throne", album: "reception", alt: "The couple's stage with a throne", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/53764e4ce4/" },
   { file: "couple-chair", album: "reception", alt: "The bride and groom's chair", w: 1400, h: 927, source: "https://wordpress.org/photos/photo/9766364f56/" },
@@ -153,6 +178,17 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
   { file: "wedding-arch", album: "reception", alt: "A white wedding arch on a small island", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/4126afdd98/" },
   { file: "rose-bouquet", album: "reception", alt: "A bouquet of roses, gerberas and marigolds", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/8686addfa4/" },
   { file: "kalyana-mandapam", album: "reception", alt: "A Kerala kalyana mandapam stage", w: 1400, h: 959, source: "https://wordpress.org/photos/photo/9606572964/" },
+  { file: "banquet-table", album: "reception", alt: "A banquet table set for the guests", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/6064a19bf1/" },
+  { file: "rattan-place-setting", album: "reception", alt: "A place setting on a rattan mat", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/6316b18466/" },
+  { file: "brass-chandelier", album: "reception", alt: "A brass chandelier lit in a dark hall", w: 1400, h: 930, source: "https://wordpress.org/photos/photo/970634803b/" },
+  { file: "kachori-buffet", album: "reception", alt: "Kachoris in a buffet chafing dish", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/9106a71848/" },
+  { file: "snack-plate", album: "reception", alt: "A plate of snacks and gulab jamun", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/3196ae719e/" },
+  { file: "gulab-jamun", album: "reception", alt: "A tray of gulab jamun", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/62165b3e93/" },
+  { file: "jalebi-tray", album: "reception", alt: "A tray of jalebis in syrup", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/9926ad70b4/" },
+  { file: "mithai-platter", album: "reception", alt: "A platter of mithai and snacks", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/40267c03a7/" },
+  { file: "rajasthani-thali", album: "reception", alt: "A Rajasthani thali on a colourful table", w: 1400, h: 1020, source: "https://wordpress.org/photos/photo/80265c1421/" },
+  { file: "paneer-tikka", album: "reception", alt: "Paneer tikka with a green chutney", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/6376a2a4b2/" },
+  { file: "kebab-platter", album: "reception", alt: "A platter of kebabs and tandoori paneer", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/3376b19588/" },
   // decor
   { file: "rangoli-petals", album: "decor", alt: "A rangoli of rice and petals", w: 1400, h: 1349, source: "https://wordpress.org/photos/photo/5969f723b2/" },
   { file: "rangoli-mandap", album: "decor", alt: "A pink and yellow rangoli", w: 1400, h: 1400, source: "https://wordpress.org/photos/photo/893655452a/" },
@@ -176,6 +212,17 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
   { file: "rangoli-door", album: "decor", alt: "A rangoli at the door", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/8692938090/" },
   { file: "diya-marigold", album: "decor", alt: "A diya among marigolds", w: 1400, h: 1000, source: "https://wordpress.org/photos/photo/84065c0cb5/" },
   { file: "diya-sunset", album: "decor", alt: "A diya on a ledge at sunset", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/61165c4ad4/" },
+  { file: "nilavilakku-lit", album: "decor", alt: "A brass nilavilakku with every wick lit", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/8256af2202/" },
+  { file: "brass-lamp-stand", album: "decor", alt: "A tall brass lamp against a festive backdrop", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/8146ad5dc1/" },
+  { file: "brass-lamps-row", album: "decor", alt: "Rows of polished brass lamps", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/9116a60f63/" },
+  { file: "brass-pot-window", album: "decor", alt: "A brass pot by a sunny window", w: 1213, h: 1400, source: "https://wordpress.org/photos/photo/5656a1d819/" },
+  { file: "brass-bells", album: "decor", alt: "Dozens of brass bells hanging in rows", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/7526960f04/" },
+  { file: "hanging-lamp", album: "decor", alt: "A hanging brass lamp on a chain", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/3068f76742/" },
+  { file: "flower-baskets", album: "decor", alt: "Baskets and arrangements of fresh flowers", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/5016844aa2/" },
+  { file: "pink-red-roses", album: "decor", alt: "Pink, white and red roses packed together", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/5216b0925f/" },
+  { file: "jasmine-bowl", album: "decor", alt: "A pink bowl heaped with jasmine", w: 1400, h: 1400, source: "https://wordpress.org/photos/photo/197665c1fe/" },
+  { file: "tuberose-bunch", album: "decor", alt: "Bunches of tuberose for the garlands", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/76266c0d23/" },
+  { file: "floating-candles", album: "decor", alt: "Flower candles floating in a brass bowl", w: 1202, h: 1400, source: "https://wordpress.org/photos/photo/69368db8b2/" },
 ];
 
 export const sampleThumb = (p: SamplePhoto) => `/photos/samples/${p.file}-t.webp`;
