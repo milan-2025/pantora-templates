@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { SAMPLE_ALBUMS, SAMPLE_PHOTOS, sampleFull, sampleThumb } from "@/lib/photos/samples";
-import { mergePlans } from "@/lib/photos/core";
+import { FACE_FEATURE, mergePlans, planFeatures } from "@/lib/photos/core";
 import { landingHtml } from "@/lib/photos/pages/landing";
 import { manageHtml } from "@/lib/photos/pages/manage";
 import { GET as demoGET } from "@/app/photos/demo/route";
@@ -24,8 +24,24 @@ describe("photo gallery sample photos", () => {
   it("shows real photos (not colour blocks) on the landing page, linking to the sample gallery", () => {
     const html = landingHtml({ plans: mergePlans([]), banner: "", renewalPrice: 399, site: "https://example.com", source: "" });
     expect(html).toContain('href="/photos/demo"');
-    expect((html.match(/src="\/photos\/samples\/[a-z-]+-t\.webp"/g) ?? []).length).toBe(9);
+    const mock = html.slice(html.indexOf('<div class="mock-grid">'), html.indexOf('<span class="mock-cta">'));
+    expect((mock.match(/src="\/photos\/samples\/[a-z-]+-t\.webp"/g) ?? []).length).toBe(9);
+    // the album tiles show every function of the sample gallery
+    for (const a of SAMPLE_ALBUMS) expect(html).toContain(`class="tile t-${a.id}"`);
     expect(html).toContain("https://example.com/photos/og.jpg");
+  });
+
+  it("shows face sorting on the landing page and on plan cards whose admin feature list leaves it out", () => {
+    const plans = mergePlans([{ id: "premium", features: [{ text: "Up to 8,000 photos" }, { text: "Online for 2 years" }] }] as never);
+    const html = landingHtml({ plans, banner: "", renewalPrice: 399, site: "https://example.com", source: "" });
+    expect(html).toContain("Find anyone in your photos");
+    expect(html).toContain("How does face sorting work?");
+    const premium = html.slice(html.indexOf("<h3>Premium</h3>"), html.indexOf("<h3>Royal</h3>"));
+    expect(premium).toMatch(new RegExp(`${FACE_FEATURE}</li><li>Online for 2 years`));
+    const basic = html.slice(html.indexOf("<h3>Basic</h3>"), html.indexOf("<h3>Premium</h3>"));
+    expect(basic).not.toContain(FACE_FEATURE);
+    expect(planFeatures({ faces: true, features: ["Sort by face"] })).toEqual(["Sort by face"]);
+    expect(planFeatures({ faces: true, features: ["A"] })).toEqual(["A", FACE_FEATURE]);
   });
 
   it("serves /photos/demo without a database, with every sample photo", async () => {
