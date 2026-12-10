@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 2 · One QR code</title>
+<link rel="stylesheet" href="ads.css">
+<script>window.AD_TOTAL = 15.5</script>
+<style>
+.bub{position:absolute;left:90px;max-width:780px;background:#fff;border-radius:8px 40px 40px 40px;padding:26px 36px 22px;box-shadow:0 20px 40px -20px rgba(43,26,28,.45);font-size:40px;line-height:1.3}
+.bub small{display:block;font-size:26px;font-weight:600;color:var(--sindoor);margin-bottom:4px}
+.bub time{display:block;text-align:right;font-size:22px;color:var(--mut);margin-top:4px}
+.bub.r{left:auto;right:90px;border-radius:40px 8px 40px 40px;background:#fbeccb}
+.gal-cover{position:absolute;left:0;right:0;top:0;height:430px;background-size:cover;background-position:center 30%}
+.gal-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(20,8,10,.75))}
+.gal-cover h4{position:absolute;left:36px;bottom:58px;z-index:1;font-family:var(--serif);font-weight:400;font-size:56px;color:#fff}
+.gal-cover p{position:absolute;left:38px;bottom:26px;z-index:1;font-size:22px;color:#fbe9d8;letter-spacing:.06em}
+.tabs{position:absolute;top:430px;left:0;right:0;height:84px;display:flex;justify-content:space-around;align-items:center;background:#fff;border-bottom:2px solid var(--line);font-size:25px;font-weight:600;color:var(--mut);z-index:2}
+.tabs span.on{color:var(--sindoor)}
+.uline{position:absolute;bottom:-2px;height:6px;border-radius:3px;background:var(--sindoor);width:110px}
+.grid{position:absolute;top:514px;left:0;right:0;bottom:0;overflow:hidden}
+.grid .in{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid .in i{display:block;aspect-ratio:1;border-radius:10px;background-size:cover;background-position:center}
+.person{position:absolute;left:110px;right:110px;height:150px;background:#fff;border-radius:34px;display:flex;align-items:center;gap:30px;padding:0 34px;box-shadow:0 20px 40px -24px rgba(43,26,28,.45)}
+.person .av{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:46px}
+.person b{font-size:38px;font-weight:600;display:block}
+.person small{font-size:28px;color:var(--mut)}
+.person .ok{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:28px;font-weight:600;color:var(--mehndi)}
+.link{position:absolute;left:50%;top:580px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;background:var(--plum);color:#fff;font-size:34px;font-weight:500;padding:26px 40px;border-radius:999px;white-space:nowrap;box-shadow:0 24px 50px -20px rgba(59,31,74,.8)}
+.link svg{width:40px;height:40px;fill:none;stroke:#ffc95c;stroke-width:2.4;stroke-linecap:round}
+.scanline{position:absolute;left:0;right:0;height:6px;background:linear-gradient(90deg,transparent,#ffc95c,transparent);box-shadow:0 0 30px 8px rgba(255,201,92,.6)}
+.br{position:absolute;width:90px;height:90px;border:10px solid #ffc95c;border-radius:6px}
+.chip{position:absolute;z-index:6}
+</style></head>
+<body><div class="stage">
+
+  <!-- A · Hook: everyone asks for the photos -->
+  <div class="scene" id="A">
+    <div class="cap" id="A1" style="top:300px">After the wedding, <em>everyone&nbsp;asks…</em></div>
+    <div class="bub A-b" style="top:600px"><small>Mausi</small>Beta, send the photos na 🙏<time>9:02</time></div>
+    <div class="bub r A-b" style="top:800px"><small>Rohan</small>Where are the sangeet pics??<time>9:14</time></div>
+    <div class="bub A-b" style="top:1000px"><small>Neha di</small>Haldi ones also please 📸<time>9:31</time></div>
+    <div class="bub r A-b" style="top:1200px"><small>Mama ji</small>Photos?<time>10:05</time></div>
+  </div>
+
+  <!-- B · QR at the venue -->
+  <div class="scene" id="B">
+    <div class="bg-photo" id="B-bg" style="background-image:url(../../public/photos/samples/palace-facade-night.webp);filter:brightness(.7)"></div>
+    <div class="shade" style="opacity:.7"></div>
+    <div class="cap light" id="B1" style="top:300px">Put one QR code <em>at the venue.</em></div>
+    <div class="standee" id="B-st" style="left:240px;top:560px">
+      <div class="names">Aanya &amp; Kabir</div>
+      <div class="small">Scan for every photo</div>
+      <div class="qr" style="position:relative"><span id="qr1"></span>
+        <div class="br" style="left:-22px;top:-22px;border-right:0;border-bottom:0"></div>
+        <div class="br" style="right:-22px;top:-22px;border-left:0;border-bottom:0"></div>
+        <div class="br" style="left:-22px;bottom:-22px;border-right:0;border-top:0"></div>
+        <div class="br" style="right:-22px;bottom:-22px;border-left:0;border-top:0"></div>
+        <div class="scanline" id="B-line"></div>
+      </div>
+      <div class="scan">Haldi · Mehendi · Sangeet · Wedding</div>
+    </div>
+  </div>
+
+  <!-- C · The gallery on a guest's phone -->
+  <div class="scene" id="C">
+    <div class="cap" id="C1" style="top:280px">Everyone sees <em>every photo.</em></div>
+    <div class="phone" id="C-ph" style="left:260px;top:500px;transform-origin:50% 0">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="gal-cover" style="background-image:url(../../public/photos/samples/couple-walking.webp)"><h4>Aanya &amp; Kabir</h4><p>UDAIPUR · 4 FUNCTIONS</p></div>
+        <div class="tabs"><span>Haldi</span><span>Mehendi</span><span>Sangeet</span><span>Wedding</span><i class="uline" id="uline"></i></div>
+        <div class="grid"><div class="in" id="grid"></div></div>
+      </div>
+    </div>
+    <div class="chip" id="C-c1" style="left:40px;top:1080px"><span class="pill">▶&nbsp; Slideshow</span></div>
+    <div class="chip" id="C-c2" style="right:40px;top:1300px"><span class="pill">⬇&nbsp; Download all</span></div>
+  </div>
+
+  <!-- D · Same link for everyone who couldn't come -->
+  <div class="scene" id="D">
+    <div class="cap" id="D1" style="top:280px">Couldn’t come? <em>Send the same&nbsp;link.</em></div>
+    <div class="link" id="D-link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>pandoratemplates.com/p/aanya-kabir</div>
+    <div class="person D-p" style="top:780px"><span class="av" style="background:#7a1424">N</span><span><b>Nani</b><small>Jaipur</small></span><span class="ok"><span class="tick"></span>Opened</span></div>
+    <div class="person D-p" style="top:960px"><span class="av" style="background:#2f5d4a">M</span><span><b>Mama ji</b><small>Toronto</small></span><span class="ok"><span class="tick"></span>Opened</span></div>
+    <div class="person D-p" style="top:1140px"><span class="av" style="background:#3b1f4a">C</span><span><b>The cousins</b><small>London</small></span><span class="ok"><span class="tick"></span>Opened</span></div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script src="end-card.js"></script>
+  <script>
+    $$('.tick').forEach((e) => (e.innerHTML = TICK));
+    $('#qr1').innerHTML = qrSvg();
+    $('#qr1').firstChild.style.cssText = 'width:100%;height:100%';
+
+    // A · Hook (0 – 3.3)
+    scene('#A', 0, 3.3);
+    tl('#A1', [[0, { transform: 'scale(1.06)' }], [1.2, { transform: 'none' }]]);
+    $$('.A-b').forEach((e, i) => tl(e, [[-0.35 + i * 0.5, { opacity: 0, transform: `translateY(40px) scale(.85)` }], [0 + i * 0.5, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)'],
+      [2.6, { transform: 'none' }], [2.68, { transform: `translateX(${i % 2 ? 10 : -10}px)` }, 'linear'], [2.76, { transform: `translateX(${i % 2 ? -10 : 10}px)` }, 'linear'], [2.84, { transform: 'none' }]]));
+
+    // B · QR (3.3 – 6.8)
+    scene('#B', 3.3, 6.8);
+    tl('#B-bg', [[3.0, { transform: 'scale(1.15)' }], [6.8, { transform: 'scale(1.02)' }, 'linear']]);
+    inn('#B1', 3.4);
+    tl('#B-st', [[3.5, { opacity: 0, transform: 'translateY(220px) scale(.85)' }], [4.2, { opacity: 1, transform: 'none' }], [6.8, { transform: 'scale(1.18)' }, 'ease-in']]);
+    tl('#B-st .br', [[4.5, { opacity: 0, transform: 'scale(1.5)' }], [4.9, { opacity: 1, transform: 'scale(1)' }]]);
+    tl('#B-line', [[4.8, { opacity: 0, top: '0%' }], [4.9, { opacity: 1, top: '0%' }, 'ease-in-out'], [5.6, { opacity: 1, top: '100%' }, 'ease-in-out'], [5.75, { opacity: 0, top: '100%' }]]);
+
+    // C · Gallery (6.8 – 10.9)
+    scene('#C', 6.8, 10.9);
+    inn('#C1', 6.85);
+    tl('#C-ph', [[6.8, { opacity: 0, transform: 'translateY(500px) scale(.88)' }], [7.5, { opacity: 1, transform: 'scale(.88)' }]]);
+    const g = ['haldi-marigold-hand', 'haldi-kumkum', 'turmeric-basket', 'mehendi-hands', 'mehendi-palm', 'mehendi-artist', 'sangeet-dance', 'dhol-drum', 'sangeet-colour-lights',
+      'pheras-hands', 'ring-exchange', 'varmala-garlands', 'couple-throne', 'golden-stage', 'reception-stage', 'sparkler-night', 'fireworks-sky', 'bride-namaste', 'groom-sehra', 'white-horse', 'baraat-lights'];
+    $('#grid').innerHTML = g.map((p) => `<i style="background-image:url(../../public/photos/samples/${p}.webp)"></i>`).join('');
+    tl('#grid', [[7.7, { transform: 'translateY(0)' }], [10.6, { transform: 'translateY(-580px)' }, 'cubic-bezier(.45,0,.3,1)']]);
+    // Underline walks the tabs as the grid scrolls through each function.
+    const tabX = [17, 147, 279, 409];
+    tl('#uline', [[7.7, { left: tabX[0] + 'px' }], [8.4, { left: tabX[1] + 'px' }], [9.2, { left: tabX[2] + 'px' }], [10.1, { left: tabX[3] + 'px' }]]);
+    tl('#C-c1', [[8.4, { opacity: 0, transform: 'translateX(-60px) scale(.7)' }], [8.8, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+    tl('#C-c2', [[9.2, { opacity: 0, transform: 'translateX(60px) scale(.7)' }], [9.6, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+
+    // D · Share (10.9 – 13.1)
+    scene('#D', 10.9, 13.1);
+    inn('#D1', 10.95);
+    tl('#D-link', [[11.0, { opacity: 0, transform: 'translateX(-50%) scale(.6)' }], [11.4, { opacity: 1, transform: 'translateX(-50%) scale(1)' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+    stagger('.D-p', 11.45, 0.18, 'translateY(60px)', 0.45);
+    $$('.D-p .ok').forEach((e, i) => tl(e, [[11.9 + i * 0.2, { opacity: 0, transform: 'scale(.4)' }], [12.2 + i * 0.2, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.6,.5,1)']]));
+
+    endCard({ t: 13.1, head: 'One QR code at the venue. <em style="white-space:nowrap">Every photo in one place.</em>', fine: 'No app for guests · Share on WhatsApp or by QR', photos: ['mehendi-hands', 'couple-walking', 'haldi-marigold-hand'] });
+  </script>
+</div></body></html>

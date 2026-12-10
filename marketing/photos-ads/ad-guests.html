@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 1 · Guest photos</title>
+<link rel="stylesheet" href="ads.css">
+<script>window.AD_TOTAL = 15.5</script>
+<style>
+.slot{position:absolute;width:200px;height:200px;border-radius:18px;border:3px dashed #e3c9c1;background:#fbf1ee}
+.mini{position:absolute;width:240px;height:470px;border-radius:40px;background:#1b1214;padding:10px;box-shadow:0 40px 70px -30px rgba(43,26,28,.7)}
+.mini i{display:block;width:100%;height:100%;border-radius:31px;background-size:cover;background-position:center}
+.mini b{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:#fff;color:var(--sindoor);font-size:22px;font-weight:600;padding:10px 20px;border-radius:999px;white-space:nowrap}
+.fly{position:absolute;width:200px;height:200px;border-radius:18px;background-size:cover;background-position:center;box-shadow:0 18px 30px -12px rgba(43,26,28,.6);z-index:4}
+.card{position:absolute;background:#fff;border-radius:36px;box-shadow:0 40px 90px -40px rgba(122,20,36,.55);border:2px solid var(--line)}
+.card .hd{display:flex;align-items:center;justify-content:space-between;font-size:32px;font-weight:600}
+.card .hd span{font-family:var(--serif);font-weight:400;font-size:44px;color:var(--sindoor)}
+.badge{font-size:28px;font-weight:600;color:#fff;background:var(--mehndi);padding:10px 22px;border-radius:999px}
+.ap{position:absolute;width:270px;height:270px;border-radius:20px;background-size:cover;background-position:center}
+.ap .tick{position:absolute;right:12px;top:12px;width:56px;height:56px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.ap .tick svg{width:32px;height:32px}
+.scanline{position:absolute;left:0;right:0;height:6px;background:linear-gradient(90deg,transparent,#ffc95c,transparent);box-shadow:0 0 30px 8px rgba(255,201,92,.6)}
+.br{position:absolute;width:90px;height:90px;border:10px solid #ffc95c;border-radius:6px}
+</style></head>
+<body><div class="stage">
+
+  <!-- A · Hook -->
+  <div class="scene" id="A">
+    <div class="bg-photo" id="A-bg" style="background-image:url(../../public/photos/samples/sangeet-dance.webp)"></div>
+    <div class="shade"></div>
+    <div class="cap light" id="A1" style="top:320px">Your photographer caught the&nbsp;stage.</div>
+    <div class="cap light" id="A2" style="top:560px">Your guests caught <em>everything&nbsp;else.</em></div>
+    <div class="polaroid A-p" style="width:330px;height:410px;left:70px;top:900px;--r:-9deg"><i style="background-image:url(../../public/photos/samples/sparkler-hand.webp)"></i></div>
+    <div class="polaroid A-p" style="width:330px;height:410px;left:380px;top:1010px;--r:4deg"><i style="background-image:url(../../public/photos/samples/ghungroo-feet.webp)"></i></div>
+    <div class="polaroid A-p" style="width:330px;height:410px;left:690px;top:890px;--r:10deg"><i style="background-image:url(../../public/photos/samples/gajra-hair.webp)"></i></div>
+  </div>
+
+  <!-- B · QR at the venue -->
+  <div class="scene" id="B">
+    <div class="bg-photo" id="B-bg" style="background-image:url(../../public/photos/samples/lanterns-string-lights.webp);filter:blur(5px) brightness(.75)"></div>
+    <div class="shade" style="opacity:.6"></div>
+    <div class="cap light" id="B1" style="top:300px">Put one QR code <em>at the venue.</em></div>
+    <div class="standee" id="B-st" style="left:240px;top:560px">
+      <div class="names">Aanya &amp; Kabir</div>
+      <div class="small">Wedding photos</div>
+      <div class="qr" id="B-qr" style="position:relative"><span id="qr1"></span>
+        <div class="br" style="left:-22px;top:-22px;border-right:0;border-bottom:0"></div>
+        <div class="br" style="right:-22px;top:-22px;border-left:0;border-bottom:0"></div>
+        <div class="br" style="left:-22px;bottom:-22px;border-right:0;border-top:0"></div>
+        <div class="br" style="right:-22px;bottom:-22px;border-left:0;border-top:0"></div>
+        <div class="scanline" id="B-line" style="top:0"></div>
+      </div>
+      <div class="scan">Scan to add your photos</div>
+    </div>
+    <div class="abs" id="B-ok" style="left:0;right:0;top:1400px;text-align:center"><span class="pill"><span class="tick"></span>No app. No sign-up.</span></div>
+  </div>
+
+  <!-- C · Guests upload from their phones -->
+  <div class="scene" id="C">
+    <div class="cap" id="C1" style="top:280px">Guests add their clicks <em>from their own&nbsp;phones.</em></div>
+    <div class="card" id="C-card" style="left:80px;top:560px;width:920px;height:600px;padding:34px 30px">
+      <div class="hd"><span>Guest photos</span><b class="badge"><b id="cnt">0</b> new</b></div>
+    </div>
+    <div id="slots"></div>
+    <div class="mini C-m" style="left:110px;top:1240px"><i style="background-image:url(../../public/photos/samples/sangeet-colour-lights.webp)"></i><b>Priya</b></div>
+    <div class="mini C-m" style="left:420px;top:1290px"><i style="background-image:url(../../public/photos/samples/varmala-garlands.webp)"></i><b>Rohan</b></div>
+    <div class="mini C-m" style="left:730px;top:1240px"><i style="background-image:url(../../public/photos/samples/firework-burst.webp)"></i><b>Bua</b></div>
+    <div id="flies"></div>
+  </div>
+
+  <!-- D · Approve -->
+  <div class="scene" id="D">
+    <div class="cap" id="D1" style="top:280px">You approve. <em>Everyone sees&nbsp;them.</em></div>
+    <div class="card" id="D-card" style="left:80px;top:560px;width:920px;height:760px;padding:34px 30px">
+      <div class="hd"><span>Waiting for you</span><b class="badge" id="D-all" style="background:var(--sindoor)">Approve all</b></div>
+    </div>
+    <div id="aps"></div>
+    <div class="abs" id="D-ok" style="left:0;right:0;top:1400px;text-align:center"><span class="pill"><span class="tick"></span>In the gallery for every guest</span></div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script src="end-card.js"></script>
+  <script>
+    $$('.tick').forEach((e) => (e.innerHTML = TICK));
+    $('#qr1').innerHTML = qrSvg();
+    $('#qr1').firstChild.style.cssText = 'width:100%;height:100%';
+
+    // A · Hook (0 – 3.4)
+    scene('#A', 0, 3.4);
+    tl('#A-bg', [[0, { transform: 'scale(1.12)' }], [3.4, { transform: 'scale(1)' }, 'linear']]);
+    tl('#A1', [[0, { transform: 'scale(1.06)' }], [1.2, { transform: 'none' }]]);
+    inn('#A2', 1.2);
+    $$('.A-p').forEach((e, i) => tl(e, [[1.7 + i * 0.18, { opacity: 0, transform: 'translateY(160px) rotate(0deg) scale(.7)' }], [2.3 + i * 0.18, { opacity: 1, transform: `rotate(${e.style.getPropertyValue('--r')})` }]]));
+
+    // B · QR (3.4 – 7.0)
+    scene('#B', 3.4, 7.0);
+    tl('#B-bg', [[3.0, { transform: 'scale(1.05)' }], [7, { transform: 'scale(1.15)' }, 'linear']]);
+    inn('#B1', 3.5);
+    tl('#B-st', [[3.6, { opacity: 0, transform: 'translateY(200px) rotate(-6deg) scale(.85)' }], [4.3, { opacity: 1, transform: 'rotate(-2deg)' }], [7, { transform: 'rotate(-2deg) scale(1.04)' }, 'linear']]);
+    tl('#B-qr .br', [[4.6, { opacity: 0, transform: 'scale(1.5)' }], [5.0, { opacity: 1, transform: 'scale(1)' }]]);
+    tl('#B-line', [[4.9, { opacity: 0, top: '0%' }], [5.0, { opacity: 1, top: '0%' }, 'ease-in-out'], [5.7, { opacity: 1, top: '100%' }, 'ease-in-out'], [5.85, { opacity: 0, top: '100%' }]]);
+    tl('#B-ok', [[5.8, { opacity: 0, transform: 'scale(.6)' }], [6.2, { opacity: 1, transform: 'scale(1)' }]]);
+
+    // C · Uploads (7.0 – 11.0)
+    scene('#C', 7.0, 11.0);
+    inn('#C1', 7.05);
+    inn('#C-card', 7.2, 'translateY(60px) scale(.96)');
+    stagger('.C-m', 7.35, 0.12, 'translateY(300px)', 0.6);
+    const slotPos = [...Array(8)].map((_, i) => [110 + (i % 4) * 220, 690 + Math.floor(i / 4) * 220]);
+    $('#slots').innerHTML = slotPos.map(([x, y]) => `<div class="slot" style="left:${x}px;top:${y}px"></div>`).join('');
+    tl('#slots', [[7.2, { opacity: 0 }], [7.7, { opacity: 1 }]]);
+    const photosC = ['sangeet-dance', 'sparkler-trails', 'couple-throne', 'dhol-drum', 'mehendi-session', 'ring-moment', 'baraat-lights', 'sweets-platter'];
+    const phoneCenters = [[230, 1420], [540, 1470], [850, 1420]];
+    $('#flies').innerHTML = photosC.map((p) => `<div class="fly" style="background-image:url(../../public/photos/samples/${p}.webp)"></div>`).join('');
+    $$('.fly').forEach((e, i) => {
+      const [sx, sy] = phoneCenters[i % 3], [tx, ty] = slotPos[i];
+      const t0 = 7.9 + i * 0.28;
+      e.style.left = tx + 'px'; e.style.top = ty + 'px';
+      const dx = sx - 100 - tx, dy = sy - 100 - ty;
+      tl(e, [[t0, { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(.4) rotate(${(i % 2 ? 1 : -1) * 14}deg)` }],
+        [t0 + 0.12, { opacity: 1, transform: `translate(${dx}px,${dy - 60}px) scale(.6) rotate(${(i % 2 ? 1 : -1) * 10}deg)` }],
+        [t0 + 0.75, { opacity: 1, transform: 'none' }]]);
+    });
+    counter('#cnt', 0, 214, 7.9, 10.5);
+
+    // D · Approve (11.0 – 12.9)
+    scene('#D', 11.0, 12.9);
+    inn('#D1', 11.05);
+    inn('#D-card', 11.1, 'translateY(40px)');
+    const photosD = ['sparkler-hand', 'varmala-garlands', 'firework-burst', 'sangeet-colour-lights', 'ghungroo-feet', 'gajra-hair'];
+    $('#aps').innerHTML = photosD.map((p, i) => `<div class="ap" style="left:${115 + (i % 3) * 290}px;top:${690 + Math.floor(i / 3) * 290}px;background-image:url(../../public/photos/samples/${p}.webp)"><span class="tick">${TICK}</span></div>`).join('');
+    stagger('.ap', 11.15, 0.05, 'scale(.85)', 0.45);
+    tl('#D-all', [[11.5, { transform: 'scale(1)' }], [11.62, { transform: 'scale(.88)' }], [11.8, { transform: 'scale(1)' }]]);
+    $$('.ap .tick').forEach((e, i) => tl(e, [[11.65 + i * 0.07, { opacity: 0, transform: 'scale(0)' }], [11.95 + i * 0.07, { opacity: 1, transform: 'scale(1)' }, 'cubic-bezier(.3,1.6,.5,1)']]));
+    tl('#D-ok', [[12.1, { opacity: 0, transform: 'scale(.6)' }], [12.45, { opacity: 1, transform: 'scale(1)' }]]);
+
+    endCard({ t: 12.9, head: 'Get every guest’s photos, <em style="white-space:nowrap">not just the photographer’s.</em>', fine: 'Guests need no app and no sign-up', photos: ['sparkler-night', 'couple-walking', 'sangeet-dance'] });
+  </script>
+</div></body></html>

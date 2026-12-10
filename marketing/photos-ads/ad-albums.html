@@ -1,0 +1,130 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 3 · An album for each function</title>
+<link rel="stylesheet" href="ads.css">
+<script>window.AD_TOTAL = 15.7</script>
+<style>
+.mess{position:absolute;width:300px;height:300px;border-radius:14px;background-size:cover;background-position:center;border:8px solid #fff;box-shadow:0 20px 40px -16px rgba(43,26,28,.55);z-index:3}
+.mess b{position:absolute;left:12px;top:12px;font-size:20px;font-weight:600;color:#fff;background:rgba(20,8,10,.6);padding:6px 14px;border-radius:999px}
+.album{position:absolute;width:440px;height:480px;background:#fff;border-radius:34px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(122,20,36,.55);border:2px solid var(--line)}
+.album i{display:block;height:350px;background-size:cover;background-position:center}
+.album h5{font-family:var(--serif);font-weight:400;font-size:50px;margin:16px 30px 0;line-height:1}
+.album p{font-size:26px;color:var(--mut);margin:8px 30px 0}
+.ripple{position:absolute;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;background:rgba(122,20,36,.35);z-index:9}
+.big{position:absolute;left:60px;right:60px;top:500px;height:1000px;background:#fff;border-radius:40px;box-shadow:0 40px 90px -40px rgba(122,20,36,.55);border:2px solid var(--line);overflow:hidden}
+.big .hd{display:flex;align-items:center;gap:20px;padding:30px 36px;font-family:var(--serif);font-size:54px;color:var(--ink)}
+.big .hd small{font-family:var(--sans);font-size:28px;color:var(--mut);margin-left:auto}
+.big .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px}
+.big .gr i{position:relative;display:block;aspect-ratio:1;border-radius:14px;background-size:cover;background-position:center}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.play svg{width:36px;height:36px;fill:var(--sindoor);margin-left:6px}
+.lock{position:absolute;left:190px;right:190px;top:600px;height:720px;background:#fff;border-radius:44px;box-shadow:0 40px 90px -40px rgba(59,31,74,.6);border:2px solid var(--line);text-align:center;padding-top:70px}
+.lock .ic{width:150px;height:150px;margin:0 auto;border-radius:50%;background:var(--plum);display:grid;place-items:center}
+.lock .ic svg{width:76px;height:76px;fill:none;stroke:#ffc95c;stroke-width:2;stroke-linecap:round}
+.lock h5{font-family:var(--serif);font-weight:400;font-size:56px;margin-top:40px}
+.lock p{font-size:28px;color:var(--mut);margin-top:6px}
+.dots{display:flex;gap:30px;justify-content:center;margin-top:60px}
+.dots i{width:84px;height:100px;border-radius:20px;border:3px solid var(--line);display:grid;place-items:center}
+.dots i b{width:28px;height:28px;border-radius:50%;background:var(--ink)}
+.lock .open{margin-top:60px;display:inline-flex}
+</style></head>
+<body><div class="stage">
+
+  <!-- A · Hook: the mess of forwards -->
+  <div class="scene" id="A">
+    <div class="cap" id="A1" style="top:300px">Fifty forwards. <em>Still no Haldi&nbsp;photos.</em></div>
+  </div>
+  <!-- The loose photos live outside the scenes: they fly from the mess into the albums. -->
+  <div id="mess"></div>
+
+  <!-- B · Albums -->
+  <div class="scene" id="B">
+    <div class="cap" id="B1" style="top:300px">An album <em>for each function.</em></div>
+    <div class="album B-a" style="left:80px;top:580px"><i style="background-image:url(../../public/photos/samples/haldi-marigold-hand.webp)"></i><h5>Haldi</h5><p><b id="n0">0</b> photos</p></div>
+    <div class="album B-a" style="left:560px;top:580px"><i style="background-image:url(../../public/photos/samples/mehendi-hands.webp)"></i><h5>Mehendi</h5><p><b id="n1">0</b> photos</p></div>
+    <div class="album B-a" style="left:80px;top:1100px"><i style="background-image:url(../../public/photos/samples/sangeet-dance.webp)"></i><h5>Sangeet</h5><p><b id="n2">0</b> photos</p></div>
+    <div class="album B-a" style="left:560px;top:1100px"><i style="background-image:url(../../public/photos/samples/pheras-hands.webp)"></i><h5>Wedding</h5><p><b id="n3">0</b> photos</p></div>
+    <div class="ripple" id="B-tap" style="left:780px;top:760px"></div>
+  </div>
+
+  <!-- C · Inside the Mehendi album -->
+  <div class="scene" id="C">
+    <div class="cap" id="C1" style="top:280px">Full quality. <em>Photos and&nbsp;videos.</em></div>
+    <div class="big" id="C-big">
+      <div class="hd">‹&nbsp; Mehendi <small>96 photos · 4 videos</small></div>
+      <div class="gr" id="C-gr"></div>
+    </div>
+    <div class="abs" id="C-zip" style="left:0;right:0;top:1400px;text-align:center"><span class="pill">⬇&nbsp; Download the album as ZIP</span></div>
+  </div>
+
+  <!-- D · PIN -->
+  <div class="scene" id="D">
+    <div class="cap" id="D1" style="top:300px">Want it private? <em>Add a&nbsp;PIN.</em></div>
+    <div class="lock" id="D-lock">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path id="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+      <h5>Aanya &amp; Kabir</h5><p>Family only. Enter the PIN</p>
+      <div class="dots"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      <span class="pill open" id="D-ok"><span class="tick"></span>Welcome in</span>
+    </div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script src="end-card.js"></script>
+  <script>
+    $$('.tick').forEach((e) => (e.innerHTML = TICK));
+
+    // A · Hook (0 – 3.4): photos land in a messy pile, then sort into albums in B.
+    scene('#A', 0, 3.4);
+    tl('#A1', [[0, { transform: 'scale(1.06)' }], [1.2, { transform: 'none' }]]);
+    const pile = [
+      ['sangeet-colour-lights', 2], ['mehendi-palm', 1], ['ring-exchange', 3], ['haldi-kumkum', 0], ['dhol-drum', 2], ['mehendi-artist', 1],
+      ['varmala-garlands', 3], ['turmeric-basket', 0], ['sparkler-trails', 2], ['mehendi-bride-bangles', 1], ['golden-stage', 3], ['yellow-marigold-hand', 0],
+    ];
+    // Album cover centres (album left + 220, top + 175).
+    const albumC = [[300, 755], [780, 755], [300, 1275], [780, 1275]];
+    let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    $('#mess').innerHTML = pile.map(([p], i) => `<div class="mess" style="background-image:url(../../public/photos/samples/${p}.webp)">${i % 3 === 0 ? '<b>↪ Forwarded</b>' : ''}</div>`).join('');
+    $$('.mess').forEach((e, i) => {
+      const x = 60 + rnd() * 660, y = 620 + rnd() * 780, r = (rnd() - 0.5) * 40, t0 = -0.3 + i * 0.13;
+      const [cx, cy] = albumC[pile[i][1]], t1 = 3.5 + i * 0.07;
+      e.style.left = '0px'; e.style.top = '0px';
+      tl(e, [[t0, { opacity: 0, transform: `translate(${x}px,${y - 200}px) rotate(${r * 2}deg) scale(1.3)` }],
+        [t0 + 0.3, { opacity: 1, transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(1)` }, 'cubic-bezier(.3,1.3,.5,1)'],
+        [2.55, { transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(1)` }, 'linear'],
+        [2.65, { transform: `translate(${x - 12}px,${y}px) rotate(${r - 3}deg) scale(1)` }, 'linear'],
+        [2.75, { transform: `translate(${x + 12}px,${y}px) rotate(${r + 3}deg) scale(1)` }, 'linear'],
+        [2.85, { transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(1)` }],
+        [t1, { opacity: 1, transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(1)` }, 'cubic-bezier(.55,0,.35,1)'],
+        [t1 + 0.6, { opacity: 0.9, transform: `translate(${cx - 150}px,${cy - 150}px) rotate(0deg) scale(.35)` }],
+        [t1 + 0.7, { opacity: 0, transform: `translate(${cx - 150}px,${cy - 150}px) rotate(0deg) scale(.3)` }]]);
+    });
+
+    // B · Albums (3.4 – 7.9)
+    scene('#B', 3.4, 7.9);
+    inn('#B1', 3.45);
+    stagger('.B-a', 3.5, 0.1, 'scale(.8)', 0.55);
+    [142, 96, 210, 388].forEach((n, i) => counter('#n' + i, 0, n, 4.0 + i * 0.1, 6.2));
+    tl('#B-tap', [[6.9, { opacity: 0, transform: 'scale(.2)' }], [7.05, { opacity: 1, transform: 'scale(.6)' }], [7.5, { opacity: 0, transform: 'scale(1.6)' }]]);
+    tl($$('.B-a')[1], [[6.95, { transform: 'scale(1)' }], [7.1, { transform: 'scale(.95)' }], [7.35, { transform: 'scale(1)' }]]);
+
+    // C · Inside the Mehendi album (7.9 – 11.6)
+    scene('#C', 7.9, 11.6, 0.3);
+    inn('#C1', 7.95);
+    const mg = ['mehendi-hands', 'mehendi-arms', 'mehendi-palm', 'mehendi-artist', 'mehendi-session', 'mehendi-back-hand', 'mehendi-geometric', 'mehendi-bride-bangles', 'mehendi-red-cloth', 'mehendi-supari', 'bridal-bangles', 'gajra-hair'];
+    $('#C-gr').innerHTML = mg.map((p, i) => `<i style="background-image:url(../../public/photos/samples/${p}.webp)">${i === 4 ? '<span class="play"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span>' : ''}</i>`).join('');
+    tl('#C-big', [[7.85, { opacity: 0, transform: 'translate(220px,-180px) scale(.45)' }], [8.4, { opacity: 1, transform: 'none' }]]);
+    stagger('#C-gr i', 8.25, 0.05, 'scale(.8)', 0.4);
+    tl('#C-gr', [[9.3, { transform: 'translateY(0)' }], [11.0, { transform: 'translateY(-160px)' }, 'ease-in-out']]);
+    tl('#C-zip', [[10.0, { opacity: 0, transform: 'scale(.6)' }], [10.35, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+
+    // D · PIN (11.6 – 13.3)
+    scene('#D', 11.6, 13.3, 0.3);
+    inn('#D1', 11.65);
+    inn('#D-lock', 11.7, 'translateY(60px) scale(.95)');
+    $$('.dots b').forEach((e, i) => tl(e, [[11.95 + i * 0.16, { opacity: 0, transform: 'scale(0)' }], [12.1 + i * 0.16, { opacity: 1, transform: 'scale(1)' }, 'cubic-bezier(.3,1.6,.5,1)']]));
+    tl('#shackle', [[12.6, { transform: 'translateY(0)' }], [12.8, { transform: 'translateY(-3px)' }]]);
+    tl('#D-ok', [[12.65, { opacity: 0, transform: 'scale(.5)' }], [12.95, { opacity: 1, transform: 'scale(1)' }, 'cubic-bezier(.3,1.6,.5,1)']]);
+
+    endCard({ t: 13.3, head: 'Haldi, Mehendi, Sangeet, wedding: <em style="white-space:nowrap">an album for each.</em>', fine: 'One link instead of fifty forwards', photos: ['haldi-marigold-hand', 'pheras-hands', 'mehendi-hands'] });
+  </script>
+</div></body></html>
