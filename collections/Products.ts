@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field, TextFieldSingleValidation } from "payload";
 import { authenticated, formatSlug, publishedOrAuthenticated, validateSlug } from "@/lib/cms/access";
 import { revalidateAfterChange, revalidateAfterDelete } from "@/lib/cms/revalidate";
-import { CATEGORIES } from "@/lib/siteLinks";
+import { CATEGORIES, productPath } from "@/lib/siteLinks";
 
 /** Picks a tab of the product's own Sheet preview. The stored values are kept from the first version (budget = tab 1…). */
 export const MOCKUP_TABS = [
@@ -58,7 +58,7 @@ export const Products: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "price", "_status", "updatedAt"],
     description: "Each product gets its own sales page at pandoratemplates.com/<slug>.",
-    preview: (doc) => `/${doc.slug}`,
+    preview: (doc) => productPath(String(doc.slug ?? "")),
   },
   versions: { drafts: true },
   access: {
@@ -69,8 +69,8 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     // The product's own page, the homepage and the category pages (which list every product).
-    afterChange: [revalidateAfterChange((d) => [...(d.slug ? [`/${d.slug}`] : []), "/", ...CATEGORIES.map((c) => c.url)])],
-    afterDelete: [revalidateAfterDelete((d) => [...(d.slug ? [`/${d.slug}`] : []), "/", ...CATEGORIES.map((c) => c.url)])],
+    afterChange: [revalidateAfterChange((d) => [...(d.slug ? [productPath(d.slug)] : []), "/", ...CATEGORIES.map((c) => c.url)])],
+    afterDelete: [revalidateAfterDelete((d) => [...(d.slug ? [productPath(d.slug)] : []), "/", ...CATEGORIES.map((c) => c.url)])],
   },
   fields: [
     {

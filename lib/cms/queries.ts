@@ -3,7 +3,7 @@ import { cache } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { Media } from "@/payload-types";
-import { CATEGORIES, FREE_TOOLS, LANDING_PAGES, productCategory, type Category } from "@/lib/siteLinks";
+import { CATEGORIES, FREE_TOOLS, LANDING_PAGES, productCategory, productPath, type Category } from "@/lib/siteLinks";
 
 export const getPayloadClient = () => getPayload({ config });
 
@@ -87,7 +87,7 @@ export const getCatalogue = cache(async (): Promise<CatalogueGroup[]> => {
     templates: products
       .filter((p) => p.category === category.key)
       .map((p) => ({
-        title: p.name, text: p.tagline ?? "", url: `/${p.slug}`, cta: "See what's inside", icon: "FileSpreadsheet", image: p.image, kind: "template" as const,
+        title: p.name, text: p.tagline ?? "", url: productPath(p.slug), cta: "See what's inside", icon: "FileSpreadsheet", image: p.image, kind: "template" as const,
       })),
   }));
 });

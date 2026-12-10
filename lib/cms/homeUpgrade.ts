@@ -13,7 +13,7 @@ type Block = { blockType: string; [k: string]: unknown };
 
 const MOVED: Record<string, string> = Object.fromEntries(LEGACY_REDIRECTS.map((r) => [r.source, r.destination]));
 
-/** "/wedding_planner?ref=X#top" → "/wedding_planner_sheet?ref=X#top"; anything else is returned unchanged. */
+/** "/wedding_planner?ref=X#top" → "/wedding-planner-spreadsheet?ref=X#top"; anything else is returned unchanged. */
 export function fixUrl(url: string): string {
   const m = /^(?:https?:\/\/(?:www\.)?pandoratemplates\.com)?(\/[^?#]*)(.*)$/i.exec(url);
   if (!m) return url;

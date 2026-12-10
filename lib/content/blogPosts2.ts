@@ -55,7 +55,7 @@ The hardest part of any plan is day 9, not day 1. Three things help more than an
 2. **Track it.** A tick on a calendar or a streak in an app makes skipping feel like losing something.
 3. **Tell someone.** A friend who knows you're doing it will ask.
 
-[Pandora Workout](/workout) does all three for you: it shows today's workout, counts the reps with you, keeps your streak, and lets friends and family join the same challenge. Prefer paper and spreadsheets? The [Workout Challenge Tracker](/workout_challange) works in Excel and Google Sheets.
+[Pandora Workout](/workout) does all three for you: it shows today's workout, counts the reps with you, keeps your streak, and lets friends and family join the same challenge. Prefer paper and spreadsheets? The [Workout Challenge Tracker](/workout-challenge-tracker) works in Excel and Google Sheets.
 
 ## After week 4
 
@@ -243,7 +243,7 @@ The number of days you showed up is the one number you fully control. A 30-day s
 
 Scattered notes get lost. Use one tracker for workouts, measurements and photos, so you can look back over months.
 
-- The [Workout Challenge Tracker](/workout_challange) for Excel and Google Sheets has tabs for your daily log, body measurements and fitness tests, with charts.
+- The [Workout Challenge Tracker](/workout-challenge-tracker) for Excel and Google Sheets has tabs for your daily log, body measurements and fitness tests, with charts.
 - [Pandora Workout](/workout) keeps your log, private before-and-after photos, measurements and a year heatmap of every day you trained, and it can import the Excel tracker.
 
 For your next step, read [how to finish a workout challenge](/blog/how-to-finish-a-workout-challenge), or see everything in [Self-Improvement](/self-improvement).

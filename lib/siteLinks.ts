@@ -279,22 +279,34 @@ export function productCategory(p: { slug?: string | null; name?: string | null;
  * Only list a source that is not a live page: a redirect wins over a page with the same address.
  */
 export const LEGACY_REDIRECTS: readonly { source: string; destination: string }[] = [
-  // The wedding planner sheet's sales page moved from /wedding_planner to /wedding_planner_sheet.
-  { source: "/wedding_planner", destination: "/wedding_planner_sheet" },
-  // The workout page's address is spelt "challange"; send the correct spelling there too.
-  { source: "/workout_challenge", destination: "/workout_challange" },
+  // The two spreadsheet sales pages have readable addresses (see PRODUCT_PATHS); every older address goes straight there.
+  { source: "/wedding_planner", destination: "/wedding-planner-spreadsheet" },
+  { source: "/wedding_planner_sheet", destination: "/wedding-planner-spreadsheet" },
+  { source: "/workout_challenge", destination: "/workout-challenge-tracker" },
+  { source: "/workout_challange", destination: "/workout-challenge-tracker" },
   // The CRM sales page has a clean address.
   { source: "/crm-software.html", destination: "/crm-software" },
   { source: "/real-estate-crm.html", destination: "/real-estate-crm" },
 ];
 
 /** Product slugs that moved: old checkout links (?product=wedding_planner) still find the product. */
-export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = Object.fromEntries(
-  LEGACY_REDIRECTS.filter((r) => /^\/[a-z0-9_-]+$/.test(r.source) && /^\/[a-z0-9_-]+$/.test(r.destination)).map((r) => [
-    r.source.slice(1),
-    r.destination.slice(1),
-  ]),
-);
+export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = { wedding_planner: "wedding_planner_sheet", workout_challenge: "workout_challange" };
+
+/**
+ * Products shown at a readable address instead of their admin slug. The slug itself stays as it is, so orders,
+ * promo codes, affiliate links (?ref=CODE is kept by the redirect) and checkout (?product=<slug>) are untouched.
+ */
+export const PRODUCT_PATHS: Readonly<Record<string, string>> = {
+  wedding_planner_sheet: "/wedding-planner-spreadsheet",
+  workout_challange: "/workout-challenge-tracker",
+};
+
+/** The public address of a product's sales page. */
+export const productPath = (slug: string): string => PRODUCT_PATHS[slug] ?? `/${slug}`;
+
+/** The admin slug behind an address segment ("wedding-planner-spreadsheet" → "wedding_planner_sheet"); other segments are returned as they are. */
+export const productSlugForPath = (segment: string): string =>
+  Object.entries(PRODUCT_PATHS).find(([, path]) => path === `/${segment}`)?.[0] ?? segment;
 
 /**
  * Paths search engines should skip: dashboards, APIs, checkout, private share links and the CRM app.

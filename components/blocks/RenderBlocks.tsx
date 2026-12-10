@@ -17,6 +17,7 @@ import { LinkCards, type LinkCard } from "@/components/sections/LinkCards";
 import { CategoryTiles } from "@/components/sections/CategoryTiles";
 import { mainHeadingPlan, withMainHeading } from "@/lib/cms/pageText";
 import { HtmlEmbed } from "./HtmlEmbed";
+import { productPath } from "@/lib/siteLinks";
 
 type Block = NonNullable<Page["layout"]>[number];
 type BlockOf<T extends Block["blockType"]> = Extract<Block, { blockType: T }>;
@@ -249,7 +250,7 @@ async function ProductCardsBlock({ block }: { block: BlockOf<"productCards"> }) 
         <div className="flex flex-wrap justify-center gap-8">
           {products.map((p, i) => (
             <Reveal key={p.id} delay={i * 0.08} className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]">
-              <Link href={`/${p.slug}`} className="card group block h-full overflow-hidden rounded-3xl transition-shadow hover:shadow-lift">
+              <Link href={productPath(p.slug)} className="card group block h-full overflow-hidden rounded-3xl transition-shadow hover:shadow-lift">
                 <MediaSlot
                   media={p.cardImage}
                   className="aspect-[4/3] w-full"

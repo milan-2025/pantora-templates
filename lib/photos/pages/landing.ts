@@ -104,7 +104,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 
 <section class="alb"><div class="w">
  <div class="alb-head"><h2>Every function gets its own album</h2><p>Guests tap Sangeet and see the sangeet. Our sample gallery has ${SAMPLE_PHOTOS.length} photos across ${SAMPLE_ALBUMS.length} functions, so you can try it the way your family will.</p></div>
- <div class="alb-grid">${TILES.map((t) => `<a class="tile t-${t.id}" href="/photos/demo" data-demo="albums" aria-label="${esc(t.name)}: ${t.n} photos in the sample gallery"><img src="${t.id === "wedding" ? sampleFull(t.p) : sampleThumb(t.p)}" alt="" width="${t.p.w}" height="${t.p.h}" loading="lazy" decoding="async"><span><b>${esc(t.name)}</b><small>${t.n} photos</small></span></a>`).join("")}</div>
+ <div class="alb-grid">${TILES.map((t) => `<a class="tile t-${t.id}" href="/photos/demo" data-demo="albums" aria-label="${esc(t.name)}: ${t.n} photos in the sample gallery"><img src="${t.id === "wedding" ? sampleFull(t.p) : sampleThumb(t.p)}" alt="${esc(t.p.alt)}" width="${t.p.w}" height="${t.p.h}" loading="lazy" decoding="async"><span><b>${esc(t.name)}</b><small>${t.n} photos</small></span></a>`).join("")}</div>
  <p class="alb-more"><a class="btn btn-g" href="/photos/demo" data-demo="albums-button">Open the sample gallery</a><span>Name your own albums too: Roka, Cocktail, Vidaai, anything.</span></p>
 </div></section>
 
@@ -129,7 +129,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
    <div class="selfie-top">Find my photos</div>
    <div class="selfie-face"><svg viewBox="0 0 64 64"><circle cx="32" cy="25" r="12"/><path d="M10 60c2-13 11-20 22-20s20 7 22 20"/></svg><i class="scan"></i></div>
    <p class="selfie-res">You are in 24 photos</p>
-   <div class="selfie-grid">${SELFIE.map((p) => `<img src="${sampleThumb(p)}" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async">`).join("")}</div>
+   <div class="selfie-grid">${SELFIE.map((p) => `<img src="${sampleThumb(p)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async">`).join("")}</div>
    <span class="selfie-dl">Download my photos</span>
   </div>
  </div>

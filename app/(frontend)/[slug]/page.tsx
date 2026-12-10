@@ -8,6 +8,7 @@ import { ProductLanding } from "@/components/landing/ProductLanding";
 import { JsonLd } from "@/components/JsonLd";
 import { pageDescription } from "@/lib/cms/pageText";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
+import { productPath, productSlugForPath } from "@/lib/siteLinks";
 
 export const revalidate = 300;
 
@@ -21,18 +22,21 @@ export async function generateStaticParams() {
     payload.find({ collection: "products", where: published, limit: 200, depth: 0, select: { slug: true } }),
     payload.find({ collection: "pages", where: published, limit: 500, depth: 0, select: { slug: true } }),
   ]);
-  return [...products.docs, ...pages.docs].map((d) => ({ slug: d.slug })).filter((p) => p.slug && p.slug !== "home");
+  return [
+    ...products.docs.filter((d) => d.slug).map((d) => ({ slug: productPath(d.slug!).slice(1) })),
+    ...pages.docs.map((d) => ({ slug: d.slug })).filter((p) => p.slug && p.slug !== "home"),
+  ];
 }
 
 /**
  * pandoratemplates.com/<slug>
- *   → a Product's animated sales page (e.g. /wedding_planner_sheet), or
+ *   → a Product's animated sales page (e.g. /wedding-planner-spreadsheet, see PRODUCT_PATHS), or
  *   → a Page built from blocks in the admin (e.g. /ultimateweddingplanner, /terms).
  */
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
-  if (product) return seoMetadata(product.seo, { title: product.name, description: product.tagline, path: `/${product.slug}` });
+  const product = await getProductBySlug(productSlugForPath(slug));
+  if (product) return seoMetadata(product.seo, { title: product.name, description: product.tagline, path: productPath(product.slug) });
   const page = await getPageBySlug(slug);
   if (page) return seoMetadata(page.seo, { title: page.title, description: pageDescription(page.layout), path: `/${page.slug}` });
   return {};
@@ -42,7 +46,7 @@ export default async function SlugPage({ params }: Args) {
   const { slug } = await params;
   if (slug === "home") notFound(); // the home page lives at "/"
 
-  const [product, settings] = await Promise.all([getProductBySlug(slug), getSettings()]);
+  const [product, settings] = await Promise.all([getProductBySlug(productSlugForPath(slug)), getSettings()]);
   if (product) return <ProductLanding product={product} settings={settings} />;
 
   const page = await getPageBySlug(slug);

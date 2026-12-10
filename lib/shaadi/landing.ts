@@ -345,7 +345,7 @@ ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}
 ${stickyCtaHtml("Make my invite, free", create, { bg: "var(--sindoor)", fg: "#fff" })}
 <footer><div class="w">
   <span>Pandora Templates</span>
-  <span><a href="/planner">Wedding planner</a>, <a href="/wedding_planner_sheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a></span>
+  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a></span>
 </div></footer>
 
 <script>

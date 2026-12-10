@@ -52,7 +52,7 @@ await withRetry(() => payload.updateGlobal({
     instagramUrl: "https://www.instagram.com/pandoratemplates",
     supportEmail: "support@pandoratemplates.com",
     navLinks: [
-      { label: "Wedding Planner", url: "/wedding_planner_sheet" },
+      { label: "Wedding Planner", url: "/wedding-planner-spreadsheet" },
       { label: "Online Planner", url: "/planner" },
       { label: "Invites", url: "/shaadi" },
       { label: "Stays", url: "/stays" },
@@ -257,7 +257,7 @@ await upsert("pages", "home", {
       heading: "Planning a wedding?",
       text: "Our Wedding Planner Sheet keeps your budget, guests, vendors and payments in one place.",
       buttonLabel: "See the Wedding Planner",
-      buttonUrl: "/wedding_planner_sheet",
+      buttonUrl: "/wedding-planner-spreadsheet",
       style: "plum",
     },
   ],
@@ -344,7 +344,7 @@ await upsert("pages", "ultimateweddingplanner", {
       headingAccent: "bundle.",
       text: "This is an example page built from blocks in the admin. Edit the text, add images, then click Publish.",
       primaryLabel: "See the Wedding Planner",
-      primaryUrl: "/wedding_planner_sheet",
+      primaryUrl: "/wedding-planner-spreadsheet",
     },
     {
       blockType: "richText",
@@ -354,7 +354,7 @@ await upsert("pages", "ultimateweddingplanner", {
         ul(["Add or reorder sections with the + button", "Upload images under Images & videos", "Set the page's Google title under the SEO tab"]),
       ),
     },
-    { blockType: "cta", heading: "Ready to start planning?", buttonLabel: "Get the planner", buttonUrl: "/wedding_planner_sheet", style: "teal" },
+    { blockType: "cta", heading: "Ready to start planning?", buttonLabel: "Get the planner", buttonUrl: "/wedding-planner-spreadsheet", style: "teal" },
   ],
 });
 

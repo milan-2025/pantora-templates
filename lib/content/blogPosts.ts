@@ -54,7 +54,7 @@ Here is a timeline that works for most families. If you have less time, keep the
 
 ## Keep it all in one place
 
-The checklist is the easy part. The hard part is keeping track of who has paid what, which guests have replied and what is still pending. You can use our [Wedding Planner Sheet](/wedding_planner_sheet) if you love spreadsheets, or the [online planner](/planner) if you want the whole family working from the same screen on their phones.
+The checklist is the easy part. The hard part is keeping track of who has paid what, which guests have replied and what is still pending. You can use our [Wedding Planner Sheet](/wedding-planner-spreadsheet) if you love spreadsheets, or the [online planner](/planner) if you want the whole family working from the same screen on their phones.
 `,
   },
   {
@@ -92,7 +92,7 @@ Outstation guests need somewhere to stay and a way to reach the venue. Mark them
 
 ## Do it together
 
-The [Pandora online wedding planner](/planner) was built for exactly this: one guest list the whole family can share, with RSVPs, budget, vendors, payments, stays and shagun in the same place. Prefer a spreadsheet? The [Wedding Planner Sheet](/wedding_planner_sheet) has a ready-made guest list tab for Excel and Google Sheets.
+The [Pandora online wedding planner](/planner) was built for exactly this: one guest list the whole family can share, with RSVPs, budget, vendors, payments, stays and shagun in the same place. Prefer a spreadsheet? The [Wedding Planner Sheet](/wedding-planner-spreadsheet) has a ready-made guest list tab for Excel and Google Sheets.
 `,
   },
   {
@@ -211,7 +211,7 @@ Once the celebrations are over, go through every vendor, confirm the final balan
 
 ## Tools that do the adding up for you
 
-The [Wedding Planner Sheet](/wedding_planner_sheet) has ready-made budget, vendor and payment tabs for Excel and Google Sheets, with balances and totals already built in. If the family wants to work together on their phones, the [online wedding planner](/planner) keeps vendors, payments and the budget in one place everyone can see. And for the big picture, start with our [month-by-month wedding planning checklist](/blog/indian-wedding-planning-checklist).
+The [Wedding Planner Sheet](/wedding-planner-spreadsheet) has ready-made budget, vendor and payment tabs for Excel and Google Sheets, with balances and totals already built in. If the family wants to work together on their phones, the [online wedding planner](/planner) keeps vendors, payments and the budget in one place everyone can see. And for the big picture, start with our [month-by-month wedding planning checklist](/blog/indian-wedding-planning-checklist).
 `,
   },
   {
@@ -412,7 +412,7 @@ You will miss a day. That is normal. The rule is simple: never miss two days in 
 
 ## A tracker that does the work
 
-The [Pandora Workout Challenge Tracker](/workout_challange) for Excel and Google Sheets includes six ready-made challenges, from home workouts and walking to Couch to 5K and yoga. You choose any length from 14 to 100 days, and you get a day-by-day plan, a daily tracker with streaks, a meal and body log, a personal records tracker, and a dashboard that shows how far you have come.
+The [Pandora Workout Challenge Tracker](/workout-challenge-tracker) for Excel and Google Sheets includes six ready-made challenges, from home workouts and walking to Couch to 5K and yoga. You choose any length from 14 to 100 days, and you get a day-by-day plan, a daily tracker with streaks, a meal and body log, a personal records tracker, and a dashboard that shows how far you have come.
 
 Please check with your doctor before starting a new exercise plan, and stop if anything hurts.
 `,

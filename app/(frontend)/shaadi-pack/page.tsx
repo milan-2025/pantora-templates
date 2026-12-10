@@ -9,6 +9,7 @@ import { DEFAULT_SHARE_IMAGE } from "@/lib/cms/seo";
 import { packInfo } from "@/lib/invitePlanner";
 import { getPlanConfig } from "@/lib/invites";
 import { getPhotoPlans, planOf } from "@/lib/photos/plans";
+import { SAMPLE_PHOTOS } from "@/lib/photos/samples";
 import { getPlans } from "@/lib/planner/server";
 import { breadcrumbJsonLd, siteUrl } from "@/lib/structuredData";
 
@@ -59,7 +60,7 @@ function PartVisual({ kind }: { kind: "planner" | "invite" | "photos" }) {
     <div className="grid h-full grid-cols-2 gap-1 bg-white p-1">
       {pics.map((f) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={f} src={`/photos/samples/${f}-t.webp`} alt="" loading="lazy" className="h-full w-full rounded-lg object-cover" />
+        <img key={f} src={`/photos/samples/${f}-t.webp`} alt={SAMPLE_PHOTOS.find((p) => p.file === f)?.alt ?? ""} loading="lazy" className="h-full w-full rounded-lg object-cover" />
       ))}
     </div>
   );

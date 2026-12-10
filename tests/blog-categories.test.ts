@@ -8,7 +8,7 @@ import { CATEGORIES, LANDING_PAGES } from "../lib/siteLinks";
 
 const ALL = [...BLOG_POSTS, ...BLOG_POSTS_2];
 const slugs = new Set(ALL.map((p) => p.slug));
-const LIVE = new Set(["/", "/blog", "/contact", "/workout_challange", "/wedding_planner_sheet", ...LANDING_PAGES.map((p) => p.url), ...CATEGORIES.map((c) => c.url)]);
+const LIVE = new Set(["/", "/blog", "/contact", "/workout-challenge-tracker", "/wedding-planner-spreadsheet", ...LANDING_PAGES.map((p) => p.url), ...CATEGORIES.map((c) => c.url)]);
 
 describe("category blog posts", () => {
   it("has five posts for each of self-improvement, business and hospitality, with unique slugs", () => {
