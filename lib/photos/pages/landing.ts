@@ -233,7 +233,7 @@ main h3{font-size:24px;line-height:1.2;margin:0}
 .how-x{margin:36px 0 12px}
 .how-steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;position:relative}
 .how-steps::before{content:"";position:absolute;left:22px;right:22px;top:22px;border-top:2px dashed #e7c79a}
-.how-steps li{position:relative;display:flex;flex-direction:column}
+.how-steps li{position:relative;display:flex;flex-direction:column;min-width:0}
 .how-n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--plum);color:#fff;font:400 22px var(--pt-serif);box-shadow:0 0 0 8px var(--card);margin-bottom:18px}
 .how-steps p{color:var(--mut);margin:6px 0 18px;max-width:22em}
 .how-v{margin-top:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:10px}
@@ -244,8 +244,8 @@ main h3{font-size:24px;line-height:1.2;margin:0}
 .how-v small{font-size:13.5px;color:var(--mut)}
 .wa{background:#efe7dc;padding:14px}
 .wa-b{align-self:flex-end;max-width:92%;background:#d9fdd3;border-radius:12px 4px 12px 12px;padding:5px 5px 6px;box-shadow:0 1px 1px #0001;font-size:14px;line-height:1.4}
-.wa-card{display:grid;grid-template-columns:52px 1fr;column-gap:10px;background:#cfeec8;border-radius:8px;padding:6px;align-items:center}
-.wa-card img{grid-row:span 2;width:52px;height:52px;object-fit:cover;border-radius:6px}.wa-card b{font-size:13.5px;line-height:1.3;color:#111}.wa-card small{font-size:12px;color:#55705a}
+.wa-card{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:10px;background:#cfeec8;border-radius:8px;padding:6px;align-items:center}
+.wa-card img{grid-row:span 2;width:52px;height:52px;object-fit:cover;border-radius:6px}.wa-card b{font-size:13.5px;line-height:1.3;color:#111}.wa-card small{font-size:12px;color:#55705a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wa-b p{margin:6px 6px 0;color:#111}.wa-t{display:block;text-align:right;font-size:11.5px;color:#667;margin:0 6px}.wa-t i{font-style:normal;color:#34b7f1}
 @media (max-width:860px){.how{padding:60px 0}.how-steps{grid-template-columns:1fr;gap:30px;margin-top:30px}.how-steps::before{left:22px;right:auto;top:22px;bottom:22px;border-top:0;border-left:2px dashed #e7c79a}.how-steps li{padding-left:66px}.how-n{position:absolute;left:0;top:0;margin:0}.how-v{max-width:420px}}
 /* Albums: one tile per function, linking into the sample gallery */
