@@ -1,5 +1,5 @@
 /**
- * Sample wedding photos for the /photos landing page and the /photos/demo gallery: 116 photos across seven functions.
+ * Sample wedding photos for the /photos landing page and the /photos/demo gallery: 152 photos across seven functions.
  * The first photo of each album is its cover in the demo.
  * Files live in public/photos/samples/<file>.webp (long edge 1400px) and <file>-t.webp (640px thumbnail).
  * All are CC0 / public domain (WordPress.org Photo Directory and rawpixel's public-domain collection);
@@ -75,6 +75,25 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
   { file: "garland-ceiling", album: "sangeet", alt: "A woven lantern hung with flower garlands", w: 788, h: 1400, source: "https://wordpress.org/photos/photo/10269faf70/" },
   { file: "garland-making", album: "sangeet", alt: "Weaving a leaf garland by hand", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/4756a216d5/" },
   { file: "gajra-hair", album: "sangeet", alt: "Hair styled with a rose and a jasmine gajra", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/2606a19837/" },
+  { file: "dhol-drum", album: "sangeet", alt: "A dhol ready for the sangeet", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/86365c0731/" },
+  { file: "hanging-drum", album: "sangeet", alt: "A painted drum hung above a planter", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/7746a1bcd0/" },
+  { file: "ghungroo-feet", album: "sangeet", alt: "Dancing feet in ghungroo on red colour", w: 962, h: 1400, source: "https://wordpress.org/photos/photo/89165cdb2a/" },
+  { file: "kathputli-stage", album: "sangeet", alt: "A row of kathputli puppets on a little stage", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/24765c49b1/" },
+  { file: "kathputli-couple", album: "sangeet", alt: "A kathputli puppet couple in green and red", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/91765c381d/" },
+  { file: "red-marionette", album: "sangeet", alt: "A marionette in red and gold", w: 933, h: 1400, source: "https://wordpress.org/photos/photo/216a086aea/" },
+  { file: "lantern-cluster", album: "sangeet", alt: "Colourful lanterns hanging from the ceiling", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/29696de90f/" },
+  { file: "painted-lanterns", album: "sangeet", alt: "Painted paper lanterns in orange, yellow and teal", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/614696623c/" },
+  { file: "lanterns-string-lights", album: "sangeet", alt: "Lanterns and string lights over the sangeet lawn", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/408690c327/" },
+  { file: "lantern-ceiling", album: "sangeet", alt: "A ceiling full of glowing lanterns", w: 1400, h: 788, source: "https://wordpress.org/photos/photo/92668979ef/" },
+  { file: "light-curtain-tree", album: "sangeet", alt: "A tree wrapped in curtains of warm lights", w: 787, h: 1400, source: "https://wordpress.org/photos/photo/6656adafb8/" },
+  { file: "light-canopy-walk", album: "sangeet", alt: "A walkway under a canopy of fairy lights", w: 1400, h: 912, source: "https://wordpress.org/photos/photo/109675adfb/" },
+  { file: "umbrella-lights", album: "sangeet", alt: "A dinner table under an umbrella of lights", w: 1120, h: 1400, source: "https://wordpress.org/photos/photo/2236946470/" },
+  { file: "sparkler-hand", album: "sangeet", alt: "A sparkler held up in the dark", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/20166d8a4b/" },
+  { file: "sparkler-night", album: "sangeet", alt: "A sparkler at night", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/45362040ee/" },
+  { file: "sweets-platter", album: "sangeet", alt: "Sweets laid out with hand fans on red cloth", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/6116622cd2/" },
+  { file: "bandhani-fabrics", album: "sangeet", alt: "Bandhani fabrics in pink, red and yellow", w: 1400, h: 786, source: "https://wordpress.org/photos/photo/40168a5473/" },
+  { file: "dupatta-stall", album: "sangeet", alt: "Bright dupattas hanging at a stall", w: 788, h: 1400, source: "https://wordpress.org/photos/photo/38068a1856/" },
+  { file: "crystal-lamps", album: "sangeet", alt: "Hanging lamps with crystal drops", w: 1400, h: 1000, source: "https://wordpress.org/photos/photo/77065c0a84/" },
   // baraat
   { file: "red-carpet-lights", album: "baraat", alt: "Lights over the red carpet at the venue entrance", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/859694919e/" },
   { file: "safa-turbans", album: "baraat", alt: "Rajasthani safas on a shelf", w: 787, h: 1400, source: "https://wordpress.org/photos/photo/51368b4893/" },
@@ -84,6 +103,22 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
   { file: "baraat-lights", album: "baraat", alt: "Wedding lights over a lane at night", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/9546494836/" },
   { file: "tree-pathway", album: "baraat", alt: "A tree-lined path to the wedding tent", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/25768776c1/" },
   { file: "flower-elephant", album: "baraat", alt: "An elephant made of red, pink and orange flowers", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/55469f20ca/" },
+  { file: "ghodi-pompoms", album: "baraat", alt: "The groom's ghodi dressed in pom-poms and a decorated bridle", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/963690e2e4/" },
+  { file: "white-horse", album: "baraat", alt: "A white horse with a red bridle", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/1546aaae1c/" },
+  { file: "elephant-street", album: "baraat", alt: "An elephant walking through the street", w: 787, h: 1400, source: "https://wordpress.org/photos/photo/6168a6a661/" },
+  { file: "rajasthani-safas", album: "baraat", alt: "Bright Rajasthani safas", w: 1233, h: 1400, source: "https://wordpress.org/photos/photo/756435aa94/" },
+  { file: "firework-burst", album: "baraat", alt: "A firework bursting over the baraat", w: 1120, h: 1400, source: "https://wordpress.org/photos/photo/2965a0d800/" },
+  { file: "fireworks-sky", album: "baraat", alt: "Fireworks lighting up the night", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/536689575c/" },
+  { file: "fountain-firework", album: "baraat", alt: "A fountain firework", w: 846, h: 1400, source: "https://wordpress.org/photos/photo/508672882c/" },
+  { file: "anaar-firework", album: "baraat", alt: "An anaar firework sending up sparks", w: 1050, h: 1400, source: "https://wordpress.org/photos/photo/42365be422/" },
+  { file: "sparkler-trails", album: "baraat", alt: "Sparkler light trails at night", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/18662458d3/" },
+  { file: "light-rays", album: "baraat", alt: "Strings of lights fanning out over a lit gateway", w: 788, h: 1400, source: "https://wordpress.org/photos/photo/3966901eb0/" },
+  { file: "light-canopy", album: "baraat", alt: "A canopy of lights over a colourfully lit entrance", w: 1400, h: 1400, source: "https://wordpress.org/photos/photo/97067ef70c/" },
+  { file: "palace-towers-night", album: "baraat", alt: "The City Palace towers in Udaipur lit at night", w: 1049, h: 1400, source: "https://wordpress.org/photos/photo/4846b0f015/" },
+  { file: "palace-facade-night", album: "baraat", alt: "The lit facade of the City Palace, Udaipur", w: 1049, h: 1400, source: "https://wordpress.org/photos/photo/7806b0effc/" },
+  { file: "city-palace-night", album: "baraat", alt: "City Palace, Udaipur at night", w: 1400, h: 1050, source: "https://wordpress.org/photos/photo/613657c142/" },
+  { file: "hawa-mahal-night", album: "baraat", alt: "Hawa Mahal in Jaipur at night", w: 1400, h: 1335, source: "https://wordpress.org/photos/photo/18669464eb/" },
+  { file: "palace-arches", album: "baraat", alt: "Painted arches and chandeliers inside a Rajasthani palace", w: 788, h: 1400, source: "https://wordpress.org/photos/photo/85568df5fa/" },
   // wedding
   { file: "garden-decorations", album: "wedding", alt: "A mandap frame strung with flowers on a lawn", w: 1400, h: 931, source: "https://wordpress.org/photos/photo/606614e8f0/" },
   { file: "rings-bangles", album: "wedding", alt: "Exchanging rings, with the bride's red bangles", w: 1400, h: 933, source: "https://wordpress.org/photos/photo/45865bf090/" },
