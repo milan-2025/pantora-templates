@@ -1,6 +1,7 @@
 import "server-only";
 import { trackingScript } from "@/lib/tracking";
 import { esc, jsonScript, page } from "@/lib/photos/pages/shared";
+import { FACE_JS } from "@/lib/photos/pages/faceJs";
 
 /** /p/<link>/manage: the couple's dashboard. The private key arrives after "#k=" (never sent to the server in the URL). */
 export function manageHtml(o: { slug: string; names: string }) {
@@ -14,7 +15,7 @@ export function manageHtml(o: { slug: string; names: string }) {
 <header class="bar"><div class="w bar-in"><a class="logo" href="/photos"><img src="/icon.svg" alt="" width="26" height="26"></a>
  <div class="sp"><h1 id="tNames"></h1><p class="hint" id="tPlan"></p></div>
  <a class="btn btn-g btn-s" id="viewBtn" target="_blank" rel="noopener">View gallery</a></div>
- <nav class="w nav" role="tablist"><button type="button" data-tab="photos" aria-selected="true">Photos</button><button type="button" data-tab="share">Share</button><button type="button" data-tab="settings">Settings</button><button type="button" data-tab="plan">Plan</button></nav>
+ <nav class="w nav" role="tablist"><button type="button" data-tab="photos" aria-selected="true">Photos</button><button type="button" data-tab="people">People</button><button type="button" data-tab="share">Share</button><button type="button" data-tab="settings">Settings</button><button type="button" data-tab="plan">Plan</button></nav>
 </header>
 <div class="w"><div id="notice" class="notice" hidden></div></div>
 
@@ -30,7 +31,7 @@ export function manageHtml(o: { slug: string; names: string }) {
   <div class="row"><label class="btn btn-p" for="fileIn">Choose photos/videos</label><input id="fileIn" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden><span class="hint hide-s">or drop them anywhere here</span></div>
   <div id="q" class="q" hidden><div class="row"><b id="qText" class="sp"></b><button class="btn btn-x" id="qStop" type="button">Stop</button></div><div class="meter"><i id="qBar"></i></div><p class="err" id="qErr"></p></div>
  </div>
- <div class="tools"><div class="chips" id="chips"></div><button class="btn btn-x" id="arrBtn" type="button" hidden>⇅ Arrange</button><button class="btn btn-x" id="selAll" type="button">Select all</button></div>
+ <div class="tools"><div class="chips" id="chips"></div><button class="btn btn-x" id="arrBtn" type="button" hidden>⇅ Arrange</button><button class="btn btn-x" id="fArr" type="button" hidden>👥 Arrange by person</button><button class="btn btn-x" id="fZip" type="button" hidden>⤓ Download their photos</button><button class="btn btn-x" id="selAll" type="button">Select all</button></div>
  <div class="selbar arrbar" id="arrbar" hidden><b class="sp">Drag photos into the order guests see<span class="hide-s"> (or use ‹ ›)</span></b>
   <button class="btn btn-s btn-g" id="arrDate" type="button">By date taken</button><button class="btn btn-x" id="arrCancel" type="button">Cancel</button><button class="btn btn-s btn-w" id="arrSave" type="button">Save order</button></div>
  <div class="selbar" id="selbar" hidden><b id="selN"></b><span class="sp"></span>
@@ -41,10 +42,41 @@ export function manageHtml(o: { slug: string; names: string }) {
   <button class="btn btn-s btn-g" id="sCover" type="button">Set as cover</button>
   <button class="btn btn-s btn-g" id="sAlbCover" type="button">Album cover</button>
   <button class="btn btn-s btn-g" id="sZip" type="button">⤓ Download</button>
+  <button class="btn btn-s btn-g" id="sNot" type="button" hidden>Not this person</button>
   <button class="btn btn-s btn-g danger" id="sDel" type="button">Delete</button>
   <button class="btn btn-x" id="sClear" type="button">Clear</button></div>
  <div id="grid" class="grid"></div><p id="empty" class="hint empty" hidden>Nothing here yet.</p>
  <p class="hint tip">Tip: tap photos to select them, or ⤢ to see one big. Open an album and choose ⇅ Arrange to change the order. Esc clears the selection.</p>
+</section>
+
+<section id="tab-people" hidden>
+ <div class="card" id="fOff">
+  <h2>Sort your photos by face</h2>
+  <p class="hint">Find everyone in your photos, see all the photos of one person, group an album by person, and download someone's photos in one go. Guests can also find their own photos with a selfie, if you allow it.</p>
+  <p class="hint">Faces are found on the device doing the scan (yours, or your guests' phones). No photo or selfie is sent anywhere for this: only "face codes" (numbers) are saved with your gallery, and they're deleted with it, or any time you choose.</p>
+  <div id="fUp" hidden><p><b>Face sorting comes with the Premium and Royal plans.</b></p><button class="btn btn-p" type="button" data-go="plan">See plans</button></div>
+  <div id="fConsent" hidden><label class="chk"><input type="checkbox" id="fAgree"> The people in our photos are OK with us sorting them by face. We can delete this any time.</label>
+   <button class="btn btn-p" id="fTurnOn" type="button">Turn on face sorting</button></div>
+ </div>
+ <div id="fOn" hidden>
+  <div class="card">
+   <div class="row"><div class="sp"><h2>People</h2><p class="hint" id="fStat"></p></div><button class="btn btn-p" id="fScan" type="button">Scan new photos</button></div>
+   <p class="hint">Scanning happens in this browser, so a computer is faster than a phone. You can stop and carry on later; photos already scanned are kept.</p>
+   <div id="fq" class="q" hidden><div class="row"><b id="fqText" class="sp"></b><button class="btn btn-x" id="fqStop" type="button">Stop</button></div><div class="meter"><i id="fqBar"></i></div><p class="err" id="fqErr"></p></div>
+  </div>
+  <div class="tools"><label class="chk sp" id="fAllW"><input type="checkbox" id="fAll"> Show everyone (also hidden people, and people in just one photo)</label><button class="btn btn-p btn-s" id="fMerge" type="button" hidden>Same person: put together</button></div>
+  <div id="people" class="people"></div><p class="hint empty" id="fNone" hidden>No one here yet. Choose “Scan new photos” above.</p>
+  <p class="hint tip">Tap someone to see their photos. Same person shown twice? Tick both and choose “Same person: put together”.</p>
+  <div class="card">
+   <h3>Face sorting settings</h3>
+   <label class="chk"><input type="checkbox" id="fs-scanUploads"> Scan photos as I upload them (on my device)</label>
+   <label class="chk"><input type="checkbox" id="fs-guestScan"> Guests' phones scan the photos they send</label><p class="hint" id="fsGuestNote" hidden>Turn on “Guests may add photos” in Settings for this to work.</p>
+   <label class="chk"><input type="checkbox" id="fs-findMe"> Guests can find their photos with a selfie (“Find my photos” in your gallery)</label>
+   <label class="chk"><input type="checkbox" id="fs-arrange"> Show “Arrange by person” in albums</label>
+   <label class="chk"><input type="checkbox" id="fs-download"> Show “Download their photos” for each person</label>
+   <div class="row fdanger"><button class="btn btn-g" id="fOffBtn" type="button">Turn off face sorting</button><button class="btn btn-g danger" id="fReset" type="button">Delete all face data</button></div>
+  </div>
+ </div>
 </section>
 
 <section id="tab-share" hidden>
@@ -125,6 +157,14 @@ html.emb .logo{display:none}html.emb .bar{top:0}
 .tile .tick{pointer-events:none}.tile .lab{pointer-events:none}.tile .tick{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0004}
 .tile.on{outline:3px solid var(--sindoor);outline-offset:-3px}.tile.on .tick{background:var(--sindoor)}.tile.on .tick::after{content:"✓";color:#fff;font-size:14px;display:grid;place-items:center;height:100%}
 .tile .lab{position:absolute;left:6px;bottom:6px;right:6px;display:flex;gap:4px;flex-wrap:wrap}.tile .lab span{background:#000b;color:#fff;font-size:12px;border-radius:6px;padding:0 6px}.tile .lab .rv{background:var(--marigold);color:var(--ink);font-weight:700}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.person{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 8px 8px;text-align:center}.person.on{border-color:var(--sindoor);box-shadow:0 0 0 2px var(--sindoor)}.person.hid{opacity:.55}
+.person .pf{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+.person .av{width:96px;height:96px;border-radius:50%;background:#e9dcd6 no-repeat;display:block;margin-bottom:6px}
+.person b{font-size:15px;line-height:1.2;word-break:break-word}.person small{color:var(--mut);font-size:13px}
+.person .pck{position:absolute;top:6px;left:6px;margin:0}.person .pck input{width:20px;height:20px}
+.person .pact{display:flex;gap:4px;justify-content:center;margin-top:6px}.person .pact .btn{padding:2px 8px;font-size:13px}
+.fdanger{margin-top:12px;gap:8px;flex-wrap:wrap}
 .tile.hid img{opacity:.35}.empty{text-align:center;padding:30px}.tip{margin-top:14px;text-align:center}
 .pv{--pvh:68vh;max-width:min(1100px,96vw);background:#160c0e;color:#fff}.pv .hint{color:#d9c6c2;margin:0}.pv .btn-x{color:#fff}
 .pv .btn-g{border-color:#ffffffb3;color:#fff}.pv .btn-g:hover:not(:disabled){background:#ffffff1f}.pv .danger{border-color:#ff8a80;color:#ffb4ab}
@@ -149,7 +189,7 @@ var SLUG=${jsonScript(o.slug)},TK="pt-photos:"+SLUG,token="",M=null,filter="all"
 function tell(t,d){if(EMB)try{window.parent.postMessage({type:"pt-photos-"+t,slug:SLUG,data:d||null},location.origin)}catch(e){}}
 window.addEventListener("message",function(e){if(!EMB||e.origin!==location.origin||!e.data)return;
  if(e.data.type==="pt-photos-key"&&e.data.key){token=e.data.key;boot()}
- else if(e.data.type==="pt-photos-tab"&&M&&/^(photos|share|settings|plan)$/.test(e.data.tab))tab(e.data.tab)});
+ else if(e.data.type==="pt-photos-tab"&&M&&/^(photos|people|share|settings|plan)$/.test(e.data.tab))tab(e.data.tab)});
 function A(p,body){return api("manage/"+encodeURIComponent(SLUG)+(p?"/"+p:""),{headers:{"x-edit-token":token},body:body})}
 function boot(){if(!token){if(EMB)tell("pass");else gate();return}A("").then(function(r){M=r;$("gate").hidden=true;$("app").hidden=false;render();tell("changed",{plan:r.gallery.plan,paid:r.gallery.paid,photos:r.usage.photos,expiresAt:r.gallery.expiresAt,online:r.gallery.online})}).catch(function(e){if(e.status===403){if(EMB){token="";tell("pass");return}lsDel(TK);token="";gate()}else toast(e.message)})}
 function gate(){$("gate").hidden=false;$("app").hidden=true;$("gEmail").focus()}
@@ -161,7 +201,7 @@ $("gVerify").onclick=function(){$("gErr2").textContent="";api("auth/verify",{bod
  var mine=r.galleries.find(function(g){return g.slug===SLUG});if(mine){token=mine.token;boot()}else if(r.galleries[0]){location.href="/p/"+r.galleries[0].slug+"/manage"}else $("gErr2").textContent="This email has no gallery."}).catch(function(e){$("gErr2").textContent=e.message})};
 
 document.querySelectorAll(".nav button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".nav button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
- ["photos","share","settings","plan"].forEach(function(t){$("tab-"+t).hidden=t!==b.dataset.tab});if(b.dataset.tab==="share")drawQr()}});
+ ["photos","people","share","settings","plan"].forEach(function(t){$("tab-"+t).hidden=t!==b.dataset.tab});if(b.dataset.tab==="share")drawQr();if(b.dataset.tab==="people")peopleTab()}});
 function tab(t){document.querySelector('.nav button[data-tab="'+t+'"]').click()}
 
 function fmtDay(d){return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
@@ -180,18 +220,20 @@ function render(){var g=M.gallery,p=M.plan,u=M.usage;$("tNames").textContent=g.n
  $("vidText").textContent=p.videoGb>0?"Video: "+fmtBytes(u.videoBytes)+" of "+p.videoGb+" GB":"Videos: available on Premium and Royal";
  $("origWrap").hidden=!p.originals;
  var opts=g.albums.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+"</option>"}).join("");$("upAlbum").innerHTML=opts;$("moveTo").innerHTML='<option value="">Move to album…</option>'+opts;
- chips();grid();share();settings();plans();barH()}
+ chips();grid();share();settings();plans();fRender();barH()}
 
 function chips(){var g=M.gallery,c={all:0,review:0,hidden:0};M.items.forEach(function(it){c.all++;c[it.a]=(c[it.a]||0)+1;if(it.s==="review")c.review++;if(it.s==="hidden")c.hidden++});
  var list=[["all","All",c.all]].concat(g.albums.map(function(a){return["a:"+a.id,a.name,c[a.id]||0]}));if(c.review)list.push(["review","To approve",c.review]);if(c.hidden)list.push(["hidden","Hidden",c.hidden]);
+ if(/^p:/.test(filter)){var pp=personById(filter.slice(2));if(pp)list.splice(1,0,[filter,"👤 "+personName(pp),pp.items.length])}
  if(!list.some(function(x){return x[0]===filter}))filter="all";
  $("chips").innerHTML=list.map(function(x){return '<button type="button" class="chip'+(x[0]==="review"?" warn":"")+'" aria-pressed="'+(filter===x[0])+'" data-f="'+esc(x[0])+'">'+esc(x[1])+" ("+x[2]+")</button>"}).join("");
  $("chips").querySelectorAll(".chip").forEach(function(b){b.onclick=function(){filter=b.dataset.f;arr=null;sel.clear();chips();grid()}})}
-function shown(){return M.items.filter(function(it){return filter==="all"||(filter==="review"?it.s==="review":filter==="hidden"?it.s==="hidden":"a:"+it.a===filter)})}
+function shown(){return M.items.filter(function(it){return filter==="all"||(filter==="review"?it.s==="review":filter==="hidden"?it.s==="hidden":/^p:/.test(filter)?inPerson(filter.slice(2),it.i):"a:"+it.a===filter)})}
 function albumOf(id){return M.gallery.albums.find(function(a){return a.id===id})||{}}
 function grid(){var list=shown(),albName={};M.gallery.albums.forEach(function(a){albName[a.id]=a.name});
  if(arr){var byId={};list.forEach(function(it){byId[it.i]=it});list=arr.map(function(i){return byId[i]}).filter(Boolean)}
  $("grid").classList.toggle("arr",!!arr);$("arrbar").hidden=!arr;$("arrBtn").hidden=!!arr||!/^a:/.test(filter)||list.length<2;
+ $("fArr").hidden=$("arrBtn").hidden||!fOn()||!M.faces.arrange||!list.some(function(it){return it.f>0});$("fZip").hidden=!!arr||!/^p:/.test(filter)||!fOn()||!M.faces.download||!list.length;
  $("grid").innerHTML=list.map(function(it,k){var lab=[];if(it.k==="video")lab.push(it.e?"▶ video (HD)":"▶ video");if(it.s==="review")lab.push("!from "+(it.g||"a guest"));if(it.s==="hidden")lab.push("hidden");if(M.gallery.cover===it.i)lab.push("cover");if(albumOf(it.a).cover===it.i)lab.push("^album cover");
   var nm=(it.n||(it.k==="video"?"Video":"Photo"))+(filter==="all"&&albName[it.a]?" · "+albName[it.a]:"");
   return '<div class="tile'+(sel.has(it.i)?" on":"")+(it.s==="hidden"?" hid":"")+'" data-i="'+esc(it.i)+'"><button type="button" class="pk" aria-pressed="'+sel.has(it.i)+'" title="'+esc(nm)+'" aria-label="Select '+esc(nm)+'"><img loading="lazy" alt="" src="'+esc(it.t)+'"></button><span class="tick"></span>'
@@ -206,7 +248,7 @@ function selbar(){var vis=shown();$("selAll").textContent=vis.length&&vis.every(
  $("selbar").hidden=!sel.size;$("selN").textContent=sel.size+" selected";var its=M.items.filter(function(it){return sel.has(it.i)});
  $("sApprove").hidden=!its.some(function(it){return it.s==="review"});$("sHide").hidden=!its.some(function(it){return it.s==="ready"});$("sShow").hidden=!its.some(function(it){return it.s==="hidden"});
  $("sCover").hidden=!(its.length===1&&its[0].k==="photo");$("sAlbCover").hidden=!(its.length===1&&its[0].k==="photo"&&albumOf(its[0].a).cover!==its[0].i);
- $("sZip").hidden=!its.some(function(it){return it.k==="photo"})}
+ $("sZip").hidden=!its.some(function(it){return it.k==="photo"});$("sNot").hidden=!/^p:/.test(filter)}
 var DONE={order:"Order saved",approve:"Approved",hide:"Hidden from guests",show:"Shown to guests",delete:"Deleted",move:"Moved"};
 function act(action,extra,only){var ids=only||Array.from(sel);var body={action:action,ids:ids};for(var k in extra||{})body[k]=extra[k];
  return A("items",body).then(function(){ids.forEach(function(i){sel.delete(i)});return A("")}).then(function(r){M=r;render();toast((DONE[action]||"Done")+(ids.length>1?" · "+ids.length+" items":""))}).catch(function(e){toast(e.message)})}
@@ -223,10 +265,11 @@ function setAlbumCover(id){var it=M.items.find(function(x){return x.i===id});if(
  return A("settings",{albumCover:{album:it.a,item:id}}).then(function(){albumOf(it.a).cover=id;sel.clear();grid();toast("Cover set for "+(albumOf(it.a).name||"the album"))}).catch(function(e){toast(e.message)})}
 $("sAlbCover").onclick=function(){setAlbumCover(Array.from(sel)[0])};
 /* Download the selected photos (full-size originals when kept) as a ZIP, with their own file names. */
-$("sZip").onclick=function(){var its=M.items.filter(function(it){return sel.has(it.i)}),photos=its.filter(function(it){return it.k==="photo"}),used={};
+$("sZip").onclick=function(){zipItems(M.items.filter(function(it){return sel.has(it.i)}),M.gallery.names+"-photos")};
+function zipItems(its,title){var photos=its.filter(function(it){return it.k==="photo"}),used={};
  var files=photos.map(function(it,k){var u=it.o||it.d,m=String(u).split("?")[0].match(/\\.([a-z0-9]{2,4})$/i),ext=m?m[1].toLowerCase():"jpg";
   var base=String(it.n||"photo-"+(k+1)).replace(/\\.[a-z0-9]{2,4}$/i,"").replace(/[\\/:*?"<>|]+/g,"-").slice(0,80)||"photo",nm=base+"."+ext,n=2;while(used[nm])nm=base+"-"+(n++)+"."+ext;used[nm]=1;return{url:u,name:nm}});
- var vids=its.length-photos.length;zipDownload(files,(M.gallery.names+"-photos").replace(/[^a-z0-9]+/gi,"-"),vids?vids+" video"+(vids>1?"s":"")+" not included":"")};
+ var vids=its.length-photos.length;zipDownload(files,String(title).replace(/[^a-z0-9]+/gi,"-"),vids?vids+" video"+(vids>1?"s":"")+" not included":"")}
 
 /* ---------- arrange: drag photos (mouse or finger) into the order guests see ---------- */
 var arr=null;
@@ -280,19 +323,20 @@ function enqueue(files){if(!M.gallery.online){toast("Your gallery has expired. R
  files.forEach(function(f){var vid=/^video\\//.test(f.type),img=/^image\\//.test(f.type)||/\\.(heic|heif)$/i.test(f.name);
   if(vid&&M.plan.videoGb<=0){skipped++;return}if(!vid&&!img){skipped++;return}queue.push({f:f,vid:vid,album:album,orig:orig})});
  if(skipped)toast(skipped+" file"+(skipped>1?"s":"")+" skipped"+(M.plan.videoGb<=0?" (videos need Premium or Royal)":""));
+ if(faceAuto())faceLoad(false).catch(function(){});
  totalN+=files.length-skipped;stop=false;$("q").hidden=false;$("qErr").textContent="";if(!busy)pump()}
 function prog(extra){$("qText").textContent=busy?"Uploading "+Math.min(doneN+1,totalN)+" of "+totalN+(extra?" · "+extra:""):"Uploaded "+doneN+" of "+totalN+(failN?" · "+failN+" failed":"");$("qBar").style.width=(totalN?doneN/totalN*100:0)+"%"}
 $("qStop").onclick=function(){stop=true;queue=[];toast("Stopped after the current files")};
 function pump(){if(stop||!queue.length){busy=false;prog();if(doneN)A("").then(function(r){M=r;render()});return}busy=true;
  var vids=queue.filter(function(x){return x.vid});var batch=vids.length&&queue[0].vid?[queue.shift()]:queue.splice(0,Math.min(8,queue.length)).filter(function(x){if(x.vid){queue.unshift(x);return false}return true});
  prog("preparing");
- Promise.all(batch.map(function(x){return(x.vid?prepVideo(x.f).then(function(p){p.v=x.f;return p}):prepPhoto(x.f,x.orig)).then(function(p){p.x=x;return p}).catch(function(e){failN++;$("qErr").textContent=e.message;return null})}))
+ Promise.all(batch.map(function(x){return(x.vid?prepVideo(x.f).then(function(p){p.v=x.f;return p}):prepPhoto(x.f,x.orig)).then(function(p){p.x=x;if(!x.vid&&faceAuto())p.fp=faceFromBlob(p.d,false).catch(function(){return null});return p}).catch(function(e){failN++;$("qErr").textContent=e.message;return null})}))
  .then(function(ps){ps=ps.filter(Boolean);if(!ps.length)return;
   return A("upload",{files:ps.map(function(p){var x=p.x;return x.vid?{kind:"video",name:x.f.name,album:x.album,type:x.f.type||"video/mp4",v:x.f.size,t:p.t.size,w:p.w,h:p.h,dur:p.dur,takenAt:x.f.lastModified}
     :{kind:"photo",name:x.f.name,album:x.album,d:p.d.size,t:p.t.size,o:p.o?p.o.size:undefined,w:p.w,h:p.h,takenAt:x.f.lastModified}})})
   .then(function(r){var ids=[];return Promise.all(r.items.map(function(it,k){var p=ps[k];return Promise.all(it.puts.map(function(u){var blob=u.part==="v"?p.v:p[u.part];
     return putFile(u.url,blob,u.type,u.part==="v"?function(n){prog(Math.round(n/blob.size*100)+"% of "+fmtBytes(blob.size))}:null)})).then(function(){ids.push(it.id)}).catch(function(e){failN++;$("qErr").textContent=e.message})}))
-   .then(function(){return ids.length?A("done",{ids:ids}):{done:[],failed:[]}}).then(function(d){doneN+=d.done.length;failN+=d.failed.length})})})
+   .then(function(){return ids.length?A("done",{ids:ids}):{done:[],failed:[]}}).then(function(d){doneN+=d.done.length;failN+=d.failed.length;return upFaces(d.done,r.items,ps)})})})
  .catch(function(e){$("qErr").textContent=e.message;if(e.status===402){stop=true;queue=[];tab("plan")}})
  .then(function(){prog();pump()})}
 
@@ -348,8 +392,75 @@ function buy(plan){var coupon=$("coupon").value.trim();
    .then(function(pay){return A("verify",pay)}).then(paid)}).catch(function(e){toast(e.message)})}
 function paid(){toast("Payment received. Thank you!");return A("").then(function(r){M=r;render();tell("changed",{plan:r.gallery.plan,paid:true})})}
 
+/* ---------- People: photos sorted by face. Faces are found in this browser (lib/photos/pages/faceJs.ts); only face codes are saved. ---------- */
+var PEOPLE=null,fSel=new Set(),fScanning=false,fStopNow=false;
+function fOn(){return!!(M&&M.faces&&M.faces.allowed&&M.faces.on)}
+function faceAuto(){return fOn()&&M.faces.scanUploads}
+function personById(id){return PEOPLE?PEOPLE.people.find(function(p){return p.id===id}):null}
+function personName(p){if(!p)return"Someone";return p.name||"Person "+(PEOPLE.people.indexOf(p)+1)}
+function inPerson(id,i){var p=personById(id);if(!p)return false;if(!p._s)p._s=new Set(p.items);return p._s.has(i)}
+function itemById(i){return M.items.find(function(it){return it.i===i})}
+function loadPeople(){return A("faces").then(function(r){PEOPLE=r;return r})}
+function peopleTab(){fRender();if(!fOn())return;if(PEOPLE)peopleGrid();else{$("people").innerHTML='<p class="hint">Loading…</p>';loadPeople().then(peopleGrid).catch(function(e){toast(e.message)})}}
+function fRender(){var f=M.faces||{},on=fOn();$("fOff").hidden=on;$("fOn").hidden=!on;$("fUp").hidden=!!f.allowed;$("fConsent").hidden=!f.allowed||on;
+ ["scanUploads","guestScan","findMe","arrange","download"].forEach(function(k){$("fs-"+k).checked=!!f[k]});$("fsGuestNote").hidden=!f.guestScan||!!M.gallery.guestUploads;
+ var photos=M.items.filter(function(it){return it.k==="photo"}),todo=photos.filter(function(it){return typeof it.f!=="number"}).length;
+ $("fStat").textContent=photos.length?(photos.length-todo).toLocaleString("en-IN")+" of "+photos.length.toLocaleString("en-IN")+" photos scanned"+(PEOPLE?" · "+PEOPLE.people.length.toLocaleString("en-IN")+" people":""):"Add some photos first";
+ if(!fScanning){$("fScan").textContent=todo?"Scan "+todo.toLocaleString("en-IN")+" new photo"+(todo>1?"s":""):"All photos scanned";$("fScan").disabled=!todo}}
+function peopleGrid(){if(!PEOPLE)return;var all=$("fAll").checked,list=PEOPLE.people.filter(function(p){return all||(!p.hidden&&p.items.length>1)}),more=PEOPLE.people.length-list.length;
+ $("fAllW").hidden=!all&&!more;$("fNone").hidden=list.length>0;
+ if(!list.length&&PEOPLE.people.length)$("fNone").textContent="Only people in one photo so far. Tick “Show everyone” to see them, or scan more photos.";
+ $("people").innerHTML=list.slice(0,600).map(function(p){var it=p.cover&&itemById(p.cover.i),st=it?faceCrop(it.t,p.cover.b,it.w,it.h,96):"",nm=personName(p);
+  return '<div class="person'+(fSel.has(p.id)?" on":"")+(p.hidden?" hid":"")+'" data-p="'+esc(p.id)+'"><button type="button" class="pf" aria-label="Show the photos of '+esc(nm)+'"><span class="av" style="'+esc(st)+'"></span><b>'+esc(nm)+"</b><small>"+p.items.length.toLocaleString("en-IN")+" photo"+(p.items.length>1?"s":"")+"</small></button>"
+   +'<label class="pck" title="Tick to put together with someone else"><input type="checkbox"'+(fSel.has(p.id)?" checked":"")+' aria-label="Tick '+esc(nm)+'"></label>'
+   +'<div class="pact"><button type="button" class="btn btn-x" data-a="name">✎ Name</button><button type="button" class="btn btn-x" data-a="'+(p.hidden?"show":"hide")+'">'+(p.hidden?"Show":"Hide")+"</button></div></div>"}).join("")
+  +(list.length>600?'<p class="hint">Showing the first 600.</p>':"");
+ $("people").querySelectorAll(".person").forEach(function(c){var id=c.dataset.p,p=personById(id);
+  c.querySelector(".pf").onclick=function(){openPerson(id)};
+  c.querySelector("input").onchange=function(e){if(e.target.checked)fSel.add(id);else fSel.delete(id);c.classList.toggle("on",e.target.checked);fMergeBtn()};
+  c.querySelector('[data-a="name"]').onclick=function(){var n=prompt("Name for this person (guests never see it)",p.name||"");if(n===null)return;peopleAct({action:"rename",id:id,name:n},"Name saved")};
+  c.querySelector('[data-a="hide"],[data-a="show"]').onclick=function(e){var a=e.target.dataset.a;peopleAct({action:a,ids:[id]},a==="hide"?"Hidden from your People list":"Shown again")}});
+ fMergeBtn();fRender()}
+function fMergeBtn(){$("fMerge").hidden=fSel.size<2;$("fMerge").textContent="Same person: put "+fSel.size+" together"}
+$("fAll").onchange=peopleGrid;
+$("fMerge").onclick=function(){if(fSel.size<2)return;peopleAct({action:"merge",ids:Array.from(fSel)},"Put together")};
+function peopleAct(body,msg){return A("people",body).then(loadPeople).then(function(){fSel.clear();peopleGrid();chips();grid();toast(msg)}).catch(function(e){toast(e.message)})}
+function openPerson(id){filter="p:"+id;arr=null;sel.clear();tab("photos");chips();grid();scrollTo({top:0})}
+$("sNot").onclick=function(){var id=filter.slice(2),p=personById(id);if(!p||!sel.size)return;
+ if(!confirm("Take "+sel.size+" photo"+(sel.size>1?"s":"")+" out of "+personName(p)+"?"))return;peopleAct({action:"remove",id:id,items:Array.from(sel)},"Taken out of "+personName(p))};
+$("fZip").onclick=function(){var p=personById(filter.slice(2));if(!p)return;zipItems(shown(),M.gallery.names+"-"+personName(p))};
+/* Groups an album by person: each photo goes with its main person (the biggest face), people with the most photos first, photos without faces last. */
+function byPerson(list){var rank={},main=PEOPLE.main||{},groups={},none=[];PEOPLE.people.forEach(function(p,k){rank[p.id]=p.hidden?1e6+k:k});
+ list.forEach(function(it){var p=main[it.i];if(p!=null&&rank[p]!=null)(groups[p]=groups[p]||[]).push(it.i);else none.push(it.i)});
+ return Object.keys(groups).sort(function(a,b){return rank[a]-rank[b]}).reduce(function(o,k){return o.concat(groups[k])},[]).concat(none)}
+$("fArr").onclick=function(){var list=shown();if(list.length>2000){toast("This album is too big to arrange. Split it into smaller albums first.");return}
+ (PEOPLE?Promise.resolve():loadPeople()).then(function(){sel.clear();arr=byPerson(list);grid();toast("Grouped by person. Check the order, then Save order.")}).catch(function(e){toast(e.message)})};
+/* Faces of photos just uploaded (found while they uploaded). */
+function upFaces(done,items,ps){var want={},waits=[];items.forEach(function(it,k){var p=ps[k];if(p&&p.fp&&done.indexOf(it.id)>=0)waits.push(p.fp.then(function(fs){if(fs)want[it.id]=fs}))});
+ if(!waits.length)return null;prog("finding faces");return Promise.all(waits).then(function(){if(Object.keys(want).length)return A("faces",{items:want}).then(function(){if(PEOPLE)return loadPeople()})}).catch(function(){return null})}
+/* Scan: every photo not scanned yet, one by one, straight from storage. Saved every 10 photos. */
+function fProg(t,done,total){$("fq").hidden=false;$("fqText").textContent=t;$("fqBar").style.width=(total?done/total*100:0)+"%"}
+$("fScan").onclick=function(){if(fScanning)return;var list=M.items.filter(function(it){return it.k==="photo"&&typeof it.f!=="number"&&(it.d||it.t)});if(!list.length){toast("Every photo is scanned");return}
+ fScanning=true;fStopNow=false;$("fqErr").textContent="";$("fScan").disabled=true;$("fScan").textContent="Scanning…";var k=0,found=0,bad=0,buf={},n=0,total=list.length;
+ fProg("Getting the face finder ready (about 14 MB, the first time only)…",0,total);
+ function flush(){if(!n)return Promise.resolve();var b=buf;buf={};n=0;return A("faces",{items:b})}
+ function step(){if(fStopNow||k>=list.length)return flush();var it=list[k++];
+  fProg("Scanning "+k.toLocaleString("en-IN")+" of "+total.toLocaleString("en-IN")+" · "+found.toLocaleString("en-IN")+" faces found · keep this tab open",k-1,total);
+  return faceFromUrl(it.d||it.t,false).then(function(fs){buf[it.i]=fs;n++;found+=fs.length},function(){bad++;if(bad===k&&bad>=5)throw new Error("Couldn't read your photos from storage. If this keeps happening, tell us: the storage's CORS settings need GET (see docs/photos/README.md).")})
+   .then(function(){return n>=10?flush():null}).then(step)}
+ faceLoad(false).then(step).then(function(){toast(fStopNow?"Stopped. Choose Scan to carry on later.":"Scan finished · "+found.toLocaleString("en-IN")+" faces found")},function(e){$("fqErr").textContent=e.message})
+  .then(function(){fScanning=false;$("fq").hidden=!$("fqErr").textContent;return Promise.all([A("").then(function(r){M=r}),loadPeople()])}).then(function(){render();peopleGrid()}).catch(function(e){fScanning=false;toast(e.message)})};
+$("fqStop").onclick=function(){fStopNow=true;$("fqText").textContent="Stopping after this photo…"};
+addEventListener("beforeunload",function(e){if(fScanning){e.preventDefault();e.returnValue=""}});
+function fSave(b,msg){return A("faces/settings",b).then(function(r){for(var k in r.settings)M.faces[k]=r.settings[k];fRender();grid();if(fOn())peopleTab();toast(msg)}).catch(function(e){fRender();toast(e.message)})}
+$("fTurnOn").onclick=function(){if(!$("fAgree").checked){toast("Please tick the box first");return}fSave({on:true,consent:true},"Face sorting is on. Scan your photos to find everyone.")};
+["scanUploads","guestScan","findMe","arrange","download"].forEach(function(k){$("fs-"+k).onchange=function(){var b={};b[k]=$("fs-"+k).checked;fSave(b,"Saved")}});
+$("fOffBtn").onclick=function(){if(confirm("Turn off face sorting? Guests can't use “Find my photos” any more. The people found so far are kept, so you can turn it on again."))fSave({on:false},"Face sorting is off")};
+$("fReset").onclick=function(){if(!confirm("Delete every face found in this gallery, and all names? Your photos stay. You can scan again later."))return;
+ A("people",{action:"reset"}).then(function(){PEOPLE=null;fSel.clear();if(/^p:/.test(filter))filter="all";return A("")}).then(function(r){M=r;render();peopleTab();toast("All face data deleted")}).catch(function(e){toast(e.message)})};
+$("tab-people").querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){tab(b.dataset.go)}});
 boot();
 `;
 
-  return page({ title: `${o.names} · Gallery dashboard`, body, css, js, noindex: true, head: trackingScript("photos", { view: false }) + `<script src="/pt-review.js" data-product="photos" data-app="your photo gallery" data-auto defer></script>` });
+  return page({ title: `${o.names} · Gallery dashboard`, body, css, js: FACE_JS + js, noindex: true, head: trackingScript("photos", { view: false }) + `<script src="/pt-review.js" data-product="photos" data-app="your photo gallery" data-auto defer></script>` });
 }

@@ -15,6 +15,7 @@ export type PhotoPlan = {
   freeDays: number;
   guestUploads: boolean;
   originals: boolean;
+  faces: boolean;
   features: string[];
 };
 
@@ -44,6 +45,7 @@ export function mergePlans(rows: Record<string, unknown>[] | null | undefined): 
       freeDays: Math.round(num(r.freeDays, d.freeDays ?? 30, 1)),
       guestUploads: typeof r.guestUploads === "boolean" ? r.guestUploads : d.guestUploads,
       originals: typeof r.originals === "boolean" ? r.originals : d.originals,
+      faces: typeof r.faces === "boolean" ? r.faces : d.faces,
       features: feats.length ? feats : d.features.map((f) => f.text),
     };
   });

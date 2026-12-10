@@ -38,6 +38,7 @@ export default defineConfig([
     "migrations/**",
     // third-party, minified
     "public/planner/xlsx.mini.min.js",
+    "public/vendor/**",
     // built from planner-app/ and workout-app/ by scripts/build-*.mjs (their sources are linted)
     "public/planner/index.html",
     "public/workout/index.html",

@@ -9,6 +9,7 @@ import {
   authorize, checkPin, createGallery, dailyCron, findGallery, finishUploads, itemAction, manageView, markPhotosPaid, passOk, publicView, quote, saveSettings,
   startAccess, startUploads, verifyAccess,
 } from "@/lib/photos/server";
+import { findMe, peopleAction, peopleView, saveFaceSettings, scanFromDashboard, scanFromGuest } from "@/lib/photos/facesServer";
 
 /**
  * Every API call of wedding photo galleries, in one file: /api/photos/<path>.
@@ -72,6 +73,15 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
     limit(req, "verify", 20, 15 * 60_000);
     return json(await verifyAccess(payload, b.email, b.code));
   }
+  // Admin only, from /admin ▸ Photo galleries: opens the couple's dashboard in the admin's own browser.
+  if (parts[0] === "admin-open" && parts[1] && m === "GET") {
+    const { user } = await payload.auth({ headers: req.headers });
+    if (!user) return new Response("Please log in to /admin first.", { status: 401 });
+    const g = await payload.findByID({ collection: "photo-galleries", id: parts[1], depth: 0, overrideAccess: true }).catch(() => null);
+    if (!g || !g.editToken) return new Response("Gallery not found", { status: 404 });
+    // The key travels in the URL fragment, which browsers never send to servers or put in referrers.
+    return new Response(null, { status: 303, headers: { Location: `/p/${encodeURIComponent(g.slug)}/manage#k=${g.editToken}`, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  }
   if (path === "cron" && (m === "GET" || m === "POST")) {
     const want = process.env.CRON_SECRET;
     if (!want || req.headers.get("authorization") !== `Bearer ${want}`) throw new PhotosError("Not allowed", 401);
@@ -102,6 +112,14 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
       limit(req, "guest-done", 30, 10 * 60_000);
       return json(await finishUploads(payload, g, b.ids, String(b.ticket ?? "")));
     }
+    if (sub === "faces" && m === "POST") {
+      limit(req, "guest-faces", 30, 10 * 60_000);
+      return json(await scanFromGuest(payload, g, b));
+    }
+    if (sub === "findme" && m === "POST") {
+      limit(req, "findme", 20, 10 * 60_000);
+      return json(await findMe(payload, g, req.headers.get("x-gallery-pass"), b.v));
+    }
   }
 
   /* ----- the couple: /manage/<slug>[/…] ----- */
@@ -114,6 +132,10 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
     if (sub === "upload" && m === "POST") return json(await startUploads(payload, g, b.files));
     if (sub === "done" && m === "POST") return json(await finishUploads(payload, g, b.ids));
     if (sub === "items" && m === "POST") return json(await itemAction(payload, g, b));
+    if (sub === "faces" && m === "GET") return json(await peopleView(payload, g));
+    if (sub === "faces" && m === "POST") return json(await scanFromDashboard(payload, g, b.items));
+    if (sub === "faces/settings" && m === "POST") return json(await saveFaceSettings(payload, g, b));
+    if (sub === "people" && m === "POST") return json(await peopleAction(payload, g, b));
     if (sub === "quote" && m === "POST") {
       if (!PHOTO_ORDER_IDS.includes(b.plan)) throw new PhotosError("Unknown plan");
       return json(await quote(payload, g, b.plan, typeof b.coupon === "string" && b.coupon.trim() ? b.coupon.trim().toUpperCase().slice(0, 30) : undefined));

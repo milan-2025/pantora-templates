@@ -39,7 +39,7 @@ export const PhotoGalleries: CollectionConfig = {
   admin: {
     group: "Wedding photos",
     useAsTitle: "names",
-    defaultColumns: ["names", "slug", "plan", "paymentStatus", "photoCount", "storageMb", "expiresAt", "contactEmail"],
+    defaultColumns: ["names", "dashboardLink", "slug", "plan", "paymentStatus", "photoCount", "storageMb", "expiresAt", "contactEmail"],
     listSearchableFields: ["names", "slug", "contactEmail", "orderId"],
     description:
       "Guests open pandoratemplates.com/p/<link>. A Free gallery's days start with its first photo. When a gallery goes offline its photos are kept for 14 days (free) or 31 days (paid), then deleted; change these in Photo gallery plans & prices. To give a couple a plan without an online payment: open the gallery, set Payment status to Paid, choose the plan and save. Deleting a gallery deletes its files too.",
@@ -48,6 +48,12 @@ export const PhotoGalleries: CollectionConfig = {
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
   hooks: { beforeChange: [setPlanManually], afterDelete: [removeFiles] },
   fields: [
+    {
+      name: "dashboardLink",
+      type: "ui",
+      label: "Open",
+      admin: { components: { Field: "@/components/admin/PhotoGalleryLinks#PhotoGalleryLinksField", Cell: "@/components/admin/PhotoGalleryLinks#PhotoGalleryLinksCell" } },
+    },
     {
       type: "row",
       fields: [
@@ -123,6 +129,12 @@ export const PhotoGalleries: CollectionConfig = {
         { name: "guestUploads", type: "checkbox", defaultValue: false, label: "Guests may add photos" },
         { name: "allowDownload", type: "checkbox", defaultValue: true, label: "Guests may download photos" },
         { name: "inviteSlug", type: "text", label: "Linked wedding invite (its link)" },
+        {
+          name: "faceSettings",
+          type: "json",
+          label: "Face sorting (People)",
+          admin: { description: "{ on, scanUploads, guestScan, findMe, arrange, download, consentAt }. The couple changes these in the People tab." },
+        },
       ],
     },
     {

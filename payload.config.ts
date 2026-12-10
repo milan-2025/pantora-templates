@@ -28,6 +28,8 @@ import { PlannerLogins } from "./collections/PlannerLogins";
 import { AppPasswords } from "./collections/AppPasswords";
 import { PhotoGalleries } from "./collections/PhotoGalleries";
 import { PhotoItems } from "./collections/PhotoItems";
+import { PhotoFaces } from "./collections/PhotoFaces";
+import { PhotoPeople } from "./collections/PhotoPeople";
 import { SiteSettings } from "./globals/SiteSettings";
 import { InvitePlans } from "./globals/InvitePlans";
 import { PlannerLanding } from "./globals/PlannerLanding";
@@ -80,7 +82,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Products, Orders, Invites, InviteRsvps, Planners, PlannerPlans, PlannerHistory, PlannerLogins, AppPasswords, PhotoGalleries, PhotoItems, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
+  collections: [Products, Orders, Invites, InviteRsvps, Planners, PlannerPlans, PlannerHistory, PlannerLogins, AppPasswords, PhotoGalleries, PhotoItems, PhotoFaces, PhotoPeople, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
   globals: [SiteSettings, InvitePlans, PlannerLanding, WorkoutSettings, PhotoPlans, HostBookSettings, BuyerOffers],
   editor: lexicalEditor(),
   // Admin emails (e.g. "forgot password") go through Brevo, like the rest of the site's email.
