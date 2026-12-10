@@ -124,6 +124,7 @@ export default async function Page() {
         "Albums for Haldi, Mehendi, Sangeet, Wedding…",
         "QR code card for the venue",
         p && p.photo.guestUploads ? "Guests add their own photos" + (p.photo.videoGb ? ` · ${p.photo.videoGb} GB of video` : "") : "Optional PIN for guests",
+        ...(p?.photo.faces ? ["Sort photos by face; guests find theirs with a selfie"] : []),
       ],
     },
   ];
