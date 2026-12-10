@@ -93,7 +93,7 @@ export function Nav({ links, cta, menu = [] }: { links: NavLink[]; cta?: NavLink
             </div>
           )}
           {cta?.url && (
-            <SmartLink href={cta.url} className={buttonClasses({ className: "min-h-11 px-4! py-2! text-sm whitespace-nowrap" })}>
+            <SmartLink href={cta.url} className={buttonClasses({ className: "min-h-11 min-w-0 truncate px-4! py-2! text-sm whitespace-nowrap" })}>
               {cta.label}
             </SmartLink>
           )}
@@ -104,7 +104,7 @@ export function Nav({ links, cta, menu = [] }: { links: NavLink[]; cta?: NavLink
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="grid size-11 place-items-center rounded-full text-plum transition-colors hover:bg-plum/5 lg:hidden"
+              className="grid size-11 shrink-0 place-items-center rounded-full text-plum transition-colors hover:bg-plum/5 lg:hidden"
             >
               {open ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>

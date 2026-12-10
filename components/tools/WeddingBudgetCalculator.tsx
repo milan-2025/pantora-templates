@@ -23,7 +23,7 @@ export function WeddingBudgetCalculator() {
 
   return (
     <div className="grid gap-6 pb-20 lg:pb-0 lg:grid-cols-[1fr_1.05fr]">
-      <ResultBar target="budget-result" label="Estimated total" value={`${lakh(r.low)} – ${lakh(r.high)}`} href="/planner/signup?utm_source=budget-calculator&utm_content=result-bar" />
+      <ResultBar target="budget-result" label="Estimated total, about" value={lakh(r.total)} href="/planner/signup?utm_source=budget-calculator&utm_content=result-bar" />
       <div className="card grid content-start gap-6 rounded-3xl p-6 md:p-8">
         <Field label="Where is the wedding?">
           <Choices options={CITY_TIERS} value={v.city} onChange={(x) => set("city", x)} accent={ACCENT} tint={TINT} />
