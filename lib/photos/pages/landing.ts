@@ -68,6 +68,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 
 <section id="how" class="band"><div class="w">
  <h2>How it works</h2>
+ <div class="how-x" data-photos-explainer data-cta-href="#start" data-cta-text="Create my gallery, free"></div>
  <ol class="steps">
   <li><b>1. Create your gallery</b><span>Type your names. Your gallery link is ready in seconds.</span></li>
   <li><b>2. Add photos and videos</b><span>Drag in hundreds at once from your phone or laptop, or hand the dashboard link to your photographer.</span></li>
@@ -153,6 +154,7 @@ h1,h2,h3{font-family:var(--pt-serif);font-weight:400;color:var(--plum)}
 @media (max-width:520px){.mock-grid{max-height:320px}.mock{transform:none}}
 .band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:64px 0}
 h2{font-size:clamp(32px,4.2vw,48px);margin-bottom:16px}
+.how-x{margin:26px 0 8px}
 .steps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .steps li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}.steps b{display:block;font:400 22px var(--pt-serif);color:var(--plum);margin-bottom:6px}.steps span{color:var(--mut)}
 @media (max-width:820px){.steps{grid-template-columns:1fr}}
@@ -198,7 +200,7 @@ $("sVerify").onclick=function(){$("sErr2").textContent="";api("auth/verify",{bod
     description,
     canonical: `${o.site}/photos`,
     ogImage: `${o.site}/photos/og.jpg`,
-    head: `<script type="application/ld+json">${jsonScript(faqLd)}</script>${jsonLdScript(appJsonLd({ name: "Pandora Wedding Photo Sharing", url: `${o.site}/photos`, description, category: "PhotographyApplication", offers: o.plans.map((p) => ({ name: p.name, price: p.price })) }))}${trackingScript("photos")}<style>${REVIEWS_CSS}</style>`,
+    head: `<script type="application/ld+json">${jsonScript(faqLd)}</script>${jsonLdScript(appJsonLd({ name: "Pandora Wedding Photo Sharing", url: `${o.site}/photos`, description, category: "PhotographyApplication", offers: o.plans.map((p) => ({ name: p.name, price: p.price })) }))}${trackingScript("photos")}<style>${REVIEWS_CSS}</style><link rel="stylesheet" href="/photos-explainer/explainer.css"><script src="/photos-explainer/explainer.js" defer></script>`,
     body,
     css,
     js,

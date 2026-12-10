@@ -43,7 +43,7 @@ function track(ev, params) {
 /* ---------- page ---------- */
 function hideLanding() {
   document.body.classList.remove('lp-on'); document.documentElement.classList.remove('boot-out');
-  const l = $('#lp'); if (l) l.innerHTML = '';
+  const l = $('#lp'); if (l) { const x = $('.lp-how-x', l); if (x && x.__px) x.__px.destroy(); l.innerHTML = ''; }
   if (SIGN_PAGE()) { try { history.replaceState(null, '', '/planner' + location.hash); } catch (e) { /* ignore */ } }
 }
 
@@ -90,7 +90,7 @@ function landingScreen() {
   const F = LP_FEATURES;
   root.innerHTML =
     '<div class="lp-offerbar" hidden></div>' +
-    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free', 'sm', 'nav') + '</div></header>' +
+    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free', 'sm', 'nav') + '</div></header>' +
 
     // HERO
     '<section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt">' +
@@ -107,6 +107,9 @@ function landingScreen() {
 
     // TESTIMONIALS (right under the hero, so proof comes first; filled only when some are ticked in the admin)
     '<section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section>' +
+
+    // HOW IT WORKS (animated explainer, explainer.js; mounted below once the page is in the DOM)
+    '<section class="lp-sec lp-how" id="lp-how"><div class="lp-w"><p class="lp-eyebrow c">How it works</p><h2 class="c">Your wedding plan, <em>in half a minute.</em></h2><div class="lp-how-x" data-cta-href="' + SIGNUP + '"></div></div></section>' +
 
     // BEFORE / AFTER
     '<section class="lp-sec lp-vs"><div class="lp-w"><p class="lp-eyebrow c">Sound familiar?</p><h2 class="c">Wedding planning, <em>before and after.</em></h2><div class="lp-vsgrid">' +
@@ -196,6 +199,8 @@ function landingScreen() {
   const stopAuto = () => { clearInterval(auto); auto = null; };
   $$('[data-ft]', root).forEach(b => b.onclick = () => { stopAuto(); showFeat(+b.dataset.ft); });
   showFeat(0);
+  const how = $('.lp-how-x', root);
+  if (how && window.PandoraExplainer) { try { window.PandoraExplainer.mount(how); const c = $('.px-cta', how); if (c) c.dataset.cta = 'explainer'; } catch (e) { /* the explainer must never break the page */ } }
   const featSec = $('#lp-features', root);
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let started = false;
