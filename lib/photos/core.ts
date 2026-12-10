@@ -19,6 +19,17 @@ export type PhotoPlan = {
   features: string[];
 };
 
+/** The face-sorting line for plan cards. */
+export const FACE_FEATURE = "Sort photos by face, and guests find theirs with a selfie";
+
+/** A plan's feature list for display: adds the face-sorting line when the plan has it and the admin's list doesn't mention it (before "Online for …", if that comes last). */
+export function planFeatures(p: Pick<PhotoPlan, "features" | "faces">): string[] {
+  const f = p.features;
+  if (!p.faces || f.some((x) => /face|selfie/i.test(x))) return f;
+  const last = f.length - 1;
+  return last >= 0 && /^online for/i.test(f[last]) ? [...f.slice(0, last), FACE_FEATURE, f[last]] : [...f, FACE_FEATURE];
+}
+
 export class PhotosError extends Error {
   constructor(message: string, public status = 400) {
     super(message);
