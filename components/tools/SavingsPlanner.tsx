@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Field, Money, ResultActions, Slider, shareOnWhatsApp } from "@/components/tools/ToolUi";
+import { Field, Money, ResultActions, ResultBar, Slider, shareOnWhatsApp } from "@/components/tools/ToolUi";
 import { DEFAULT_SAVINGS, savingsPlan, type SavingsInput } from "@/lib/tools/savings";
 import { lakh } from "@/lib/tools/weddingBudget";
 
@@ -32,7 +32,8 @@ export function SavingsPlanner() {
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr]">
+    <div className="grid gap-6 pb-20 lg:pb-0 lg:grid-cols-[1fr_1.05fr]">
+      <ResultBar target="savings-result" label={r.covered ? "Good news" : "Save every month"} value={r.covered ? "The budget is covered" : inr(r.monthly)} href="/planner/signup?utm_source=savings-calculator&utm_content=result-bar" />
       <div className="card grid content-start gap-6 rounded-3xl p-6 md:p-8">
         <Field
           label="Wedding budget"
@@ -81,7 +82,7 @@ export function SavingsPlanner() {
       </div>
 
       <div className="grid content-start gap-6">
-        <div className="rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
+        <div id="savings-result" className="scroll-mt-24 rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
           {r.covered ? (
             <>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cream/70">Good news</p>

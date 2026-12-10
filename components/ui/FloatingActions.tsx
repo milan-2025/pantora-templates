@@ -18,6 +18,10 @@ export function FloatingActions({
   const [show, setShow] = useState(false);
   // On phones the bubble waits until the visitor scrolls, so it never sits on top of the hero's text and buttons.
   const late = useLateOnPhones();
+  // Calculators keep their result in a bar at the bottom on phones (ResultBar); the bubble sits above it.
+  const [resultBar, setResultBar] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read the page once, after hydration
+  useEffect(() => setResultBar(!!document.querySelector("[data-result-bar]")), []);
   // On product pages the live price wins (offer ending, referral discount).
   const current = useCurrentPrice({ active: false, price: buy?.price ?? 0, regularPrice: buy?.price ?? 0 });
 
@@ -45,7 +49,7 @@ export function FloatingActions({
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
           initial={{ scale: 0 }}
-          animate={{ scale: late ? 0 : 1, bottom: show ? 92 : 20 }}
+          animate={{ scale: late ? 0 : 1, bottom: show || resultBar ? 92 : 20 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="fixed right-4 z-40 grid size-14 place-items-center rounded-full bg-teal text-cream shadow-lift transition-transform hover:scale-105 md:right-6 md:bottom-6!"
         >

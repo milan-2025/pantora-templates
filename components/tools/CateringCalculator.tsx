@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Choices, Field, Money, ResultActions, Slider, shareOnWhatsApp } from "@/components/tools/ToolUi";
+import { Choices, Field, Money, ResultActions, ResultBar, Slider, shareOnWhatsApp } from "@/components/tools/ToolUi";
 import { DEFAULT_CATERING, MEALS, SEASONS, TURNOUT_HINT, cateringPlan, qty, type CateringInput } from "@/lib/tools/catering";
 import { lakh } from "@/lib/tools/weddingBudget";
 
@@ -25,7 +25,8 @@ export function CateringCalculator() {
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr]">
+    <div className="grid gap-6 pb-20 lg:pb-0 lg:grid-cols-[1fr_1.05fr]">
+      <ResultBar target="catering-result" label="Plates to book" value={r.plates.toLocaleString("en-IN")} href="/planner/signup?utm_source=catering-calculator&utm_content=result-bar" />
       <div className="card grid content-start gap-6 rounded-3xl p-6 md:p-8">
         <Field label="Which meal?">
           <Choices options={MEALS} value={v.meal} onChange={(x) => set("meal", x)} accent={ACCENT} tint={TINT} />
@@ -64,7 +65,7 @@ export function CateringCalculator() {
       </div>
 
       <div className="grid content-start gap-6">
-        <div className="rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
+        <div id="catering-result" className="scroll-mt-24 rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cream/70">Book this many plates</p>
           <p className="mt-2 font-display text-6xl leading-none text-marigold tabular-nums">{r.plates.toLocaleString("en-IN")}</p>
           <p className="mt-3 text-cream/80">

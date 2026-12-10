@@ -70,7 +70,7 @@ export const getProductLinks = cache(async () => {
   }));
 });
 
-export type CatalogueItem = { title: string; text: string; url: string; cta: string; icon: string; image?: Media | null; kind: "app" | "template" | "tool" };
+export type CatalogueItem = { title: string; text: string; url: string; cta: string; icon: string; image?: Media | null; offer?: string; shot?: string; kind: "app" | "template" | "tool" };
 export type CatalogueGroup = { category: Category; apps: CatalogueItem[]; templates: CatalogueItem[]; tools: CatalogueItem[] };
 
 /** Every app and published template, grouped by category (the menu, footer, homepage and category pages all use it). */
@@ -79,7 +79,7 @@ export const getCatalogue = cache(async (): Promise<CatalogueGroup[]> => {
   return CATEGORIES.map((category) => ({
     category,
     apps: LANDING_PAGES.filter((p) => p.category === category.key).map((p) => ({
-      title: p.label, text: p.description, url: p.url, cta: p.cta, icon: p.icon, kind: "app" as const,
+      title: p.label, text: p.description, url: p.url, cta: p.cta, icon: p.icon, offer: p.offer, shot: p.shot, kind: "app" as const,
     })),
     tools: FREE_TOOLS.filter((t) => t.category === category.key).map((t) => ({
       title: t.label, text: t.description, url: t.url, cta: t.cta, icon: t.icon, kind: "tool" as const,

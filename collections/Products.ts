@@ -69,8 +69,8 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     // The product's own page, the homepage and the category pages (which list every product).
-    afterChange: [revalidateAfterChange((d) => [...(d.slug ? [productPath(d.slug)] : []), "/", ...CATEGORIES.map((c) => c.url)])],
-    afterDelete: [revalidateAfterDelete((d) => [...(d.slug ? [productPath(d.slug)] : []), "/", ...CATEGORIES.map((c) => c.url)])],
+    afterChange: [revalidateAfterChange((d) => [...(d.slug ? [productPath(String(d.slug))] : []), "/", ...CATEGORIES.map((c) => c.url)])],
+    afterDelete: [revalidateAfterDelete((d) => [...(d.slug ? [productPath(String(d.slug))] : []), "/", ...CATEGORIES.map((c) => c.url)])],
   },
   fields: [
     {

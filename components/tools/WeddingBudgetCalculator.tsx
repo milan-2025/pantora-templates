@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { Bars, Choices, Field, Slider } from "@/components/tools/ToolUi";
+import { Bars, Choices, Field, ResultBar, Slider } from "@/components/tools/ToolUi";
 import { CITY_TIERS, DEFAULT_INPUT, FUNCTIONS, STYLES, estimateBudget, lakh, type BudgetInput, type FunctionKey } from "@/lib/tools/weddingBudget";
 
 const ACCENT = "#A23A2F";
@@ -22,7 +22,8 @@ export function WeddingBudgetCalculator() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.05fr]">
+    <div className="grid gap-6 pb-20 lg:pb-0 lg:grid-cols-[1fr_1.05fr]">
+      <ResultBar target="budget-result" label="Estimated total" value={`${lakh(r.low)} – ${lakh(r.high)}`} href="/planner/signup?utm_source=budget-calculator&utm_content=result-bar" />
       <div className="card grid content-start gap-6 rounded-3xl p-6 md:p-8">
         <Field label="Where is the wedding?">
           <Choices options={CITY_TIERS} value={v.city} onChange={(x) => set("city", x)} accent={ACCENT} tint={TINT} />
@@ -49,7 +50,7 @@ export function WeddingBudgetCalculator() {
       </div>
 
       <div className="grid content-start gap-6">
-        <div className="rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
+        <div id="budget-result" className="scroll-mt-24 rounded-3xl p-6 text-cream md:p-8" style={{ background: "var(--plum)" }} aria-live="polite">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cream/70">Estimated total</p>
           <p className="mt-2 font-display text-4xl leading-tight md:text-[2.6rem]">
             {lakh(r.low)} – {lakh(r.high)}

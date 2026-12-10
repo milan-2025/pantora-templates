@@ -41,8 +41,14 @@ export function ToolPage({
   const t = tool(toolKey);
   const c = categoryByKey(t.category)!;
   const siblings = FREE_TOOLS.filter((x) => x.category === t.category && x.key !== t.key);
+  // The header button leads to the app this calculator belongs with, instead of the site-wide button.
+  const cta = t.category === "weddings"
+    ? { label: "Plan my wedding free", url: `/planner/signup?utm_source=${t.key}&utm_content=header` }
+    : t.category === "hospitality"
+      ? { label: "Try HostBook free", url: `/hostbook?utm_source=${t.key}&utm_content=header` }
+      : undefined;
   return (
-    <SiteShell>
+    <SiteShell cta={cta}>
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },

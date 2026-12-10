@@ -84,6 +84,10 @@ export type LandingPage = {
   /** lucide icon name (see components/ui/FeatureIcon). */
   icon: string;
   category: CategoryKey;
+  /** The free or price terms in a few words, shown on category page cards. */
+  offer: string;
+  /** A 1200×630 picture of the app (its share image), shown on category page cards. */
+  shot: string;
 };
 
 /** The apps (software) that live outside the admin, in the order they are shown. */
@@ -96,6 +100,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free trial",
     icon: "CalendarHeart",
     category: "weddings",
+    offer: "Free trial, no card needed",
+    shot: "/planner/lp/og.jpg",
   },
   {
     key: "invites",
@@ -105,6 +111,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Make your invite",
     icon: "Mail",
     category: "weddings",
+    offer: "Design free, pay only to share",
+    shot: "/shaadi/og.jpg",
   },
   {
     key: "photos",
@@ -114,6 +122,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free",
     icon: "Image",
     category: "weddings",
+    offer: "Free plan to start",
+    shot: "/photos/og.jpg",
   },
   {
     key: "shaadi-pack",
@@ -123,6 +133,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "See the pack",
     icon: "Gift",
     category: "weddings",
+    offer: "Planner, invite and photos for one price",
+    shot: "/planner/lp/desktop.webp",
   },
   {
     key: "workout",
@@ -132,6 +144,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free",
     icon: "Dumbbell",
     category: "self-improvement",
+    offer: "Start a challenge free",
+    shot: "/workout/og.jpg",
   },
   {
     key: "crm",
@@ -141,6 +155,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Try it free",
     icon: "Users",
     category: "business",
+    offer: "Free trial, then ₹499/month for the team",
+    shot: "/og/crm-software.jpg",
   },
   {
     key: "crm-real-estate",
@@ -150,6 +166,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Try it free",
     icon: "Building2",
     category: "business",
+    offer: "Free trial, then ₹499/month for the team",
+    shot: "/og/real-estate-crm.jpg",
   },
   {
     key: "hostbook",
@@ -159,6 +177,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Start free",
     icon: "BookOpen",
     category: "hospitality",
+    offer: "Free trial, no card needed",
+    shot: "/og/hostbook.jpg",
   },
   {
     key: "stays",
@@ -168,6 +188,8 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     cta: "Find a stay",
     icon: "House",
     category: "hospitality",
+    offer: "Book direct with the host",
+    shot: "/og/stays.jpg",
   },
 ];
 
