@@ -36,6 +36,15 @@ const faq = (o: { freeDays: number; freeGrace: number; paidGrace: number }): [st
 ];
 
 /** /photos: the landing page, with sign-up and sign-in. */
+/** "6 months to 1 year": how long the paid plans stay online, for the line under "Pay once". Empty when unknown. */
+function onlineSpan(plans: PhotoPlan[]) {
+  const m = plans.filter((p) => p.price > 0 && p.months > 0).map((p) => p.months);
+  if (!m.length) return "";
+  const say = (n: number) => (n % 12 === 0 ? `${n / 12} year${n === 12 ? "" : "s"}` : `${n} month${n === 1 ? "" : "s"}`);
+  const lo = Math.min(...m), hi = Math.max(...m);
+  return lo === hi ? say(lo) : `${say(lo)} to ${say(hi)}`;
+}
+
 export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number; pack?: { on: boolean; price: number; photoPlan?: string } | null }) {
   const hero = pickVariant("photos", o.v).headline;
   // The shortest real review (ticked in the admin) becomes a proof line under the hero buttons.
@@ -75,7 +84,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
  <a class="mock" href="/photos/demo" data-demo="hero-mock" aria-label="Open a sample wedding gallery">
   <div class="mock-top"><b>Aditi & Kabir</b><span>12 Feb 2027</span></div>
   <div class="mock-tabs" aria-hidden="true"><span class="on">All</span>${SAMPLE_ALBUMS.map((a) => `<span>${esc(a.name)}</span>`).join("")}</div>
-  <div class="mock-grid">${MOCK.map((p, i) => `<img src="${sampleThumb(p)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`).join("")}</div>
+  <div class="mock-grid">${MOCK.map((p, i) => `<img src="${sampleThumb(p)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" ${i < 3 ? 'fetchpriority="high"' : i < 6 ? "" : 'loading="lazy"'} decoding="async">`).join("")}</div>
   <span class="mock-cta">Open the sample gallery →</span>
  </a>
 </section>
@@ -147,7 +156,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 </div></section>
 
 <section id="plans" class="pl"><div class="w">
- <div class="pl-head"><h2>Pay once. No monthly fees.</h2><p>Start free for ${free.freeDays} days from your first photo. Keep any plan online longer for ${inr(o.renewalPrice)} a year.</p></div>
+ <div class="pl-head"><h2>Pay once. No monthly fees.</h2><p>Start free for ${free.freeDays} days from your first photo. ${onlineSpan(o.plans) ? `Paid plans stay online for ${onlineSpan(o.plans)}; after that, ${inr(o.renewalPrice)} a year keeps your gallery online.` : `Keep any plan online longer for ${inr(o.renewalPrice)} a year.`}</p></div>
  <div class="plans">${cards}</div>
  ${o.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, a digital invite and a ${esc(o.plans.find((p) => p.id === (o.pack?.photoPlan ?? "premium"))?.name ?? "Premium")} photo gallery for ${inr(o.pack.price)}, in one payment. <span>See the Shaadi Pack</span></a>` : ""}
 </div></section>
@@ -220,7 +229,7 @@ h1,h2,h3{font-family:var(--pt-serif);font-weight:400;color:var(--plum)}
 .mock-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--pt-serif);font-size:24px;color:var(--plum);padding:4px 6px 10px}.mock-top span{font:14px var(--pt-sans);color:var(--mut)}
 .mock-tabs{display:flex;gap:8px;margin-bottom:12px;overflow:hidden}.mock-tabs span{padding:4px 12px;border-radius:999px;background:var(--paper);font-size:14px;white-space:nowrap}.mock-tabs .on{background:var(--sindoor);color:#fff}
 .mock-grid{columns:3;column-gap:8px;max-height:400px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
-.mock-grid img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px;break-inside:avoid;background:#e9dcd6}
+.mock-grid img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px;break-inside:avoid;background:linear-gradient(135deg,#f3d9c9,#e7b7a3 55%,#d98f7a)}
 .mock-cta{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 18px;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 8px 20px #0003}
 @media (max-width:520px){.mock-grid{max-height:320px}.mock{transform:none}}
 h2{font-size:clamp(32px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}

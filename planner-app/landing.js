@@ -20,7 +20,8 @@ const lpVariant = () => { try { const v = new URLSearchParams(location.search).g
 (function rememberSource() {
   try {
     const q = new URLSearchParams(location.search);
-    if (q.get('pack') === '1') store.set('pp_pack', JSON.stringify({ t: Date.now() }));
+    // ?pack=1: show the Shaadi pack in the plan window after sign-in. ?pack=buy (the "Get the Shaadi Pack" button): open straight to its payment.
+    if (q.get('pack') === '1' || q.get('pack') === 'buy') store.set('pp_pack', JSON.stringify({ t: Date.now(), buy: q.get('pack') === 'buy' }));
     const code = (q.get('code') || '').trim().toUpperCase();
     if (/^[A-Z0-9_-]{3,30}$/.test(code)) store.set('pp_code', JSON.stringify({ c: code, t: Date.now() }));
     const parts = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(k => q.get(k)).filter(Boolean);
@@ -90,7 +91,7 @@ function landingScreen() {
   const F = LP_FEATURES;
   root.innerHTML =
     '<div class="lp-offerbar" hidden></div>' +
-    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free', 'sm', 'nav') + '</div></header>' +
+    '<header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">' + brand + '</a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a>' + lpCta('Start free trial', 'sm', 'nav') + '</div></header>' +
 
     // HERO
     '<section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt">' +
@@ -98,7 +99,7 @@ function landingScreen() {
       '<h1>' + LP_HERO[lpVariant()].h + '</h1>' +
       '<p class="lp-lead">' + LP_HERO[lpVariant()].p + '</p>' +
       '<div class="lp-ctas">' + lpCta('Start your <span data-trial-days>31</span>-day free trial →', 'big', 'hero') + '<button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div>' +
-      '<p class="lp-micro">✓ No card needed &nbsp; ✓ Ready in 2 minutes &nbsp; ✓ Up to <span data-trial-guests>30</span> guests free</p>' +
+      '<p class="lp-micro">✓ No card needed &nbsp; ✓ Free for <span data-trial-days>31</span> days &nbsp; ✓ Ready in 2 minutes</p>' +
       '<p class="lp-proof" hidden></p>' +
     '</div><div class="lp-hero-vis">' + lpPhone('dash', 'Wedding dashboard: days to go, guests, budget and payments', true) +
       '<div class="lp-float f1"><b>286</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3">' + lpI('bell', 16) + ' 2 payments due this week</div>' +
@@ -175,7 +176,7 @@ function landingScreen() {
     // FINAL CTA
     '<section class="lp-final"><div class="lp-w lp-narrow c"><h2>When is the shaadi?</h2><p>Pick the date and see how much time you have.</p>' +
       '<div class="lp-date"><input type="date" class="inp" data-lp-date aria-label="Wedding date"><div class="lp-left" data-lp-left></div></div>' +
-      lpCta('Start planning free →', 'big', 'final') + '<p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section>' +
+      lpCta('Start your free trial →', 'big', 'final') + '<p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section>' +
 
     '<footer class="lp-foot"><div class="lp-w">© ' + new Date().getFullYear() + ' Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.' +
     '<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding_planner_sheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer>' +

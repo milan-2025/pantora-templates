@@ -230,7 +230,7 @@ a.lp-link{font-weight:600}
 @media (max-width:900px){
   .lp-links{display:none}
   .lp-g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lp-hero{padding:34px 0 48px}
+  .lp-hero{padding:52px 0 48px}
   .lp-hero-in,.lp-split,.lp-feat{grid-template-columns:minmax(0,1fr);gap:34px}
   .lp-hero-txt{text-align:center}
   .lp-lead{margin-left:auto;margin-right:auto}

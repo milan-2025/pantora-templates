@@ -288,3 +288,6 @@
   .px-win{height:auto;min-height:min(100%,31em);max-height:100%}
 }
 @media (prefers-reduced-motion: reduce){.px::before{animation:none}.px-petals{display:none}}
+
+/* Before the first play: show each animated part at its end state (see sync() in explainer.js). */
+.px-fresh .px-scene.on *,.px-fresh .px-scene.on *::before,.px-fresh .px-scene.on *::after{animation-delay:-30s!important}

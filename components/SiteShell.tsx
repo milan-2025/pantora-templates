@@ -4,8 +4,11 @@ import { Nav } from "@/components/sections/Nav";
 import { Footer } from "@/components/sections/Footer";
 import { FloatingActions } from "@/components/ui/FloatingActions";
 
-/** Menu + footer + WhatsApp bubble around regular pages (homepage, builder pages, blog). */
-export async function SiteShell({ children }: { children: React.ReactNode }) {
+/**
+ * Menu + footer + WhatsApp bubble around regular pages (homepage, builder pages, blog).
+ * cta replaces the menu's main button (Admin → Site settings) on pages with a clearer next step, such as a calculator.
+ */
+export async function SiteShell({ children, cta: pageCta }: { children: React.ReactNode; cta?: { label: string; url: string } }) {
   const [settings, catalogue] = await Promise.all([getSettings(), getCatalogue().catch(() => [])]);
   const menu = catalogue.map((g) => ({
     label: g.category.label,
@@ -18,7 +21,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       ...(g.category.hub && g.tools.length > 1 ? [{ title: g.category.hub.label, url: g.category.hub.url, kind: "hub" as const }] : g.tools),
     ].map((i) => ({ title: i.title, url: i.url, kind: i.kind })),
   }));
-  const cta = settings.navCta?.label && settings.navCta?.url ? { label: settings.navCta.label, url: settings.navCta.url } : null;
+  const cta = pageCta ?? (settings.navCta?.label && settings.navCta?.url ? { label: settings.navCta.label, url: settings.navCta.url } : null);
   return (
     <>
       <Nav links={(settings.navLinks ?? []).map((l) => ({ label: l.label, url: l.url }))} cta={cta} menu={menu} />

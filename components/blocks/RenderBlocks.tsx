@@ -122,13 +122,14 @@ function HeroBlock({ block, first }: { block: BlockOf<"hero">; first: boolean })
   const hasImage = Boolean(mediaDoc(block.image)) || showcase;
   const stats = (block.stats ?? []).filter((x) => x.value?.trim() && x.label?.trim());
   return (
-    <section className={`bg-glow relative overflow-hidden px-4 pb-20 ${first ? "pt-32 md:pt-40" : "pt-20"} md:pb-28`}>
+    // Tighter on phones, so the picture starts inside the first screen.
+    <section className={`bg-glow relative overflow-hidden px-4 pb-20 ${first ? "pt-24 sm:pt-32 md:pt-40" : "pt-20"} md:pb-28`}>
       <Sparkle className="absolute left-[6%] top-32 size-6 animate-twinkle" />
       <Sparkle className="absolute right-[8%] top-28 size-4 animate-twinkle [animation-delay:1s]" fill="var(--coral)" />
-      <div className={`mx-auto grid max-w-6xl items-center gap-12 ${hasImage ? "lg:grid-cols-2" : ""}`}>
+      <div className={`mx-auto grid max-w-6xl items-center gap-8 sm:gap-12 ${hasImage ? "lg:grid-cols-2" : ""}`}>
         <Reveal className={`min-w-0 ${hasImage ? "text-center lg:text-left" : "mx-auto max-w-3xl text-center"}`}>
           {block.eyebrow && <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-teal">{block.eyebrow}</p>}
-          <h1 className="font-display text-5xl leading-[1.04] md:text-7xl">
+          <h1 className="font-display text-[2.6rem] leading-[1.04] sm:text-5xl md:text-7xl">
             {block.heading}
             {block.headingAccent && (
               <>
@@ -137,9 +138,9 @@ function HeroBlock({ block, first }: { block: BlockOf<"hero">; first: boolean })
               </>
             )}
           </h1>
-          {block.text && <p className="mt-6 text-lg leading-relaxed text-charcoal/80">{block.text}</p>}
+          {block.text && <p className="mt-5 text-base leading-relaxed text-charcoal/80 sm:mt-6 sm:text-lg">{block.text}</p>}
           {(block.primaryLabel || block.secondaryLabel) && (
-            <div className={`mt-9 flex flex-col gap-3 sm:flex-row ${hasImage ? "items-center sm:justify-center lg:justify-start" : "items-center justify-center"}`}>
+            <div className={`mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row ${hasImage ? "items-center sm:justify-center lg:justify-start" : "items-center justify-center"}`}>
               <Btn label={block.primaryLabel} url={block.primaryUrl} />
               <Btn label={block.secondaryLabel} url={block.secondaryUrl} variant="outline" />
             </div>

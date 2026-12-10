@@ -96,7 +96,9 @@ function lpBind() {
   $$('#lp [data-go]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); gate(b.dataset.go); }));
   $$('#lp .lp-faq button').forEach((b) => (b.onclick = () => b.parentElement.classList.toggle('open')));
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.15 }) : null;
-  $$('#lp .rv').forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
+  // Anything already on the first screen shows at once (no fade), so the hero never opens faint; the rest fades in on scroll.
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('#lp .rv').forEach((el) => (io && !still && el.getBoundingClientRect().top > innerHeight ? io.observe(el) : el.classList.add('in', 'now')));
 }
 const lpPrice = (n) => '₹' + Number(n).toLocaleString('en-IN');
 function lpFill() {
