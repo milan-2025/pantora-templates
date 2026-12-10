@@ -41,4 +41,4 @@ Style for every clip follows the **Pandora Templates brand**: warm, organised an
 **final-cta.mp4**
 > Joyful Indian wedding sangeet dance floor at night, couple and friends dancing under warm fairy lights with flying marigold petals, shallow depth of field, slow motion, warm plum and gold tones. Seamless loop.
 
-Tip: also export the first frame of each clip as a JPG poster image and pass it as the `poster` prop to `VideoSlot`, so something shows instantly on slow mobile connections.
+Posters are automatic: for a video uploaded to Cloudinary, `MediaSlot` (`components/ui/MediaSlot.tsx`) shows Cloudinary's still of its first frame until the visitor taps play, so nothing extra needs exporting. Just make sure the first frame looks good.

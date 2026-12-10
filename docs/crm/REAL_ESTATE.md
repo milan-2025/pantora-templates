@@ -69,7 +69,7 @@ Leads received in the chosen period (7/30/90 days or all time) followed through 
 ## Rules built in
 - Every project and unit belongs to one company; every query is scoped to it (see `tests/crm-api.test.ts`).
 - Real estate endpoints return 403 when the company's mode is off.
-- Trial/expired companies are read-only, including inventory and the mode switch.
+- Companies whose trial or plan has ended are read-only, including inventory and the mode switch.
 - Plan unit limits (`UNIT_LIMITS` in `lib/crm/realestate.ts`): trial 200, starter 500, growth 5,000.
 
 ## Data (MongoDB)
@@ -84,4 +84,4 @@ Leads received in the chosen period (7/30/90 days or all time) followed through 
 - Tests: `npm test` (runs against an in-memory database; no MongoDB needed)
 
 ## Not built yet
-Cost sheets and quotations, GST/TDS on payouts, per-company WhatsApp API, Razorpay subscriptions.
+Cost sheets and quotations, GST/TDS on payouts, per-company WhatsApp API, auto-renewing subscriptions (companies already pay for 1–12 months at a time with Razorpay: Menu → Plan & billing).
