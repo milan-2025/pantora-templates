@@ -137,6 +137,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 
 <section class="gv"><div class="w">
  <h2>Easy for Nani. Private for you.</h2>
+ <div class="gv-x" data-guest-upload data-cta-href="#start" data-cta-text="Create my gallery, free"></div>
  <div class="gv-cols">
   <div><h3>What guests get</h3><ul>
    <li><b>No app, no sign-up.</b> The link opens in any phone's browser.</li>
@@ -308,9 +309,11 @@ main h3{font-size:24px;line-height:1.2;margin:0}
  .ppl-act>span:first-child{width:100%}.fx-vis{padding-bottom:0}.selfie{position:relative;margin:-14px 8px 0 auto;width:200px}.ppl-act{padding-bottom:22px}}
 /* Guests and couple */
 .gv{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:84px 0}
+/* the guest-upload story (public/photos-explainer/guest-upload.*): QR at the venue to approved photos */
+.gv-x{margin:30px 0 8px}
 .gv-cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:30px}
-.gv h3{font-size:26px;padding-bottom:12px;border-bottom:2px solid var(--plum)}
-.gv ul{list-style:none;margin:0;padding:0}.gv li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--mut)}.gv li b{color:var(--ink);font-weight:600}
+.gv-cols h3{font-size:26px;padding-bottom:12px;border-bottom:2px solid var(--plum)}
+.gv-cols ul{list-style:none;margin:0;padding:0}.gv-cols li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--mut)}.gv-cols li b{color:var(--ink);font-weight:600}
 @media (max-width:760px){.gv{padding:60px 0}.gv-cols{grid-template-columns:1fr;gap:36px}}
 /* Plans */
 .pl{padding:88px 0}.pl-head{text-align:center;max-width:680px;margin:0 auto 40px}.pl-head p{color:var(--mut);margin:0;text-wrap:balance}
@@ -387,7 +390,7 @@ $("sVerify").onclick=function(){$("sErr2").textContent="";api("auth/verify",{bod
     description,
     canonical: `${o.site}/photos`,
     ogImage: `${o.site}/photos/og.jpg`,
-    head: `<script type="application/ld+json">${jsonScript(faqLd)}</script>${jsonLdScript(appJsonLd({ name: "Pandora Wedding Photo Sharing", url: `${o.site}/photos`, description, category: "PhotographyApplication", offers: o.plans.map((p) => ({ name: p.name, price: p.price })) }))}${trackingScript("photos")}<style>${REVIEWS_CSS}</style><link rel="stylesheet" href="/photos-explainer/explainer.css"><script src="/photos-explainer/explainer.js" defer></script>`,
+    head: `<script type="application/ld+json">${jsonScript(faqLd)}</script>${jsonLdScript(appJsonLd({ name: "Pandora Wedding Photo Sharing", url: `${o.site}/photos`, description, category: "PhotographyApplication", offers: o.plans.map((p) => ({ name: p.name, price: p.price })) }))}${trackingScript("photos")}<style>${REVIEWS_CSS}</style><link rel="stylesheet" href="/photos-explainer/explainer.css"><script src="/photos-explainer/explainer.js" defer></script><link rel="stylesheet" href="/photos-explainer/guest-upload.css"><script src="/photos-explainer/guest-upload.js" defer></script>`,
     body,
     css,
     js,
