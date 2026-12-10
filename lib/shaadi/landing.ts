@@ -12,14 +12,22 @@ const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 /** Every theme in the editor, with who it is made for. Colours follow the editor's own themes (each can be recoloured there). */
 const THEMES = [
   { id: "rajwada", name: "Rajwada", tag: "Royal Hindu wedding", bg1: "#7a1424", bg2: "#3d0a12", tx: "#fbf0dc", hl: "#e8b54a" },
+  { id: "darbar", name: "Darbar", tag: "Royal Indian · palace court", bg1: "#1d1d22", bg2: "#0b0b0e", tx: "#f5f2ea", hl: "#d4af5a" },
+  { id: "jheel", name: "Jheel", tag: "Royal · lake palace at dusk", bg1: "#1b2a5e", bg2: "#0f1a3d", tx: "#eef2ff", hl: "#f4e3a8" },
   { id: "mahal", name: "Mahal", tag: "Palace · scratch the date", bg1: "#fbd6cf", bg2: "#fdeee0", tx: "#6b2f57", hl: "#b8456a" },
   { id: "shahi", name: "Shahi", tag: "Jharokha · reel style", bg1: "#1fa3a8", bg2: "#07304a", tx: "#f6e7c2", hl: "#f0c04a" },
   { id: "mandir", name: "Mandir", tag: "Temple garden · reel style", bg1: "#8fd0ea", bg2: "#d8f0c8", tx: "#2f4a3a", hl: "#d6263f" },
   { id: "utsav", name: "Utsav", tag: "Arch door · reel style", bg1: "#fde7c7", bg2: "#f6b26b", tx: "#5a1a2e", hl: "#c2410c" },
   { id: "nikah", name: "Mehrab", tag: "Muslim · Nikah", bg1: "#0f3b33", bg2: "#082621", tx: "#f3ecd8", hl: "#e0c068" },
+  { id: "gulzar", name: "Gulzar", tag: "Muslim · Mughal garden, Walima", bg1: "#fdfbf6", bg2: "#e2ede4", tx: "#173d28", hl: "#124a2e" },
   { id: "sikh", name: "Anand", tag: "Sikh · Anand Karaj", bg1: "#fff1dc", bg2: "#ffd29a", tx: "#6b1f2a", hl: "#e0672a" },
+  { id: "rangeelo", name: "Rangeelo", tag: "Gujarati · bandhani, mirror work", bg1: "#8a1650", bg2: "#53092f", tx: "#fff1f3", hl: "#f0c36a" },
+  { id: "paithani", name: "Paithani", tag: "Marathi · silk and peacocks", bg1: "#5b1b5e", bg2: "#3a0f3d", tx: "#fcf0fb", hl: "#efc77a" },
   { id: "temple", name: "Kasavu", tag: "South Indian · Kerala", bg1: "#fbf6e9", bg2: "#f1e3bb", tx: "#3d2a10", hl: "#b8860b" },
+  { id: "kolam", name: "Kolam", tag: "Tamil · kolam and mango leaves", bg1: "#fbf1de", bg2: "#f1dfbd", tx: "#4a2a22", hl: "#5e0f20" },
   { id: "bengali", name: "Shubho", tag: "Bengali · alpona", bg1: "#fffdf8", bg2: "#fff1dc", tx: "#7a1424", hl: "#c8102e" },
+  { id: "sagar", name: "Sagar", tag: "Beach · destination wedding", bg1: "#fde9d9", bg2: "#cfe7e3", tx: "#12403c", hl: "#0e4a47" },
+  { id: "boho", name: "Boho", tag: "Modern boho · pampas", bg1: "#fbf5ee", bg2: "#f3dcc7", tx: "#5a3210", hl: "#b4501a" },
   { id: "christian", name: "Chapel", tag: "Christian · church wedding", bg1: "#fbf8f3", bg2: "#efe2e7", tx: "#3b2a3a", hl: "#a0526b" },
   { id: "floral", name: "Phool", tag: "Garden florals", bg1: "#fdf1ec", bg2: "#f6d7cf", tx: "#6b2236", hl: "#c0475e" },
   { id: "starry", name: "Sitara", tag: "Starry night", bg1: "#2a1f4f", bg2: "#0d1433", tx: "#f3ecff", hl: "#f0c04a" },
@@ -308,7 +316,7 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
 
 <section class="gal" id="themes"><div class="w">
   <h2>${THEMES.length} looks, for every kind of wedding</h2>
-  <p class="intro">Hindu, Sikh, Muslim, Christian, Bengali and South Indian weddings, plus reel-style themes with scenes that move. Each one opens the editor with a sample invite already filled in, so you can scroll it on a phone before you type a word. Colours, fonts and music can all be changed.</p>
+  <p class="intro">Hindu, Sikh, Muslim, Christian, Bengali, Gujarati, Marathi, Tamil and Kerala weddings, royal palace and beach looks, plus reel-style themes with scenes that move. Each one opens the editor with a sample invite already filled in, so you can scroll it on a phone before you type a word. Colours, fonts and music can all be changed.</p>
   <div class="tgrid">
     ${THEMES.map((t) => `<a class="tcard" href="${esc(withTheme(t.id))}"><div class="tprev" style="background:linear-gradient(170deg,${t.bg1},${t.bg2});color:${t.tx}"><small style="color:${t.hl}">Save the date</small><strong>Aanya <span style="color:${t.hl}">&amp;</span> Rohan</strong><em>14 February 2027</em></div><div class="tmeta"><b>${esc(t.name)}</b><small class="ttag">${esc(t.tag)}</small><span>Try this theme →</span></div></a>`).join("")}
   </div>
