@@ -12,6 +12,17 @@ export const PhotoPlans: GlobalConfig = {
       "Names, prices (₹), limits and bullet points of the gallery plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks. Changes apply to new payments.",
   },
   access: { read: anyone, update: authenticated },
+  hooks: {
+    // Plans saved before a feature switch existed get that switch's starting value, so the admin sees the truth.
+    afterRead: [
+      ({ doc }) => {
+        for (const row of (doc?.plans ?? []) as { planId?: string; faces?: boolean | null }[]) {
+          if (typeof row.faces !== "boolean") row.faces = DEFAULT_PHOTO_PLANS.find((d) => d.planId === row.planId)?.faces ?? false;
+        }
+        return doc;
+      },
+    ],
+  },
   fields: [
     { name: "banner", type: "text", admin: { description: "Optional line above the plans, e.g. “Wedding season offer: 20% off with code PHOTOS20”." } },
     {
@@ -85,8 +96,9 @@ export const PhotoPlans: GlobalConfig = {
         {
           type: "row",
           fields: [
-            { name: "guestUploads", type: "checkbox", label: "Guests can add photos", admin: { width: "50%" } },
-            { name: "originals", type: "checkbox", label: "Full-size originals", admin: { width: "50%" } },
+            { name: "guestUploads", type: "checkbox", label: "Guests can add photos", admin: { width: "34%" } },
+            { name: "originals", type: "checkbox", label: "Full-size originals", admin: { width: "33%" } },
+            { name: "faces", type: "checkbox", label: "Face sorting (People + selfie search)", admin: { width: "33%" } },
           ],
         },
         { name: "tagline", type: "text", label: "Short line under the name" },

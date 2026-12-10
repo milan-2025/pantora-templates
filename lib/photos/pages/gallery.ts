@@ -1,6 +1,7 @@
 import "server-only";
 import { trackingScript } from "@/lib/tracking";
 import { esc, jsonScript, page } from "@/lib/photos/pages/shared";
+import { FACE_JS } from "@/lib/photos/pages/faceJs";
 
 /** What the public API returns for a gallery; the /photos/demo page passes one in so it needs no database. */
 export type DemoGallery = { names: string; message: string; cover: string; albums: { id: string; name: string }[]; items: { i: string; k: "photo"; a: string; t: string; d: string; w: number; h: number }[] };
@@ -15,9 +16,9 @@ export function galleryHtml(o: { slug: string; names: string; cover: string | nu
 <div id="expired" class="screen" hidden><div class="card mini"><h1>${esc(o.names)}</h1><p>This gallery is resting for now. Please ask the couple to renew it.</p></div></div>
 <div id="app" hidden>
  <header class="hero" id="hero"><div class="hero-in"><p class="kicker">Wedding photos</p><h1 id="hNames">${esc(o.names)}</h1><p id="hDate">${esc(o.dateText)}</p><p id="hMsg" class="msg"></p>
-  <div class="row hero-btns"><button class="btn btn-l btn-s" id="shareBtn" type="button">Share</button><button class="btn btn-l btn-s" id="playBtn" type="button">▶ Slideshow</button><button class="btn btn-l btn-s" id="addBtn" type="button" hidden>Add your photos</button></div></div></header>
+  <div class="row hero-btns"><button class="btn btn-l btn-s" id="shareBtn" type="button">Share</button><button class="btn btn-l btn-s" id="playBtn" type="button">▶ Slideshow</button><button class="btn btn-l btn-s" id="addBtn" type="button" hidden>Add your photos</button><button class="btn btn-l btn-s" id="meBtn" type="button" hidden>🔍 Find my photos</button></div></div></header>
  <nav class="tabs" id="tabs" role="tablist" aria-label="Albums"></nav>
- <main class="wrap"><div class="albar" id="albar" hidden><b id="alName"></b><span class="sp"></span><button class="btn btn-g btn-s" id="zipBtn" type="button">⤓ Download album</button></div><div id="grid" class="grid"></div><div id="more" class="more"></div><p id="empty" class="empty" hidden>Photos are on their way. Check back soon!</p></main>
+ <main class="wrap"><div class="albar" id="albar" hidden><b id="alName"></b><span class="sp"></span><button class="btn btn-x btn-s" id="meBack" type="button" hidden>✕ Back</button><button class="btn btn-g btn-s" id="zipBtn" type="button">⤓ Download album</button></div><div id="grid" class="grid"></div><div id="more" class="more"></div><p id="empty" class="empty" hidden>Photos are on their way. Check back soon!</p></main>
  <footer class="foot" id="foot"></footer>
 </div>
 <div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -29,9 +30,16 @@ export function galleryHtml(o: { slug: string; names: string; cover: string | nu
  <div id="upForm"><p class="hint">Share the photos you clicked. The couple sees them first, then adds them to the gallery.</p>
   <div class="field"><label for="upName">Your name</label><input id="upName" maxlength="60" autocomplete="name" placeholder="Riya (bride's cousin)"></div>
   <div class="field"><label class="pick" for="upFiles">Choose photos</label><input id="upFiles" type="file" accept="image/*" multiple></div>
+  <p class="hint" id="upFaceNote" hidden>Your phone also notes the faces in these photos, so guests can find the photos they're in.</p>
   <p class="err" id="upErr"></p><div class="row"><button class="btn btn-p" id="upGo" type="button">Send</button><button class="btn btn-x" type="button" data-close>Cancel</button></div></div>
  <div id="upProg" hidden><p id="upText">Preparing…</p><div class="bar"><i id="upBar"></i></div></div>
  <div id="upDone" hidden><p id="upDoneText">Thank you! The couple will add your photos soon.</p><button class="btn btn-p" type="button" data-close>Done</button></div>
+</div></dialog>
+<dialog id="fm"><div class="dlg"><h3>Find my photos</h3>
+ <div id="fmForm"><p class="hint">Take a selfie and we'll show you the photos you're in. Your phone looks at your face itself: your selfie isn't sent anywhere, and nothing is saved.</p>
+  <p class="hint">Face the camera in good light, without sunglasses.</p>
+  <p class="err" id="fmErr"></p><div class="row"><label class="btn btn-p" for="fmIn">Take a selfie</label><input id="fmIn" type="file" accept="image/*" capture="user" hidden><button class="btn btn-x" type="button" data-close>Cancel</button></div></div>
+ <div id="fmWait" hidden><p id="fmText">Looking for you…</p><div class="bar"><i id="fmBar" style="width:30%"></i></div></div>
 </div></dialog>`;
 
   const css = `
@@ -96,7 +104,7 @@ function load(reset){if(loading)return;loading=true;
 function next(){if(D&&D.more&&!loading){page++;load(false)}}
 var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)next()})},{rootMargin:"800px"});
 function head(){if(D.cover)$("hero").style.backgroundImage="url("+JSON.stringify(D.cover)+")";$("hMsg").textContent=D.message||"";
- $("addBtn").hidden=!D.guestUploads;
+ $("addBtn").hidden=!D.guestUploads;$("meBtn").hidden=!(D.faces&&D.faces.findMe);$("meBack").hidden=true;
  $("tabs").innerHTML=D.albums.map(function(a){return '<button class="tab" role="tab" type="button" data-a="'+esc(a.id)+'" aria-selected="'+(a.id===album)+'">'+(a.c?'<img src="'+esc(a.c)+'" alt="" loading="lazy">':"")+esc(a.name)+'<small>'+a.n+'</small></button>'}).join("");
  var al=D.albums.find(function(a){return a.id===album});$("albar").hidden=!D.download||!al;if(al)$("alName").textContent=al.name;
  $("tabs").hidden=D.albums.length<2;
@@ -133,7 +141,7 @@ $("pinGo").onclick=function(){$("pinErr").textContent="";var pin=$("pinIn").valu
 $("pinIn").onkeydown=function(e){if(e.key==="Enter")$("pinGo").click()};
 document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest("dialog").close()}});
 $("addBtn").onclick=function(){if(DEMO){toast("In your gallery, guests send their photos here. You approve them first.");return}
- $("upFiles").value="";document.querySelector(".pick").textContent="Choose photos";$("upForm").hidden=false;$("upProg").hidden=true;$("upDone").hidden=true;$("upErr").textContent="";$("upName").value=lsGet("pt-guest-name")||"";$("up").showModal()};
+ $("upFiles").value="";document.querySelector(".pick").textContent="Choose photos";$("upFaceNote").hidden=!(D&&D.faces&&D.faces.scan);$("upForm").hidden=false;$("upProg").hidden=true;$("upDone").hidden=true;$("upErr").textContent="";$("upName").value=lsGet("pt-guest-name")||"";$("up").showModal()};
 $("upFiles").onchange=function(){var n=$("upFiles").files.length;document.querySelector(".pick").textContent=n?n+" photo"+(n>1?"s":"")+" chosen":"Choose photos"};
 $("upGo").onclick=function(){var files=[].slice.call($("upFiles").files),name=$("upName").value.trim();$("upErr").textContent="";
  if(name.length<2){$("upErr").textContent="Please add your name";return}if(!files.length){$("upErr").textContent="Choose some photos";return}
@@ -141,16 +149,16 @@ $("upGo").onclick=function(){var files=[].slice.call($("upFiles").files),name=$(
  lsSet("pt-guest-name",name);$("upForm").hidden=true;$("upProg").hidden=false;var sent=0,fail=0;
  function batch(i){if(i>=files.length){$("upProg").hidden=true;if(sent){$("upDone").hidden=false;$("upDoneText").textContent="Thank you! "+sent+" photo"+(sent>1?"s are":" is")+" with the couple. They'll add "+(sent>1?"them":"it")+" to the gallery soon."+(fail?" "+fail+" couldn't be sent (only photos work here).":"")}else{$("upForm").hidden=false;$("upErr").textContent="Those photos couldn't be sent. Please try again."}return}
   var chunk=files.slice(i,i+10);$("upText").textContent="Sending "+(i+1)+"–"+(i+chunk.length)+" of "+files.length+"…";
-  Promise.all(chunk.map(function(f){return prepPhoto(f,false).then(function(p){p.f=f;return p}).catch(function(){fail++;return null})})).then(function(ps){ps=ps.filter(Boolean);if(!ps.length)return batch(i+10);
+  Promise.all(chunk.map(function(f){return prepPhoto(f,false).then(function(p){p.f=f;if(D.faces&&D.faces.scan)p.fp=faceFromBlob(p.d,true).catch(function(){return null});return p}).catch(function(){fail++;return null})})).then(function(ps){ps=ps.filter(Boolean);if(!ps.length)return batch(i+10);
    return api("public/"+encodeURIComponent(SLUG)+"/upload",{headers:hdr(),body:{name:name,files:ps.map(function(p){return{kind:"photo",name:p.f.name,d:p.d.size,t:p.t.size,w:p.w,h:p.h,takenAt:p.f.lastModified}})}}).then(function(r){
     return Promise.all(r.items.map(function(it,k){var p=ps[k];return Promise.all(it.puts.map(function(u){return putFile(u.url,p[u.part],u.type)})).then(function(){return it.id}).catch(function(){fail++;return null})})).then(function(ids){ids=ids.filter(Boolean);
-     return ids.length?api("public/"+encodeURIComponent(SLUG)+"/done",{headers:hdr(),body:{ids:r.items.map(function(x){return x.id}),ticket:r.ticket}}).then(function(d){sent+=d.done.length}):null})})
+     return ids.length?api("public/"+encodeURIComponent(SLUG)+"/done",{headers:hdr(),body:{ids:r.items.map(function(x){return x.id}),ticket:r.ticket}}).then(function(d){sent+=d.done.length;return guestFaces(d.done,r,ps)}):null})})
   }).then(function(){$("upBar").style.width=Math.round(Math.min(1,(i+10)/files.length)*100)+"%";batch(i+10)}).catch(function(e){$("upProg").hidden=true;$("upForm").hidden=false;$("upErr").textContent=e.message})}
  batch(0)};
 /* Download the whole album as a ZIP: every page of it, built in the browser (photos come straight from storage). */
-$("zipBtn").onclick=function(){if(!D||!D.download)return;var al=D.albums.find(function(a){return a.id===album});if(!al)return;
+$("zipBtn").onclick=function(){if(!D||!D.download)return;var al=album==="__me"?{name:"My photos"}:D.albums.find(function(a){return a.id===album});if(!al)return;
  var all=items.slice(),btn=$("zipBtn");btn.disabled=true;
- function more(p){if(!D.more||DEMO)return Promise.resolve();return api("public/"+encodeURIComponent(SLUG)+"?page="+p+"&album="+encodeURIComponent(album),{headers:hdr()}).then(function(r){
+ function more(p){if(!D.more||DEMO||album==="__me")return Promise.resolve();return api("public/"+encodeURIComponent(SLUG)+"?page="+p+"&album="+encodeURIComponent(album),{headers:hdr()}).then(function(r){
   if(p>page)all=all.concat(r.items);return r.more?more(p+1):null})}
  more(page+1).then(function(){btn.disabled=false;
   var photos=all.filter(function(it){return it.k!=="video"}),vids=all.length-photos.length,prefix=al.name.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"photos";
@@ -162,6 +170,24 @@ $("zipBtn").onclick=function(){if(!D||!D.download)return;var al=D.albums.find(fu
 if(DEMO){lsSet("pt-photos-saw-demo",String(Date.now()));var from="direct";try{from=sessionStorage.getItem("pt-demo-from")||(document.referrer.indexOf(location.origin+"/photos")===0?"landing":"direct")}catch(e){}
  (window.ptq=window.ptq||[]).push(["SampleGalleryView",{placement:from}]);
  $("demoCta").addEventListener("click",function(){if(window.ptTrack)ptTrack("SampleGalleryCta",{})})}
+/* ---------- faces: guests' phones note the faces in photos they send; "Find my photos" with a selfie ---------- */
+function guestFaces(done,r,ps){var want={},waits=[];r.items.forEach(function(it,k){var p=ps[k];if(p&&p.fp&&done.indexOf(it.id)>=0)waits.push(p.fp.then(function(fs){if(fs)want[it.id]=fs}))});
+ if(!waits.length)return null;$("upText").textContent="Noting faces…";
+ return Promise.all(waits).then(function(){if(Object.keys(want).length)return api("public/"+encodeURIComponent(SLUG)+"/faces",{headers:hdr(),body:{ids:r.items.map(function(x){return x.id}),ticket:r.ticket,items:want}})}).catch(function(){return null})}
+var meFrom=null;
+$("meBtn").onclick=function(){$("fmForm").hidden=false;$("fmWait").hidden=true;$("fmErr").textContent="";$("fmIn").value="";$("fm").showModal();faceLoad(true).catch(function(){})};
+$("fmIn").onchange=function(){var f=$("fmIn").files[0];if(!f)return;$("fmForm").hidden=true;$("fmWait").hidden=false;$("fmText").textContent="Looking at your selfie…";$("fmBar").style.width="35%";
+ function fail(msg){$("fmWait").hidden=true;$("fmForm").hidden=false;$("fmErr").textContent=msg;$("fmIn").value=""}
+ faceFromBlob(f,true).then(function(fs){var me=faceMain(fs);if(!me)return fail("We couldn't see a face. Please try again, facing the camera in good light.");
+  $("fmText").textContent="Finding your photos…";$("fmBar").style.width="75%";
+  return api("public/"+encodeURIComponent(SLUG)+"/findme",{headers:hdr(),body:{v:me.v}}).then(function(r){
+   if(!r.items.length)return fail("We couldn't find you in the photos yet. Try another selfie, or check back once more photos are added.");
+   $("fm").close();showMine(r.items)})}).catch(function(e){fail(e.message)})};
+function showMine(list){if(album!=="__me")meFrom=album;album="__me";page=1;D.more=false;items=[];$("grid").innerHTML="";list.forEach(add);items=list;
+ $("more").innerHTML="";$("empty").hidden=true;$("tabs").querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected","false")});
+ $("albar").hidden=false;$("alName").textContent="You ("+list.length+")";$("zipBtn").hidden=!D.download;$("zipBtn").textContent="⤓ Download";$("meBack").hidden=false;
+ if(window.ptTrack)ptTrack("FindMyPhotos",{num_items:list.length});var top=$("tabs").getBoundingClientRect().top+scrollY;scrollTo({top:top})}
+$("meBack").onclick=function(){album=meFrom||(D.albums[0]&&D.albums[0].id)||null;page=1;$("zipBtn").hidden=false;$("zipBtn").textContent="⤓ Download album";load(true)};
 load(true);
 `;
 
@@ -170,7 +196,7 @@ load(true);
     description: o.demo ? "See what your guests see: a sample wedding photo gallery with albums, a slideshow and downloads." : `Wedding photos of ${o.names}`,
     body,
     css,
-    js,
+    js: FACE_JS + js,
     noindex: !o.demo,
     head: o.demo ? trackingScript("photos", { view: false }) : undefined,
     ogImage: o.cover,

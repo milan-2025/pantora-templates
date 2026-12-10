@@ -78,6 +78,8 @@ export interface Config {
     'app-passwords': AppPassword;
     'photo-galleries': PhotoGallery;
     'photo-items': PhotoItem;
+    'photo-faces': PhotoFace;
+    'photo-people': PhotoPerson;
     affiliates: Affiliate;
     pages: Page;
     posts: Post;
@@ -116,6 +118,8 @@ export interface Config {
     'app-passwords': AppPasswordsSelect<false> | AppPasswordsSelect<true>;
     'photo-galleries': PhotoGalleriesSelect<false> | PhotoGalleriesSelect<true>;
     'photo-items': PhotoItemsSelect<false> | PhotoItemsSelect<true>;
+    'photo-faces': PhotoFacesSelect<false> | PhotoFacesSelect<true>;
+    'photo-people': PhotoPeopleSelect<false> | PhotoPeopleSelect<true>;
     affiliates: AffiliatesSelect<false> | AffiliatesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
@@ -1326,6 +1330,18 @@ export interface PhotoGallery {
   guestUploads?: boolean | null;
   allowDownload?: boolean | null;
   inviteSlug?: string | null;
+  /**
+   * { on, scanUploads, guestScan, findMe, arrange, download, consentAt }. The couple changes these in the People tab.
+   */
+  faceSettings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   orderId?: string | null;
   /**
    * The plan (or 'renew') being paid for in the last order.
@@ -1407,6 +1423,78 @@ export interface PhotoItem {
   position?: number | null;
   bunnyGuid?: string | null;
   bunnyState?: ('sent' | 'ready' | 'failed') | null;
+  /**
+   * Set when the photo was scanned for People (empty = not scanned yet).
+   */
+  faces?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Faces found in gallery photos. Managed from the couple's dashboard (People tab).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photo-faces".
+ */
+export interface PhotoFace {
+  id: string;
+  gallery: string | PhotoGallery;
+  item: string | PhotoItem;
+  /**
+   * Id of a photo-people record.
+   */
+  person?: string | null;
+  /**
+   * [x, y, width, height], from 0 to 1 of the photo's size.
+   */
+  box?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * base64 of 128 float32 numbers.
+   */
+  v?: string | null;
+  s?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Face groups in gallery photos. Managed from the couple's dashboard (People tab).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photo-people".
+ */
+export interface PhotoPerson {
+  id: string;
+  gallery: string | PhotoGallery;
+  name?: string | null;
+  /**
+   * The couple hid this person from their People list.
+   */
+  hidden?: boolean | null;
+  /**
+   * base64 of 128 float32 numbers.
+   */
+  c?: string | null;
+  n?: number | null;
+  /**
+   * { i: item id, b: box, q: quality }: the clearest face, used as this person's picture.
+   */
+  cover?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2293,6 +2381,14 @@ export interface PayloadLockedDocument {
         value: string | PhotoItem;
       } | null)
     | ({
+        relationTo: 'photo-faces';
+        value: string | PhotoFace;
+      } | null)
+    | ({
+        relationTo: 'photo-people';
+        value: string | PhotoPerson;
+      } | null)
+    | ({
         relationTo: 'affiliates';
         value: string | Affiliate;
       } | null)
@@ -2892,6 +2988,7 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   guestUploads?: T;
   allowDownload?: T;
   inviteSlug?: T;
+  faceSettings?: T;
   orderId?: T;
   orderPlan?: T;
   manualNote?: T;
@@ -2935,6 +3032,35 @@ export interface PhotoItemsSelect<T extends boolean = true> {
   position?: T;
   bunnyGuid?: T;
   bunnyState?: T;
+  faces?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photo-faces_select".
+ */
+export interface PhotoFacesSelect<T extends boolean = true> {
+  gallery?: T;
+  item?: T;
+  person?: T;
+  box?: T;
+  v?: T;
+  s?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photo-people_select".
+ */
+export interface PhotoPeopleSelect<T extends boolean = true> {
+  gallery?: T;
+  name?: T;
+  hidden?: T;
+  c?: T;
+  n?: T;
+  cover?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3911,6 +4037,7 @@ export interface PhotoPlan {
         freeDays?: number | null;
         guestUploads?: boolean | null;
         originals?: boolean | null;
+        faces?: boolean | null;
         tagline?: string | null;
         badge?: string | null;
         features?:
@@ -4175,6 +4302,7 @@ export interface PhotoPlansSelect<T extends boolean = true> {
         freeDays?: T;
         guestUploads?: T;
         originals?: T;
+        faces?: T;
         tagline?: T;
         badge?: T;
         features?:

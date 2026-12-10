@@ -63,5 +63,12 @@ export const PhotoItems: CollectionConfig = {
         { name: "bunnyState", type: "select", options: ["sent", "ready", "failed"], admin: { width: "50%", readOnly: true } },
       ],
     },
+    {
+      name: "faces",
+      type: "number",
+      index: true,
+      label: "Faces found",
+      admin: { readOnly: true, description: "Set when the photo was scanned for People (empty = not scanned yet)." },
+    },
   ],
 };

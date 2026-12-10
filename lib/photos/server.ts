@@ -13,6 +13,7 @@ import {
 import { getPhotoPlans, planOf } from "@/lib/photos/plans";
 import { deleteObjects, objectSize, publicUrl, readUrl, uploadUrl } from "@/lib/photos/s3";
 import { passValid } from "@/lib/embedPass";
+import { faceSettingsOf } from "@/lib/photos/faces";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload docs are read field by field
 type Doc = Record<string, any>;
@@ -27,7 +28,7 @@ const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 
 export const manageLink = (g: Doc) => `${siteUrl()}/p/${g.slug}/manage#k=${g.editToken}`;
 export const guestLink = (g: Doc) => `${siteUrl()}/p/${g.slug}`;
-const albumsOf = (g: Doc): Album[] => (Array.isArray(g.albums) && g.albums.length ? (g.albums as Album[]) : DEFAULT_ALBUMS);
+export const albumsOf = (g: Doc): Album[] => (Array.isArray(g.albums) && g.albums.length ? (g.albums as Album[]) : DEFAULT_ALBUMS);
 
 /* ---------------- finding and authorising ---------------- */
 
@@ -119,9 +120,9 @@ async function saveCounts(payload: Payload, galleryId: string) {
 
 /* ---------------- what the couple sees ---------------- */
 
-type ItemOut = { i: string; k: string; a: string; s: string; t: string; d?: string; o?: string; v?: string; e?: string; w?: number; h?: number; n?: string; g?: string; by?: string; b?: number; dur?: number };
+type ItemOut = { i: string; k: string; a: string; s: string; t: string; d?: string; o?: string; v?: string; e?: string; w?: number; h?: number; n?: string; g?: string; by?: string; b?: number; dur?: number; f?: number };
 
-function itemOut(d: Doc, opts: { originals: boolean; full: boolean }): ItemOut {
+export function itemOut(d: Doc, opts: { originals: boolean; full: boolean }): ItemOut {
   const f = (d.files ?? {}) as Record<string, { key: string }>;
   const out: ItemOut = { i: String(d.id), k: d.kind, a: d.album ?? "", s: d.status, t: f.t ? publicUrl(f.t.key) : "" };
   if (f.d) out.d = publicUrl(f.d.key);
@@ -136,12 +137,14 @@ function itemOut(d: Doc, opts: { originals: boolean; full: boolean }): ItemOut {
     out.n = d.name;
     out.by = d.by;
     out.b = d.bytes;
+    // Faces found (People); missing = not scanned yet.
+    if (typeof d.faces === "number") out.f = d.faces;
   }
   return out;
 }
 
 /** Items are shown by `position` (smallest first): the time a photo was taken, until the couple drags it elsewhere. */
-const sortItems = "position";
+export const sortItems = "position";
 const startPosition = (d: Doc) => Date.parse(d.takenAt ?? "") || Date.parse(d.createdAt ?? "") || Date.now();
 
 /** Photos added before `position` existed get one (their time taken), so the order stays as it was. */
@@ -190,6 +193,7 @@ export async function manageView(payload: Payload, g: Doc) {
     renewalPrice: cfg.renewalPrice,
     usage: { photos: u.photos, videos: u.videos, videoBytes: u.videoBytes, bytes: u.bytes },
     bunny: bunnyEnabled(),
+    faces: { allowed: plan.faces, ...faceSettingsOf(g.faceSettings) },
     items: items.map((d) => itemOut(d, { originals: true, full: true })),
   };
 }
@@ -312,7 +316,7 @@ export async function startUploads(payload: Payload, g: Doc, list: unknown, gues
   return { items: out, ...(guest ? { ticket: guestTicket(String(g.id), out.map((o) => o.id)) } : {}) };
 }
 
-const guestTicket = (gid: string, ids: string[]) => createHmac("sha256", secret("guest")).update(`${gid}:${[...ids].sort().join(",")}`).digest("hex");
+export const guestTicket = (gid: string, ids: string[]) => createHmac("sha256", secret("guest")).update(`${gid}:${[...ids].sort().join(",")}`).digest("hex");
 
 /** Step 2: checks the files arrived (and are the size we signed), then shows them. Guest photos wait for the couple's OK. */
 export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, guestTicketGiven?: string) {
@@ -380,7 +384,10 @@ async function removeItems(payload: Payload, docs: Doc[]) {
   const keys = docs.flatMap((d) => Object.values((d.files ?? {}) as Record<string, { key: string }>).map((f) => f.key));
   await deleteObjects(keys);
   for (const d of docs) if (d.bunnyGuid) await bunnyDelete(d.bunnyGuid);
-  if (docs.length) await payload.delete({ collection: I, where: { id: { in: docs.map((d) => d.id) } }, overrideAccess: true });
+  if (docs.length) {
+    await payload.delete({ collection: "photo-faces", where: { item: { in: docs.map((d) => d.id) } }, overrideAccess: true });
+    await payload.delete({ collection: I, where: { id: { in: docs.map((d) => d.id) } }, overrideAccess: true });
+  }
 }
 
 /** Delete, move to another album, approve or hide/show photos. */
@@ -461,6 +468,13 @@ export const passOk = (g: Doc, given: string | null) => !g.pinHash || (given !==
 
 export const PAGE = 300;
 
+/** What a guest's phone may do with faces: scan the photos it sends, and find the guest's photos with a selfie. */
+export function guestFaces(g: Doc, plan: { faces: boolean; guestUploads: boolean }) {
+  const f = faceSettingsOf(g.faceSettings);
+  if (!plan.faces || !f.on) return null;
+  return { scan: f.guestScan && plan.guestUploads && Boolean(g.guestUploads), findMe: f.findMe };
+}
+
 /** The gallery for guests: one album at a time, PAGE photos per call. */
 export async function publicView(payload: Payload, g: Doc, opts: { pass: string | null; album?: string | null; page?: number }) {
   const head = { names: g.names, slug: g.slug };
@@ -506,6 +520,7 @@ export async function publicView(payload: Payload, g: Doc, opts: { pass: string 
     more: Boolean(res.hasNextPage),
     download,
     guestUploads: Boolean(g.guestUploads) && plan.guestUploads && isOnline(g),
+    faces: guestFaces(g, plan),
     branding: g.paymentStatus !== "paid",
     items: docs.map((d) => {
       const o = itemOut(d, { originals: download && plan.originals, full: false });
@@ -666,6 +681,8 @@ export async function purgeGalleryFiles(payload: Payload, galleryId: string) {
     if (!docs.length) break;
     await removeItems(payload, docs);
   }
+  await payload.delete({ collection: "photo-faces", where: { gallery: { equals: galleryId } }, overrideAccess: true });
+  await payload.delete({ collection: "photo-people", where: { gallery: { equals: galleryId } }, overrideAccess: true });
 }
 
 /** Days before deleting an offline gallery's photos that the couple gets a last warning. */

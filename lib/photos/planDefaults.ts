@@ -20,6 +20,8 @@ export type PhotoPlanDefault = {
   guestUploads: boolean;
   /** Keep and offer the full-size camera files for download. */
   originals: boolean;
+  /** Face sorting: People in the dashboard, and guests' "Find my photos" with a selfie. */
+  faces: boolean;
   features: { text: string }[];
 };
 
@@ -36,6 +38,7 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     freeDays: 30,
     guestUploads: false,
     originals: false,
+    faces: false,
     features: [{ text: "Up to 300 photos" }, { text: "Online for 30 days" }, { text: "Albums, QR code and WhatsApp sharing" }],
   },
   {
@@ -49,6 +52,7 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     months: 12,
     guestUploads: false,
     originals: false,
+    faces: false,
     features: [
       { text: "Up to 3,000 photos" },
       { text: "Albums for every function (Haldi, Sangeet, Wedding…)" },
@@ -68,11 +72,13 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     months: 24,
     guestUploads: true,
     originals: false,
+    faces: true,
     features: [
       { text: "Everything in Basic" },
       { text: "Up to 8,000 photos" },
       { text: "Wedding film and highlight videos (5 GB)" },
       { text: "Guests add their own photos (you approve them)" },
+      { text: "Sort photos by face, and guests find theirs with a selfie" },
       { text: "Online for 2 years" },
     ],
   },
@@ -87,6 +93,7 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     months: 60,
     guestUploads: true,
     originals: true,
+    faces: true,
     features: [
       { text: "Everything in Premium" },
       { text: "Up to 20,000 photos and 25 GB of video" },

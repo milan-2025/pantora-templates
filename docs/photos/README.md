@@ -22,12 +22,12 @@ Coupon codes: add a product deal of type *Wedding photo gallery plan* (or leave 
 
 ## Plans (defaults, editable in admin)
 
-| Plan | Price | Photos | Video | Online for | Guest uploads | Originals |
-|---|---|---|---|---|---|---|
-| Free | ₹0 | 300 | none | 30 days from the first photo | no | no |
-| Basic | ₹1,299 | 3,000 | none | 1 year | no | no |
-| Premium | ₹2,999 | 8,000 | 5 GB | 2 years | yes | no |
-| Royal | ₹5,999 | 20,000 | 25 GB | 5 years | yes | yes |
+| Plan | Price | Photos | Video | Online for | Guest uploads | Originals | Face sorting |
+|---|---|---|---|---|---|---|---|
+| Free | ₹0 | 300 | none | 30 days from the first photo | no | no | no |
+| Basic | ₹1,299 | 3,000 | none | 1 year | no | no | no |
+| Premium | ₹2,999 | 8,000 | 5 GB | 2 years | yes | no | yes |
+| Royal | ₹5,999 | 20,000 | 25 GB | 5 years | yes | yes | yes |
 
 Renewal: ₹399 per extra year. Upgrades pay the difference. Paying never shortens how long a gallery stays online.
 
@@ -94,10 +94,24 @@ New Premium/Royal videos are then also sent to Bunny (Bunny fetches them from R2
 - **Sample gallery tracking:** clicks on links to `/photos/demo` send the Meta custom event `SampleGalleryClick` (with `placement`), the page itself sends `SampleGalleryView`, and its button `SampleGalleryCta`. A couple who saw it before signing up gets *Saw the sample gallery before signing up* ticked on their gallery (admin → Photo galleries → filter by it), and their `CompleteRegistration` event carries `saw_sample: yes`.
 - **QR codes** use `public/vendor/qrcode-generator-1.4.4.min.js` (MIT), served from this site; the invite maker uses the same file.
 
+## Face sorting (People, "Find my photos")
+
+Premium and Royal (tick **Face sorting** per plan in *Photo gallery plans & prices*). The couple turns it on in their dashboard's **People** tab (with a consent tick, saved as `faceSettings.consentAt`) and chooses which parts to use:
+
+- **Scan new photos**: the browser fetches each photo not scanned yet from storage, finds the faces and saves them. Works for the couple, or for the admin from **/admin → Photo galleries → Open couple's dashboard** (`/api/photos/admin-open/<id>`, admins only). It can be stopped and continued.
+- **Scan photos as I upload them**: the couple's uploads are scanned while they upload.
+- **Guests' phones scan the photos they send**: guest uploads are scanned on the guest's phone (needs "Guests may add photos"). The phone sends the faces with the same ticket as its upload, so it can only add faces to its own photos.
+- **Find my photos**: guests take a selfie in the gallery; their phone turns it into a face code and the gallery shows the photos of the matching person. The selfie never leaves the phone and the code isn't stored.
+- **Arrange by person** (in an album) and **Download their photos** (for a person).
+
+How it works: faces are found in the browser with [face-api](https://github.com/vladmandic/face-api) (MIT), self-hosted in `public/vendor/face-1.7.15/` (script + 4 models, about 14 MB, cached after the first use; computers use the more accurate detector, phones the small one). For each face only a box and a "face code" (128 numbers) are sent: never a photo. The server groups faces into people (`photo-people`, a face joins the nearest person within distance 0.5, else starts a new one) and keeps each face in `photo-faces`. The couple can name, hide, merge ("Same person: put together") and correct ("Not this person") people. Faces are deleted with their photo, with the gallery, or with **Delete all face data**. Rules and thresholds: `lib/photos/faces.ts`; server: `lib/photos/facesServer.ts`; browser: `lib/photos/pages/faceJs.ts`; tests: `tests/photos-faces.test.ts`.
+
+Scanning reads photos from storage, so the bucket's CORS policy needs `GET` (as for ZIP downloads). Speed depends on the device and its graphics chip: expect well under a second per photo on a recent computer, and a few seconds on phones, old laptops or machines without graphics acceleration (measured: about 3.5 s per photo in a test browser with no GPU).
+
 ## Sample photos
 
 The landing page mock, `/photos/demo` and the share image (`public/photos/og.jpg`) use the photos in `public/photos/samples/` (`<name>.webp`, long edge 1400px, and `<name>-t.webp`, 640px). They are all CC0 / public domain, from the WordPress.org Photo Directory and rawpixel's public-domain collection; `lib/photos/samples.ts` lists each one with its source page, album and size. To add one: save both sizes there and add a line to that list (`tests/photos-pages.test.ts` checks the files exist).
 
 ## Not in version 1
 
-Selfie face search ("find my photos"), photographer accounts (many galleries per login), custom domains per gallery.
+Photographer accounts (many galleries per login), custom domains per gallery.
