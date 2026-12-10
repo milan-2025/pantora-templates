@@ -67,7 +67,9 @@ const LP_PROG_ICON = { home: 'house', walk: 'walk', c25k: 'run', yoga: 'lotus', 
 let LANDING = null;
 function showLanding() {
   const lp = $('#lp');
-  lp.innerHTML = landingHtml();
+  // index.html already holds the main version (scripts/build-workout.mjs runs landingHtml); keep it rather than build it again.
+  if (lp.dataset.pre !== lpVariant()) lp.innerHTML = landingHtml();
+  delete lp.dataset.pre;
   animateFigures(); lpBind(); applyMode();
   try { (window.ptq = window.ptq || []).push(['ViewContent']); } catch (e) { /* tracking never breaks the page */ }
   api('plans').then((d) => { LANDING = d; lpFill(); }).catch(() => {});
@@ -98,6 +100,7 @@ function lpBind() {
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.15 }) : null;
   // Anything already on the first screen shows at once (no fade), so the hero never opens faint; the rest fades in on scroll.
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#lp').classList.add('lp-js');
   $$('#lp .rv').forEach((el) => (io && !still && el.getBoundingClientRect().top > innerHeight ? io.observe(el) : el.classList.add('in', 'now')));
 }
 const lpPrice = (n) => '₹' + Number(n).toLocaleString('en-IN');

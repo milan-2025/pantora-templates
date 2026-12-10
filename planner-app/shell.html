@@ -21,9 +21,11 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <script>/* Hide the planner until we know whether to show it (prevents a flash of it before the landing page). */
 try { document.documentElement.classList.add(localStorage.getItem('pp_token') || sessionStorage.getItem('pp_support') ? 'boot-app' : 'boot-out'); } catch (e) { document.documentElement.classList.add('boot-out'); }
-/* Visitors who will see the landing page: start downloading its first picture now, not after the whole app has loaded. */
-if (document.documentElement.classList.contains('boot-out') && !/^\/planner\/(login|signup)/.test(location.pathname)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = '/planner/lp/dash.webp'; l.fetchPriority = 'high'; document.head.appendChild(l); }</script>
+/* Visitors who will see the landing page (signed out, not on the sign-in pages): show the landing page that is already
+   in this file (boot-lp) while the app loads, and start downloading its first picture now. */
+if (document.documentElement.classList.contains('boot-out') && !/^\/planner\/(login|signup)/.test(location.pathname) && !/^#(signin$|support=)/.test(location.hash)) { document.documentElement.classList.add('boot-lp'); const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = '/planner/lp/dash.webp'; l.fetchPriority = 'high'; document.head.appendChild(l); }</script>
 <style>/*CSS*/</style>
+<noscript><style>#lp{display:block}.app,.top{display:none}</style></noscript>
 <script src="/pt-track.js" data-id="planner" data-variants="main,family,budget,guests,invite" data-name="Online Wedding Planner" data-category="weddings" data-view="off" defer></script>
 <script src="/pt-review.js" data-product="planner" data-app="the wedding planner" defer></script>
 </head>
@@ -44,7 +46,7 @@ if (document.documentElement.classList.contains('boot-out') && !/^\/planner\/(lo
   <div class="scrim" id="side-scrim" aria-hidden="true"></div>
   <div class="mainwrap"><main class="main" id="main"></main></div>
 </div>
-<div id="lp"></div>
+<div id="lp"><!--LANDING--></div>
 <div id="gate"></div>
 <datalist id="dl-groups"></datalist><datalist id="dl-vendors"></datalist>
 <script>
