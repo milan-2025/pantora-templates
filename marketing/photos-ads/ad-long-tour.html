@@ -1,0 +1,214 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Long ad 2 · How it works</title>
+<link rel="stylesheet" href="ads.css"><link rel="stylesheet" href="long.css">
+<script>window.AD_TOTAL = 41</script>
+<style>
+.kick{top:250px}
+.mosaic{position:absolute;left:-20px;right:-20px;top:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mosaic i{display:block;aspect-ratio:3/4;border-radius:14px;background-size:cover;background-position:center}
+.ring{position:absolute;border-radius:50%;border:8px solid var(--marigold);pointer-events:none}
+.selfie{position:absolute;left:150px;right:150px;background:#fff;border-radius:40px;padding:40px;text-align:center;box-shadow:0 50px 100px -30px rgba(43,26,28,.6);border:2px solid var(--line)}
+.selfie .cam{width:200px;height:200px;border-radius:50%;margin:0 auto;background-size:cover;background-position:center 20%;border:6px solid var(--marigold)}
+.selfie h5{font-family:var(--serif);font-weight:400;font-size:58px;margin-top:24px}
+.selfie h5 b{color:var(--sindoor);font-weight:400}
+.selfie p{font-size:28px;color:var(--mut);margin-top:6px}
+.appr{position:absolute;left:120px;right:120px;background:#fff;border-radius:34px;padding:26px 30px;display:flex;align-items:center;gap:20px;box-shadow:0 40px 80px -30px rgba(43,26,28,.6);border:2px solid var(--line);z-index:7}
+.appr i{width:96px;height:96px;border-radius:16px;background-size:cover;background-position:center;flex:none}
+.appr div{flex:1;font-size:28px;font-weight:600;line-height:1.25}
+.appr div small{display:block;font-size:22px;font-weight:500;color:var(--mut)}
+.appr b{background:var(--mehndi);color:#fff;font-size:26px;padding:14px 24px;border-radius:999px;white-space:nowrap}
+</style></head>
+<body><div class="stage">
+
+  <!-- A · Hook -->
+  <div class="scene" id="A">
+    <div class="mosaic" id="A-mo"></div>
+    <div class="full" style="background:linear-gradient(180deg,rgba(43,26,28,.8),rgba(43,26,28,.45) 45%,rgba(43,26,28,.8))"></div>
+    <div class="cap light" id="A1" style="top:620px;font-size:92px">Your wedding photos deserve better than <em>a group chat.</em></div>
+  </div>
+
+  <!-- B · 1 Create -->
+  <div class="scene" id="B">
+    <div class="kick" id="B-k"><span><b>1</b>Create</span></div>
+    <div class="cap" id="B1" style="top:340px">Type your names. <em>Get your link.</em></div>
+    <div class="form" id="B-form" style="top:600px">
+      <h4>Create your gallery</h4>
+      <label>Your names</label>
+      <div class="field" id="B-field"></div>
+      <div class="btn" id="B-btn">Create my gallery</div>
+    </div>
+    <div class="linkchip" id="B-link" style="top:1170px"><span class="tick"></span>pandoratemplates.com/p/aanya-kabir</div>
+    <div class="note" id="B-note" style="top:1300px"><span>Ready in seconds</span></div>
+  </div>
+
+  <!-- C · 2 Add photos -->
+  <div class="scene" id="C">
+    <div class="kick" id="C-k"><span><b>2</b>Add photos</span></div>
+    <div class="cap" id="C1" style="top:340px">Drag in hundreds <em>at once.</em></div>
+    <div class="up" id="C-up" style="top:600px">
+      <div class="row">Adding photos &amp; videos <span><b id="upn">0</b> / 1,248</span></div>
+      <div class="track"><i id="C-fill"></i></div>
+    </div>
+    <div class="alb C-a" style="left:80px;top:790px;height:360px"><i style="height:250px;background-image:url(../../public/photos/samples/haldi-backdrop.webp)"></i><h5>Haldi</h5><p><b id="c0">0</b> photos</p></div>
+    <div class="alb C-a" style="left:560px;top:790px;height:360px"><i style="height:250px;background-image:url(../../public/photos/samples/mehendi-arms.webp)"></i><h5>Mehendi</h5><p><b id="c1">0</b> photos</p></div>
+    <div class="alb C-a" style="left:80px;top:1180px;height:360px"><i style="height:250px;background-image:url(../../public/photos/samples/sangeet-colour-lights.webp)"></i><h5>Sangeet</h5><p><b id="c2">0</b> photos</p></div>
+    <div class="alb C-a" style="left:560px;top:1180px;height:360px"><i style="height:250px;background-image:url(../../public/photos/samples/couple-throne.webp)"></i><h5>Wedding</h5><p><b id="c3">0</b> photos · 3 videos</p></div>
+  </div>
+
+  <!-- D · 3 Share -->
+  <div class="scene" id="D">
+    <div class="kick" id="D-k"><span><b>3</b>Share</span></div>
+    <div class="cap" id="D1" style="top:340px">One link. <em>Or a QR card for the&nbsp;tables.</em></div>
+    <div class="linkchip" id="D-link" style="top:620px"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Send to the family group</div>
+    <div class="standee" id="D-st" style="left:240px;top:780px;transform-origin:50% 0">
+      <div class="names">Aanya &amp; Kabir</div>
+      <div class="small">Scan for every photo</div>
+      <div class="qr" id="qr1"></div>
+      <div class="scan">Haldi · Mehendi · Sangeet · Wedding</div>
+    </div>
+  </div>
+
+  <!-- E · For guests -->
+  <div class="scene" id="E">
+    <div class="kick" id="E-k"><span>For guests</span></div>
+    <div class="cap" id="E1" style="top:340px">Any phone. <em>No app.</em></div>
+    <div class="phone" id="E-ph" style="left:260px;top:560px;transform-origin:50% 0">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="gal-cover" style="background-image:url(../../public/photos/samples/couple-walking.webp)"><h4>Aanya &amp; Kabir</h4><p>UDAIPUR · 4 FUNCTIONS</p></div>
+        <div class="tabs"><span>Haldi</span><span>Mehendi</span><span>Sangeet</span><span>Wedding</span><i class="uline" id="uline"></i></div>
+        <div class="grid"><div class="in" id="grid"></div></div>
+      </div>
+    </div>
+    <div class="chip" id="E-c1" style="left:40px;top:1000px"><span class="pill">⬇&nbsp; Save favourites</span></div>
+    <div class="chip" id="E-c2" style="right:40px;top:1180px"><span class="pill">＋&nbsp; Add your photos</span></div>
+    <div class="appr" id="E-ap" style="top:1340px"><i style="background-image:url(../../public/photos/samples/sparkler-hand.webp)"></i><div>3 new photos from guests<small>Guest uploads on Premium &amp; Royal</small></div><b id="E-ok">Approve</b></div>
+  </div>
+
+  <!-- F · Find anyone -->
+  <div class="scene" id="F">
+    <div class="kick" id="F-k"><span>Find anyone</span></div>
+    <div class="cap" id="F1" style="top:340px">Tap a face. <em>See every photo.</em></div>
+    <div class="faces" id="F-faces" style="top:590px">
+      <div class="face"><span class="av" style="background:#7a1424">D</span>Dadi ji<small>214 photos</small></div>
+      <div class="face"><span class="av" style="background:#2f5d4a">N</span>Nani<small>143 photos</small></div>
+      <div class="face"><span class="av" style="background:#3d6b8f">K</span>Kabir<small>398 photos</small></div>
+      <div class="face"><span class="av" style="background:#c7672f">A</span>Aditi<small>412 photos</small></div>
+    </div>
+    <div class="ring" id="F-ring" style="left:85px;top:585px;width:190px;height:190px"></div>
+    <div class="tiles" id="F-tiles" style="top:880px"></div>
+    <div class="selfie" id="F-self" style="top:900px">
+      <div class="cam" style="background-image:url(../../public/photos/samples/bride-namaste.webp)"></div>
+      <h5>You are in <b id="F-n">0</b> photos</h5>
+      <p>Take a selfie, get just your own</p>
+    </div>
+    <div class="note" id="F-note" style="top:1510px"><span>On Premium &amp; Royal · off until you turn it on</span></div>
+  </div>
+
+  <!-- G · Private -->
+  <div class="scene" id="G">
+    <div class="kick" id="G-k"><span>Private</span></div>
+    <div class="cap" id="G1" style="top:340px">A PIN if you want one. <em>Never in search.</em></div>
+    <div class="lock" id="G-lock" style="top:640px">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path id="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+      <h5>Aanya &amp; Kabir</h5><p>Family only. Enter the PIN</p>
+      <div class="dots"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div>
+    <div class="abs" id="G-ok" style="left:0;right:0;top:1370px;text-align:center"><span class="pill"><span class="tick"></span>Welcome in</span></div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script src="end-card.js"></script>
+  <script>
+    $$('.tick').forEach((e) => (e.innerHTML = TICK));
+    $('#qr1').innerHTML = qrSvg();
+    $('#qr1').firstChild.style.cssText = 'width:100%;height:100%';
+    const P = (n) => `url(../../public/photos/samples/${n}.webp)`;
+
+    // A · Hook (0 – 3.8)
+    scene('#A', 0, 3.8);
+    const mo = ['haldi-marigold-hand', 'mehendi-hands', 'sangeet-dance', 'pheras-hands', 'couple-walking', 'sparkler-night', 'varmala-garlands', 'dhol-drum', 'bride-namaste', 'golden-stage', 'ring-exchange', 'mehendi-artist',
+      'haldi-kumkum', 'white-horse', 'baraat-lights', 'couple-throne', 'fireworks-sky', 'floral-stage', 'groom-sehra', 'mehendi-palm', 'reception-stage', 'sangeet-colour-lights', 'mandap-drapes', 'tiered-cake'];
+    $('#A-mo').innerHTML = mo.map((p) => `<i style="background-image:${P(p)}"></i>`).join('');
+    tl('#A-mo', [[0, { transform: 'translateY(0)' }], [3.8, { transform: 'translateY(-420px)' }, 'linear']]);
+    tl('#A1', [[0, { transform: 'scale(1.06)' }], [1.4, { transform: 'none' }]]);
+    sfx(0.05, 'whoosh', 0.5, 0.8); sfx(1.6, 'sparkle', 0.3);
+    say(0.2, 'Your wedding photos deserve better than a group chat. Here’s how it works.');
+
+    // Chapter badge + caption in, shared by the steps.
+    const step = (id, t) => { inn(`#${id}-k`, t + 0.05, 'translateY(-30px) scale(.8)'); inn(`#${id}1`, t + 0.15); sfx(t - 0.25, 'whoosh', 0.8); sfx(t + 0.1, 'pop', 0.5, 0.8); };
+
+    // B · Create (3.8 – 8.6)
+    scene('#B', 3.8, 8.6); step('B', 3.8);
+    inn('#B-form', 4.0, 'translateY(60px)');
+    typing('#B-field', 'Aanya & Kabir', 4.7, 12);
+    [...'Aanya & Kabir'].forEach((ch, i) => ch !== ' ' && sfx(4.7 + (i + 1) / 12, 'tap', 0.3, 0.9 + ((i * 7) % 5) * 0.05));
+    tl('#B-btn', [[6.1, { transform: 'scale(1)' }], [6.22, { transform: 'scale(.94)' }], [6.4, { transform: 'scale(1)' }]]);
+    tl('#B-link', [[6.45, { opacity: 0, transform: 'translateX(-50%) scale(.5)' }], [6.85, { opacity: 1, transform: 'translateX(-50%) scale(1)' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+    inn('#B-note', 6.9);
+    sfx(6.15, 'tap', 0.8); sfx(6.5, 'pop', 0.6); sfx(6.65, 'chime', 0.55);
+    say(4.0, 'One. Type your names. Your gallery link is ready in seconds.');
+
+    // C · Add photos (8.6 – 13.8)
+    scene('#C', 8.6, 13.8); step('C', 8.6);
+    inn('#C-up', 8.75, 'translateY(40px)');
+    tl('#C-fill', [[9.0, { transform: 'scaleX(0)' }], [11.6, { transform: 'scaleX(1)' }, 'cubic-bezier(.3,0,.3,1)']]);
+    counter('#upn', 0, 1248, 9.0, 11.6);
+    stagger('.C-a', 8.9, 0.1, 'scale(.85)', 0.5);
+    [142, 96, 210, 388].forEach((n, i) => counter('#c' + i, 0, n, 9.2 + i * 0.1, 11.7));
+    for (let i = 0; i < 10; i++) sfx(9.1 + i * 0.25, 'pop', 0.3, 0.9 + i * 0.04);
+    sfx(11.7, 'chime', 0.45);
+    say(8.8, 'Two. Drag in hundreds of photos and videos at once. Every function gets its own album.');
+
+    // D · Share (13.8 – 18.8)
+    scene('#D', 13.8, 18.8); step('D', 13.8);
+    tl('#D-link', [[14.1, { opacity: 0, transform: 'translateX(-50%) scale(.5)' }], [14.5, { opacity: 1, transform: 'translateX(-50%) scale(1)' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+    tl('#D-st', [[15.2, { opacity: 0, transform: 'translateY(200px) rotate(-6deg) scale(.7)' }], [15.9, { opacity: 1, transform: 'rotate(-2deg) scale(.8)' }], [18.8, { transform: 'rotate(-2deg) scale(.84)' }, 'linear']]);
+    sfx(14.25, 'pop', 0.6); sfx(14.4, 'swish', 0.4); sfx(15.75, 'thud', 0.7); sfx(16.0, 'shutter', 0.35);
+    say(14.0, 'Three. Send one link to the family group, or print the QR card for the reception tables.');
+
+    // E · For guests (18.8 – 25.2)
+    scene('#E', 18.8, 25.2); step('E', 18.8);
+    tl('#E-ph', [[18.9, { opacity: 0, transform: 'translateY(500px) scale(.85)' }], [19.6, { opacity: 1, transform: 'scale(.85)' }]]);
+    const g = ['haldi-marigold-hand', 'haldi-kumkum', 'turmeric-basket', 'mehendi-hands', 'mehendi-palm', 'mehendi-artist', 'sangeet-dance', 'dhol-drum', 'sangeet-colour-lights',
+      'pheras-hands', 'ring-exchange', 'varmala-garlands', 'couple-throne', 'golden-stage', 'reception-stage', 'sparkler-night', 'fireworks-sky', 'bride-namaste', 'groom-sehra', 'white-horse', 'baraat-lights'];
+    $('#grid').innerHTML = g.map((p) => `<i style="background-image:${P(p)}"></i>`).join('');
+    tl('#grid', [[19.8, { transform: 'translateY(0)' }], [22.6, { transform: 'translateY(-560px)' }, 'cubic-bezier(.45,0,.3,1)']]);
+    const tabX = [17, 147, 279, 409];
+    tl('#uline', [[19.8, { left: tabX[0] + 'px' }], [20.5, { left: tabX[1] + 'px' }], [21.3, { left: tabX[2] + 'px' }], [22.2, { left: tabX[3] + 'px' }]]);
+    [19.8, 20.5, 21.3, 22.2].forEach((t) => sfx(t, 'tap', 0.4));
+    tl('#E-c1', [[20.6, { opacity: 0, transform: 'translateX(-60px) scale(.7)' }], [21.0, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+    tl('#E-c2', [[21.6, { opacity: 0, transform: 'translateX(60px) scale(.7)' }], [22.0, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)']]);
+    tl('#E-ap', [[22.9, { opacity: 0, transform: 'translateY(120px)' }], [23.4, { opacity: 1, transform: 'none' }]]);
+    tl('#E-ok', [[24.0, { transform: 'scale(1)', background: '#2f5d4a' }], [24.12, { transform: 'scale(.9)' }], [24.3, { transform: 'scale(1)', background: '#2f5d4a' }]]);
+    sfx(20.8, 'pop', 0.55); sfx(21.8, 'pop', 0.55, 1.1); sfx(23.0, 'bloop', 0.5); sfx(24.05, 'tap', 0.7); sfx(24.2, 'chime', 0.5);
+    say(19.0, 'Guests open it in any phone’s browser, save their favourites, and add their own photos. You approve them first.');
+
+    // F · Find anyone (25.2 – 31.4)
+    scene('#F', 25.2, 31.4); step('F', 25.2);
+    stagger('#F-faces .face', 25.4, 0.1, 'translateY(40px) scale(.8)', 0.45);
+    tl('#F-ring', [[26.3, { opacity: 0, transform: 'scale(1.4)' }], [26.6, { opacity: 1, transform: 'scale(1)' }]]);
+    const dadi = ['bride-namaste', 'couple-throne', 'mehendi-session', 'varmala-garlands', 'aarti-thali', 'pheras-hands'];
+    $('#F-tiles').innerHTML = dadi.map((p) => `<i style="background-image:${P(p)}"></i>`).join('');
+    $$('#F-tiles i').forEach((e, i) => tl(e, [[26.6 + i * 0.08, { opacity: 0, transform: 'scale(.7)' }], [27.0 + i * 0.08, { opacity: 1, transform: 'none' }], [28.5, { opacity: 1 }], [28.8, { opacity: 0.25 }]]));
+    tl('#F-self', [[28.6, { opacity: 0, transform: 'translateY(80px) scale(.9)' }], [29.1, { opacity: 1, transform: 'none' }]]);
+    counter('#F-n', 0, 24, 29.1, 30.0);
+    inn('#F-note', 26.8);
+    sfx(26.3, 'tap', 0.7); sfx(26.45, 'chime', 0.4, 1.2); [0, 1, 2, 3, 4, 5].forEach((i) => sfx(26.7 + i * 0.08, 'pop', 0.3, 1 + i * 0.06));
+    sfx(28.65, 'shutter', 0.7); sfx(30.0, 'chime', 0.5);
+    say(25.4, 'Tap a face to see every photo that person is in. Guests take a selfie, and get just their own.');
+
+    // G · Private (31.4 – 35.6)
+    scene('#G', 31.4, 35.6); step('G', 31.4);
+    inn('#G-lock', 31.6, 'translateY(60px) scale(.95)');
+    $$('.dots b').forEach((e, i) => tl(e, [[32.4 + i * 0.18, { opacity: 0, transform: 'scale(0)' }], [32.55 + i * 0.18, { opacity: 1, transform: 'scale(1)' }, 'cubic-bezier(.3,1.6,.5,1)']]));
+    [0, 1, 2, 3].forEach((i) => sfx(32.42 + i * 0.18, 'tap', 0.6, 1 + i * 0.05));
+    tl('#shackle', [[33.2, { transform: 'translateY(0)' }], [33.4, { transform: 'translateY(-3px)' }]]);
+    tl('#G-ok', [[33.3, { opacity: 0, transform: 'scale(.5)' }], [33.65, { opacity: 1, transform: 'scale(1)' }, 'cubic-bezier(.3,1.6,.5,1)']]);
+    sfx(33.3, 'chime', 0.6);
+    say(31.6, 'Keep it private with a PIN. Nobody finds it by searching.');
+
+    endCard({ t: 35.6, head: 'Pay once. <em style="white-space:nowrap">No monthly fees.</em>', fine: 'Start free · Your link is ready in under a minute', photos: ['mehendi-hands', 'couple-walking', 'sangeet-dance'] });
+    say(35.9, 'Start free today. Pay once, with no monthly fees. Pandora Wedding Photo Sharing.');
+  </script>
+</div></body></html>

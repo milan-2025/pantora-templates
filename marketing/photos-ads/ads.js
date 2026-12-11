@@ -48,6 +48,15 @@
       e.textContent = Math.round(a + (b - a) * ease).toLocaleString('en-IN');
     });
   };
+  // Text typed letter by letter from t0 at cps characters a second, with a blinking caret while it is being typed.
+  window.typing = function (sel, text, t0, cps = 14) {
+    const e = $(sel);
+    hook((t) => {
+      const n = Math.max(0, Math.min(text.length, Math.floor((t - t0) * cps)));
+      const caret = t < t0 + text.length / cps + 1.2 && Math.floor(t * 2.5) % 2 === 0;
+      e.innerHTML = text.slice(0, n).replace(/&/g, '&amp;') + `<span class="caret" style="opacity:${caret ? 1 : 0}"></span>`;
+    });
+  };
   window.seek = function (t) {
     for (const a of anims) a.currentTime = Math.min(TOTAL, t) * 1000;
     for (const h of hooks) h(t);

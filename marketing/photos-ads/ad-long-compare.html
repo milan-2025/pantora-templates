@@ -1,0 +1,126 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Long ad 3 · Before and after</title>
+<link rel="stylesheet" href="ads.css"><link rel="stylesheet" href="long.css">
+<script>window.AD_TOTAL = 30.6</script>
+<style>
+.pic{position:absolute;width:270px;height:270px;border-radius:18px;background-size:cover;background-position:center;border:6px solid #fff;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.pic b{position:absolute;left:10px;top:10px;font-size:18px;font-weight:600;color:#fff;background:rgba(20,8,10,.6);padding:5px 12px;border-radius:999px}
+.pic .ok{position:absolute;right:10px;bottom:10px;width:50px;height:50px}
+.heap{position:absolute;left:30px;top:90px;display:grid;grid-template-columns:repeat(12,100px);gap:8px}
+.heap i{display:block;width:100px;height:100px;border-radius:10px;background-size:cover;background-position:center}
+.mini-alb{position:absolute;width:200px;height:250px;border-radius:20px;overflow:hidden;background:#fff;border:2px solid var(--line);box-shadow:0 14px 30px -16px rgba(122,20,36,.5)}
+.mini-alb i{display:block;height:180px;background-size:cover;background-position:center}
+.mini-alb b{display:block;font-family:var(--serif);font-weight:400;font-size:32px;padding:10px 16px}
+.panel .msg{position:absolute;margin:0;font-size:30px}
+</style></head>
+<body><div class="stage">
+
+  <!-- A · Hook -->
+  <div class="scene" id="A">
+    <div class="cap" id="A1" style="top:300px">Where are your wedding photos <em>right now?</em></div>
+    <div id="A-ph"></div>
+  </div>
+
+  <!-- B · Phones -->
+  <div class="scene" id="B">
+    <div class="cap" id="B1" style="top:300px">Stuck on <em>fifty phones?</em></div>
+    <div class="panel before" id="B-b"><span class="tag">Before</span><div id="B-phones"></div><div class="say">On fifty different phones</div></div>
+    <div class="panel after" id="B-a"><span class="tag">With Pandora</span>
+      <div class="linkchip" style="top:150px"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>pandoratemplates.com/p/aanya-kabir</div>
+      <div class="note" style="top:270px"><span>Every photo and video, from every function</span></div>
+      <div class="say">All of them. One link.</div></div>
+  </div>
+
+  <!-- C · Blurry -->
+  <div class="scene" id="C">
+    <div class="cap" id="C1" style="top:300px">Blurry <em>forwards?</em></div>
+    <div class="panel before" id="C-b"><span class="tag">Before</span><div class="C-pics" data-blur="1"></div><div class="say">Squashed, blurry copies</div></div>
+    <div class="panel after" id="C-a"><span class="tag">With Pandora</span><div class="C-pics"></div><div class="say">Sharp, in full quality</div></div>
+  </div>
+
+  <!-- D · Scroll -->
+  <div class="scene" id="D">
+    <div class="cap" id="D1" style="top:300px">One endless <em>scroll?</em></div>
+    <div class="panel before" id="D-b"><span class="tag">Before</span><div class="heap" id="D-heap"></div><div class="say">Everything in one heap</div></div>
+    <div class="panel after" id="D-a"><span class="tag">With Pandora</span><div id="D-albs"></div><div class="say">An album for each function</div></div>
+  </div>
+
+  <!-- E · Mine -->
+  <div class="scene" id="E">
+    <div class="cap" id="E1" style="top:300px">“Where are <em>my photos?</em>”</div>
+    <div class="panel before" id="E-b"><span class="tag">Before</span>
+      <div class="msg E-m" style="left:40px;top:100px"><small>Aditi</small>Send me mine pls 🙏</div>
+      <div class="msg me E-m" style="right:40px;top:190px"><small>Rohan</small>Any pics of me??</div>
+      <div class="msg E-m" style="left:80px;top:290px"><small>Bua</small>Where am I in these? 😅</div>
+      <div class="say" style="opacity:0">.</div></div>
+    <div class="panel after" id="E-a"><span class="tag">With Pandora</span>
+      <div class="abs" style="left:60px;top:110px;width:220px;height:220px;border-radius:50%;background:url(../../public/photos/samples/bride-namaste.webp) center 20%/cover;border:8px solid var(--marigold)"></div>
+      <div class="abs" style="left:320px;top:120px;font-family:var(--serif);font-size:60px;line-height:1.05">You are in<br><span style="color:var(--sindoor)"><b id="E-n" style="font-weight:400">0</b> photos</span></div>
+      <div class="abs" style="left:320px;top:270px;font-size:24px;color:var(--mut);font-weight:500">Selfie search · Premium &amp; Royal</div>
+      <div class="say">Guests find their own</div></div>
+  </div>
+
+  <script src="ads.js"></script>
+  <script src="end-card.js"></script>
+  <script>
+    $$('.tick').forEach((e) => (e.innerHTML = TICK));
+    const P = (n) => `url(../../public/photos/samples/${n}.webp)`;
+    let seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+    // A · Hook (0 – 3.6): phones drifting everywhere
+    scene('#A', 0, 3.6);
+    tl('#A1', [[0, { transform: 'scale(1.06)' }], [1.4, { transform: 'none' }]]);
+    const scat = ['sangeet-dance', 'mehendi-hands', 'sparkler-hand', 'haldi-marigold-hand', 'dhol-drum', 'varmala-garlands', 'ring-exchange', 'baraat-lights', 'couple-walking'];
+    $('#A-ph').innerHTML = scat.map((p) => `<div class="mph" style="width:170px;height:330px;border-radius:30px;padding:8px"><i style="border-radius:23px;background-image:${P(p)}"></i></div>`).join('');
+    $$('#A-ph .mph').forEach((e, i) => {
+      const x = 60 + (i % 3) * 330 + rnd() * 120, y = 620 + Math.floor(i / 3) * 300 + rnd() * 60, r = (rnd() - 0.5) * 30, dx = (rnd() - 0.5) * 60, dy = (rnd() - 0.5) * 60;
+      e.style.left = x + 'px'; e.style.top = y + 'px';
+      tl(e, [[-0.2 + i * 0.12, { opacity: 0, transform: `rotate(${r}deg) scale(.6)` }], [0.2 + i * 0.12, { opacity: 1, transform: `rotate(${r}deg)` }, 'linear'], [3.6, { opacity: 1, transform: `translate(${dx}px,${dy}px) rotate(${r + dx / 6}deg)` }, 'linear']]);
+      if (i) sfx(i * 0.12 + 0.05, 'bloop', 0.25, 0.8 + (i % 4) * 0.1);
+    });
+    say(0.2, 'Where are your wedding photos, right now?');
+
+    // One before / after pair: caption, "before" panel, then "with Pandora" panel.
+    const pair = (id, t, before, after) => {
+      scene('#' + id, t, t + 5.6);
+      inn(`#${id}1`, t + 0.05);
+      inn(`#${id}-b`, t + 0.2, 'translateY(60px) scale(.96)');
+      tl(`#${id}-a`, [[t + 2.3, { opacity: 0, transform: 'translateY(160px) scale(.9)' }], [t + 2.8, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.3,.5,1)']]);
+      sfx(t - 0.25, 'whoosh', 0.8); sfx(t + 0.45, 'thud', 0.6, 0.75);
+      sfx(t + 2.3, 'swish', 0.5); sfx(t + 2.75, 'chime', 0.55);
+      say(t + 0.2, before); say(t + 2.5, after);
+    };
+
+    // B · Phones (3.6 – 9.2)
+    $('#B-phones').innerHTML = scat.slice(0, 6).map((p, i) => `<div class="mph" style="left:${40 + i * 150}px;top:${110 + (i % 2) * 40}px;transform:rotate(${(i % 2 ? 1 : -1) * 6}deg)"><i style="background-image:${P(p)}"></i></div>`).join('');
+    pair('B', 3.6, 'Stuck on fifty different phones?', 'Put them all in one link.');
+
+    // C · Blurry (9.2 – 14.8)
+    const three = ['sangeet-dance', 'varmala-garlands', 'couple-throne'];
+    $$('.C-pics').forEach((box) => {
+      const blur = box.dataset.blur;
+      box.innerHTML = three.map((p, i) => `<div class="pic" style="left:${40 + i * 305}px;top:100px;background-image:${P(p)};${blur ? 'filter:blur(6px)' : ''}">${blur ? '' : `<span class="tick ok">${TICK}</span>`}</div>`).join('') +
+        (blur ? three.map((_, i) => `<b style="position:absolute;left:${54 + i * 305}px;top:114px;font-size:18px;font-weight:600;color:#fff;background:rgba(20,8,10,.6);padding:5px 12px;border-radius:999px">↪ Forwarded</b>`).join('') : '');
+    });
+    pair('C', 9.2, 'Blurry, squashed forwards?', 'Every photo, sharp and in full quality.');
+
+    // D · Scroll (14.8 – 20.4)
+    const heap = ['dhol-drum', 'mehendi-palm', 'tiered-cake', 'haldi-kumkum', 'white-horse', 'sparkler-trails', 'mehendi-artist', 'reception-tables', 'turmeric-basket', 'groom-sehra', 'paneer-tikka', 'baraat-lights',
+      'ring-moment', 'jalebi-tray', 'mehendi-session', 'golden-stage', 'haldi-backdrop', 'fireworks-sky', 'bridal-feet', 'sangeet-snacks', 'floral-stage', 'yellow-marigold-hand', 'safa-turbans', 'gulab-jamun',
+      'couple-chair', 'mehendi-geometric', 'diya-row', 'sangeet-garlands', 'pheras-hands', 'bride-namaste', 'garland-ceiling', 'kebab-platter', 'mandap-drapes', 'mehendi-arms', 'havan-fire', 'dupatta-stall'];
+    $('#D-heap').innerHTML = heap.map((p) => `<i style="background-image:${P(p)}"></i>`).join('');
+    tl('#D-heap', [[15.0, { transform: 'translateY(0)' }], [20.4, { transform: 'translateY(-110px)' }, 'linear']]);
+    const albs = [['Haldi', 'haldi-marigold-hand'], ['Mehendi', 'mehendi-hands'], ['Sangeet', 'sangeet-dance'], ['Wedding', 'pheras-hands']];
+    $('#D-albs').innerHTML = albs.map(([n, p], i) => `<div class="mini-alb" style="left:${30 + i * 225}px;top:100px"><i style="background-image:${P(p)}"></i><b>${n}</b></div>`).join('');
+    pair('D', 14.8, 'One endless scroll of everything?', 'Every function gets its own album.');
+
+    // E · Mine (20.4 – 26.0)
+    stagger('.E-m', 20.7, 0.45, 'translateY(30px) scale(.9)', 0.35);
+    [20.7, 21.15, 21.6].forEach((t, i) => sfx(t, 'bloop', 0.35, 1 - i * 0.08));
+    counter('#E-n', 0, 24, 23.2, 24.0);
+    pair('E', 20.4, 'Send me the ones with me, please?', 'Guests take a selfie, and find their own.');
+
+    endCard({ t: 26.0, head: 'Every wedding photo, <em style="white-space:nowrap">in one beautiful link.</em>', fine: 'Start free · No app for guests', photos: ['sangeet-dance', 'couple-walking', 'mehendi-hands'] });
+    say(26.3, 'Every wedding photo, in one beautiful link. Start free, with Pandora.');
+  </script>
+</div></body></html>

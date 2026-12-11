@@ -16,7 +16,19 @@ Every ad comes in three versions:
 | `out/ad-qr.mp4` | qr | "Send the photos na 🙏" messages → one QR code at the venue → the gallery on a guest's phone → same link sent to relatives who couldn't come | `/photos?v=qr` |
 | `out/ad-albums.mp4` | albums | A messy pile of forwarded photos sorts into Haldi / Mehendi / Sangeet / Wedding albums → full quality with videos and ZIP download → PIN for privacy | `/photos?v=albums` |
 
-All three end on the same card: "Create my gallery, free" and pandoratemplates.com/photos. Headlines, captions and Ken Burns moves leave the top ~280 px and bottom ~340 px clear for the platform's own overlays. The photos come from `public/photos/samples/`. "Aanya & Kabir" and the relatives' names are made up.
+### Longer ads (30–41 s)
+
+For Reels and Stories when you want to tell more, YouTube in-feed, or retargeting people who already visited /photos. Same size, same three versions (silent, `-sfx`, `-sfx-voice`).
+
+| File | Length | Story | Link to |
+|---|---|---|---|
+| `out/ad-long-nani.mp4` | 36 s | A story: Nani can't travel to the wedding, the family sends blurry forwards all week, Aanya makes one gallery, adds every photo, sends Nani one link, and Nani watches the whole wedding as a slideshow ("She's watched it eleven times") | `/photos` |
+| `out/ad-long-tour.mp4` | 41 s | How it works: 1 Create, 2 Add photos, 3 Share (link or QR card), then what guests get, face search, PIN privacy, "Pay once. No monthly fees." | `/photos` |
+| `out/ad-long-compare.mp4` | 31 s | Before / with Pandora, four times: fifty phones → one link, blurry forwards → full quality, one endless scroll → an album per function, "where are my photos?" → selfie search | `/photos` |
+
+Guest uploads and face/selfie search are labelled "Premium & Royal" on screen, as on the landing page. The Nani story is a dramatised example with made-up people, not a customer testimonial.
+
+All the ads end on the same card: "Create my gallery, free" and pandoratemplates.com/photos. Headlines, captions and Ken Burns moves leave the top ~280 px and bottom ~340 px clear for the platform's own overlays. The photos come from `public/photos/samples/`. "Aanya & Kabir" and the relatives' names are made up.
 
 Before running these, check claims against the live plans in the admin (**Photo gallery plans & prices**). The ads make no price claim, and they don't say that guest uploads are free.
 
