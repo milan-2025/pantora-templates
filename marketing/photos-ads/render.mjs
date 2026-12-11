@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; };
 const flag = (k) => { const i = args.indexOf(k); return i < 0 ? false : (args.splice(i, 1), true); };
 const sound = { music: opt('--music'), voiceName: opt('--voice-name') || 'af_heart', sfx: flag('--sfx'), voice: flag('--voice'), wav: flag('--wav') };
-const ads = args.length ? args : ['ad-guests', 'ad-qr', 'ad-albums', 'ad-long-nani', 'ad-long-tour', 'ad-long-compare'];
+const ads = args.length ? args : ['ad-guests', 'ad-qr', 'ad-albums', 'ad-long-nani', 'ad-long-tour', 'ad-long-compare', 'howto'];
 mkdirSync(path.join(dir, 'out'), { recursive: true });
 
 const browser = await chromium.launch();
@@ -22,6 +22,9 @@ for (const name of ads) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error(name, e.message));
   await page.goto('file://' + path.join(dir, name + '.html'));
+  // Each page can set its own size (window.AD_SIZE = [w, h]); the ads are 1080×1920.
+  const [w, h] = await page.evaluate(() => window.AD_SIZE || [1080, 1920]);
+  await page.setViewportSize({ width: w, height: h });
   const total = await page.evaluate(() => window.ready());
   const frames = Math.round(total * FPS);
   const out = path.join(dir, 'out', name + '.mp4');

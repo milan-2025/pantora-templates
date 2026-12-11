@@ -11,6 +11,9 @@ const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 page.on('pageerror', (e) => console.error(e.message));
 page.on('console', (m) => m.type() === 'error' && console.error(m.text()));
 await page.goto('file://' + path.join(dir, name + '.html'));
+// Each page can set its own size (window.AD_SIZE = [w, h]); the ads are 1080×1920.
+const [w, h] = await page.evaluate(() => window.AD_SIZE || [1080, 1920]);
+await page.setViewportSize({ width: w, height: h });
 await page.evaluate(() => window.ready());
 for (const t of ts) {
   await page.evaluate((t) => window.seek(t), +t);

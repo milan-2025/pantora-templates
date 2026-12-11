@@ -207,6 +207,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let sfx = flag('--sfx'), voice = flag('--voice');
   const wav = flag('--wav');
   if (!sfx && !voice) sfx = voice = true;
-  const names = args.length ? args : ['ad-guests', 'ad-qr', 'ad-albums', 'ad-long-nani', 'ad-long-tour', 'ad-long-compare'];
+  const names = args.length ? args : ['ad-guests', 'ad-qr', 'ad-albums', 'ad-long-nani', 'ad-long-tour', 'ad-long-compare', 'howto'];
   addSound(names, { sfx, voice, music, voiceName, wav }).catch((e) => { console.error(e.message); process.exit(1); });
 }

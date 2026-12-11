@@ -28,6 +28,19 @@ For Reels and Stories when you want to tell more, YouTube in-feed, or retargetin
 
 Guest uploads and face/selfie search are labelled "Premium & Royal" on screen, as on the landing page. The Nani story is a dramatised example with made-up people, not a customer testimonial.
 
+### How-to video (82 s, 16:9)
+
+`out/howto.mp4` (plus `-sfx` and `-sfx-voice`) is a 1920×1080 tutorial for YouTube, the /photos page or a help page. Instructions sit on the left, the app on the right with a cursor clicking through it, and a step tracker runs along the bottom:
+
+1. **Create**: pandoratemplates.com/photos → names and email → *Create my gallery* (dashboard link emailed)
+2. **Add photos**: *Photos* tab → *Into album* → choose or drop photos/videos, repeat for each function
+3. **Arrange**: *⇅ Arrange* → drag → *Set as cover* → *Save order*
+4. **Share**: *Share* tab → *Copy link* / *Send on WhatsApp* → *Download QR card*
+5. **Privacy & guests**: *Private PIN* → *Save PIN*; *Settings* → *Guests can add their photos*; *Select all* → *Approve*
+6. **What guests see**: PIN, cover, *Open gallery*, album tabs, full-screen view, *⤓ Download album*, *Add your photos*
+
+The screens are rebuilt in HTML from the real pages (`lib/photos/pages/landing.ts`, `manage.ts`, `gallery.ts`), using their labels, tabs, default albums and colours. If those pages change, update `howto.html` / `howto.js` to match and re-render. `howto.html` sets its own size (`window.AD_SIZE`), which `render.mjs` and `still.mjs` read.
+
 All the ads end on the same card: "Create my gallery, free" and pandoratemplates.com/photos. Headlines, captions and Ken Burns moves leave the top ~280 px and bottom ~340 px clear for the platform's own overlays. The photos come from `public/photos/samples/`. "Aanya & Kabir" and the relatives' names are made up.
 
 Before running these, check claims against the live plans in the admin (**Photo gallery plans & prices**). The ads make no price claim, and they don't say that guest uploads are free.

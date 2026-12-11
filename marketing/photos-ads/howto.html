@@ -1,0 +1,338 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>How to use Pandora Wedding Photo Sharing</title>
+<link rel="stylesheet" href="ads.css">
+<script>window.AD_TOTAL = 82; window.AD_SIZE = [1920, 1080];</script>
+<style>
+/* 16:9 tutorial. Screens follow the real app (lib/photos/pages/landing.ts, manage.ts, gallery.ts): same labels, tabs and colours. */
+html,body,.stage{width:1920px;height:1080px}
+.stage{background:radial-gradient(50% 60% at 100% 0%,rgba(232,163,23,.18),transparent 60%),radial-gradient(50% 60% at 0% 100%,rgba(122,20,36,.1),transparent 60%),var(--paper)}
+/* Intro / outro */
+.mosaic{position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(8,1fr);gap:12px;opacity:.16;filter:saturate(.8)}
+.mosaic i{display:block;aspect-ratio:1;border-radius:16px;background-size:cover;background-position:center}
+.big{position:absolute;left:0;right:0;text-align:center;font-family:var(--serif);font-size:104px;line-height:1.05;color:var(--ink)}
+.big em{font-style:italic;color:var(--sindoor)}
+.mid{position:absolute;left:0;right:0;text-align:center;font-size:34px;color:var(--mut);font-weight:500}
+.kk{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:28px;letter-spacing:.16em;text-transform:uppercase;color:var(--sindoor)}
+.row6{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:18px}
+.row6 span{background:#fff;border:2px solid var(--line);border-radius:999px;padding:12px 24px;font-size:24px;font-weight:600}
+.row6 b{color:var(--sindoor);margin-right:8px}
+/* Left column */
+.step{position:absolute;left:0;top:0;width:740px;height:960px}
+.schip{position:absolute;left:110px;top:150px;font-weight:600;font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--sindoor);padding:10px 22px;border-radius:999px}
+.stitle{position:absolute;left:110px;top:220px;width:600px;font-family:var(--serif);font-size:68px;line-height:1.05}
+.stitle em{font-style:italic;color:var(--sindoor)}
+.bul{position:absolute;left:110px;width:600px;display:flex;gap:20px;font-size:29px;line-height:1.35;font-weight:500}
+.bul b{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--sindoor);color:var(--sindoor);display:grid;place-items:center;font-size:22px;margin-top:-2px}
+.bul code{font-family:var(--sans);font-weight:600;color:var(--sindoor);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;white-space:nowrap}
+.tip{position:absolute;left:110px;width:600px;font-size:23px;line-height:1.4;color:var(--mut);background:rgba(255,255,255,.7);border:1.5px dashed #d9bdb5;border-radius:18px;padding:16px 20px}
+.tip b{color:var(--ink)}
+/* Bottom step tracker */
+#strip{position:absolute;left:110px;right:100px;top:968px;display:flex;gap:12px;opacity:0}
+#strip > div{position:relative;flex:1;height:54px;border-radius:999px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:21px;font-weight:600;color:var(--mut);overflow:hidden}
+#strip > div i{position:absolute;inset:0;background:var(--sindoor);opacity:0}
+#strip > div span{position:relative}
+#strip > div i + span{color:inherit}
+/* Browser */
+#br{position:absolute;left:760px;top:130px;width:1060px;height:800px;border-radius:24px;overflow:hidden;background:var(--paper);box-shadow:0 50px 100px -40px rgba(43,26,28,.6),0 0 0 1.5px #dcc6bf;opacity:0}
+.btop{height:56px;background:#efe4df;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1.5px solid #e2d0c9}
+.btop i{width:15px;height:15px;border-radius:50%;background:#e0675a}
+.btop i:nth-child(2){background:#f2a93b}.btop i:nth-child(3){background:#58b368}
+.url{margin-left:22px;flex:1;height:36px;border-radius:999px;background:#fff;display:flex;align-items:center;padding:0 20px;font-size:19px;color:var(--mut)}
+.url b{color:var(--ink);font-weight:500}
+.content{position:absolute;left:0;right:0;top:56px;bottom:0;overflow:hidden}
+.pane{position:absolute;inset:0;opacity:0;background:var(--paper)}
+/* Dashboard chrome (manage.ts) */
+.dh{height:72px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.dh b{font-family:var(--serif);font-weight:400;font-size:32px}
+.dtabs{height:54px;background:var(--card);border-bottom:1.5px solid var(--line);display:flex;gap:40px;padding:0 30px;font-size:21px;font-weight:500;color:var(--mut)}
+.dtabs span{display:flex;align-items:center;border-bottom:4px solid transparent}
+.dtabs span.on{color:var(--sindoor);border-color:var(--sindoor);font-weight:600}
+.dbody{position:absolute;left:0;right:0;top:126px;bottom:0;padding:22px 28px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px 24px;margin-bottom:14px}
+.card h3{font-family:var(--serif);font-weight:400;font-size:28px;margin-bottom:10px}
+.card p{font-size:18px;color:var(--mut)}
+.b{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-size:19px;font-weight:600;border:2px solid var(--sindoor);color:var(--sindoor);background:#fff;white-space:nowrap}
+.b.p{background:var(--sindoor);color:#fff}
+.b.w{background:#25d366;border-color:#25d366;color:#0b3d1f}
+.inp{height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;padding:0 16px;font-size:20px;color:var(--ink)}
+.inp.ph{color:#b4a29f}
+.lbl{font-size:17px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;gap:10px;margin:2px 0 14px}
+.chips span{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-size:17px;font-weight:500}
+.chips span.on{background:var(--sindoor);color:#fff;border-color:var(--sindoor)}
+.chips span small{opacity:.7;font-size:15px;margin-left:4px}
+.tile{position:absolute;border-radius:12px;background-size:cover;background-position:center}
+.selbar{position:absolute;left:28px;right:28px;bottom:20px;height:70px;border-radius:18px;background:var(--plum);color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:19px;font-weight:600;box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}
+.selbar .b{height:42px;border-color:#ffffffb3;color:#fff;background:transparent;font-size:17px;padding:0 16px}
+.selbar .b.p{background:#fff;color:var(--plum);border-color:#fff}
+.toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:20px;font-weight:600;padding:14px 26px;border-radius:999px;display:flex;gap:10px;align-items:center;white-space:nowrap;z-index:30;opacity:0}
+.badge{position:absolute;left:8px;top:8px;font-size:14px;font-weight:600;color:#fff;background:rgba(20,8,10,.7);padding:4px 10px;border-radius:999px}
+.chk{display:flex;align-items:center;gap:14px;font-size:20px;margin:12px 0}
+.chk i{position:relative;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:#fff;flex:none}
+.chk i b{position:absolute;inset:-2px;border-radius:8px;background:var(--sindoor);display:grid;place-items:center}
+.chk i b svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* Phone (gallery.ts) */
+#ph{left:1110px;top:118px;transform:scale(.72);transform-origin:0 0;opacity:0}
+.ps{position:absolute;inset:0;opacity:0}
+.slide{position:absolute;inset:0;background-size:cover;background-position:center}
+.ptop{position:absolute;left:0;right:0;top:0;height:150px;padding:70px 26px 0;display:flex;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1.5px solid var(--line);font-family:var(--serif);font-size:34px}
+.ptabs{position:absolute;left:0;right:0;top:150px;height:76px;display:flex;gap:12px;padding:16px 16px;background:var(--card);overflow:hidden}
+.ptabs span{flex:none;border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;font-size:20px;font-weight:600;color:var(--mut);background:#fff}
+.pact{position:absolute;left:0;right:0;top:226px;height:64px;display:flex;gap:10px;padding:8px 16px;background:var(--card);border-bottom:1.5px solid var(--line)}
+.pact span{border:2px solid var(--sindoor);color:var(--sindoor);border-radius:999px;padding:6px 16px;font-size:19px;font-weight:600;background:#fff}
+.pgrid{position:absolute;left:10px;right:10px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pgrid i{display:block;aspect-ratio:1;border-radius:10px;background-size:cover;background-position:center}
+.fab{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:var(--sindoor);color:#fff;border-radius:999px;padding:18px 32px;font-size:24px;font-weight:600;white-space:nowrap;box-shadow:0 16px 30px -12px rgba(122,20,36,.7)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:560px;background:#fff;border-radius:40px 40px 0 0;padding:36px 34px;box-shadow:0 -20px 60px -20px rgba(0,0,0,.5)}
+.sheet h4{font-family:var(--serif);font-weight:400;font-size:44px;margin-bottom:24px}
+/* Cursor and taps */
+#cw{position:absolute;left:0;top:0;z-index:50;opacity:0}
+#cur{position:absolute;left:0;top:0;width:44px;height:54px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.rip{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(122,20,36,.35);border:3px solid rgba(122,20,36,.6);z-index:49;opacity:0}
+.drag{position:absolute;z-index:45}
+.card-qr{position:absolute;width:340px;padding:34px 30px;background:var(--card);border-radius:26px;text-align:center;border:3px solid #ead2a6;box-shadow:0 40px 80px -30px rgba(0,0,0,.55);z-index:44;opacity:0}
+.card-qr .names{font-family:var(--serif);font-size:38px;color:var(--sindoor)}
+.card-qr small{display:block;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-top:8px}
+.card-qr .qr{width:200px;height:200px;margin:20px auto 0;padding:12px;background:#fff;border-radius:14px;border:2px solid var(--line)}
+.card-qr .qr svg{width:100%;height:100%;fill:var(--ink)}
+.pin-dots{display:flex;gap:16px;justify-content:center;margin-top:36px}
+.pin-dots i{width:70px;height:84px;border-radius:16px;border:3px solid var(--line);background:#fff;display:grid;place-items:center}
+.pin-dots i b{width:24px;height:24px;border-radius:50%;background:var(--ink)}
+</style></head>
+<body><div class="stage">
+
+  <!-- Intro -->
+  <div class="scene" id="intro">
+    <div class="mosaic" id="mosaic"></div>
+    <div class="kk" id="i0" style="top:250px">How to use</div>
+    <div class="big" id="i1" style="top:310px">Share every wedding photo <em>in&nbsp;one&nbsp;link</em></div>
+    <div class="mid" id="i2" style="top:560px">Pandora Wedding Photo Sharing · 6 steps · about a minute</div>
+    <div class="row6" id="i3" style="top:680px"><span><b>1</b>Create</span><span><b>2</b>Add photos</span><span><b>3</b>Arrange</span><span><b>4</b>Share</span><span><b>5</b>Privacy &amp; guests</span><span><b>6</b>What guests see</span></div>
+  </div>
+
+  <!-- Left column, one per step -->
+  <div class="scene step" id="L1">
+    <div class="schip">Step 1 of 6</div>
+    <div class="stitle">Create your <em>gallery</em></div>
+    <div class="bul" style="top:420px"><b>1</b><span>Go to <code>pandoratemplates.com/photos</code></span></div>
+    <div class="bul" style="top:510px"><b>2</b><span>Type your names and email</span></div>
+    <div class="bul" style="top:600px"><b>3</b><span>Tap <code>Create my gallery</code></span></div>
+    <div class="tip" style="top:720px">Your <b>private dashboard link</b> is emailed to you. Keep it: it's how you get back in.</div>
+  </div>
+  <div class="scene step" id="L2">
+    <div class="schip">Step 2 of 6</div>
+    <div class="stitle">Add your photos <em>&amp; videos</em></div>
+    <div class="bul" style="top:420px"><b>1</b><span>In <code>Photos</code>, pick an album under <code>Into album</code></span></div>
+    <div class="bul" style="top:550px"><b>2</b><span>Choose photos/videos, or drop them in. Hundreds at once is fine</span></div>
+    <div class="bul" style="top:680px"><b>3</b><span>Repeat for each function</span></div>
+    <div class="tip" style="top:780px"><b>Photographer uploading?</b> Share → <b>Copy dashboard link for photographer</b>.</div>
+  </div>
+  <div class="scene step" id="L3">
+    <div class="schip">Step 3 of 6</div>
+    <div class="stitle">Put them <em>in order</em></div>
+    <div class="bul" style="top:420px"><b>1</b><span>Open an album and choose <code>⇅ Arrange</code></span></div>
+    <div class="bul" style="top:510px"><b>2</b><span>Drag photos into the order guests see</span></div>
+    <div class="bul" style="top:600px"><b>3</b><span>Tap a photo → <code>Set as cover</code>, then <code>Save order</code></span></div>
+  </div>
+  <div class="scene step" id="L4">
+    <div class="schip">Step 4 of 6</div>
+    <div class="stitle">Share <em>one link</em></div>
+    <div class="bul" style="top:420px"><b>1</b><span>Open the <code>Share</code> tab</span></div>
+    <div class="bul" style="top:510px"><b>2</b><span><code>Copy link</code> or <code>Send on WhatsApp</code></span></div>
+    <div class="bul" style="top:600px"><b>3</b><span><code>Download QR card</code> and print it for the venue</span></div>
+  </div>
+  <div class="scene step" id="L5">
+    <div class="schip">Step 5 of 6</div>
+    <div class="stitle">Privacy &amp; <em>guest photos</em></div>
+    <div class="bul" style="top:420px"><b>1</b><span><code>Private PIN</code>: type 4–8 digits, <code>Save PIN</code></span></div>
+    <div class="bul" style="top:510px"><b>2</b><span><code>Settings</code>: tick <i>Guests can add their photos</i></span></div>
+    <div class="bul" style="top:640px"><b>3</b><span>Guest photos wait for you: <code>Approve</code></span></div>
+    <div class="tip" style="top:760px">Guest uploads depend on your plan. Nothing a guest sends is shown until you approve it.</div>
+  </div>
+  <div class="scene step" id="L6">
+    <div class="schip">Step 6 of 6</div>
+    <div class="stitle">What <em>guests see</em></div>
+    <div class="bul" style="top:420px"><b>1</b><span>They open the link or scan the QR. No app, no sign-up</span></div>
+    <div class="bul" style="top:550px"><b>2</b><span>Browse each album, see photos full screen</span></div>
+    <div class="bul" style="top:640px"><b>3</b><span><code>⤓ Download album</code> or <code>Add your photos</code></span></div>
+  </div>
+
+  <!-- Browser with the real screens -->
+  <div id="br">
+    <div class="btop"><i></i><i></i><i></i><div class="url"><span id="url1">pandoratemplates.com/<b>photos</b></span><span id="url2" style="position:absolute;opacity:0">pandoratemplates.com/p/aanya-kabir/<b>manage</b></span></div></div>
+    <div class="content">
+
+      <!-- Landing: "Make your gallery now" (landing.ts #start) -->
+      <div class="pane" id="P-land">
+        <div style="text-align:center;padding-top:30px"><div style="font-family:var(--serif);font-size:46px">Make your gallery now</div>
+          <div style="font-size:19px;color:var(--mut);margin-top:6px">Your link is ready in under a minute. Add photos whenever you like.</div></div>
+        <div class="card" style="position:absolute;left:210px;right:210px;top:150px;padding:26px 30px">
+          <h3>Create your gallery</h3>
+          <div class="lbl">Your names</div><div class="inp" id="f-names"></div>
+          <div class="lbl" style="margin-top:14px">Email</div><div class="inp" id="f-email"></div>
+          <div style="font-size:15px;color:var(--mut);margin-top:6px">We send your private dashboard link here.</div>
+          <div style="display:flex;gap:14px;margin-top:14px"><div style="flex:1"><div class="lbl">Wedding date (optional)</div><div class="inp ph">dd / mm / yyyy</div></div><div style="flex:1"><div class="lbl">Phone (optional)</div><div class="inp ph">+91</div></div></div>
+          <div class="b p" id="f-create" style="width:100%;justify-content:center;margin-top:22px;height:56px;font-size:21px">Create my gallery</div>
+        </div>
+      </div>
+
+      <!-- Dashboard · Photos: add photos -->
+      <div class="pane" id="P-photos">
+        <div class="dh"><b>Aanya &amp; Kabir</b><span class="b">View gallery</span></div>
+        <div class="dtabs"><span class="on">Photos</span><span>People</span><span>Share</span><span>Settings</span><span>Plan</span></div>
+        <div class="dbody">
+          <div class="card">
+            <h3>Add photos &amp; videos</h3>
+            <div style="display:flex;align-items:center;gap:16px"><span class="lbl" style="margin:0">Into album</span><div class="inp" id="sel" style="width:240px;justify-content:space-between"><span>Haldi</span><span>▾</span></div></div>
+            <div id="drop" style="position:relative;margin-top:14px;height:110px;border:2.5px dashed #d9bdb5;border-radius:16px;display:grid;place-items:center;font-size:20px;color:var(--mut);font-weight:500;background:#fffaf8">
+              <span id="drop-t">⬆ Choose photos/videos or drop them anywhere here</span>
+              <div id="prog" style="position:absolute;left:24px;right:24px;top:28px;opacity:0"><div style="display:flex;justify-content:space-between;font-size:19px;font-weight:600;color:var(--ink)"><span>Uploading into Haldi</span><span><b id="upn">0</b> / 120</span></div>
+                <div style="height:14px;border-radius:7px;background:#f3e3de;margin-top:12px;overflow:hidden"><i id="upbar" style="display:block;height:100%;background:var(--sindoor);transform-origin:0 50%"></i></div></div>
+            </div>
+          </div>
+          <div class="chips" id="pchips"><span class="on">Haldi <small id="n0">0</small></span><span>Mehendi <small id="n1">0</small></span><span>Sangeet <small id="n2">0</small></span><span>Wedding <small id="n3">0</small></span><span>Reception <small id="n4">0</small></span></div>
+          <div id="empty" style="font-size:19px;color:var(--mut);padding:10px 2px">Nothing here yet.</div>
+          <div id="ptiles" style="position:absolute;left:28px;top:330px"></div>
+        </div>
+        <div id="dd" style="position:absolute;left:150px;top:250px;width:240px;background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:0 20px 40px -16px rgba(0,0,0,.35);padding:6px 0;font-size:20px;z-index:5;opacity:0">
+          <div id="dd0" style="padding:10px 18px;background:#f4e0e0">Haldi</div><div style="padding:10px 18px">Mehendi</div><div style="padding:10px 18px">Sangeet</div><div style="padding:10px 18px">Wedding</div><div style="padding:10px 18px">Reception</div>
+        </div>
+      </div>
+
+      <!-- Dashboard · Photos: arrange -->
+      <div class="pane" id="P-arr">
+        <div class="dh"><b>Aanya &amp; Kabir</b><span class="b">View gallery</span></div>
+        <div class="dtabs"><span class="on">Photos</span><span>People</span><span>Share</span><span>Settings</span><span>Plan</span></div>
+        <div class="dbody">
+          <div class="chips"><span class="on">Haldi <small>120</small></span><span>Mehendi <small>96</small></span><span>Sangeet <small>210</small></span><span>Wedding <small>388</small></span><span>Reception <small>164</small></span></div>
+          <div style="position:relative;height:56px">
+            <div id="tb1" style="position:absolute;inset:0;display:flex;gap:12px;align-items:center"><span class="b" id="b-arr">⇅ Arrange</span><span class="b">Select all</span></div>
+            <div id="tb2" style="position:absolute;inset:0;display:flex;gap:12px;align-items:center;opacity:0"><span style="font-size:18px;color:var(--mut);flex:1">Drag photos into the order guests see (or use ‹ ›)</span><span class="b">By date taken</span><span class="b">Cancel</span><span class="b p" id="b-save">Save order</span></div>
+          </div>
+          <div id="atiles" style="position:absolute;left:28px;top:150px"></div>
+        </div>
+        <div class="selbar" id="sel1" style="opacity:0"><span style="flex:1">1 selected</span><span class="b">Move to album…</span><span class="b p" id="b-cover">Set as cover</span><span class="b">⤓ Download</span><span class="b">Delete</span></div>
+      </div>
+
+      <!-- Dashboard · Share -->
+      <div class="pane" id="P-share">
+        <div class="dh"><b>Aanya &amp; Kabir</b><span class="b">View gallery</span></div>
+        <div class="dtabs"><span>Photos</span><span>People</span><span class="on">Share</span><span>Settings</span><span>Plan</span></div>
+        <div class="dbody">
+          <div class="card"><h3>Your gallery link</h3>
+            <div style="display:flex;gap:12px;align-items:center"><div class="inp" style="flex:1">pandoratemplates.com/p/aanya-kabir</div><span class="b p" id="b-copy">Copy link</span><span class="b w" id="b-wa">Send on WhatsApp</span></div></div>
+          <div class="card" style="display:flex;gap:24px;align-items:center">
+            <div id="qr0" style="width:150px;height:150px;padding:10px;border:1.5px solid var(--line);border-radius:12px;flex:none"></div>
+            <div><h3>QR code for the venue</h3><p>Print it on table cards or a standee. Guests scan and see the photos.</p><span class="b" id="b-qr" style="margin-top:14px">Download QR card</span></div></div>
+          <div class="card"><h3>Private PIN</h3>
+            <div style="display:flex;gap:12px;align-items:center"><div class="inp" id="f-pin" style="width:200px"><span style="color:#b4a29f" id="pin-ph">4–8 digits</span></div><span class="b p" id="b-pin">Save PIN</span><span class="b">Remove PIN</span>
+              <span style="position:relative;flex:1;font-size:17px;color:var(--mut)"><span id="pin-off">No PIN: anyone with the link can open it.</span><span id="pin-on" style="position:absolute;left:0;top:0;color:var(--mehndi);font-weight:600;opacity:0">🔒 PIN on</span></span></div></div>
+        </div>
+      </div>
+
+      <!-- Dashboard · Settings -->
+      <div class="pane" id="P-set">
+        <div class="dh"><b>Aanya &amp; Kabir</b><span class="b">View gallery</span></div>
+        <div class="dtabs"><span>Photos</span><span>People</span><span>Share</span><span class="on">Settings</span><span>Plan</span></div>
+        <div class="dbody">
+          <div class="card"><h3>Details</h3>
+            <div style="display:flex;gap:16px"><div style="flex:1"><div class="lbl">Names</div><div class="inp">Aanya &amp; Kabir</div></div><div style="flex:1"><div class="lbl">Wedding date</div><div class="inp">12 / 02 / 2027</div></div></div>
+            <div class="lbl" style="margin-top:14px">Message to guests (optional)</div><div class="inp">Thank you for being part of our day!</div>
+            <div class="chk" style="margin-top:18px"><i><b><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></i>Guests can download photos</div>
+            <div class="chk" id="c-guests"><i id="c-box"><b id="c-on" style="opacity:0"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></i>Guests can add their photos (you approve them)</div>
+            <span class="b p" id="b-set" style="margin-top:8px">Save</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard · Photos: guest photos waiting -->
+      <div class="pane" id="P-rev">
+        <div class="dh"><b>Aanya &amp; Kabir</b><span class="b">View gallery</span></div>
+        <div class="dtabs"><span class="on">Photos</span><span>People</span><span>Share</span><span>Settings</span><span>Plan</span></div>
+        <div class="dbody">
+          <div class="chips"><span>Haldi <small>120</small></span><span>Mehendi <small>96</small></span><span>Sangeet <small>210</small></span><span>Wedding <small>388</small></span><span class="on">Guests' photos <small>3</small></span></div>
+          <div style="display:flex;gap:12px;align-items:center;height:56px"><span class="b">⇅ Arrange</span><span class="b" id="b-all">Select all</span></div>
+          <div id="rtiles" style="position:absolute;left:28px;top:150px"></div>
+        </div>
+        <div class="selbar" id="sel2" style="opacity:0"><span style="flex:1">3 selected</span><span class="b p" id="b-appr">Approve</span><span class="b">Hide</span><span class="b">Delete</span></div>
+      </div>
+
+      <div class="toast" id="t-created"><span class="tick"></span>Gallery created · dashboard link emailed</div>
+      <div class="toast" id="t-up"><span class="tick"></span>120 photos added to Haldi</div>
+      <div class="toast" id="t-copy"><span class="tick"></span>Link copied</div>
+      <div class="toast" id="t-order"><span class="tick"></span>Order saved</div>
+      <div class="toast" id="t-pin"><span class="tick"></span>PIN saved</div>
+      <div class="toast" id="t-set"><span class="tick"></span>Saved</div>
+      <div class="toast" id="t-appr"><span class="tick"></span>Approved</div>
+    </div>
+  </div>
+
+  <!-- Files dragged in from the computer -->
+  <div class="drag" id="files" style="left:0;top:0;opacity:0">
+    <div class="tile" style="width:150px;height:150px;left:0;top:0;transform:rotate(-8deg);background-image:url(../../public/photos/samples/turmeric-basket.webp);box-shadow:0 10px 20px rgba(0,0,0,.3)"></div>
+    <div class="tile" style="width:150px;height:150px;left:14px;top:-6px;transform:rotate(5deg);background-image:url(../../public/photos/samples/haldi-kumkum.webp);box-shadow:0 10px 20px rgba(0,0,0,.3)"></div>
+    <div class="tile" style="width:150px;height:150px;left:6px;top:4px;background-image:url(../../public/photos/samples/haldi-marigold-hand.webp);box-shadow:0 10px 20px rgba(0,0,0,.3)"><span class="badge" style="left:auto;right:-14px;top:-14px;background:var(--sindoor);font-size:18px;padding:6px 12px">120</span></div>
+  </div>
+  <div class="card-qr" id="qrcard"><div class="names">Aanya &amp; Kabir</div><small>Scan for every photo</small><div class="qr" id="qr2"></div></div>
+
+  <!-- Phone: the guest gallery -->
+  <div class="phone" id="ph">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="ps" id="S-pin" style="background:var(--paper);text-align:center;padding-top:230px">
+        <div style="width:130px;height:130px;margin:0 auto;border-radius:50%;background:var(--plum);display:grid;place-items:center;font-size:60px">🔒</div>
+        <div style="font-family:var(--serif);font-size:52px;margin-top:30px">Aanya &amp; Kabir</div>
+        <div style="font-size:24px;color:var(--mut);margin:12px 50px 0;line-height:1.35">This gallery is private. Type the PIN the couple shared.</div>
+        <div class="pin-dots" id="pdots"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      </div>
+      <div class="ps" id="S-cover">
+        <div class="slide" style="background-image:url(../../public/photos/samples/couple-walking.webp)"></div>
+        <div class="full" style="background:linear-gradient(180deg,transparent 35%,rgba(20,8,10,.8))"></div>
+        <div style="position:absolute;left:0;right:0;bottom:200px;text-align:center;color:#fff"><div style="font-size:22px;letter-spacing:.16em;text-transform:uppercase;font-weight:600">Wedding photos</div><div style="font-family:var(--serif);font-size:72px;margin-top:8px">Aanya &amp; Kabir</div></div>
+        <div class="fab" id="p-open" style="bottom:90px;background:#fff;color:var(--sindoor)">Open gallery</div>
+      </div>
+      <div class="ps" id="S-gal" style="background:var(--paper)">
+        <div class="ptop"><span>Aanya &amp; Kabir</span><span style="font-family:var(--sans);font-size:26px">↗</span></div>
+        <div class="ptabs"><span id="pt-h">Haldi</span><span>Mehendi</span><span id="pt-s">Sangeet</span><span>Wedding</span><span>Reception</span></div>
+        <div class="pact"><span>▶ Slideshow</span><span id="p-dl">⤓ Download album</span></div>
+        <div class="pgrid" id="pg1"></div>
+        <div class="pgrid" id="pg2" style="opacity:0"></div>
+        <div class="fab" id="p-add">＋ Add your photos</div>
+      </div>
+      <div class="ps" id="S-lb" style="background:#000">
+        <div class="slide" id="lb1" style="background-size:contain;background-repeat:no-repeat;background-image:url(../../public/photos/samples/sangeet-dance.webp)"></div>
+        <div class="slide" id="lb2" style="background-size:contain;background-repeat:no-repeat;opacity:0;background-image:url(../../public/photos/samples/dhol-drum.webp)"></div>
+        <div style="position:absolute;left:0;right:0;top:70px;display:flex;justify-content:space-between;padding:0 26px;color:#fff;font-size:34px"><span id="lb-x">✕</span><span>⤓ &nbsp;↗</span></div>
+        <div style="position:absolute;left:16px;top:50%;color:#fff;font-size:60px">‹</div><div style="position:absolute;right:16px;top:50%;color:#fff;font-size:60px">›</div>
+      </div>
+      <div class="sheet" id="S-add" style="opacity:0">
+        <h4>Add your photos</h4>
+        <div class="lbl" style="font-size:22px">Your name</div><div class="inp" id="g-name" style="height:64px;font-size:26px"></div>
+        <div class="b" style="margin-top:22px;height:64px;font-size:24px;width:100%;justify-content:center">Choose photos · <span id="g-n" style="opacity:0">&nbsp;3 chosen</span></div>
+        <div class="b p" id="g-send" style="margin-top:16px;height:64px;font-size:24px;width:100%;justify-content:center">Send</div>
+        <div id="g-thanks" style="position:absolute;left:30px;right:30px;bottom:40px;text-align:center;font-size:24px;color:var(--mehndi);font-weight:600;opacity:0">Thank you! The couple will add your photos soon.</div>
+      </div>
+      <div class="toast" id="t-dl" style="bottom:150px;font-size:22px"><span class="tick"></span>Downloading Sangeet · 210 photos</div>
+    </div>
+  </div>
+
+  <!-- Step tracker -->
+  <div id="strip">
+    <div><i></i><span>1 · Create</span></div><div><i></i><span>2 · Add photos</span></div><div><i></i><span>3 · Arrange</span></div>
+    <div><i></i><span>4 · Share</span></div><div><i></i><span>5 · Privacy &amp; guests</span></div><div><i></i><span>6 · What guests see</span></div>
+  </div>
+
+  <!-- Outro -->
+  <div class="scene" id="outro">
+    <div id="ofan"></div>
+    <div class="big" id="o1" style="top:560px;font-size:92px">Start free. <em>Upgrade any time.</em></div>
+    <div class="mid" id="o2" style="top:680px">From the Plan tab in your dashboard</div>
+    <div class="cta" id="o3" style="top:770px">Create my gallery, free</div>
+    <div class="mid" id="o4" style="top:900px;color:var(--ink)">pandoratemplates.com/<b>photos</b></div>
+  </div>
+
+  <div id="cw"><svg id="cur" viewBox="0 0 22 27"><path d="M2 2l17 14h-8.5l-5 8.5z" fill="#fff" stroke="#2b1a1c" stroke-width="2" stroke-linejoin="round"/></svg></div>
+
+  <script src="ads.js"></script>
+  <script src="howto.js"></script>
+</div></body></html>
