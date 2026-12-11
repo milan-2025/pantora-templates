@@ -1,6 +1,6 @@
 # HostBook video ads
 
-Six vertical video ads for HostBook: three short ones (about 18 s) and three long ones (49–60 s). They're ready for Instagram/Facebook Reels and Stories, YouTube Shorts and WhatsApp Status. The long ones also work as in-feed video and for retargeting people who watched a short ad.
+Six vertical video ads for HostBook: three short ones (about 18 s) and three long ones (49–60 s). There's also a 16:9 [how-to video](#how-to-video) that walks a new host through setting up, recorded from the real app. They're ready for Instagram/Facebook Reels and Stories, YouTube Shorts and WhatsApp Status. The long ones also work as in-feed video and for retargeting people who watched a short ad.
 
 **Short ads**
 
@@ -25,6 +25,32 @@ Each link's `?v=` picks the landing-page headline (`lib/adVariants.ts`) that mat
 **Versions with sound:** each ad also comes as `out/hostbook-<ad>-voice-sfx.mp4`, with a voiceover and sound effects. It's loudness-normalised to −14 LUFS, the level Instagram, Facebook and YouTube play at. Effects-only (`-sfx`) and voice-only (`-voice`) versions take about 20 seconds to make (see [Sound](#sound)); they aren't kept in git.
 
 **Honesty:** every screen is either the real app (`public/hostbook/shots/`) or built to match it, with the same demo guests and numbers. Each scene is labelled *demo guest*, *demo numbers* or *the real app · demo data*. Only features the landing page already promises are shown. No prices are shown, because they're set in the admin and can change.
+
+## How-to video
+
+`out/hostbook-howto.mp4` (silent) and `out/hostbook-howto-voice-sfx.mp4`: **86 s, 1920 × 1080 (16:9)**, for YouTube, the landing page, onboarding emails and WhatsApp. It follows the app's own welcome steps, from sign-up to the booking website:
+
+1. Create your account · 2. Add your listing · 3. Sync your Airbnb calendar · 4. Send the check-in link · 5. Your guest checks in online (on the guest's phone) · 6. Guests and police register · 7. Add your caretaker · 8. Set up regular tasks · 9. Track expenses and profit · 10. Publish your website
+
+Each step shows its title, the buttons to tap (*More › Team › Add person*), and the voiceover line as on-screen text, so it works muted too. A finger marks every tap, and a close-up card magnifies each field as it's typed in.
+
+**These are real screens.** `howto/capture.cjs` drives the actual app (`npm run dev`) in a 390 × 844 phone-sized browser and saves a screenshot after each tap and typing burst (`howto/shots/`, with `manifest.js` listing taps and close-ups). The API behind it is the real `app/api/hostbook` code running on the test suite's in-memory database (`howto/demo-api.run.ts`), so nothing touches the live database. Three things are stand-ins: emails aren't sent (the sign-in code comes back in development), a made-up Airbnb calendar feed supplies three bookings, and Cloudinary uploads are kept in memory (the guest's ID is a "SPECIMEN · DEMO" card, `howto/demo-id.jpg`). Off camera, the script moves the demo account to the Pro plan (so no screen shows a locked feature) and adds two earlier December stays and the Airbnb payouts, so Guests and Money have something to show. The video says *demo account and data (Pro plan)* throughout.
+
+Suggested text for YouTube or the landing page:
+- Title: How to use HostBook: set up your homestay in 10 steps
+- Description: A quick walk through HostBook, the guest register and booking app for homestay and Airbnb hosts in India. Create your account, add your listing, sync your Airbnb calendar, send guests a check-in link, print the police register, add your caretaker and tasks, track expenses and profit, and publish your own booking website. Free for 30 days, no card needed: https://pandoratemplates.com/hostbook (Shown with a demo account on the Pro plan; some features need a paid plan.)
+
+To record it again (after the app changes):
+
+```bash
+npm ci                                                            # once
+npm run dev                                                       # the app, port 3000 (needs PAYLOAD_SECRET and DATABASE_URI set to anything)
+npx vitest run --config marketing/hostbook-ads/howto/vitest.config.mts   # demo API, port 3999; runs until stopped
+node marketing/hostbook-ads/howto/capture.cjs                     # → howto/shots/ (about 3 minutes; needs port 443 free)
+node marketing/hostbook-ads/render.cjs howto --sfx --voice       # → out/hostbook-howto*.mp4
+```
+
+The capture opens the app as `https://pandoratemplates.com` through a local TLS hop, so the check-in and website links on screen read like the real ones. Restart the demo API before each capture: it keeps its data in memory, and signing up twice with the same email is refused. Step text, timing and the voiceover are in `STEPS` at the top of `howto.html`; if you add or remove a step there, add or remove it in `capture.cjs` too.
 
 ## Suggested ad text
 
@@ -138,7 +164,7 @@ Recordings are cleaned up (low-cut, light compression, levelled) and placed at t
 Each ad is one HTML page (`ad1-paperwork.html` … `long3-direct-bookings.html`) with a `renderFrame(t)` function that draws the frame at `t` seconds. In the long ads, the `A` list at the top of the script sets when each scene starts. `base.css` and `lib.js` hold the shared look and animation helpers, `scenes.css` the scene pieces both short and long ads use (phones, cards, calendar, register…), and `fonts/` the brand fonts (DM Serif Display and Poppins, both under the SIL Open Font License).
 
 ```bash
-node marketing/hostbook-ads/render.cjs                       # all six → out/*.mp4 (about 9 minutes)
+node marketing/hostbook-ads/render.cjs                       # all six and the how-to video → out/*.mp4 (about 15 minutes)
 node marketing/hostbook-ads/render.cjs short                 # the three short ones (about 2 minutes); `long` for the long ones
 node marketing/hostbook-ads/render.cjs ad2-profit            # one ad
 node marketing/hostbook-ads/render.cjs ad2-profit --still 1,6.5,10   # PNG stills to check a change

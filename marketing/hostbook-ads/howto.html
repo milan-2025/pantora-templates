@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to use HostBook</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* 16:9 tutorial: real app screens (howto/shots, recorded by howto/capture.cjs) in a phone, steps on the left. */
+html, body, #stage { width: 1920px; height: 1080px; }
+.brand { top: 64px; left: 110px; right: auto; justify-content: flex-start; font-size: 40px; gap: 14px; }
+.brand svg { width: 54px; height: 54px; }
+.brand small { font-family: Poppins; font-size: 26px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+
+.step { position: absolute; left: 110px; top: 196px; width: 960px; }
+.stepno { display: inline-flex; align-items: center; gap: 14px; font-weight: 600; font-size: 28px; color: var(--teal); }
+.stepno b { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 28px; }
+.step .h2 { margin-top: 26px; font-size: 80px; line-height: 1.05; }
+.path { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 34px; font-weight: 600; font-size: 27px; color: var(--teal); }
+.path span { background: #fff; border: 2px solid #d6e6e2; border-radius: 14px; padding: 8px 18px; }
+.path i { font-style: normal; color: var(--muted); font-weight: 500; }
+.say { margin-top: 30px; font-size: 33px; line-height: 1.45; color: #3c4a4d; max-width: 860px; }
+
+.progress { position: absolute; left: 110px; top: 968px; display: flex; gap: 10px; }
+.progress div { width: 64px; height: 8px; border-radius: 6px; background: #e6ddd0; overflow: hidden; }
+.progress div i { display: block; height: 100%; width: 0; background: var(--teal); }
+.demo { position: absolute; left: 110px; top: 1000px; font-size: 22px; color: var(--muted); font-weight: 500; }
+
+.phone { left: 1270px; top: 66px; width: 446px; height: 948px; border-radius: 62px; padding: 15px; background: #1f2a2e; transition: none; }
+.phone .screen { width: 416px; height: 918px; border-radius: 48px; background: #f5f0e8; }
+.phone .screen img { position: absolute; left: 0; top: 18px; width: 416px; height: 900px; display: none; }
+/* A thin status strip above the app, like a real phone. */
+.phone .bar { position: absolute; left: 0; right: 0; top: 0; height: 18px; background: #f5f0e8; z-index: 2; }
+.phone .tap { width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: 6; background: rgba(233, 162, 59, .35); border: 4px solid rgba(214, 140, 30, .8); }
+.phone .finger { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(31, 42, 46, .28); border: 3px solid rgba(255, 255, 255, .9); z-index: 6; opacity: 0; }
+.guesttag { position: absolute; left: 1150px; top: 120px; background: var(--plum); color: #fff; font-weight: 600; font-size: 26px; padding: 14px 26px; border-radius: 999px; opacity: 0; z-index: 8;
+  box-shadow: 0 16px 30px -14px rgba(59, 31, 74, .6); }
+.callout { position: absolute; left: 110px; top: 712px; background: #fff; border-radius: 22px; padding: 20px 28px; font-size: 30px; font-weight: 600; color: var(--ink); opacity: 0; z-index: 8;
+  box-shadow: 0 20px 40px -20px rgba(31, 42, 46, .45); display: flex; align-items: center; gap: 16px; line-height: 1.3; }
+.callout .tick { width: 44px; height: 44px; font-size: 24px; flex: none; }
+/* Close-up of the field being typed in, so it reads at any size. */
+.zoom { position: absolute; left: 110px; top: 700px; width: 900px; height: 210px; border-radius: 28px; overflow: hidden; background: #f5f0e8; opacity: 0; z-index: 7;
+  box-shadow: 0 30px 60px -28px rgba(31, 42, 46, .5); border: 3px solid #fff; }
+.zoom img { position: absolute; left: 0; top: 0; display: none; }
+.zoom .lbl { position: absolute; right: 16px; top: 12px; z-index: 2; font-size: 20px; font-weight: 600; color: var(--teal); background: rgba(255, 255, 255, .9); padding: 6px 14px; border-radius: 999px; }
+
+/* Intro */
+.intro { position: absolute; left: 110px; top: 300px; width: 940px; }
+.intro .kicker { font-size: 28px; }
+.intro .h1 { margin-top: 30px; font-size: 108px; }
+.intro p { margin-top: 30px; font-size: 36px; color: #3c4a4d; line-height: 1.4; }
+
+/* End card, across the whole frame */
+.endcard { position: absolute; inset: 0; opacity: 0; }
+.endcard .logo-big svg { width: 140px; height: 140px; }
+.endcard .h1 { font-size: 92px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="width:760px;height:760px;left:-300px;top:-200px;background:#cfe5e0"></div>
+  <div class="blob" style="width:700px;height:700px;right:-200px;bottom:-300px;background:#f7dfb8"></div>
+  <div class="blob" style="width:560px;height:560px;left:700px;top:600px;background:#e9dcef"></div>
+
+  <div class="brand" id="brand" data-logo>HostBook<small>· How to use</small></div>
+
+  <div class="intro" id="intro">
+    <span class="kicker">Step-by-step guide</span>
+    <div class="h1" id="introH">How to use HostBook</div>
+    <p id="introP">From sign-up to your own booking website, in ten short steps.</p>
+  </div>
+
+  <div id="steps"></div>
+  <div class="progress" id="progress"></div>
+  <div class="demo" id="demo">The real app · demo account and data (Pro plan)</div>
+
+  <div class="guesttag" id="guesttag">Your guest's phone</div>
+  <div class="zoom" id="zoom"><span class="lbl">Close-up</span></div>
+  <div class="callout" id="callout"><span class="tick">✓</span><span id="calloutText"></span></div>
+
+  <div class="phone" id="phone"><div class="screen" id="screen"><div class="bar"></div><div class="tap" id="tap"></div><div class="finger" id="finger"></div></div></div>
+
+  <div class="endcard" id="endcard">
+    <div class="abs center logo-big" data-logo style="top:170px"></div>
+    <div class="abs center h1" style="top:360px">That's it. You're all set.</div>
+    <div class="abs center" style="top:540px"><span class="cta">Try HostBook free</span></div>
+    <div class="abs center url" style="top:690px">pandoratemplates.com/hostbook</div>
+    <div class="abs center fine" style="top:756px">Free for 30 days · No card needed</div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script src="howto/shots/manifest.js"></script>
+<script>
+/* ---- The steps: title, where to tap, and the voiceover line (also shown on screen). d = seconds. ---- */
+const STEPS = [
+  { title: "Create your account", path: ["Create account", "Email me a code"], d: 8.6,
+    say: "First, create your account. Add your business name, phone and email, then enter the code we email you." },
+  { title: "Add your listing", path: ["Add my first listing"], d: 7.6,
+    say: "Next, add your listing: its name, the price per night, and the wifi details your guests will get." },
+  { title: "Sync your Airbnb calendar", path: ["Calendar sync", "+ Calendar link", "Save", "Sync now"], d: 8.6,
+    say: "In Calendar sync, paste your Airbnb calendar link and save. Tap Sync now, and your bookings come in on their own." },
+  { title: "Send the check-in link", path: ["Bookings", "a booking", "Send", "Check-in link"], d: 7.2,
+    say: "Open a booking and tap Send. Pick Check-in link, and WhatsApp opens with the message ready.",
+    callout: { text: "Opens WhatsApp with the message ready", at: 0.72 } },
+  { title: "Your guest checks in online", path: ["Their check-in link", "Send my details"], d: 9.4, guest: true,
+    say: "Your guest fills in their details and ID on their own phone. ID numbers are checked before the form is sent.",
+    callout: { text: "ID photos are kept private", at: 0.7 } },
+  { title: "Guests and police register", path: ["Guests", "More", "Police & Form C"], d: 7.2,
+    say: "Their details land in Guests and in your police register, ready to print or download." },
+  { title: "Add your caretaker", path: ["More", "Team", "Add person"], d: 6.6,
+    say: "Add your caretaker with their email. They see only what you allow." },
+  { title: "Set up regular tasks", path: ["More", "Tasks", "Add a task"], d: 7.4,
+    say: "Set up regular jobs, like AC service every three months, and choose who does them." },
+  { title: "Track expenses and profit", path: ["Today", "Expense", "Save"], d: 6.8,
+    say: "Add expenses as they happen. Money shows your income, expenses and profit." },
+  { title: "Publish your website", path: ["More", "Website", "Save and publish"], d: 8.0,
+    say: "Finally, publish your own booking website. Guests see your free dates and message you on WhatsApp.",
+    callout: { text: "Your website is live", at: 0.8 } },
+];
+const INTRO = 3.6, OUTRO = 5.2;
+
+/* ---- Timeline ---- */
+const shots = window.SHOTS.steps;
+if (shots.length !== STEPS.length) throw new Error("shots/manifest.js doesn't match STEPS: run howto/capture.cjs again");
+const A = []; { let t = INTRO; for (const s of STEPS) { A.push(t); t += s.d; } A.push(t); }
+const END = A[STEPS.length];
+window.DURATION = +(END + OUTRO).toFixed(2);
+const SCALE = 416 / window.SHOTS.screen[0];
+const FADE = 0.18;
+
+// Each frame gets a slot inside its step, in proportion to its weight; the last frame holds until the next step.
+const FRAMES = [];
+shots.forEach((st, i) => {
+  const W = st.frames.reduce((n, f) => n + f.w, 0);
+  let t = A[i];
+  st.frames.forEach((f, k) => {
+    const d = (f.w / W) * STEPS[i].d;
+    FRAMES.push({ ...f, step: i, a: t, b: t + d, first: k === 0 });
+    t += d;
+  });
+});
+FRAMES.forEach((f, i) => { f.el = Object.assign(document.createElement("img"), { src: "howto/shots/" + f.f, decoding: "sync" }); $("#screen").appendChild(f.el); });
+// Close-ups: frames that carry a "zoom" point (a field being typed in) show it large in the zoom card.
+const ZW = 900, ZH = 210, Z = 2.3;
+FRAMES.forEach((f) => { if (f.zoom) { f.zel = Object.assign(document.createElement("img"), { src: "howto/shots/" + f.f, decoding: "sync" }); $("#zoom").appendChild(f.zel); } });
+// The first app screen is also on the phone during the intro.
+FRAMES[0].a = 0;
+// Taps happen just before the next frame comes in.
+const TAPS = FRAMES.filter((f) => f.tap).map((f) => ({ x: f.tap[0] * SCALE, y: 18 + f.tap[1] * SCALE, at: f.b - 0.12 }));
+
+/* ---- Step text ---- */
+$("#steps").innerHTML = STEPS.map((s, i) => `
+  <div class="step" id="st${i}" style="opacity:0">
+    <div class="stepno"><b>${i + 1}</b>Step ${i + 1} of ${STEPS.length}</div>
+    <div class="h2" id="sh${i}">${s.title}</div>
+    <div class="path" id="sp${i}">${s.path.map((p) => `<span>${p}</span>`).join("<i>›</i>")}</div>
+    <div class="say" id="ss${i}">${s.say}</div>
+  </div>`).join("");
+$("#progress").innerHTML = STEPS.map(() => "<div><i></i></div>").join("");
+STEPS.forEach((_, i) => splitWords("#sh" + i));
+splitWords("#introH");
+splitWords(".endcard .h1");
+
+/* ---- Sound ---- */
+window.VO = [
+  { t: 0.35, id: "00-intro", text: "Here's how to set up HostBook, step by step.", say: "Here's how to set up Host Book, step by step." },
+  ...STEPS.map((s, i) => ({ t: +(A[i] + 0.35).toFixed(2), id: `${String(i + 1).padStart(2, "0")}-${shots[i].id.slice(3)}`, text: s.say })),
+  { t: +(END + 0.5).toFixed(2), id: "11-end", text: "That's it. Try HostBook free for thirty days.", say: "That's it. Try Host Book free for thirty days." },
+];
+window.SFX = [
+  ...A.slice(1, STEPS.length).map((a) => [a, "swish", 0.35]),
+  ...TAPS.map((p) => [p.at, "tap", 0.55]),
+  ...FRAMES.filter((f) => f.cut).map((f) => [f.a + 0.02, "tick", 0.3]),
+  ...STEPS.flatMap((s, i) => (s.callout ? [[A[i] + s.d * s.callout.at, "pop", 0.45, 1.2]] : [])),
+  ...endCardSfx(END),
+].map((c) => [+c[0].toFixed(3), ...c.slice(1)]);
+
+/* ---- Drawing ---- */
+const active = (t) => { let i = 0; while (i + 1 < FRAMES.length && FRAMES[i + 1].a <= t) i++; return i; };
+const stepAt = (t) => { let i = -1; while (i + 1 < STEPS.length && A[i + 1] <= t) i++; return i; };
+
+window.renderFrame = (t) => {
+  drift(t);
+  const s = stepAt(t);
+
+  // Intro text, then the steps.
+  tf("#intro", { o: 1 - P(t, INTRO - 0.5, 0.4), y: -P(t, INTRO - 0.5, 0.5) * 30 });
+  tf("#intro .kicker", { o: P(t, 0.1, 0.4) });
+  riseWords("#introH", t, 0.2, 0.07);
+  tf("#introP", { o: P(t, 0.9, 0.5), y: (1 - P(t, 0.9, 0.5)) * 20 });
+  STEPS.forEach((st, i) => {
+    const o = t < END ? vis(t, A[i], A[i + 1] + 0.05, 0.4, 0.3) : 0;
+    $("#st" + i).style.display = o > 0 ? "block" : "none";
+    if (o <= 0) return;
+    tf("#st" + i, { o, y: (1 - P(t, A[i], 0.5)) * 24 });
+    tf("#st" + i + " .stepno", { o: P(t, A[i] + 0.05, 0.35) });
+    riseWords("#sh" + i, t, A[i] + 0.1, 0.05, 0.45, 40);
+    tf("#sp" + i, { o: P(t, A[i] + 0.45, 0.4), y: (1 - P(t, A[i] + 0.45, 0.4)) * 16 });
+    tf("#ss" + i, { o: P(t, A[i] + 0.7, 0.5) });
+  });
+  $$("#progress i").forEach((bar, i) => { bar.style.width = `${clamp((t - A[i]) / STEPS[i].d) * 100}%`; });
+  const chrome = Math.min(P(t, INTRO - 0.3, 0.5), 1 - P(t, END - 0.2, 0.4));
+  tf("#progress", { o: chrome });
+  tf("#demo", { o: Math.min(P(t, 0.8, 0.5), 1 - P(t, END - 0.2, 0.4)) });
+  tf("#brand", { o: 1 - P(t, END - 0.2, 0.4) });
+
+  // Phone: in from the right at the start, away at the end; plum frame while it's the guest's phone.
+  const g = s >= 0 && STEPS[s].guest ? Math.min(P(t, A[s] - 0.1, 0.35), 1 - P(t, A[s + 1] - 0.2, 0.35)) : 0;
+  const swap = s >= 0 && STEPS[s].guest ? Math.sin(clamp((t - A[s] + 0.25) / 0.5) * Math.PI) + Math.sin(clamp((t - A[s + 1] + 0.25) / 0.5) * Math.PI) : 0;
+  const pin = P(t, 0.15, 0.8, E.out), pout = P(t, END - 0.2, 0.6, E.inOut);
+  tf("#phone", { x: (1 - pin) * 500 + pout * 700, s: 1 - swap * 0.035, o: pin * (1 - pout) });
+  $("#phone").style.background = g > 0.5 ? "#3b1f4a" : "#1f2a2e";
+  tf("#guesttag", { o: g, y: (1 - g) * 16 });
+
+  // Screens: the active frame, with the previous one fading out on top unless it's a cut (typing).
+  const i = active(t);
+  FRAMES.forEach((f, k) => { f.el.style.display = "none"; f.el.style.opacity = 1; f.el.style.zIndex = 1; });
+  FRAMES[i].el.style.display = "block";
+  const f = FRAMES[i], k = (t - f.a) / FADE;
+  if (i > 0 && !f.cut && k < 1) { const pr = FRAMES[i - 1].el; pr.style.display = "block"; pr.style.zIndex = 2; pr.style.opacity = 1 - E.inOut(clamp(k)); }
+
+  // Close-up card while a field is being typed in (fades in and out around the run of zoom frames).
+  FRAMES.forEach((fr) => { if (fr.zel) fr.zel.style.display = "none"; });
+  const zf = FRAMES[i].zoom ? FRAMES[i] : null;
+  let zo = 0;
+  if (zf) {
+    // Runs are frames in a row with the same zoom point.
+    let a = i, b = i;
+    while (a > 0 && FRAMES[a - 1].zoom && FRAMES[a - 1].zoom.join() === zf.zoom.join()) a--;
+    while (b + 1 < FRAMES.length && FRAMES[b + 1].zoom && FRAMES[b + 1].zoom.join() === zf.zoom.join()) b++;
+    zo = Math.min(P(t, FRAMES[a].a, 0.2), 1 - P(t, FRAMES[b].b - 0.15, 0.15));
+    const sx = clamp(zf.zoom[0] - ZW / Z / 2, 0, window.SHOTS.screen[0] - ZW / Z), sy = zf.zoom[1] - ZH / Z / 2;
+    Object.assign(zf.zel.style, { display: "block", width: window.SHOTS.screen[0] * Z + "px", height: window.SHOTS.screen[1] * Z + "px", left: -sx * Z + "px", top: -sy * Z + "px" });
+  }
+  tf("#zoom", { o: zo, y: (1 - zo) * 16 });
+
+  // Finger and tap ring.
+  const tp = TAPS.find((p) => t > p.at - 0.4 && t < p.at + 0.5);
+  if (tp) {
+    $("#tap").style.left = $("#finger").style.left = tp.x + "px";
+    $("#tap").style.top = $("#finger").style.top = tp.y + "px";
+    tapAt("#tap", t, tp.at);
+    tf("#finger", { o: Math.min(P(t, tp.at - 0.4, 0.2), 1 - P(t, tp.at + 0.2, 0.25)), s: 1 - Math.sin(clamp((t - tp.at + 0.1) / 0.25) * Math.PI) * 0.25 });
+  } else { tf("#tap", { o: 0 }); tf("#finger", { o: 0 }); }
+
+  // Callouts beside the phone.
+  const c = s >= 0 && t < END ? STEPS[s].callout : null;
+  if (c) {
+    const at = A[s] + STEPS[s].d * c.at;
+    const o = Math.min(P(t, at, 0.35, E.back), 1 - P(t, A[s + 1] - 0.35, 0.3));
+    $("#calloutText").textContent = c.text;
+    tf("#callout", { o: clamp(o), y: (1 - clamp(o)) * 24, s: 0.94 + 0.06 * clamp(o) });
+  } else tf("#callout", { o: 0 });
+
+  endCard(t, END + 0.2);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>

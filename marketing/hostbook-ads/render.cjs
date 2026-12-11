@@ -2,8 +2,8 @@
 /* Renders the HostBook ads to MP4: opens each page in headless Chromium, draws every frame with
    window.renderFrame(t), screenshots it and pipes the frames into ffmpeg. Optionally adds sound.
 
-   node marketing/hostbook-ads/render.cjs                    all six ads → out/hostbook-<ad>.mp4 (silent)
-   node marketing/hostbook-ads/render.cjs ad2-profit         one ad (or `short` / `long` for the three of each)
+   node marketing/hostbook-ads/render.cjs                    all six ads and the how-to video → out/hostbook-<name>.mp4 (silent)
+   node marketing/hostbook-ads/render.cjs ad2-profit         one ad (or `short` / `long` for the three of each, `howto` for the tutorial)
    node marketing/hostbook-ads/render.cjs ad2-profit --still 1,4.5,9   PNG stills at those seconds (for checking)
 
    Sound (each adds a copy next to the silent one; the silent file is always kept):
@@ -29,7 +29,9 @@ const OUT = path.join(DIR, "out");
 const FPS = 30;
 const SHORT = ["ad1-paperwork", "ad2-profit", "ad3-calendar-website"];
 const LONG = ["long1-day", "long2-guest-ids", "long3-direct-bookings"];
-const ADS = [...SHORT, ...LONG];
+const HOWTO = ["howto"]; // 16:9 tutorial built from real app screens (howto/capture.cjs)
+const ADS = [...SHORT, ...LONG, ...HOWTO];
+const SIZE = { howto: [1920, 1080] }; // everything else is 1080 × 1920
 
 // --- arguments ---
 const VALUE_FLAGS = ["--still", "--voice-model", "--voice-dir", "--sfx-dir", "--voice-speed"];
@@ -42,6 +44,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a.startsWith("--")) opt[a.slice(2)] = true;
   else if (a === "short") names.push(...SHORT);
   else if (a === "long") names.push(...LONG);
+  else if (a === "howto") names.push(...HOWTO);
   else names.push(a.replace(/\.html$/, ""));
 }
 const unknown = names.filter((n) => !ADS.includes(n));
@@ -65,7 +68,8 @@ const run = (cmd, argv, extra = {}) =>
   });
 
 async function open(browser, name) {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const [width, height] = SIZE[name] ?? [1080, 1920];
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => console.error(`[${name}] page error:`, e.message));
   await page.goto("file://" + path.join(DIR, name + ".html"));
   await page.evaluate(async () => {
