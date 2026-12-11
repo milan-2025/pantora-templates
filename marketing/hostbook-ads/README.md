@@ -158,6 +158,18 @@ Recordings are cleaned up (low-cut, light compression, levelled) and placed at t
 | long3-direct-bookings | `06-statement` | 32.4 s | Download a statement or an Excel file for your CA. |
 | long3-direct-bookings | `07-offline` | 37.4 s | It works on your phone, even offline. No card needed, and no auto-renewal. |
 | long3-direct-bookings | `08-cta` | 43.9 s | HostBook. Your own booking website. Try it free today. |
+| howto | `00-intro` | 0.35 s | Here's how to set up HostBook, step by step. |
+| howto | `01-account` | 3.95 s | First, create your account. Add your business name, phone and email, then enter the code we email you. |
+| howto | `02-listing` | 12.55 s | Next, add your listing: its name, the price per night, and the wifi details your guests will get. |
+| howto | `03-calendar` | 20.15 s | In Calendar sync, paste your Airbnb calendar link and save. Tap Sync now, and your bookings come in on their own. |
+| howto | `04-send` | 28.75 s | Open a booking and tap Send. Pick Check-in link, and WhatsApp opens with the message ready. |
+| howto | `05-guest` | 35.95 s | Your guest fills in their details and ID on their own phone. ID numbers are checked before the form is sent. |
+| howto | `06-register` | 45.35 s | Their details land in Guests and in your police register, ready to print or download. |
+| howto | `07-team` | 52.55 s | Add your caretaker with their email. They see only what you allow. |
+| howto | `08-tasks` | 59.15 s | Set up regular jobs, like AC service every three months, and choose who does them. |
+| howto | `09-money` | 66.55 s | Add expenses as they happen. Money shows your income, expenses and profit. |
+| howto | `10-website` | 73.35 s | Finally, publish your own booking website. Guests see your free dates and message you on WhatsApp. |
+| howto | `11-end` | 81.5 s | That's it. Try HostBook free for thirty days. |
 
 ## Changing and re-rendering
 
