@@ -173,7 +173,7 @@ go(34.25, pt.cover, 0.6); click(34.3, pt.cover, '#b-cover');
 tl('#a-cov', [[34.4, { opacity: 0, transform: 'scale(.5)' }], [34.6, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.6,.5,1)']]); sfx(34.45, 'pop', 0.5);
 go(35.45, pt.save, 0.6); click(35.5, pt.save, '#b-save');
 toast(35.7, '#t-order', 1.8); sfx(35.75, 'chime', 0.45);
-say(29.3, 'To change the order, open an album and choose Arrange. Drag photos where you want them.');
+say(29.3, 'Open an album, and tap the Arrange button. Then drag photos into place.');
 say(34.3, 'Set a cover, and save the order.');
 
 // ---------- Step 4 · Share (38.9 – 49) ----------
