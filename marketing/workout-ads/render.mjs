@@ -10,7 +10,7 @@
 //   --no-music      leave the beat out.
 //   --voice <name>  Piper voice (default en_GB-cori-high). Downloaded once into ~/.cache/pantora-voices.
 //   --vo-speed <n>  speaking speed, 1 = normal (default 1.08).
-//   --stills        write PNG previews instead of video.
+//   --stills        write PNG previews to out/stills instead of video.
 //
 // The output name says what's in it: out/ad1-home.mp4, out/ad1-home-sfx-vo.mp4, ... The picture is rendered once
 // and cached in out/.cache (keyed on the page and ads.css), so trying other audio takes seconds, not minutes.
@@ -27,6 +27,7 @@ import { CUES } from "./cues.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "out");
 const cache = join(out, ".cache");
+mkdirSync(join(out, "stills"), { recursive: true });
 mkdirSync(join(cache, "vo"), { recursive: true });
 const FPS = 30;
 const ADS = {
@@ -208,7 +209,7 @@ for (const ad of ads.length ? ads : [1, 2, 3, 4, 5, 6]) {
     const times = ADS[ad].dur > 15 ? [2.4, 5.6, 9, 11.4, 14.6, 16, 19.6, 23, 24.8, 28.5] : [1.6, 4.5, 7.2, 8.5, 10, 14];
     for (const t of times) {
       await p.evaluate((t) => window.seek(t), t);
-      await p.screenshot({ path: join(out, `${ADS[ad].name}-${t}s.png`) });
+      await p.screenshot({ path: join(out, "stills", `${ADS[ad].name}-${t}s.png`) });
     }
     console.log("stills", ADS[ad].name);
     continue;
