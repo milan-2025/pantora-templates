@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ad 2: One link for everyone who couldn't come</title>
+<link rel="stylesheet" href="base.css">
+<script src="../../public/vendor/qrcode-generator-1.4.4.min.js"></script>
+<script src="engine.js"></script>
+<style>
+  /* S1 */
+  #s1 .bgimg{filter:blur(6px) brightness(.45) saturate(1.1)}
+  .contact{position:absolute;left:0;right:0;top:520px;display:flex;flex-direction:column;align-items:center}
+  .contact .av{width:300px;height:300px;border-radius:50%;background:linear-gradient(160deg,#f2c14e,#e8a317);display:flex;align-items:center;justify-content:center;font-size:190px;box-shadow:0 0 0 14px rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.5)}
+  .contact .nm{color:#fff;font-family:var(--serif);font-weight:700;font-size:96px;margin-top:40px;line-height:1}
+  .contact .loc{color:rgba(255,255,255,.8);font-size:36px;font-weight:600;margin-top:14px}
+  .miss{position:absolute;left:0;right:0;top:1130px;display:flex;justify-content:center}
+  .miss .card{display:flex;align-items:center;gap:26px;padding:28px 40px;border-radius:30px;background:rgba(255,255,255,.96)}
+  .miss .card .d{font-size:30px;font-weight:600;color:var(--mut);line-height:1.2}
+  .miss .card .d b{display:block;font-size:40px;color:var(--ink)}
+  .miss .x{position:absolute;right:-26px;top:-26px;width:70px;height:70px;border-radius:50%;background:#c8102e;color:#fff;font-size:44px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  /* chat */
+  .chat .msgs.top{top:210px;bottom:auto}
+  .chat .vis{position:absolute;left:0;right:0;top:190px;bottom:120px;overflow:hidden}
+  .fwd{display:block;font-size:20px;color:#8a7a77;font-style:italic;margin-bottom:4px}
+  .blurphoto img{filter:blur(6px) saturate(.75) contrast(.9)}
+  .more{font-weight:800;font-size:30px}
+  .preview{padding:8px;width:460px}
+  .preview img{width:100%;height:260px;object-fit:cover;border-radius:18px;display:block}
+  .preview b{display:block;font-size:27px;margin:12px 10px 2px}
+  .preview small{display:block;font-size:22px;color:var(--mut);margin:0 10px 4px}
+  .preview a{display:block;font-size:25px;color:#1f6fb2;margin:6px 10px 2px;text-decoration:underline}
+  .bigcount{position:absolute;left:0;right:0;top:1500px;text-align:center}
+  .bigcount .card{display:inline-block;padding:20px 44px;font-size:64px;font-weight:800;color:var(--sindoor)}
+  /* S3 */
+  #s3{background:#120a0d}
+  #s3 .q{position:absolute;left:80px;right:80px;top:640px;text-align:center;color:#fff;font-family:var(--serif);font-weight:700;font-size:128px;line-height:1}
+  #s3 .q .g{color:var(--gold)}
+  /* gallery */
+  .g-grid.three{grid-template-columns:repeat(3,1fr)}
+  .stats{position:absolute;left:0;right:0;top:1620px;display:flex;justify-content:center;gap:18px}
+  .stats .chip{font-size:34px;padding:16px 28px}
+  .lb{position:absolute;inset:0;background:#000}
+  .lb .ph{position:absolute;inset:0;overflow:hidden}
+  .lb .ph img{width:100%;height:100%;object-fit:cover}
+  .lb .bar{position:absolute;left:30px;right:30px;top:110px;display:flex;gap:8px;z-index:3}
+  .lb .bar i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
+  .lb .bar i b{display:block;height:100%;width:0;background:#fff}
+  .lb .ss{position:absolute;left:50%;bottom:110px;margin-left:-170px;width:340px;height:96px;font-size:34px;z-index:3}
+  .lb .lab{position:absolute;left:40px;top:150px;color:#fff;font-weight:700;font-size:30px;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .findbtn{position:absolute;left:40px;right:40px;bottom:60px;height:110px;font-size:36px;box-shadow:0 14px 30px rgba(122,20,36,.3)}
+  /* selfie */
+  .selfie{position:absolute;inset:0;background:#1a1214}
+  .selfie .oval{position:absolute;left:118px;top:300px;width:420px;height:560px;border-radius:50%;border:8px solid rgba(255,255,255,.9);overflow:hidden;background:radial-gradient(circle at 50% 40%,#5d4a52,#2d2226)}
+  .selfie .oval svg{position:absolute;left:0;top:0;width:100%;height:100%}
+  .selfie .scan{position:absolute;left:0;right:0;height:80px;background:linear-gradient(180deg,rgba(242,193,78,0),rgba(242,193,78,.55),rgba(242,193,78,0))}
+  .selfie .t{position:absolute;left:40px;right:40px;top:920px;text-align:center;color:#fff;font-size:36px;font-weight:700}
+  .selfie .t small{display:block;font-size:26px;font-weight:600;color:rgba(255,255,255,.75);margin-top:10px}
+  .found{position:absolute;inset:0;background:var(--paper)}
+  .found .hd{position:absolute;left:30px;right:30px;top:110px;display:flex;align-items:center;gap:22px}
+  .found .hd .me{width:110px;height:110px;border-radius:50%;overflow:hidden;border:5px solid var(--marigold);background:#5d4a52}
+  .found .hd b{font-family:var(--serif);font-size:58px;color:var(--sindoor);line-height:1}
+  .found .hd small{display:block;font-size:25px;color:var(--mut);font-weight:600}
+  .found .g-grid{top:270px}
+  .lock{position:absolute;left:0;right:0;top:1640px;display:flex;justify-content:center}
+  .lock .chip{font-size:34px;padding:16px 30px}
+  .fine{position:absolute;left:0;right:0;text-align:center;font-size:26px;font-weight:600}
+  /* venue */
+  #s7 .venue img{filter:blur(4px) brightness(.55)}
+  .tent{position:absolute;width:600px;left:240px;top:600px;padding:54px 50px 50px;text-align:center;background:#fffaf3;border-radius:28px;box-shadow:0 40px 90px rgba(0,0,0,.45)}
+  .tent .n{font-family:var(--serif);font-weight:700;font-size:72px;color:var(--sindoor);line-height:1}
+  .tent .d{font-size:24px;letter-spacing:4px;text-transform:uppercase;color:var(--mut);margin:10px 0 26px;font-weight:600}
+  .tent .qr{width:330px;height:330px;margin:0 auto;padding:18px;background:#fff;border-radius:20px;border:4px solid var(--marigold)}
+  .tent .qr svg{width:100%;height:100%;display:block}
+  .tent .s{font-weight:800;font-size:40px;margin-top:26px;color:var(--ink);line-height:1.1}
+  .tent .s small{display:block;font-weight:600;font-size:26px;color:var(--mut);margin-top:6px}
+  .scanpts{position:absolute;inset:0;pointer-events:none}
+  .scanpts .ph{position:absolute;width:150px;height:300px;border-radius:30px;background:#151012;border:6px solid #2c2427;box-shadow:0 20px 40px rgba(0,0,0,.45);overflow:hidden}
+  .scanpts .ph img{width:100%;height:100%;object-fit:cover}
+  /* S8 */
+  .heart{position:absolute;font-size:120px}
+  .react{position:absolute;right:-14px;bottom:-30px;background:#fff;border-radius:999px;padding:2px 12px;font-size:34px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .msg{position:relative}
+  /* CTA */
+  .phone.mini{transform-origin:top center}
+  .cta-btn{position:absolute;left:150px;right:150px;top:1420px;height:140px;font-size:48px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .url{position:absolute;left:0;right:0;top:1595px;text-align:center;color:#fff;font-size:40px;font-weight:700}
+  .fine9{position:absolute;left:0;right:0;top:1660px;text-align:center;color:rgba(255,255,255,.78);font-size:28px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1: Nani couldn't make it -->
+  <section class="scene" id="s1">
+    <div class="fill"><img class="cover bgimg" id="bg1" src="../../public/photos/samples/diya-glow.webp"></div>
+    <div class="cap light serif" id="c1" style="top:200px;font-size:104px;line-height:1">Nani couldn't make it<br><span style="color:var(--gold)">to the wedding.</span></div>
+    <div class="contact" id="ct1"><div class="av">👵🏽</div><div class="nm">Nani</div><div class="loc">📍 Toronto · 11,000 km away</div></div>
+    <div class="miss" id="ms1"><div class="card" style="position:relative"><span style="font-size:64px">✈️</span><div class="d"><b>Jaipur · 4–6 Dec</b>Doctor said no long flights</div><div class="x">✕</div></div></div>
+  </section>
+
+  <!-- S2: 300 blurry forwards -->
+  <section class="scene bg-paper" id="s2">
+    <div class="cap dark" id="c2" style="top:150px">So the family sends<br><span class="hl-red">300 blurry photos…</span></div>
+    <div class="phone" id="ph2" style="top:440px">
+      <div class="scr">
+        <div class="island"></div>
+        <div class="status light"><b>8:15</b><span class="ic">●●● <span class="bat"></span></span></div>
+        <div class="chat">
+          <div class="top"><div class="av">👵🏽</div><div><div class="nm">Nani ❤️</div><div class="sub">online</div></div></div>
+          <div class="vis"><div class="msgs top" id="m2" style="top:20px">
+            <div class="msg"><span class="who">Nani</span>Beta, send the wedding photos na 🙏</div>
+            <div class="msg me photo blurphoto"><span class="fwd">↪ Forwarded</span><img src="../../public/photos/samples/ring-exchange-t.webp"></div>
+            <div class="msg me photo blurphoto"><span class="fwd">↪ Forwarded</span><img src="../../public/photos/samples/varmala-garlands-t.webp"></div>
+            <div class="msg me photo blurphoto"><span class="fwd">↪ Forwarded many times</span><img src="../../public/photos/samples/sangeet-dance-t.webp"></div>
+            <div class="msg me more">📷 +297 photos</div>
+            <div class="msg"><span class="who">Nani</span>Beta these are very blurry 🥲</div>
+            <div class="msg"><span class="who">Nani</span>And where is the pheras video?</div>
+          </div></div>
+          <div class="bar"><div class="in">Message</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3: what if -->
+  <section class="scene" id="s3">
+    <div class="q" id="q3">What if you sent her <span class="g">one link</span> instead?</div>
+  </section>
+
+  <!-- S4/S5/S6: the link, the gallery, find my photos -->
+  <section class="scene bg-paper" id="s4">
+    <div class="petals" id="pt4"></div>
+    <div class="cap dark" id="c4a" style="top:150px">One link.<br><span class="hl-red">Every photo &amp; video.</span></div>
+    <div class="cap dark" id="c4b" style="top:150px">Every album.<br><span class="hl-red">Even a slideshow.</span></div>
+    <div class="cap dark" id="c4c" style="top:150px">Take a selfie.<br><span class="hl-red">Find your photos.</span></div>
+    <div class="phone" id="ph4" style="top:440px">
+      <div class="scr">
+        <div class="island"></div>
+        <div class="status light" id="st4"><b>8:20</b><span class="ic">●●● <span class="bat"></span></span></div>
+        <!-- chat with the link -->
+        <div class="screen chat" id="ch4">
+          <div class="top"><div class="av">👵🏽</div><div><div class="nm">Nani ❤️</div><div class="sub">online</div></div></div>
+          <div class="msgs">
+            <div class="msg"><span class="who">Nani</span>Beta these are very blurry 🥲</div>
+            <div class="msg me preview" id="pv4"><img src="../../public/photos/samples/mangalsutra-t.webp"><b>Aditi &amp; Kabir's wedding photos</b><small>1,248 photos · 36 videos · 7 albums</small><a>pandoratemplates.com/p/aditi-kabir</a></div>
+          </div>
+          <div class="bar"><div class="in">Message</div></div>
+        </div>
+        <!-- gallery -->
+        <div class="screen" id="gl4">
+          <div class="g-cover"><img id="cov4" src="../../public/photos/samples/mangalsutra.webp"><div class="fill shade-b"></div><div class="names">Aditi &amp; Kabir</div><div class="date">4–6 December 2026</div></div>
+          <div class="g-tabs" style="top:670px" id="tabs4"></div>
+          <div class="g-grid three" style="top:900px" id="grid4"></div>
+          <div class="btn red findbtn" id="find4">🤳 Find my photos</div>
+        </div>
+        <!-- lightbox + slideshow -->
+        <div class="screen lb" id="lb4">
+          <div class="bar"><i><b id="pb1"></b></i><i><b id="pb2"></b></i><i><b id="pb3"></b></i></div>
+          <div class="lab">Wedding · slideshow</div>
+          <div class="ph" id="ss1"><img src="../../public/photos/samples/pheras-hands.webp"></div>
+          <div class="ph" id="ss2"><img src="../../public/photos/samples/ring-moment.webp"></div>
+          <div class="ph" id="ss3"><img src="../../public/photos/samples/bride-namaste.webp"></div>
+          <div class="btn white ss" id="ssb">▶ Slideshow</div>
+        </div>
+        <!-- selfie -->
+        <div class="screen selfie" id="sf4">
+          <div class="oval" id="oval4">
+            <svg viewBox="0 0 420 560" id="face4">
+              <ellipse cx="210" cy="150" rx="150" ry="120" fill="#231719"/>
+              <circle cx="210" cy="70" r="62" fill="#231719"/>
+              <rect x="170" y="380" width="80" height="120" fill="#b97a52"/>
+              <path d="M40 560 Q60 450 210 440 Q360 450 380 560 Z" fill="#7a1424"/>
+              <path d="M40 560 Q60 470 150 450 L210 520 L270 450 Q360 470 380 560 Z" fill="#9b1c30"/>
+              <ellipse cx="210" cy="270" rx="128" ry="158" fill="#c98b5e"/>
+              <path d="M82 230 Q100 120 210 115 Q320 120 338 230 Q300 160 210 165 Q120 160 82 230 Z" fill="#231719"/>
+              <ellipse cx="160" cy="270" rx="14" ry="10" fill="#2b1a1c"/>
+              <ellipse cx="260" cy="270" rx="14" ry="10" fill="#2b1a1c"/>
+              <path d="M138 245 Q160 233 182 245" stroke="#2b1a1c" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M238 245 Q260 233 282 245" stroke="#2b1a1c" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <circle cx="210" cy="215" r="9" fill="#c8102e"/>
+              <path d="M210 285 Q200 320 212 330" stroke="#a96c45" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M165 362 Q210 395 255 362" stroke="#7a1424" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <circle cx="84" cy="300" r="13" fill="#e8a317"/><circle cx="336" cy="300" r="13" fill="#e8a317"/>
+              <g id="mesh4" fill="#f2c14e"></g>
+            </svg>
+            <div class="scan" id="scan4"></div>
+          </div>
+          <div class="t" id="sft4">Hold still…<small>🔒 Your selfie never leaves your phone</small></div>
+        </div>
+        <!-- results -->
+        <div class="screen found" id="fd4">
+          <div class="hd"><div class="me"><svg viewBox="60 100 300 360" width="100%" height="100%" id="mini4"></svg></div><div><b><span id="n4">0</span> photos of you</b><small>Download them all in one tap</small></div></div>
+          <div class="g-grid three" id="fgrid4"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tap" id="tap4a" style="left:610px;top:1500px"></div>
+    <div class="tap" id="tap4b" style="left:330px;top:1470px"></div>
+    <div class="tap" id="tap4c" style="left:540px;top:1742px"></div>
+    <div class="tap" id="tap4d" style="left:540px;top:1785px"></div>
+    <div class="fine" id="fine4" style="top:350px;color:var(--mut)">Find my photos on Premium &amp; Royal plans</div>
+  </section>
+
+  <!-- S7: same link as a QR at the venue -->
+  <section class="scene" id="s7">
+    <div class="fill venue"><img class="cover" id="ven7" src="../../public/photos/samples/light-canopy.webp"></div>
+    <div class="fill vignette"></div>
+    <div class="cap light" id="c7" style="top:170px">At the venue,<br><span class="hl">the same link as a QR</span></div>
+    <div class="tent" id="tent7">
+      <div class="n">Aditi &amp; Kabir</div>
+      <div class="d">4–6 December</div>
+      <div class="qr" id="qr7"></div>
+      <div class="s">📸 Scan to see every photo<small>and add your own</small></div>
+    </div>
+    <div class="scanpts">
+      <div class="ph" id="sp1" style="left:40px;top:1380px"><img src="../../public/photos/samples/sparkler-hand-t.webp"></div>
+      <div class="ph" id="sp2" style="left:880px;top:1300px"><img src="../../public/photos/samples/gajra-hair-t.webp"></div>
+      <div class="ph" id="sp3" style="left:700px;top:1560px"><img src="../../public/photos/samples/dhol-drum-t.webp"></div>
+    </div>
+  </section>
+
+  <!-- S8: Nani watched it five times -->
+  <section class="scene bg-paper" id="s8">
+    <div class="cap dark" id="c8" style="top:150px">Nani has watched it<br><span class="hl-red">5 times.</span></div>
+    <div class="phone" id="ph8" style="top:440px">
+      <div class="scr">
+        <div class="island"></div>
+        <div class="status light"><b>9:02</b><span class="ic">●●● <span class="bat"></span></span></div>
+        <div class="chat">
+          <div class="top"><div class="av">👵🏽</div><div><div class="nm">Nani ❤️</div><div class="sub">online</div></div></div>
+          <div class="msgs">
+            <div class="msg me preview"><img src="../../public/photos/samples/mangalsutra-t.webp"><b>Aditi &amp; Kabir's wedding photos</b><small>1,248 photos · 36 videos · 7 albums</small><a>pandoratemplates.com/p/aditi-kabir</a><span class="react" id="rc8">❤️</span></div>
+            <div class="msg" id="n8a"><span class="who">Nani</span>I have watched it 5 times 😭❤️</div>
+            <div class="msg" id="n8b"><span class="who">Nani</span>Such a beautiful wedding beta. Showing everyone at the gurudwara tomorrow!</div>
+          </div>
+          <div class="bar"><div class="in">Message</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="heart" id="h1" style="left:120px;top:1300px">❤️</div>
+    <div class="heart" id="h2" style="left:820px;top:1200px;font-size:90px">💛</div>
+    <div class="heart" id="h3" style="left:760px;top:1520px;font-size:100px">❤️</div>
+  </section>
+
+  <!-- S9: CTA -->
+  <section class="scene bg-sindoor" id="s9">
+    <div class="petals" id="pt9"></div>
+    <div class="logo abs" id="lg9" style="left:0;right:0;top:200px"><div class="mk">P</div><div class="tx"><b>Pandora</b><small>Wedding photo sharing</small></div></div>
+    <div class="cap light serif" id="c9" style="top:420px;font-size:96px;line-height:1">Every wedding photo.<br><span style="color:var(--gold)">One beautiful link.</span></div>
+    <div class="phone" id="ph9" style="top:740px;transform-origin:50% 0">
+      <div class="scr">
+        <div class="island"></div>
+        <div class="status light"><b>9:41</b><span class="ic">●●● <span class="bat"></span></span></div>
+        <div class="screen">
+          <div class="g-cover"><img id="cov9" src="../../public/photos/samples/ring-exchange.webp"><div class="fill shade-b"></div><div class="names">Aditi &amp; Kabir</div><div class="date">4–6 December 2026</div></div>
+          <div class="g-tabs" style="top:670px" id="tabs9"></div>
+          <div class="g-grid three" style="top:900px" id="grid9"></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn gold cta-btn" id="btn9">Start your free gallery →</div>
+    <div class="url" id="url9">pandoratemplates.com/photos</div>
+    <div class="fine9" id="fine9">Free to start · No app needed</div>
+  </section>
+
+  <div class="grain"></div>
+</div>
+
+<script>
+const P = (n, t) => `../../public/photos/samples/${n}${t ? "-t" : ""}.webp`;
+const img = (n, t = true) => `<img src="${P(n, t)}">`;
+const tapAt = (sel, t) => { set(sel, 0, { o: 0 }); tw(sel, t, 0.12, { o: [0, 1], s: [1.5, 1] }); tw(sel, t + 0.2, 0.25, { o: [1, 0] }, "linear"); cue(t, "tap", 0.8); };
+AD.duration = 42;
+AD.music = { bpm: 120, drop: 11.0, stopAt: 8.6, outro: 35.0, end: 42 };
+
+/* ---------- S1 (0 - 3.2) ---------- */
+scene("#s1", 0, 3.2, 0, 0.3);
+tw("#bg1", 0, 3.4, { s: [1.05, 1.18] }, "linear");
+set("#c1", 0, { o: 1 });
+tw("#ct1", 0.15, 0.7, { o: [0, 1], s: [0.8, 1] }, "back");
+tw("#ms1", 1.3, 0.6, { o: [0, 1], y: [80, 0] }, "back");
+tw("#ms1 .x", 1.8, 0.4, { s: [0, 1] }, "pop");
+cue(1.8, "pop", 0.6);
+vo(0.4, "Nani couldn't make it to the wedding.");
+
+/* ---------- S2 (3.2 - 8.6) ---------- */
+scene("#s2", 3.2, 8.62, 0.3, 0.02);
+tw("#ph2", 3.0, 0.7, { y: [1300, 0] }, "out");
+cue(3.0, "whoosh", 0.5);
+tw("#c2", 3.3, 0.5, { o: [0, 1], y: [30, 0] });
+const m2 = [...document.querySelectorAll("#m2 .msg")];
+const t2 = [3.6, 4.5, 4.85, 5.2, 5.7, 6.7, 7.5];
+m2.forEach((m, i) => { set(m, 0, { o: 0 }); tw(m, t2[i], 0.32, { o: [0, 1], s: [0.6, 1] }, "back"); cue(t2[i], "bubble", 0.5); });
+chatScroll("#m2", m2, t2, 1095);
+vo(3.5, "So the family sent her three hundred blurry photos. One by one.");
+
+/* ---------- S3 (8.6 - 11.0) ---------- */
+scene("#s3", 8.6, 11.0, 0.02, 0.05);
+cue(8.55, "tapestop", 1);
+const w3 = words("#q3");
+tw(w3, 8.8, 0.4, { o: [0, 1], y: [40, 0], blur: [6, 0] }, "out", 0.16);
+tw("#q3", 8.6, 2.4, { s: [0.96, 1.04] }, "linear");
+cue(9.4, "riser", 0.8);
+vo(8.8, "What if you sent her one link instead?");
+
+/* ---------- S4 (11.0 - 28.0) one phone, many screens ---------- */
+scene("#s4", 11.0, 28.0, 0.05, 0.3);
+cue(11.0, "impact", 1);
+petals(document.getElementById("pt4"), 18, 5, 11, 28, { sparkle: 0.6 });
+tw("#ph4", 10.95, 0.6, { y: [1300, 0] }, "out");
+// captions
+tw("#c4a", 11.2, 0.5, { o: [0, 1], y: [30, 0] }); tw("#c4a", 16.9, 0.25, { o: [1, 0] }, "linear");
+set("#c4b", 0, { o: 0 }); tw("#c4b", 17.1, 0.45, { o: [0, 1], y: [30, 0] }); tw("#c4b", 22.9, 0.25, { o: [1, 0] }, "linear");
+set("#c4c", 0, { o: 0 }); tw("#c4c", 23.1, 0.45, { o: [0, 1], y: [30, 0] });
+// chat with link
+tw("#pv4", 11.4, 0.4, { o: [0, 1], s: [0.6, 1] }, "back"); cue(11.4, "bubble", 0.6);
+tapAt("#tap4a", 12.5);
+["#gl4", "#lb4", "#sf4", "#fd4"].forEach((s) => set(s, 0, { o: 0 }));
+tw("#gl4", 12.7, 0.4, { o: [0, 1], y: [200, 0] }, "out"); cue(12.7, "swipe", 0.6);
+tw("#cov4", 12.7, 4, { s: [1.18, 1.0] }, "out");
+const albums = [["Mehendi","mehendi-hands"],["Haldi","haldi-backdrop"],["Sangeet","sangeet-dance"],["Baraat","white-horse"],["Wedding","pheras-hands"],["Reception","couple-throne"]];
+document.getElementById("tabs4").innerHTML = albums.map(([a, n], i) => `<div class="g-tab ${i === 0 ? "on" : ""}"><div class="th">${img(n)}</div>${a}</div>`).join("");
+document.getElementById("tabs9").innerHTML = albums.map(([a, n], i) => `<div class="g-tab ${i === 4 ? "on" : ""}"><div class="th">${img(n)}</div>${a}</div>`).join("");
+document.getElementById("grid9").innerHTML = ["pheras-hands","ring-moment","bride-namaste","varmala-garlands","havan-fire","supari-exchange","ring-exchange","jasmine-garlands","bridal-feet","akshat-rice","brass-kalash","lotus-urli"].map((n) => `<div class="ph">${img(n)}</div>`).join("");
+const tabs = [...document.querySelectorAll("#tabs4 .g-tab")];
+tw(tabs, 13.2, 0.4, { o: [0, 1], y: [40, 0] }, "back", 0.08);
+const sets = {
+  0: ["mehendi-palm","mehendi-session","bridal-bangles","mehendi-artist","gold-bangles","mehendi-supari","maroon-lehenga","paan-tray","mehendi-red-cloth"],
+  1: ["haldi-kumkum","marigold-tray","turmeric-basket","haldi-marigold-hand","marigold-bowl","kalash-mango-leaves","yellow-marigold-hand","urli-floating-flowers","marigold-close"],
+  2: ["sparkler-hand","gajra-hair","dhol-drum","lantern-cluster","sangeet-colour-lights","kathputli-couple","ghungroo-feet","fairy-lights","sangeet-garlands"],
+  4: ["pheras-hands","ring-moment","bride-namaste","varmala-garlands","havan-fire","supari-exchange","ring-exchange","jasmine-garlands","bridal-feet"],
+};
+const grid = document.getElementById("grid4");
+// the four albums' grids are stacked layers; tapping a tab shows its layer
+const layers = Object.entries(sets).map(([k, list]) => {
+  const g = document.createElement("div");
+  g.className = "g-grid three"; g.style.top = "900px"; g.dataset.k = k;
+  g.innerHTML = list.map((n) => `<div class="ph">${img(n)}</div>`).join("");
+  document.getElementById("gl4").insertBefore(g, document.getElementById("find4"));
+  return g;
+});
+const switches = [[0, 13.4], [1, 17.6], [2, 18.6], [4, 19.6]];
+layers.forEach((g) => set(g, 0, { o: 0 }));
+switches.forEach(([k, t], i) => {
+  const g = layers.find((l) => +l.dataset.k === k);
+  tw(g.children, t, 0.35, { o: [0, 1], s: [0.85, 1] }, "out", 0.03);
+  set(g, t, { o: 1 });
+  if (switches[i + 1]) set(g, switches[i + 1][1] + 0.3, { o: 0 });
+  if (i) {
+    cue(t, "tap", 0.6);
+    at(t, 0, (p) => { if (p >= 1) tabs.forEach((tb, j) => tb.classList.toggle("on", j === k)); else if (i === 1) tabs.forEach((tb, j) => tb.classList.toggle("on", j === 0)); });
+  }
+});
+// tab strip scrolls a little so Wedding is visible
+tw(tabs, 18.4, 0.5, { x: [0, -300] }, "inOut");
+// lightbox + slideshow
+tapAt("#tap4b", 20.3);
+tw("#lb4", 20.45, 0.3, { o: [0, 1], s: [0.9, 1] }, "out");
+set("#ss2", 0, { o: 0 }); set("#ss3", 0, { o: 0 });
+tapAt("#tap4c", 20.95);
+tw("#ssb", 21.05, 0.25, { o: [1, 0], s: [1, 0.8] }, "in");
+tw("#ss1 img", 20.45, 1.7, { s: [1, 1.12] }, "linear");
+tw("#ss2", 21.9, 0.35, { o: [0, 1] }, "linear"); tw("#ss2 img", 21.9, 1.6, { s: [1.12, 1], x: [30, 0] }, "linear");
+tw("#ss3", 22.6, 0.35, { o: [0, 1] }, "linear"); tw("#ss3 img", 22.6, 1.0, { s: [1, 1.08] }, "linear");
+at(21.1, 0.8, (p) => (document.getElementById("pb1").style.width = p * 100 + "%"));
+at(21.9, 0.7, (p) => (document.getElementById("pb2").style.width = p * 100 + "%"));
+at(22.6, 0.8, (p) => (document.getElementById("pb3").style.width = p * 100 + "%"));
+cue(21.9, "swipe", 0.35); cue(22.6, "swipe", 0.35);
+// back to gallery, find my photos
+tw("#lb4", 23.0, 0.25, { o: [1, 0] }, "linear");
+tw("#find4", 23.2, 0.3, { s: [1, 1.07] }, "sine"); tw("#find4", 23.5, 0.3, { s: [1.07, 1] }, "sine");
+tapAt("#tap4d", 23.55);
+tw("#sf4", 23.75, 0.3, { o: [0, 1] }, "linear");
+cue(23.8, "shutter", 0.6);
+// face mesh points appear, then scan line
+const mesh = document.getElementById("mesh4");
+const r4 = rng(3);
+const pts = [];
+for (let i = 0; i < 46; i++) { const a = r4() * Math.PI * 2, rr = Math.sqrt(r4()); pts.push([210 + Math.cos(a) * rr * 118, 275 + Math.sin(a) * rr * 148]); }
+mesh.innerHTML = pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`).join("") +
+  pts.slice(0, 30).map(([x, y], i) => { const [x2, y2] = pts[(i * 7 + 3) % pts.length]; return `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#f2c14e" stroke-width="1.5" opacity=".5"/>`; }).join("");
+tw("#mesh4 circle", 24.0, 0.25, { o: [0, 1], s: [0, 1] }, "back", 0.012);
+set("#mesh4 line", 0, { o: 0 }); tw("#mesh4 line", 24.5, 0.4, { o: [0, 0.6] }, "linear");
+set("#scan4", 0, { o: 0 });
+tw("#scan4", 24.0, 0.15, { o: [0, 1] }, "linear");
+tw("#scan4", 24.0, 1.1, { y: [-80, 560] }, "inOut");
+tw("#scan4", 25.1, 0.15, { o: [1, 0] }, "linear");
+at(24.0, 0, (p) => (document.getElementById("sft4").firstChild.textContent = p >= 1 ? "Finding you in 1,248 photos…" : "Hold still…"));
+cue(24.0, "upload", 0.6);
+document.getElementById("mini4").innerHTML = document.getElementById("face4").innerHTML.replace(/<g id="mesh4"[\s\S]*?<\/g>/, "");
+document.getElementById("fgrid4").innerHTML = ["sangeet-dance","gajra-hair","couple-walking","bride-namaste","ghungroo-feet","mehendi-session","haldi-marigold-hand","sparkler-hand","pheras-hands","mehendi-arms","varmala-garlands","ring-moment","dhol-drum","yellow-marigold-hand","mangalsutra"].map((n) => `<div class="ph">${img(n)}</div>`).join("");
+tw("#fd4", 25.4, 0.3, { o: [0, 1] }, "linear");
+cue(25.4, "success", 0.7);
+tw("#fgrid4 .ph", 25.5, 0.35, { o: [0, 1], s: [0.5, 1] }, "back", 0.04);
+at(25.5, 1.0, (p) => (document.getElementById("n4").textContent = Math.round(p * 38)), "out");
+set("#fine4", 0, { o: 0 }); tw("#fine4", 23.6, 0.4, { o: [0, 1] }, "linear");
+vo(11.3, "Every photo and video, from Haldi to the reception, in one beautiful gallery.");
+vo(17.3, "She can open every album, and play it all as a slideshow. No app, no login.");
+vo(23.3, "Guests can even take a selfie, to find every photo they're in.");
+
+/* ---------- S7 (28.0 - 32.0) ---------- */
+scene("#s7", 28.0, 32.0, 0.3, 0.3);
+cue(27.95, "whoosh", 0.6);
+document.getElementById("qr7").innerHTML = qrSvg("https://pandoratemplates.com/photos?v=qr");
+tw("#ven7", 27.7, 4.6, { s: [1.05, 1.2] }, "linear");
+tw("#c7", 28.15, 0.5, { o: [0, 1], y: [30, 0] });
+tw("#tent7", 28.1, 0.8, { o: [0, 1], y: [300, 0], r: [-5, -1.5] }, "back");
+[["#sp1", 29.2, 14], ["#sp2", 29.6, -12], ["#sp3", 30.0, -8]].forEach(([s, t, r]) => { tw(s, t, 0.6, { o: [0, 1], y: [400, 0], r: [r * 2, r] }, "back"); cue(t + 0.4, "beep", 0.45); });
+vo(28.3, "At the venue, the same link works as a QR code.");
+
+/* ---------- S8 (32.0 - 35.0) ---------- */
+scene("#s8", 32.0, 35.0, 0.3, 0.25);
+cue(31.95, "whoosh", 0.5);
+tw("#ph8", 31.9, 0.6, { y: [1300, 0] }, "out");
+tw("#c8", 32.1, 0.5, { o: [0, 1], y: [30, 0] });
+set("#n8a", 0, { o: 0 }); set("#n8b", 0, { o: 0 }); set("#rc8", 0, { o: 0 });
+tw("#rc8", 32.5, 0.4, { o: [0, 1], s: [0, 1] }, "pop"); cue(32.5, "heart", 0.6);
+tw("#n8a", 32.8, 0.35, { o: [0, 1], s: [0.6, 1] }, "back"); cue(32.8, "bubble", 0.6);
+tw("#n8b", 33.5, 0.35, { o: [0, 1], s: [0.6, 1] }, "back"); cue(33.5, "bubble", 0.6);
+[["#h1", 33.0], ["#h2", 33.3], ["#h3", 33.6]].forEach(([s, t]) => { tw(s, t, 0.5, { o: [0, 1], s: [0, 1] }, "pop"); tw(s, t, 1.6, { y: [0, -260] }, "out"); tw(s, t + 1.0, 0.6, { o: [1, 0] }, "linear"); });
+cue(33.0, "sparkle", 0.4);
+vo(32.6, "Nani has watched it five times.");
+
+/* ---------- S9 (35.0 - 42) ---------- */
+scene("#s9", 35.0, 42.5, 0.3, 0.01);
+petals(document.getElementById("pt9"), 40, 29, 34.5, 43);
+cue(35.0, "chime", 0.7);
+tw("#lg9", 35.1, 0.6, { o: [0, 1], y: [-40, 0] });
+tw(words("#c9"), 35.3, 0.5, { o: [0, 1], y: [50, 0], blur: [6, 0] }, "out", 0.1);
+tw("#ph9", 35.6, 0.9, { y: [900, 0], s: [0.42, 0.42] }, "out");
+tw("#cov9", 35.6, 6, { s: [1.2, 1] }, "out");
+tw("#btn9", 36.6, 0.5, { o: [0, 1], s: [0.6, 1] }, "back"); cue(36.6, "pop", 0.6);
+for (let k = 0; k < 4; k++) { tw("#btn9", 37.6 + k, 0.45, { s: [1, 1.06] }, "sine"); tw("#btn9", 38.05 + k, 0.45, { s: [1.06, 1] }, "sine"); }
+tw("#url9", 36.9, 0.5, { o: [0, 1], y: [20, 0] });
+tw("#fine9", 37.1, 0.5, { o: [0, 1] });
+vo(35.4, "Every wedding photo, in one beautiful link. Start free on Pandora Templates.");
+
+ready();
+</script>
+</body>
+</html>

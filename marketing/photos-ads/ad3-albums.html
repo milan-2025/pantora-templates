@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ad 3: An album for each function</title>
+<link rel="stylesheet" href="base.css">
+<script src="engine.js"></script>
+<style>
+  /* S1 / S2 mess */
+  .files{position:absolute;left:60px;right:60px;top:560px;bottom:-200px;font-family:ui-monospace,Menlo,monospace;font-size:30px;color:#9b8682;line-height:1.75;overflow:hidden}
+  .files div{display:flex;justify-content:space-between;border-bottom:1px solid #e6d3cd}
+  .float{position:absolute;display:flex;align-items:center;gap:22px;padding:24px 34px;background:#fff;border-radius:28px;box-shadow:0 22px 50px rgba(43,10,18,.2);font-weight:800;font-size:38px;color:var(--ink);white-space:nowrap}
+  .float .e{font-size:64px}
+  .float small{display:block;font-weight:600;font-size:26px;color:var(--mut)}
+  .float.bad{border:4px solid #c8102e}
+  .float.warn{background:#c8102e;color:#fff}
+  .float.warn small{color:rgba(255,255,255,.85)}
+  .folders{display:flex;gap:26px}
+  .folders div{text-align:center;font-size:24px;font-weight:700;color:var(--mut)}
+  .folders div span{display:block;font-size:84px;line-height:1.1}
+  .wipe{background:var(--marigold)}
+  #s3 .q{position:absolute;left:60px;right:60px;top:700px;text-align:center;font-family:var(--serif);font-weight:700;font-size:150px;line-height:.95;color:var(--sindoor-d)}
+  /* S5 albums */
+  .alb{position:absolute;inset:0;overflow:hidden}
+  .alb > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .alb .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(15,4,8,.78) 100%)}
+  .alb .nm{position:absolute;left:0;right:0;top:1130px;text-align:center;color:#fff;font-family:var(--serif);font-weight:700;font-size:200px;line-height:1;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+  .alb .meta{position:absolute;left:0;right:0;top:1360px;text-align:center;color:#fff;font-size:36px;font-weight:700;letter-spacing:2px}
+  .alb .meta span{display:inline-block;padding:8px 26px;border-radius:999px}
+  .alb .strip{position:absolute;left:90px;right:90px;top:1460px;display:flex;gap:22px}
+  .alb .strip img{flex:1;height:250px;object-fit:cover;border-radius:22px;border:6px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .alb .num{position:absolute;top:150px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:30px;letter-spacing:8px;opacity:.9}
+  .flash{background:#fff}
+  .dots{position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:14px}
+  .dots i{width:56px;height:8px;border-radius:4px;background:rgba(255,255,255,.4);overflow:hidden}
+  .dots i b{display:block;height:100%;width:0;background:#fff}
+  /* S6 features */
+  .vid{position:absolute;inset:0;background:#000}
+  .vid img{position:absolute;left:0;right:0;top:360px;width:100%;height:520px;object-fit:cover}
+  .vid .play{position:absolute;left:50%;top:620px;margin:-70px 0 0 -70px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:60px;color:var(--sindoor);padding-left:10px}
+  .vid .pb{position:absolute;left:40px;right:40px;top:920px;height:10px;border-radius:5px;background:rgba(255,255,255,.3)}
+  .vid .pb b{display:block;height:100%;width:0;background:var(--marigold);border-radius:5px}
+  .vid .hd{position:absolute;right:40px;top:380px;padding:6px 16px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:26px;border:2px solid #fff}
+  .vid .t{position:absolute;left:40px;right:40px;top:960px;color:#fff;font-size:30px;font-weight:700}
+  .vid .t small{display:block;color:rgba(255,255,255,.6);font-size:24px;font-weight:600}
+  .pin{position:absolute;inset:0;background:var(--paper);text-align:center}
+  .pin .lk{margin-top:200px;font-size:90px}
+  .pin h3{font-family:var(--serif);font-size:56px;color:var(--sindoor);line-height:1;margin-top:20px}
+  .pin p{font-size:26px;color:var(--mut);margin-top:12px}
+  .pin .pd{display:flex;justify-content:center;gap:30px;margin-top:50px}
+  .pin .pd i{width:40px;height:40px;border-radius:50%;border:4px solid var(--sindoor)}
+  .pin .pd i b{display:block;width:100%;height:100%;border-radius:50%;background:var(--sindoor);transform:scale(0)}
+  .pin .kp{position:absolute;left:90px;right:90px;top:760px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .pin .kp span{height:110px;border-radius:50%;width:110px;margin:0 auto;background:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:600;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+  .pin .ok{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .pin .ok .c{width:170px;height:170px;border-radius:50%;background:var(--ok);color:#fff;font-size:100px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .pin .ok b{font-family:var(--serif);font-size:60px;color:var(--sindoor);margin-top:30px}
+  .zip{position:absolute;inset:0;background:var(--paper)}
+  .zip .hd2{position:absolute;left:34px;right:34px;top:110px;display:flex;justify-content:space-between;align-items:flex-end}
+  .zip .hd2 b{font-family:var(--serif);font-size:62px;color:var(--sindoor);line-height:1}
+  .zip .hd2 span{font-size:26px;font-weight:700;color:var(--mut)}
+  .zip .g-grid{top:200px;grid-template-columns:repeat(3,1fr)}
+  .zip .dl{position:absolute;left:40px;right:40px;bottom:60px;height:110px;font-size:36px}
+  .zip .sheet{position:absolute;left:0;right:0;bottom:0;height:470px;background:#fff;border-radius:44px 44px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.2);padding:50px 46px}
+  .zip .sheet h4{font-size:36px;font-weight:800;display:flex;align-items:center;gap:16px}
+  .zip .sheet p{font-size:26px;color:var(--mut);margin:10px 0 30px}
+  .zip .sheet .progress{height:24px}
+  .zip .sheet .st{margin-top:22px;font-size:28px;font-weight:700;color:var(--ok)}
+  /* S7 share */
+  .share{position:absolute;inset:0;background:var(--paper)}
+  .share .lp{position:absolute;left:60px;right:60px;top:240px;background:#fff;border-radius:30px;box-shadow:0 20px 50px rgba(0,0,0,.15);padding:12px}
+  .share .lp img{width:100%;height:330px;object-fit:cover;border-radius:22px;display:block}
+  .share .lp b{display:block;font-size:30px;margin:16px 12px 2px}
+  .share .lp small{display:block;font-size:24px;color:var(--mut);margin:0 12px 10px}
+  .share .to{position:absolute;left:0;right:0;top:860px;text-align:center;font-weight:800;font-size:30px;color:var(--mut)}
+  .share .avs{position:absolute;left:40px;right:40px;top:930px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 10px}
+  .share .avs div{text-align:center;font-size:24px;font-weight:700}
+  .share .avs div span{position:relative;display:flex;margin:0 auto 10px;width:130px;height:130px;border-radius:50%;align-items:center;justify-content:center;font-size:64px;background:#f3e1db}
+  .share .avs div span b{position:absolute;right:-4px;bottom:-4px;width:48px;height:48px;border-radius:50%;background:var(--ok);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;border:4px solid var(--paper)}
+  /* CTA */
+  .pills{position:absolute;left:80px;right:80px;top:820px;display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+  .pills span{padding:18px 34px;border-radius:999px;font-weight:800;font-size:40px;color:#fff;border:3px solid rgba(255,255,255,.5)}
+  .ctaimgs{position:absolute;left:0;right:0;top:1090px;display:flex;justify-content:center;gap:18px}
+  .ctaimgs img{width:150px;height:200px;object-fit:cover;border-radius:18px;border:5px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .cta-btn{position:absolute;left:150px;right:150px;top:1400px;height:140px;font-size:48px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .url{position:absolute;left:0;right:0;top:1575px;text-align:center;color:#fff;font-size:40px;font-weight:700}
+  .fine{position:absolute;left:0;right:0;top:1640px;text-align:center;color:rgba(255,255,255,.78);font-size:28px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1 + S2: where are your photos? -->
+  <section class="scene bg-paper" id="s1">
+    <div class="files" id="files"></div>
+    <div class="fill" style="background:linear-gradient(180deg,#f9efea 0%,#f9efea 30%,rgba(249,239,234,0) 42%)"></div>
+    <div class="cap dark" id="c1" style="top:170px;font-size:96px">Where are your<br>wedding photos<br><span class="hl-red">right now?</span></div>
+    <div class="float" id="f1" style="left:60px;top:640px"><span class="e">💾</span><div>Pen drive<small>from the photographer</small></div></div>
+    <div class="float" id="f2" style="left:200px;top:970px"><div class="folders"><div><span>📁</span>Wedding</div><div><span>📁</span>Wedding new</div><div><span>📁</span>FINAL</div></div></div>
+    <div class="float bad" id="f3" style="left:90px;top:1270px"><span class="e">🗜️</span><div>final_final (2).zip<small>4.7 GB · couldn't open</small></div></div>
+    <div class="float warn" id="f4" style="left:330px;top:1510px"><span class="e">⚠️</span><div>Storage full<small>Can't download more photos</small></div></div>
+    <div class="float" id="f5" style="left:600px;top:780px"><span class="e">💬</span><div>87 chats<small>"send pics pls"</small></div></div>
+  </section>
+
+  <!-- S3: give them a proper home -->
+  <section class="scene wipe" id="s3">
+    <div class="petals" id="pt3"></div>
+    <div class="q" id="q3">Give them a<br>proper home.</div>
+  </section>
+
+  <!-- S4: gallery with an album for each -->
+  <section class="scene bg-paper" id="s4">
+    <div class="cap dark" id="c4" style="top:150px;font-size:74px">One gallery.<br><span class="hl-red">An album for each function.</span></div>
+    <div class="phone" id="ph4" style="top:440px">
+      <div class="scr">
+        <div class="island"></div>
+        <div class="status light"><b>7:30</b><span class="ic">●●● <span class="bat"></span></span></div>
+        <div class="screen">
+          <div class="g-cover" style="height:760px"><img id="cov4" src="../../public/photos/samples/mandap-garden.webp"><div class="fill shade-b"></div><div class="names">Aditi &amp; Kabir</div><div class="date">4–6 December 2026</div></div>
+          <div class="g-tabs" id="tabs4" style="top:800px;flex-wrap:wrap;gap:22px 16px;justify-content:center"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5: the albums -->
+  <section class="scene" id="s5">
+    <div id="albs"></div>
+    <div class="dots" id="dots"></div>
+    <div class="fill flash" id="fl5"></div>
+  </section>
+
+  <!-- S6: features -->
+  <section class="scene bg-paper" id="s6">
+    <div class="cap dark" id="c6a" style="top:150px">Full quality.<br><span class="hl-red">Videos too.</span></div>
+    <div class="cap dark" id="c6b" style="top:150px">Private,<br><span class="hl-red">with a PIN.</span></div>
+    <div class="cap dark" id="c6c" style="top:150px">Download any album<br><span class="hl-red">in one tap.</span></div>
+    <div class="phone" id="ph6" style="top:440px">
+      <div class="scr">
+        <div class="island"></div>
+        <div class="screen vid" id="v6">
+          <img id="vimg" src="../../public/photos/samples/varmala-garlands.webp">
+          <div class="hd">HD</div>
+          <div class="play" id="play6">▶</div>
+          <div class="pb"><b id="vpb"></b></div>
+          <div class="t">Varmala 🎥<small>Wedding · 2:48 · from the photographer</small></div>
+        </div>
+        <div class="screen pin" id="pin6">
+          <div class="lk">🔒</div>
+          <h3>Aditi &amp; Kabir</h3>
+          <p>Enter the PIN to see the photos</p>
+          <div class="pd" id="pd6"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+          <div class="kp"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span></span><span>0</span><span></span></div>
+          <div class="ok" id="ok6"><div class="c">✓</div><b>Welcome!</b></div>
+        </div>
+        <div class="screen zip" id="z6">
+          <div class="hd2"><b>Mehendi</b><span>128 photos</span></div>
+          <div class="g-grid" id="zg6"></div>
+          <div class="btn red dl" id="dl6">⬇ Download album</div>
+          <div class="sheet" id="sh6"><h4>🗜️ Mehendi.zip</h4><p>128 photos · full quality</p><div class="progress"><i id="zb6"></i></div><div class="st" id="zst6">Preparing…</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tap" id="tp6a" style="left:540px;top:1080px"></div>
+    <div class="tap" id="tp6b" style="left:540px;top:1795px"></div>
+  </section>
+
+  <!-- S7: share one link -->
+  <section class="scene bg-paper" id="s7">
+    <div class="cap dark" id="c7" style="top:150px">Share one link<br><span class="hl-red">with everyone.</span></div>
+    <div class="phone" id="ph7" style="top:440px">
+      <div class="scr">
+        <div class="island"></div>
+        <div class="screen share">
+          <div class="lp" id="lp7"><img src="../../public/photos/samples/mandap-garden-t.webp"><b>Aditi &amp; Kabir's wedding photos</b><small>pandoratemplates.com/p/aditi-kabir</small></div>
+          <div class="to">Send to</div>
+          <div class="avs" id="avs7">
+            <div><span>👨‍👩‍👧‍👦<b>✓</b></span>Family group</div>
+            <div><span>👵🏽<b>✓</b></span>Nani</div>
+            <div><span>🧕🏽<b>✓</b></span>Bua ji</div>
+            <div><span>🎓<b>✓</b></span>College gang</div>
+            <div><span>💼<b>✓</b></span>Office</div>
+            <div><span>🏏<b>✓</b></span>Cousins</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S8: CTA -->
+  <section class="scene bg-sindoor" id="s8">
+    <div class="petals" id="pt8"></div>
+    <div class="logo abs" id="lg8" style="left:0;right:0;top:200px"><div class="mk">P</div><div class="tx"><b>Pandora</b><small>Wedding photo sharing</small></div></div>
+    <div class="cap light serif" id="c8" style="top:420px;font-size:112px;line-height:.98">Haldi to vidaai.<br><span style="color:var(--gold)">An album for each.</span></div>
+    <div class="pills" id="pl8"></div>
+    <div class="ctaimgs" id="ci8"></div>
+    <div class="btn gold cta-btn" id="btn8">Start your free gallery →</div>
+    <div class="url" id="url8">pandoratemplates.com/photos</div>
+    <div class="fine" id="fine8">Free to start · Photos &amp; videos in full quality</div>
+  </section>
+
+  <div class="grain"></div>
+</div>
+
+<script>
+const P = (n, t) => `../../public/photos/samples/${n}${t ? "-t" : ""}.webp`;
+const img = (n, t = true) => `<img src="${P(n, t)}">`;
+const tapAt = (sel, t) => { set(sel, 0, { o: 0 }); tw(sel, t, 0.12, { o: [0, 1], s: [1.5, 1] }); tw(sel, t + 0.2, 0.25, { o: [1, 0] }, "linear"); cue(t, "tap", 0.8); };
+AD.duration = 42;
+AD.music = { bpm: 120, drop: 11.0, outro: 36.0, end: 42 };
+
+/* ---------- S1 + S2 (0 - 9.4) ---------- */
+scene("#s1", 0, 9.4, 0, 0.05);
+const r1 = rng(5);
+const fnames = [];
+for (let i = 0; i < 70; i++) {
+  const d = 4 + Math.floor(r1() * 3), hh = 10 + Math.floor(r1() * 12), mm = Math.floor(r1() * 60), ss = Math.floor(r1() * 60);
+  const nm = r1() < 0.12 ? `WhatsApp Image 2026-12-0${d} at ${hh}.${String(mm).padStart(2, "0")}.jpeg` : r1() < 0.1 ? `IMG_2026120${d}_${hh}${mm}${ss}(1).jpg` : `IMG_2026120${d}_${String(hh).padStart(2, "0")}${String(mm).padStart(2, "0")}${String(ss).padStart(2, "0")}.jpg`;
+  fnames.push(`<div><span>${nm}</span><span>${(1 + r1() * 7).toFixed(1)} MB</span></div>`);
+}
+document.getElementById("files").innerHTML = fnames.join("");
+set("#c1", 0, { o: 1 });
+tw("#files", 0, 9.4, { y: [0, -1500] }, "in");
+tw("#files", 0, 0.01, { o: [0.85, 0.85] });
+tw("#c1", 3.4, 0.4, { y: [0, -20] }, "out");
+// the mess pops in with the voice
+const pops = [["#f5", 1.4, -4], ["#f1", 4.1, -6], ["#f2", 5.0, 3], ["#f3", 6.6, -3], ["#f4", 8.0, 2]];
+pops.forEach(([s, t, r]) => { tw(s, t, 0.45, { o: [0, 1], s: [0.4, 1], r: [r * 4, r] }, "back"); cue(t, "pop", 0.7); });
+at(7.0, 0.6, (p, t) => { const k = p > 0 && p < 1 ? Math.sin(t * 60) * 12 * (1 - p) : 0; document.getElementById("f3").style.marginLeft = k + "px"; });
+cue(7.0, "tick", 0.5);
+cue(8.0, "ping", 0.6);
+tw("#s1 .float, #c1, #files", 8.9, 0.5, { blur: [0, 8] }, "in");
+cue(8.85, "riser", 0.9);
+vo(0.3, "Quick question. Where are your wedding photos right now?");
+vo(3.8, "A pen drive, three Drive folders, and a zip file called final, final, two?");
+
+/* ---------- S3 (9.4 - 11.0) ---------- */
+scene("#s3", 9.4, 11.0, 0.001, 0.05);
+tw("#s3", 9.4, 0.45, { clip: [[0, 0, 100, 0], [0, 0, 0, 0]] }, "out");
+cue(9.4, "whoosh", 0.8);
+petals(document.getElementById("pt3"), 20, 41, 9.4, 11.1, { sparkle: 0 });
+tw(words("#q3"), 9.6, 0.4, { o: [0, 1], y: [50, 0] }, "out", 0.12);
+tw("#q3", 9.4, 1.6, { s: [0.97, 1.05] }, "linear");
+vo(9.6, "Give them a proper home.");
+
+/* ---------- S4 (11.0 - 15.0) ---------- */
+scene("#s4", 11.0, 15.0, 0.001, 0.12);
+cue(11.0, "impact", 1);
+tw("#ph4", 10.95, 0.7, { y: [1300, 0] }, "out");
+tw("#cov4", 11.0, 4, { s: [1.15, 1] }, "out");
+tw("#c4", 11.2, 0.5, { o: [0, 1], y: [30, 0] });
+const AL = [
+  { n: "Mehendi", c: "#2f5d4a", hero: "mehendi-hands", strip: ["mehendi-session", "bridal-bangles", "mehendi-palm"], k: "142 photos · 6 videos" },
+  { n: "Haldi", c: "#d99206", hero: "haldi-marigold-hand", strip: ["haldi-kumkum", "marigold-tray", "turmeric-basket"], k: "96 photos · 4 videos" },
+  { n: "Sangeet", c: "#5b2a86", hero: "sangeet-colour-lights", strip: ["sparkler-hand", "dhol-drum", "gajra-hair"], k: "210 photos · 12 videos" },
+  { n: "Baraat", c: "#b3261e", hero: "fireworks-sky", strip: ["white-horse", "groom-sehra", "rajasthani-safas"], k: "174 photos · 8 videos" },
+  { n: "Wedding", c: "#7a1424", hero: "pheras-hands", strip: ["ring-exchange", "varmala-garlands", "havan-fire"], k: "388 photos · 9 videos" },
+  { n: "Reception", c: "#a77b1c", hero: "couple-throne", strip: ["heart-cake", "floral-stage", "rajasthani-thali"], k: "238 photos · 5 videos" },
+];
+document.getElementById("tabs4").innerHTML = AL.map((a) => `<div class="g-tab"><div class="th">${img(a.hero)}</div>${a.n}</div>`).join("");
+const tabEls = [...document.querySelectorAll("#tabs4 .g-tab")];
+tabEls.forEach((el, i) => { tw(el, 11.75 + i * 0.25, 0.4, { o: [0, 1], s: [0.3, 1], y: [40, 0] }, "back"); cue(11.75 + i * 0.25, "pop", 0.4); });
+tw("#ph4", 14.5, 0.5, { s: [1, 1.5], y: [0, 300] }, "in");
+vo(11.3, "One gallery, with an album for every function.");
+
+/* ---------- S5 (15.0 - 27.0): one album every bar ---------- */
+scene("#s5", 15.0, 27.0, 0.001, 0.2);
+document.getElementById("albs").innerHTML = AL.map((a, i) => `
+  <div class="alb" id="al${i}">
+    <img src="${P(a.hero)}">
+    <div class="shade"></div>
+    <div class="num">ALBUM ${i + 1} OF 7</div>
+    <div class="nm">${a.n}</div>
+    <div class="meta"><span style="background:${a.c}">${a.k}</span></div>
+    <div class="strip">${a.strip.map((s) => img(s)).join("")}</div>
+  </div>`).join("");
+document.getElementById("dots").innerHTML = AL.map(() => "<i><b></b></i>").join("");
+const dotBars = [...document.querySelectorAll("#dots b")];
+AL.forEach((a, i) => {
+  const t = 15 + i * 2;
+  const el = document.getElementById("al" + i);
+  set(el, 0, { o: 0 }); set(el, t, { o: 1 }); if (i < AL.length - 1) set(el, t + 2.02, { o: 0 });
+  const dir = i % 2 ? 1 : -1;
+  tw(`#al${i} > img`, t, 2.2, { s: [1.22, 1.06], x: [dir * 40, 0] }, "out");
+  tw(`#al${i} .nm`, t + 0.05, 0.5, { o: [0, 1], y: [80, 0], s: [1.25, 1] }, "out5");
+  tw(`#al${i} .meta`, t + 0.3, 0.4, { o: [0, 1], y: [30, 0] });
+  tw(`#al${i} .strip img`, t + 0.45, 0.45, { o: [0, 1], y: [160, 0], r: [dir * 8, 0] }, "back", 0.08);
+  tw("#fl5", t, 0.25, { o: [i ? 0.55 : 0.9, 0] }, "out");
+  at(t, 2, (p) => (dotBars[i].style.width = p * 100 + "%"));
+  cue(t, i ? "swipe" : "whoosh", 0.7);
+  cue(t + 0.45, "pop", 0.25);
+});
+set("#fl5", 0, { o: 0 });
+["Mehendi.", "Haldi.", "Sangeet.", "Baraat.", "The wedding.", "Reception."].forEach((w, i) => vo(15.15 + i * 2, w));
+
+/* ---------- S6 (27.0 - 33.4) ---------- */
+scene("#s6", 27.0, 33.4, 0.2, 0.25);
+cue(26.95, "whoosh", 0.6);
+tw("#ph6", 26.9, 0.6, { y: [1300, 0] }, "out");
+tw("#c6a", 27.1, 0.45, { o: [0, 1], y: [30, 0] }); tw("#c6a", 28.75, 0.2, { o: [1, 0] }, "linear");
+set("#c6b", 0, { o: 0 }); tw("#c6b", 28.95, 0.4, { o: [0, 1], y: [30, 0] }); tw("#c6b", 30.45, 0.2, { o: [1, 0] }, "linear");
+set("#c6c", 0, { o: 0 }); tw("#c6c", 30.6, 0.4, { o: [0, 1], y: [30, 0] });
+// video
+tapAt("#tp6a", 27.6);
+tw("#play6", 27.7, 0.25, { o: [1, 0], s: [1, 1.4] }, "out");
+tw("#vimg", 27.7, 1.3, { s: [1, 1.08] }, "linear");
+at(27.7, 1.1, (p) => (document.getElementById("vpb").style.width = p * 35 + "%"));
+// PIN
+set("#pin6", 0, { o: 0 }); tw("#pin6", 28.85, 0.25, { o: [0, 1], y: [80, 0] }, "out"); cue(28.85, "swipe", 0.5);
+const pd = [...document.querySelectorAll("#pd6 b")];
+pd.forEach((b, i) => { tw(b, 29.2 + i * 0.2, 0.2, { s: [0, 1] }, "back"); cue(29.2 + i * 0.2, "tick", 0.5); });
+set("#ok6", 0, { o: 0 }); tw("#ok6", 30.05, 0.25, { o: [0, 1] }, "linear"); tw("#ok6 .c", 30.05, 0.5, { s: [0.2, 1] }, "pop"); cue(30.05, "success", 0.6);
+// ZIP
+document.getElementById("zg6").innerHTML = ["mehendi-hands","mehendi-session","bridal-bangles","mehendi-palm","mehendi-arms","gold-bangles","mehendi-supari","red-glass-bangles","mehendi-artist","paan-tray","maroon-lehenga","chooda-bangles","mehendi-geometric","bangle-rows","oxidised-necklaces"].map((n) => `<div class="ph">${img(n)}</div>`).join("");
+set("#z6", 0, { o: 0 }); tw("#z6", 30.55, 0.25, { o: [0, 1], y: [80, 0] }, "out"); cue(30.55, "swipe", 0.5);
+tapAt("#tp6b", 31.15);
+set("#sh6", 0, { o: 0 }); tw("#sh6", 31.3, 0.35, { o: [0, 1], y: [470, 0] }, "out");
+at(31.5, 1.3, (p) => { document.getElementById("zb6").style.width = p * 100 + "%"; document.getElementById("zst6").textContent = p >= 1 ? "✓ Saved to your phone" : `Preparing… ${Math.round(p * 128)} of 128`; }, "inOut");
+cue(31.5, "upload", 0.6);
+cue(32.8, "ding", 0.6);
+vo(27.2, "Full quality, videos too. Lock it with a PIN, and download any album in one tap.");
+
+/* ---------- S7 (33.4 - 36.0) ---------- */
+scene("#s7", 33.4, 36.0, 0.2, 0.25);
+cue(33.35, "whoosh", 0.6);
+tw("#ph7", 33.3, 0.6, { y: [1300, 0] }, "out");
+tw("#c7", 33.5, 0.45, { o: [0, 1], y: [30, 0] });
+tw("#lp7", 33.6, 0.5, { o: [0, 1], s: [0.7, 1] }, "back");
+const avs = [...document.querySelectorAll("#avs7 > div")];
+tw(avs, 33.9, 0.35, { o: [0, 1], y: [40, 0] }, "out", 0.06);
+avs.forEach((d, i) => { const b = d.querySelector("b"); set(b, 0, { o: 0 }); tw(b, 34.6 + i * 0.16, 0.3, { o: [0, 1], s: [0, 1] }, "pop"); cue(34.6 + i * 0.16, "tick", 0.45); });
+cue(35.6, "bubble", 0.6);
+vo(33.5, "Then share one link with the whole family.");
+
+/* ---------- S8 (36.0 - 42) ---------- */
+scene("#s8", 36.0, 42.5, 0.3, 0.01);
+petals(document.getElementById("pt8"), 40, 31, 35.5, 43);
+cue(36.0, "chime", 0.7);
+tw("#lg8", 36.1, 0.6, { o: [0, 1], y: [-40, 0] });
+tw(words("#c8"), 36.3, 0.5, { o: [0, 1], y: [50, 0], blur: [6, 0] }, "out", 0.1);
+document.getElementById("pl8").innerHTML = AL.map((a) => `<span style="background:${a.c}">${a.n}</span>`).join("");
+tw("#pl8 span", 36.9, 0.4, { o: [0, 1], s: [0.4, 1] }, "back", 0.09);
+document.getElementById("ci8").innerHTML = AL.map((a) => img(a.hero)).join("");
+tw("#ci8 img", 37.2, 0.5, { o: [0, 1], y: [80, 0], r: [10, 0] }, "back", 0.07);
+[...document.querySelectorAll("#ci8 img")].forEach((im, i) => tw(im, 37.2 + i * 0.07, 0.5, { r: [10, (i - 2.5) * 3] }, "back"));
+tw("#btn8", 37.8, 0.5, { o: [0, 1], s: [0.6, 1] }, "back"); cue(37.8, "pop", 0.6);
+for (let k = 0; k < 3; k++) { tw("#btn8", 38.8 + k, 0.45, { s: [1, 1.06] }, "sine"); tw("#btn8", 39.25 + k, 0.45, { s: [1.06, 1] }, "sine"); }
+tw("#url8", 38.1, 0.5, { o: [0, 1], y: [20, 0] });
+tw("#fine8", 38.3, 0.5, { o: [0, 1] });
+vo(36.4, "Start your free gallery on Pandora Templates.");
+
+ready();
+</script>
+</body>
+</html>
