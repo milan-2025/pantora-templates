@@ -1,6 +1,8 @@
 # HostBook video ads
 
-Three vertical video ads for HostBook, ready for Instagram/Facebook Reels and Stories, YouTube Shorts and WhatsApp Status.
+Six vertical video ads for HostBook: three short ones (about 18 s) and three long ones (49–60 s). They're ready for Instagram/Facebook Reels and Stories, YouTube Shorts and WhatsApp Status. The long ones also work as in-feed video and for retargeting people who watched a short ad.
+
+**Short ads**
 
 | File | Length | Story | Send clicks to |
 |---|---|---|---|
@@ -8,9 +10,17 @@ Three vertical video ads for HostBook, ready for Instagram/Facebook Reels and St
 | `out/hostbook-ad2-profit.mp4` | 18 s | ₹69,300 came in, but how much did you keep? → cleaning, bills and repairs drop into the ledger, leaving the real profit → the Money screen, per listing and any dates → a statement and Excel for your CA | `https://pandoratemplates.com/hostbook?v=profit` |
 | `out/hostbook-ad3-calendar-website.mp4` | 18.5 s | Bookings in three places? → Airbnb and Booking.com calendar links feed one calendar → your own booking website, 0% commission, guests book on WhatsApp → caretaker sees only what you allow | `https://pandoratemplates.com/hostbook?v=book` |
 
+**Long ads**
+
+| File | Length | Story | Send clicks to |
+|---|---|---|---|
+| `out/hostbook-long1-day.mp4` | 60 s | A day with HostBook, hour by hour: 7 AM morning summary and Today screen → 9 AM WhatsApp check-in message filled in from the booking → 11 AM guest checks in from a link, Aadhaar checked → 1 PM caretaker's task list with repeating jobs → 4 PM new Airbnb, Booking.com and website bookings arrive → 7 PM add the plumber's bill, profit updates → 10 PM police register and Form C | `https://pandoratemplates.com/hostbook?v=book` |
+| `out/hostbook-long2-guest-ids.mp4` | 49 s | Is your guest register still on paper? → you choose the check-in fields (ID photos, address, nationality, every adult) → wrong Aadhaar caught, fixed, PAN/voter ID/licence/passport checked too → "Ask guest to fix" a blurry photo → ID photos private (10-minute links) and deleted on time → returning guest spotted by phone → police register and Form C | `https://pandoratemplates.com/hostbook` |
+| `out/hostbook-long3-direct-bookings.mp4` | 49 s | What if more guests booked you direct? → your own booking website, 0% commission → guest sends a WhatsApp enquiry with dates filled in → it sits in one calendar with Airbnb and Booking.com → profit per listing → statement and Excel for your CA → works on your phone, even offline | `https://pandoratemplates.com/hostbook?v=website` |
+
 Each link's `?v=` picks the landing-page headline (`lib/adVariants.ts`) that matches the ad's end card, so the page says what the ad promised.
 
-**Specs:** 1080 × 1920 (9:16), 30 fps, H.264, about 3.5 MB each. The words are on screen, so every version works with the sound off.
+**Specs:** 1080 × 1920 (9:16), 30 fps, H.264; about 3.5 MB per short ad and 9–12 MB per long one. The words are on screen, so every version works with the sound off.
 
 **Versions with sound:** each ad also comes as `out/hostbook-<ad>-voice-sfx.mp4`, with a voiceover and sound effects. It's loudness-normalised to −14 LUFS, the level Instagram, Facebook and YouTube play at. Effects-only (`-sfx`) and voice-only (`-voice`) versions take about 20 seconds to make (see [Sound](#sound)); they aren't kept in git.
 
@@ -31,6 +41,21 @@ Each link's `?v=` picks the landing-page headline (`lib/adVariants.ts`) that mat
 **Ad 3, calendar and website**
 - Primary text: Paste your Airbnb and Booking.com calendar links and bookings arrive on their own. Get your own booking page with no commission, and give your caretaker a sign-in that shows only what you allow.
 - Headline: Every booking. One book.
+- Button: Sign up
+
+**Long 1, a day with HostBook**
+- Primary text: From the 7 AM summary to the 10 PM police register: WhatsApp messages filled in from the booking, online check-in with ID checks, your caretaker's task list, Airbnb and Booking.com bookings that arrive on their own, and real profit for every listing. One app, on your phone.
+- Headline: Your whole hosting day, in one book
+- Button: Sign up
+
+**Long 2, guest IDs**
+- Primary text: Choose what guests fill in, catch wrong Aadhaar numbers as they're typed, ask guests to fix just the blurry photo, and keep ID photos private and deleted on time. The police register prints in one tap and Form C details are ready to copy.
+- Headline: Guest IDs and paperwork, done right
+- Button: Sign up
+
+**Long 3, direct bookings**
+- Primary text: Get your own booking website with your photos, prices and free dates, with no commission and no booking fee. Guests enquire on WhatsApp, every booking sits in one calendar with Airbnb and Booking.com, and you see what each listing really earns.
+- Headline: Your own booking website. No commission.
 - Button: Sign up
 
 ## Sound
@@ -62,30 +87,59 @@ node marketing/hostbook-ads/render.cjs --sfx --voice --audio-only --voice-dir my
 
 Recordings are cleaned up (low-cut, light compression, levelled) and placed at the same times. Any line without a recording falls back to the computer voice.
 
+`node marketing/hostbook-ads/render.cjs --script` prints this table from the pages, so it's always current (`--script long` for just the long ads):
+
 | Ad | id | Starts | Line |
 |---|---|---|---|
-| 1 | `01-hook` | 0.2 s | Guest IDs on WhatsApp? There's an easier way. |
-| 1 | `02-checkin` | 3.6 s | Send a check-in link before they arrive. IDs are checked as they type. |
-| 1 | `03-register` | 8.6 s | Your police register prints in one tap. |
-| 1 | `04-form-c` | 12.35 s | Foreign guest? Form C details are ready to copy. |
-| 1 | `05-cta` | 15.7 s | HostBook. Try it free today. |
-| 2 | `01-hook` | 0.2 s | Sixty-nine thousand rupees came in. How much did you keep? |
-| 2 | `02-expenses` | 4.0 s | Add your cleaning, bills and repairs, and see your real profit. |
-| 2 | `03-listings` | 8.4 s | See it for every listing, for any dates. |
-| 2 | `04-statement` | 12.4 s | Then send your CA a clean statement. |
-| 2 | `05-cta` | 15.1 s | HostBook. Try it free today. |
-| 3 | `01-hook` | 0.1 s | Bookings on Airbnb, Booking.com and WhatsApp? |
-| 3 | `02-calendar` | 3.8 s | Paste your calendar links once, and every booking lands in one calendar. |
-| 3 | `03-website` | 7.9 s | Your own booking website. Guests book direct, with no commission. |
-| 3 | `04-caretaker` | 12.7 s | Your caretaker sees only what you allow. |
-| 3 | `05-cta` | 15.4 s | HostBook. Try it free today. |
+| ad1-paperwork | `01-hook` | 0.2 s | Guest IDs on WhatsApp? There's an easier way. |
+| ad1-paperwork | `02-checkin` | 3.6 s | Send a check-in link before they arrive. IDs are checked as they type. |
+| ad1-paperwork | `03-register` | 8.6 s | Your police register prints in one tap. |
+| ad1-paperwork | `04-form-c` | 12.35 s | Foreign guest? Form C details are ready to copy. |
+| ad1-paperwork | `05-cta` | 15.7 s | HostBook. Try it free today. |
+| ad2-profit | `01-hook` | 0.2 s | Sixty-nine thousand rupees came in. How much did you keep? |
+| ad2-profit | `02-expenses` | 4 s | Add your cleaning, bills and repairs, and see your real profit. |
+| ad2-profit | `03-listings` | 8.4 s | See it for every listing, for any dates. |
+| ad2-profit | `04-statement` | 12.4 s | Then send your CA a clean statement. |
+| ad2-profit | `05-cta` | 15.1 s | HostBook. Try it free today. |
+| ad3-calendar-website | `01-hook` | 0.1 s | Bookings on Airbnb, Booking.com and WhatsApp? |
+| ad3-calendar-website | `02-calendar` | 3.8 s | Paste your calendar links once, and every booking lands in one calendar. |
+| ad3-calendar-website | `03-website` | 7.9 s | Your own booking website. Guests book direct, with no commission. |
+| ad3-calendar-website | `04-caretaker` | 12.7 s | Your caretaker sees only what you allow. |
+| ad3-calendar-website | `05-cta` | 15.4 s | HostBook. Try it free today. |
+| long1-day | `01-hook` | 0.2 s | Two arrivals, two check-outs, three listings. Here's a day with HostBook. |
+| long1-day | `02-summary` | 5.3 s | At seven, your morning summary arrives: who's coming, who's leaving, and what's due. |
+| long1-day | `03-profit` | 9.9 s | Plus your profit so far this month. |
+| long1-day | `04-whatsapp` | 12.4 s | Pick a WhatsApp message, and the guest's name, check-in time and Wi-Fi fill in from the booking. |
+| long1-day | `05-checkin` | 20.4 s | Guests fill in their details and ID photos from a link. Aadhaar numbers are checked as they type. |
+| long1-day | `06-tasks` | 28.4 s | Your caretaker gets today's cleaning and tasks on their own phone. Regular jobs come back on schedule. |
+| long1-day | `07-bookings` | 35.4 s | Airbnb and Booking.com bookings sync in by themselves, and you get a notification. |
+| long1-day | `08-expense` | 41.4 s | Paid the plumber? Add it in seconds, and your profit updates. |
+| long1-day | `09-register` | 48.4 s | At night, print the police register, with Form C details ready for foreign guests. |
+| long1-day | `10-cta` | 54.6 s | HostBook. Every guest, booking and rupee, in one book. Try it free today. |
+| long2-guest-ids | `01-hook` | 0.2 s | Is your guest register still a notebook and a pile of WhatsApp photos? |
+| long2-guest-ids | `02-fields` | 5.1 s | With HostBook, you choose what guests must fill in: ID photos, address, nationality, even for every adult. |
+| long2-guest-ids | `03-checked` | 11.3 s | Aadhaar has to be twelve valid digits, and PAN, voter ID, driving licence and passport numbers are checked too. |
+| long2-guest-ids | `04-fix` | 18.9 s | Blurry photo? Ask the guest to fix just that part. Their link opens again, already filled in. |
+| long2-guest-ids | `05-private` | 26.4 s | ID photos stay private, open through links that expire in ten minutes, and are deleted on time. |
+| long2-guest-ids | `06-returning` | 32.9 s | Returning guests are spotted by phone number, with no need to send their ID again. |
+| long2-guest-ids | `07-register` | 37.9 s | Print the police register for any dates, and copy Form C details, with a reminder. |
+| long2-guest-ids | `08-cta` | 44.2 s | HostBook. Guest IDs and paperwork, sorted. Try it free today. |
+| long3-direct-bookings | `01-hook` | 0.2 s | What if more of your guests booked you direct? |
+| long3-direct-bookings | `02-website` | 4.9 s | HostBook gives you your own booking website, with your photos, prices and free dates. No commission and no booking fee. |
+| long3-direct-bookings | `03-enquiry` | 12.4 s | Guests send an enquiry on WhatsApp with their dates filled in, and you get a notification. |
+| long3-direct-bookings | `04-calendar` | 18.4 s | Direct bookings sit in one calendar with Airbnb and Booking.com, which sync in on their own. |
+| long3-direct-bookings | `05-money` | 25.4 s | Then see what each listing really earns: income, expenses, occupancy and nightly rate. |
+| long3-direct-bookings | `06-statement` | 32.4 s | Download a statement or an Excel file for your CA. |
+| long3-direct-bookings | `07-offline` | 37.4 s | It works on your phone, even offline. No card needed, and no auto-renewal. |
+| long3-direct-bookings | `08-cta` | 43.9 s | HostBook. Your own booking website, with no commission. Try it free today. |
 
 ## Changing and re-rendering
 
-Each ad is one HTML page (`ad1-paperwork.html`, `ad2-profit.html`, `ad3-calendar-website.html`) with a `renderFrame(t)` function that draws the frame at `t` seconds. `base.css` and `lib.js` hold the shared look and animation helpers, and `fonts/` holds the brand fonts (DM Serif Display and Poppins, both under the SIL Open Font License).
+Each ad is one HTML page (`ad1-paperwork.html` … `long3-direct-bookings.html`) with a `renderFrame(t)` function that draws the frame at `t` seconds. In the long ads, the `A` list at the top of the script sets when each scene starts. `base.css` and `lib.js` hold the shared look and animation helpers, `scenes.css` the scene pieces both short and long ads use (phones, cards, calendar, register…), and `fonts/` the brand fonts (DM Serif Display and Poppins, both under the SIL Open Font License).
 
 ```bash
-node marketing/hostbook-ads/render.cjs                       # all three → out/*.mp4 (about 2 minutes)
+node marketing/hostbook-ads/render.cjs                       # all six → out/*.mp4 (about 9 minutes)
+node marketing/hostbook-ads/render.cjs short                 # the three short ones (about 2 minutes); `long` for the long ones
 node marketing/hostbook-ads/render.cjs ad2-profit            # one ad
 node marketing/hostbook-ads/render.cjs ad2-profit --still 1,6.5,10   # PNG stills to check a change
 ```

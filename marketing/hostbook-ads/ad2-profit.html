@@ -4,52 +4,7 @@
 <meta charset="utf-8">
 <title>HostBook ad 2: What each listing really earns</title>
 <link rel="stylesheet" href="base.css">
-<style>
-  .big { font-family: "DM Serif Display", serif; color: var(--plum); font-size: 104px; line-height: 1.04; }
-  .big .num { color: var(--green); }
-  .q { font-family: "DM Serif Display", serif; color: var(--teal); font-size: 84px; line-height: 1.08; }
-  .payout { position: absolute; left: 150px; width: 780px; padding: 26px 32px; display: flex; align-items: center; gap: 24px; }
-  .payout .ic { width: 76px; height: 76px; border-radius: 22px; background: #e3f1e8; display: flex; align-items: center; justify-content: center; color: var(--green); font-size: 40px; font-weight: 700; flex: none; }
-  .payout .t { font-size: 28px; color: var(--muted); font-weight: 500; }
-  .payout .t b { display: block; color: var(--ink); font-size: 32px; font-weight: 600; }
-  .payout .amt { margin-left: auto; font-size: 38px; font-weight: 700; color: var(--green); }
-
-  .ledger { position: absolute; left: 90px; width: 900px; padding: 44px 50px; }
-  .lrow { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0; font-size: 36px; font-weight: 600; }
-  .lrow .lab { color: var(--muted); font-weight: 600; font-size: 30px; text-transform: uppercase; letter-spacing: 1px; }
-  .lrow .val { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 66px; }
-  .hr { height: 3px; background: var(--ink); opacity: .85; margin: 8px 0; }
-  .glow { position: absolute; inset: -6px -14px; border-radius: 28px; background: #e3f1e8; z-index: -1; }
-  .margin { font-size: 28px; font-weight: 600; color: var(--green); background: #e3f1e8; padding: 8px 20px; border-radius: 999px; }
-  .exp { position: absolute; padding: 20px 30px; font-size: 32px; font-weight: 600; border-radius: 999px; background: #fff; display: flex; gap: 14px; align-items: center;
-    box-shadow: 0 20px 40px -18px rgba(31,42,46,.45); white-space: nowrap; }
-  .exp i { font-style: normal; color: var(--rust); }
-
-  .ring { position: absolute; border: 6px solid var(--sun); border-radius: 30px; }
-  .side { position: absolute; left: 600px; width: 420px; padding: 32px; }
-  .side .k { font-size: 22px; font-weight: 600; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; margin-bottom: 14px; }
-  .opt { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 600; padding: 14px 0; border-top: 1px solid var(--line); }
-  .opt:first-of-type { border-top: 0; }
-  .rad { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #c9d9d5; flex: none; display: flex; align-items: center; justify-content: center; }
-  .rad b { width: 18px; height: 18px; border-radius: 50%; background: var(--teal); }
-  .callout { position: absolute; left: 600px; width: 420px; padding: 30px 32px; }
-  .callout .v { font-family: "DM Serif Display", serif; font-size: 64px; color: var(--green); line-height: 1; }
-  .callout .s { font-size: 26px; color: var(--muted); font-weight: 500; margin-top: 8px; }
-
-  .stmt { position: absolute; left: 90px; width: 900px; padding: 40px 44px; }
-  .stmt h3 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 46px; }
-  .stmt .sub { font-size: 24px; color: var(--muted); margin-bottom: 18px; }
-  .stmt table { width: 100%; border-collapse: collapse; font-size: 26px; }
-  .stmt th { text-align: left; font-size: 20px; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; padding: 10px 6px; border-bottom: 2px solid var(--ink); }
-  .stmt th:last-child, .stmt td:last-child { text-align: right; }
-  .stmt td { padding: 16px 6px; border-bottom: 1px solid var(--line); font-weight: 500; }
-  .in { color: var(--green); font-weight: 600; }
-  .outv { color: var(--rust); font-weight: 600; }
-  .file { position: absolute; width: 400px; padding: 30px; display: flex; gap: 24px; align-items: center; }
-  .doc { width: 96px; height: 120px; border-radius: 14px; background: #f3efe8; position: relative; flex: none; }
-  .doc b { position: absolute; left: -10px; bottom: 16px; color: #fff; font-size: 24px; font-weight: 700; padding: 4px 12px; border-radius: 8px; }
-  .file .n { font-size: 26px; font-weight: 600; word-break: break-all; line-height: 1.3; }
-</style>
+<link rel="stylesheet" href="scenes.css">
 </head>
 <body>
 <div id="stage">

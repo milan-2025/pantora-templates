@@ -1,7 +1,7 @@
 .voices/
 out/.work/
 out/*.png
+# Only the silent and the voice + effects versions are kept; the rest take seconds to make.
 out/hostbook-*-voice.mp4
-out/hostbook-ad1-paperwork-sfx.mp4
-out/hostbook-ad2-profit-sfx.mp4
+out/hostbook-*[!e]-sfx.mp4
 out/hostbook-ad3-calendar-website-sfx.mp4

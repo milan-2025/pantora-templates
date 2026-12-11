@@ -4,69 +4,7 @@
 <meta charset="utf-8">
 <title>HostBook ad 1: Guest IDs, police register and Form C</title>
 <link rel="stylesheet" href="base.css">
-<style>
-  /* Hook */
-  .hook-line { font-family: "DM Serif Display", serif; font-size: 84px; color: var(--plum); position: relative; display: inline-block; line-height: 1.1; }
-  .strike { position: absolute; left: -10px; right: -10px; top: 54%; height: 12px; background: var(--rust); border-radius: 6px; transform-origin: left center; }
-  .mess { position: absolute; background: #fff; border-radius: 18px; box-shadow: 0 20px 40px -20px rgba(31,42,46,.4); }
-  .ledger { width: 470px; height: 330px; background: #fffdf6; padding: 30px 34px; }
-  .ledger .row { height: 2px; background: #d9cdb8; margin: 34px 0 0; position: relative; }
-  .ledger .row span { position: absolute; bottom: 6px; left: 6px; font-family: "DM Serif Display", serif; font-style: italic; font-size: 30px; color: #6a5a7a; }
-  .idcard { width: 400px; height: 250px; padding: 26px; display: flex; gap: 22px; background: #f3ece0; }
-  .idcard .ph { width: 120px; height: 150px; border-radius: 12px; background: #d8cfc0; }
-  .idcard .ln { height: 16px; border-radius: 8px; background: #d8cfc0; margin: 12px 0 18px; }
-  .bubble-mess { padding: 24px 30px; font-size: 32px; font-weight: 500; width: 430px; background: #e6f3ea; }
-
-  /* Check-in phone */
-  .chat-top { height: 170px; background: var(--teal); color: #fff; display: flex; align-items: flex-end; padding: 0 34px 26px; gap: 20px; font-weight: 600; font-size: 32px; }
-  .chat-top .av { width: 64px; height: 64px; border-radius: 50%; background: #fff3; display: flex; align-items: center; justify-content: center; }
-  .chat-body { position: absolute; top: 170px; left: 0; right: 0; bottom: 0; background: #efe7db; padding: 40px 30px; }
-  .out { margin-left: 70px; background: #dff3e6; border-radius: 30px 30px 6px 30px; padding: 26px 30px; font-size: 29px; line-height: 1.4; }
-  .out .lnk { color: #1d63b8; text-decoration: underline; word-break: break-all; }
-  .out .meta { text-align: right; font-size: 22px; color: #5d7a6c; margin-top: 8px; }
-  .form { position: absolute; inset: 0; background: var(--paper); padding: 110px 36px 0; }
-  .form .small { font-size: 24px; color: var(--muted); font-weight: 500; }
-  .form .title { font-family: "DM Serif Display", serif; font-size: 58px; color: var(--ink); margin: 4px 0 26px; }
-  .field { margin-bottom: 24px; }
-  .field label { display: block; font-size: 22px; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 8px; }
-  .field .box { height: 78px; background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 0 22px; display: flex; align-items: center; font-size: 32px; font-weight: 500; position: relative; }
-  .field .box.ok { border-color: var(--green); }
-  .okmsg { font-size: 24px; color: var(--green); font-weight: 600; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
-  .upload { height: 150px; border: 3px dashed #c9d9d5; border-radius: 22px; background: #fff; display: flex; align-items: center; gap: 22px; padding: 0 22px; }
-  .thumb { width: 150px; height: 100px; border-radius: 12px; background: linear-gradient(135deg, #f3ece0, #d8cfc0); display: flex; gap: 10px; padding: 12px; }
-  .thumb i { display: block; width: 44px; height: 60px; background: #c4b9a8; border-radius: 6px; }
-  .bar { height: 12px; width: 230px; background: var(--mist); border-radius: 8px; overflow: hidden; }
-  .bar b { display: block; height: 100%; background: var(--teal); transform-origin: left; }
-  .rules { display: flex; align-items: center; gap: 18px; font-size: 28px; font-weight: 500; margin: 26px 0; }
-  .cb { width: 48px; height: 48px; border-radius: 12px; border: 3px solid var(--teal); display: flex; align-items: center; justify-content: center; }
-  .cb b { width: 100%; height: 100%; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; border-radius: 8px; }
-  .send { width: 100%; height: 92px; font-size: 34px; }
-  .chip { position: absolute; background: #fff; padding: 22px 30px; font-size: 30px; border-radius: 26px; display: flex; align-items: center; gap: 16px; font-weight: 600; box-shadow: 0 24px 50px -20px rgba(31,42,46,.4); }
-
-  /* Register */
-  .printbtn { font-size: 34px; padding: 26px 40px; background: var(--ink); color: #fff; }
-  .sheet { position: absolute; width: 600px; background: #fff; border-radius: 10px; padding: 40px 36px; box-shadow: 0 40px 70px -30px rgba(31,42,46,.5); }
-  .sheet h3 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 46px; color: var(--ink); }
-  .sheet .sub { font-size: 22px; color: var(--muted); margin-bottom: 22px; }
-  .sheet table { width: 100%; border-collapse: collapse; font-size: 22px; }
-  .sheet th { text-align: left; font-size: 18px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 8px 6px; border-bottom: 2px solid var(--ink); }
-  .sheet td { padding: 14px 6px; border-bottom: 1px solid var(--line); font-weight: 500; }
-
-  /* Form C */
-  .fc { position: absolute; left: 90px; width: 900px; padding: 44px; }
-  .fc .head { display: flex; align-items: center; gap: 24px; margin-bottom: 30px; }
-  .fc .av { width: 96px; height: 96px; border-radius: 50%; background: var(--mist); color: var(--teal); font-weight: 600; font-size: 40px; display: flex; align-items: center; justify-content: center; }
-  .fc .name { font-size: 44px; font-weight: 700; }
-  .tag { font-size: 24px; font-weight: 600; padding: 6px 16px; border-radius: 999px; background: #efeae2; color: var(--muted); margin-right: 8px; }
-  .fc .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 30px; }
-  .fc .k { font-size: 20px; text-transform: uppercase; color: var(--muted); font-weight: 600; letter-spacing: .5px; }
-  .fc .v { font-size: 32px; font-weight: 600; }
-  .copy { margin-top: 36px; width: 100%; height: 96px; font-size: 34px; gap: 16px; }
-  .notif { position: absolute; left: 110px; width: 860px; padding: 30px 34px; display: flex; gap: 26px; align-items: center; }
-  .notif .ic { width: 86px; height: 86px; border-radius: 24px; background: #fdf0dc; display: flex; align-items: center; justify-content: center; flex: none; }
-  .notif b { font-size: 32px; display: block; }
-  .notif span { font-size: 27px; color: var(--muted); }
-</style>
+<link rel="stylesheet" href="scenes.css">
 </head>
 <body>
 <div id="stage">
@@ -84,7 +22,7 @@
       <div class="hook-line" id="l2">Register on paper.<i class="strike"></i></div>
       <div class="hook-line" id="l3">Form C at midnight.<i class="strike"></i></div>
     </div>
-    <div class="mess ledger" id="m1" style="left:60px; top:1180px">
+    <div class="mess mess-ledger" id="m1" style="left:60px; top:1180px">
       <div style="font-family:'DM Serif Display';font-size:34px;color:var(--ink)">Guest register</div>
       <div class="row"><span>R. Mehta — ID?</span></div>
       <div class="row"><span>J. Clarke — passport…</span></div>

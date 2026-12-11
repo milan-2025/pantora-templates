@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HostBook long ad 1: A day with HostBook</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="scenes.css">
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="width:700px;height:700px;left:-260px;top:260px;background:#cfe5e0"></div>
+  <div class="blob" style="width:620px;height:620px;right:-240px;top:1150px;background:#f7dfb8"></div>
+  <div class="blob" style="width:500px;height:500px;right:-200px;top:-120px;background:#e9dcef"></div>
+
+  <div class="brand" id="brand" data-logo>HostBook</div>
+
+  <!-- 0. Hook -->
+  <div class="scene" id="s0">
+    <div class="abs center" style="top:330px"><span class="kicker" id="k0">Running a homestay or Airbnb?</span></div>
+    <div class="abs center big" id="big0" style="top:470px">Your whole day,<br>in one book.</div>
+    <div class="tplchips" style="top:820px">
+      <span class="tplchip on" id="lp0">Pine View 2BHK</span><span class="tplchip on" id="lp1">Cedar Cottage</span><span class="tplchip on" id="lp2">Studio 7, Old Town</span>
+    </div>
+    <div class="abs center sub2" id="sub0" style="top:960px">Two arrivals. Two check-outs. One caretaker.</div>
+  </div>
+
+  <!-- 1. 7 AM summary -->
+  <div class="scene" id="s1">
+    <div class="abs center" style="top:240px"><span class="clockchip" id="c1" data-clock>7:00 AM</span></div>
+    <div class="abs center h2" id="h1" style="top:320px">Your morning summary,<br>on your phone.</div>
+    <div class="phone" id="p1" style="left:295px; top:800px; transform-origin:0 0">
+      <div class="screen"><img src="../../public/hostbook/shots/today.webp" alt="">
+        <!-- the app greets by the hour (Today.tsx), so at 7 AM it says "Good morning" -->
+        <div style="position:absolute; left:18px; top:126px; width:350px; height:62px; background:rgb(247,241,234); font-family:'DM Serif Display',serif; font-size:48px; line-height:62px; color:#1d2629; padding-left:5px">Good morning</div>
+        <div class="ring" id="r1a" style="left:16px; top:278px; width:262px; height:142px"></div>
+        <div class="ring" id="r1b" style="left:281px; top:425px; width:262px; height:142px"></div>
+      </div>
+    </div>
+    <div class="card notif" id="sum1" style="top:590px">
+      <div class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#e9a23b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+      <div><b>Today at Pine View Stays</b><span>2 check-ins · 2 check-outs · 1 task due</span></div>
+    </div>
+    <div class="demo-note" id="dn1" style="left:60px; top:1860px">The real app · demo data</div>
+  </div>
+
+  <!-- 2. 9 AM WhatsApp message -->
+  <div class="scene" id="s2">
+    <div class="abs center" style="top:240px"><span class="clockchip" id="c2" data-clock>9:00 AM</span></div>
+    <div class="abs center h2" id="h2" style="top:320px">WhatsApp messages,<br>filled in for you.</div>
+    <div class="tplchips" style="top:590px">
+      <span class="tplchip" id="tc0">Booking confirmed</span><span class="tplchip" id="tc1">Check-in details</span><span class="tplchip" id="tc2">Checkout reminder</span><span class="tplchip" id="tc3">Review request</span>
+    </div>
+    <div class="card tplmsg" id="msg2" style="top:780px">
+      <div class="lab">Check-in details · Riya Mehta</div>
+      Hi <span class="slot" data-v="Riya">{guest}</span>, welcome! Check-in at <span class="slot" data-v="Pine View 2BHK">{listing}</span> is from <span class="slot" data-v="1 PM">{checkinTime}</span>.<br>
+      Address: <span class="slot" data-v="12 Hill Road">{address}</span><br>
+      Wi-Fi: <span class="slot" data-v="PineView">{wifi}</span> / <span class="slot" data-v="stay2026">{wifiPass}</span><br>
+      Please fill your guest details here: <span class="slot" data-v="pandoratemplates.com/hostbook/c/PV7K2" style="white-space:normal; word-break:break-all">{checkinLink}</span>
+      <div class="btn wabtn" id="wa2" style="margin-top:30px">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        Send on WhatsApp</div>
+      <div class="tap" id="tap2" style="left:450px; top:640px"></div>
+    </div>
+    <div class="abs center sub2" id="sub2" style="top:1560px">Opens WhatsApp with the message ready to send.</div>
+    <div class="demo-note center" id="dn2" style="top:1860px">Demo guest</div>
+  </div>
+
+  <!-- 3. 11 AM guest check-in -->
+  <div class="scene" id="s3">
+    <div class="abs center" style="top:240px"><span class="clockchip" id="c3" data-clock>11:00 AM</span></div>
+    <div class="abs center h2" id="h3" style="top:320px">Guests check in<br>before they arrive.</div>
+    <div class="phone" id="p3" style="left:242px; top:590px">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="form" style="transform:none">
+          <div class="small">Pine View Stays · 4 Dec → 7 Dec</div>
+          <div class="title">Check-in details</div>
+          <div class="field"><label>Full name</label><div class="box"><span id="f-name"></span></div></div>
+          <div class="field"><label>Phone</label><div class="box"><span id="f-phone"></span></div></div>
+          <div class="field"><label>Aadhaar number</label><div class="box" id="aad-box"><span id="f-aad"></span><span class="tick" id="aad-tick" style="position:absolute; right:18px">✓</span></div>
+            <div class="okmsg" id="aad-ok">12 valid digits</div></div>
+          <div class="field"><label>ID photo</label>
+            <div class="upload"><div class="thumb" id="thumb"><i></i><div style="flex:1"><div style="height:10px;background:#c4b9a8;border-radius:5px;margin:8px 0"></div><div style="height:10px;width:70%;background:#c4b9a8;border-radius:5px"></div></div></div>
+              <div><div style="font-size:26px;font-weight:600" id="up-label">Add a photo</div><div class="bar" style="margin-top:12px"><b id="up-bar"></b></div></div></div></div>
+          <div class="rules"><div class="cb"><b id="cbx">✓</b></div>I accept the house rules</div>
+          <div class="btn send" id="send">Send details</div>
+          <div class="tap" id="tap3" style="left:280px; top:1150px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="chip" id="chip3" style="left:600px; top:1220px"><span class="tick">✓</span>Checked as it's typed</div>
+    <div class="card notif" id="push3" style="top:1500px">
+      <div class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#e9a23b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+      <div><b>Riya Mehta sent her details</b><span>Pine View 2BHK · ID photo added</span></div>
+    </div>
+    <div class="demo-note center" id="dn3" style="top:1860px">Demo guest</div>
+  </div>
+
+  <!-- 4. 1 PM caretaker tasks -->
+  <div class="scene" id="s4">
+    <div class="abs center" style="top:240px"><span class="clockchip" id="c4" data-clock>1:00 PM</span></div>
+    <div class="abs center h2" id="h4" style="top:320px">Your caretaker's list,<br>on their phone.</div>
+    <div class="card tasks" id="tasks4" style="top:600px">
+      <div class="k">Ramesh · caretaker</div>
+      <h4>Today</h4>
+      <div class="task" id="tk0"><div class="cb"><b id="tb0">✓</b></div><div><div class="tt">Clean Cedar Cottage</div><div class="ts">Check-out today</div></div><span class="rep">Checklist</span></div>
+      <div class="task" id="tk1"><div class="cb"><b id="tb1">✓</b></div><div><div class="tt">AC service · Pine View</div><div class="ts">Due today</div></div><span class="rep">Every 3 months</span></div>
+      <div class="task" id="tk2"><div class="cb"><b id="tb2">✓</b></div><div><div class="tt">Pay electricity bill</div><div class="ts">Studio 7</div></div><span class="rep">On the 5th</span></div>
+      <div class="task" id="tk3"><div class="cb"><b id="tb3" style="opacity:0">✓</b></div><div><div class="tt">Deep clean · Studio 7</div><div class="ts">Next: 1 Jan</div></div><span class="rep">Monthly</span></div>
+    </div>
+    <div class="idchips" style="top:1330px"><span class="idchip" id="priv4"><span class="lock" style="width:40px;height:40px;border-radius:50%;background:#efeae2;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7774" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Guest IDs and money stay private</span></div>
+    <div class="demo-note center" id="dn4" style="top:1860px">Demo data</div>
+  </div>
+
+  <!-- 5. 4 PM new bookings -->
+  <div class="scene" id="s5">
+    <div class="abs center" style="top:240px"><span class="clockchip" id="c5" data-clock>4:00 PM</span></div>
+    <div class="abs center h2" id="h5" style="top:320px">New bookings come in<br>on their own.</div>
+    <div class="bell" id="bell5" style="left:465px; top:590px">
+      <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#1f5f5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="badge" id="badge5">1</span>
+    </div>
+    <div class="card notif" id="n5a" style="top:800px"><div class="ic" style="background:#fbe6e6"><i class="dot air"></i></div><div><b>New booking · Airbnb</b><span>Cedar Cottage · 18 – 20 Dec</span></div></div>
+    <div class="card notif" id="n5b" style="top:980px"><div class="ic" style="background:#e4e9f7"><i class="dot bdc"></i></div><div><b>New booking · Booking.com</b><span>Studio 7 · 21 – 23 Dec</span></div></div>
+    <div class="card notif" id="n5c" style="top:1160px"><div class="ic" style="background:#e3f1e8"><i class="dot wa"></i></div><div><b>Website enquiry</b><span>Pine View 2BHK · 24 – 26 Dec, on WhatsApp</span></div></div>
+    <div class="abs center sub2" id="sub5" style="top:1380px">All in one calendar, next to your direct bookings.</div>
+    <div class="demo-note center" id="dn5" style="top:1860px">Demo bookings</div>
+  </div>
+
+  <!-- 6. 7 PM add an expense -->
+  <div class="scene" id="s6">
+    <div class="abs center" style="top:240px"><span class="clockchip" id="c6" data-clock>7:00 PM</span></div>
+    <div class="abs center h2" id="h6" style="top:320px">Paid the plumber?<br>Add it in seconds.</div>
+    <div class="card addexp" id="add6" style="top:590px">
+      <h4>Add expense</h4>
+      <div class="cats"><span class="cat">Cleaning</span><span class="cat">Electricity</span><span class="cat" id="cat6">Repairs</span><span class="cat">Salary</span><span class="cat">Supplies</span></div>
+      <div class="field"><label>Amount</label><div class="box">₹&nbsp;<span id="amt6"></span></div></div>
+      <div class="field"><label>Listing</label><div class="box">Pine View 2BHK</div></div>
+      <div class="field"><label>Note</label><div class="box"><span id="note6"></span></div></div>
+      <div class="btn send" id="save6" style="height:88px; font-size:32px">Save</div>
+      <div class="tap" id="tap6" style="left:450px; top:770px"></div>
+    </div>
+    <div class="card profitpill" id="pp6" style="top:1460px"><span class="k">Dec profit so far</span><span class="v" id="pv6">₹25,314</span></div>
+    <div class="demo-note center" id="dn6" style="top:1860px">Demo numbers</div>
+  </div>
+
+  <!-- 7. 10 PM police register & Form C -->
+  <div class="scene" id="s7">
+    <div class="abs center" style="top:240px"><span class="clockchip" id="c7" data-clock>10:00 PM</span></div>
+    <div class="abs center h2" id="h7" style="top:320px">Police register and<br>Form C, ready.</div>
+    <div class="phone" id="p7" style="left:60px; top:600px; transform-origin:0 0">
+      <div class="screen"><img src="../../public/hostbook/shots/guests.webp" alt=""></div>
+    </div>
+    <div class="sheet" id="sheet7" style="left:420px; top:900px">
+      <h3>Guest register</h3>
+      <div class="sub">Pine View Stays · 1 – 7 Dec 2026</div>
+      <table>
+        <tr><th>Guest</th><th>From</th><th>ID</th></tr>
+        <tr class="rw"><td>Riya Mehta</td><td>Delhi</td><td>Aadhaar</td></tr>
+        <tr class="rw"><td>James Clarke</td><td>London</td><td>Passport</td></tr>
+        <tr class="rw"><td>Arjun Nair</td><td>Kochi</td><td>Driving lic.</td></tr>
+        <tr class="rw"><td>Sana Kapoor</td><td>Mumbai</td><td>Aadhaar</td></tr>
+        <tr class="rw"><td>Kabir Sethi</td><td>Chandigarh</td><td>Voter ID</td></tr>
+        <tr class="rw"><td>Meera Iyer</td><td>Bengaluru</td><td>Aadhaar</td></tr>
+      </table>
+    </div>
+    <div class="pill btn printbtn" id="print7" style="position:absolute; left:610px; top:660px">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+      Print register</div>
+    <div class="tap" id="tap7" style="left:810px; top:710px"></div>
+    <div class="idchips" style="top:1600px"><span class="idchip" id="fc7"><span class="tick">✓</span>Form C details ready: James Clarke</span></div>
+    <div class="demo-note" id="dn7" style="left:60px; top:1860px">The real app · demo guests</div>
+  </div>
+
+  <!-- 8. End card -->
+  <div class="scene endcard" style="opacity:0">
+    <div class="abs center logo-big" data-logo style="top:380px"></div>
+    <div class="abs center h1" style="top:620px; padding:0 80px">Every guest, booking and rupee. One book.</div>
+    <div class="abs center" style="top:1060px"><span class="cta">Try HostBook free</span></div>
+    <div class="abs center url" style="top:1230px">pandoratemplates.com/hostbook</div>
+    <div class="abs center fine" style="top:1300px">Works on your phone, even offline · No card needed</div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.DURATION = 60;
+// Scene start times (seconds). Each scene fades out as the next one starts.
+const A = [0, 5, 12, 20, 28, 35, 41, 48, 53.8];
+const END = A[8];
+
+window.SFX = [
+  [0.0, "pop", 0.6, 1.2], [0.2, "pop", 0.8], [0.9, "pop", 0.6, 1.0], [1.05, "pop", 0.6, 1.1], [1.2, "pop", 0.6, 1.2], [1.6, "swish", 0.5],
+  ...A.slice(1, 8).flatMap((a) => [[a - 0.3, "whoosh", 0.8], [a + 0.1, "pop", 0.6, 1.3]]),
+  // 7 AM
+  [A[1] + 0.5, "notify"], [A[1] + 0.9, "swish", 0.6], [A[1] + 1.8, "pop", 0.8], [A[1] + 5.0, "coin", 0.8],
+  // 9 AM
+  [A[2] + 1.4, "tap"], ...[0, 1, 2, 3, 4, 5, 6].map((i) => [A[2] + 2.3 + i * 0.22, "tick", 0.6]), [A[2] + 5.6, "tap"], [A[2] + 5.7, "chime", 0.7],
+  // 11 AM
+  ...typingTicks("Riya Mehta", A[3] + 1.0, 22), ...typingTicks("98100 00001", A[3] + 1.5, 26), ...typingTicks("4821 7305 9164", A[3] + 2.0, 20),
+  [A[3] + 2.8, "chime"], [A[3] + 2.85, "swish", 0.5], [A[3] + 3.3, "pop"], [A[3] + 3.95, "pop", 0.6, 1.4], [A[3] + 4.2, "tap"], [A[3] + 4.6, "tap"], [A[3] + 5.2, "notify"],
+  // 1 PM
+  [A[4] + 0.5, "swish", 0.6], [A[4] + 2.2, "tap"], [A[4] + 3.0, "tap"], [A[4] + 3.8, "tap"], [A[4] + 4.5, "pop", 0.7],
+  // 4 PM
+  [A[5] + 0.4, "pop"], [A[5] + 1.0, "notify"], [A[5] + 1.8, "notify"], [A[5] + 2.6, "notify"],
+  // 7 PM
+  [A[6] + 1.4, "tap"], ...typingTicks("850", A[6] + 2.0, 8), ...typingTicks("Plumber, kitchen tap", A[6] + 2.6, 22, 0.4), [A[6] + 4.0, "tap"], [A[6] + 4.3, "thunk"], [A[6] + 4.6, "coin", 0.6],
+  // 10 PM
+  [A[7] + 0.9, "pop"], [A[7] + 1.4, "tap"], [A[7] + 1.7, "paper"], ...[0, 1, 2, 3, 4, 5].map((i) => [A[7] + 2.1 + i * 0.13, "tick", 0.4]), [A[7] + 3.4, "chime"],
+  ...endCardSfx(END),
+];
+window.VO = [
+  { t: 0.2, id: "01-hook", text: "Two arrivals, two check-outs, three listings. Here's a day with HostBook.", say: "Two arrivals, two check-outs, three listings. Here's a day with Host Book." },
+  { t: 5.3, id: "02-summary", text: "At seven, your morning summary arrives: who's coming, who's leaving, and what's due." },
+  { t: 9.9, id: "03-profit", text: "Plus your profit so far this month." },
+  { t: 12.4, id: "04-whatsapp", text: "Pick a WhatsApp message, and the guest's name, check-in time and Wi-Fi fill in from the booking." },
+  { t: 20.4, id: "05-checkin", text: "Guests fill in their details and ID photos from a link. Aadhaar numbers are checked as they type." },
+  { t: 28.4, id: "06-tasks", text: "Your caretaker gets today's cleaning and tasks on their own phone. Regular jobs come back on schedule." },
+  { t: 35.4, id: "07-bookings", text: "Airbnb and Booking.com bookings sync in by themselves, and you get a notification." },
+  { t: 41.4, id: "08-expense", text: "Paid the plumber? Add it in seconds, and your profit updates." },
+  { t: 48.4, id: "09-register", text: "At night, print the police register, with Form C details ready for foreign guests." },
+  { t: 54.6, id: "10-cta", text: "HostBook. Every guest, booking and rupee, in one book. Try it free today.", say: "Host Book. Every guest, booking and rupee, in one book. Try it free today." },
+];
+
+const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+$$("[data-clock]").forEach((c) => c.insertAdjacentHTML("afterbegin", CLOCK));
+splitWords(".endcard .h1");
+splitWords("#big0");
+[1, 2, 3, 4, 5, 6, 7].forEach((i) => splitWords("#h" + i));
+
+function head(i, t) {
+  const a = A[i];
+  tf("#c" + i, { o: P(t, a + 0.1, 0.3), s: lerp(0.6, 1, P(t, a + 0.1, 0.45, E.back)) });
+  riseWords("#h" + i, t, a + 0.2, 0.06);
+  tf("#dn" + i, { o: P(t, a + 0.6, 0.4) });
+}
+const press = (id, t, at) => tf(id, { s: 1 - Math.sin(clamp((t - at) / 0.25) * Math.PI) * 0.05 });
+
+window.renderFrame = (t) => {
+  drift(t);
+  tf("#brand", { o: 1 - P(t, END - 0.1, 0.4) });
+  for (let i = 1; i < 8; i++) tf("#s" + i, { o: vis(t, A[i], A[i + 1] + 0.05) });
+
+  // 0. Hook
+  tf("#s0", { o: 1 - P(t, A[1] - 0.35, 0.4, E.inOut), y: -P(t, A[1] - 0.35, 0.4, E.in) * 80 });
+  tf("#k0", { o: P(t, 0, 0.4), y: (1 - P(t, 0, 0.4)) * 30 });
+  riseWords("#big0", t, 0.2, 0.08, 0.55, 70);
+  [0, 1, 2].forEach((i) => tf("#lp" + i, { o: P(t, 0.9 + i * 0.15, 0.2), s: lerp(0.5, 1, P(t, 0.9 + i * 0.15, 0.45, E.back)) }));
+  tf("#sub0", { o: P(t, 1.6, 0.4), y: (1 - P(t, 1.6, 0.4)) * 30 });
+
+  // 1. 7 AM
+  let a = A[1];
+  head(1, t);
+  tf("#sum1", { y: (1 - P(t, a + 0.5, 0.55, E.back)) * -260, o: P(t, a + 0.5, 0.25) });
+  tf("#p1", { y: (1 - P(t, a + 0.9, 0.7)) * 1000, s: 0.82 });
+  tf("#r1a", { o: Math.min(P(t, a + 1.8, 0.3), 1 - P(t, a + 4.6, 0.3)), s: lerp(1.15, 1, P(t, a + 1.8, 0.4, E.back)) });
+  tf("#r1b", { o: P(t, a + 5.0, 0.3), s: lerp(1.15, 1, P(t, a + 5.0, 0.4, E.back)) });
+
+  // 2. 9 AM
+  a = A[2];
+  head(2, t);
+  [0, 1, 2, 3].forEach((i) => {
+    tf("#tc" + i, { o: P(t, a + 0.5 + i * 0.1, 0.25), y: (1 - P(t, a + 0.5 + i * 0.1, 0.4, E.back)) * 30 });
+    $("#tc" + i).classList.toggle("on", i === 1 && t >= a + 1.4);
+  });
+  tf("#msg2", { o: P(t, a + 1.5, 0.3), y: (1 - P(t, a + 1.5, 0.5)) * 120 });
+  $$("#msg2 .slot").forEach((s, i) => {
+    if (!s.dataset.k) s.dataset.k = s.textContent;
+    const done = t >= a + 2.3 + i * 0.22;
+    s.textContent = done ? s.dataset.v : s.dataset.k;
+    s.classList.toggle("done", done);
+  });
+  tapAt("#tap2", t, a + 5.6);
+  press("#wa2", t, a + 5.6);
+  tf("#sub2", { o: P(t, a + 5.9, 0.35), y: (1 - P(t, a + 5.9, 0.4)) * 30 });
+
+  // 3. 11 AM
+  a = A[3];
+  head(3, t);
+  tf("#p3", { y: (1 - P(t, a + 0.3, 0.7)) * 1000 });
+  typeText("#f-name", "Riya Mehta", t, a + 1.0, 22);
+  typeText("#f-phone", "98100 00001", t, a + 1.5, 26);
+  typeText("#f-aad", "4821 7305 9164", t, a + 2.0, 20);
+  $("#aad-box").classList.toggle("ok", t >= a + 2.8);
+  tf("#aad-tick", { o: P(t, a + 2.8, 0.2), s: lerp(0.4, 1, P(t, a + 2.8, 0.35, E.back)) });
+  tf("#aad-ok", { o: P(t, a + 2.85, 0.25) });
+  tf("#chip3", { o: P(t, a + 2.85, 0.3), x: (1 - P(t, a + 2.85, 0.5, E.back)) * 120 });
+  tf("#thumb", { o: P(t, a + 3.3, 0.25), s: lerp(0.6, 1, P(t, a + 3.3, 0.35, E.back)) });
+  $("#up-bar").style.transform = `scaleX(${P(t, a + 3.3, 0.6, E.inOut)})`;
+  $("#up-label").textContent = t < a + 3.3 ? "Add a photo" : t < a + 3.95 ? "Uploading…" : "Uploaded";
+  tf("#cbx", { o: P(t, a + 4.2, 0.15), s: lerp(0.3, 1, P(t, a + 4.2, 0.3, E.back)) });
+  tapAt("#tap3", t, a + 4.6);
+  press("#send", t, a + 4.6);
+  tf("#push3", { y: (1 - P(t, a + 5.2, 0.55, E.back)) * 260, o: P(t, a + 5.2, 0.25) });
+
+  // 4. 1 PM
+  a = A[4];
+  head(4, t);
+  tf("#tasks4", { o: P(t, a + 0.5, 0.3), y: (1 - P(t, a + 0.5, 0.5)) * 160 });
+  [0, 1, 2, 3].forEach((i) => tf("#tk" + i, { o: P(t, a + 0.8 + i * 0.15, 0.3), x: (1 - P(t, a + 0.8 + i * 0.15, 0.35)) * 40 }));
+  [0, 1, 2].forEach((i) => tf("#tb" + i, { o: P(t, a + 2.2 + i * 0.8, 0.15), s: lerp(0.3, 1, P(t, a + 2.2 + i * 0.8, 0.3, E.back)) }));
+  [0, 1, 2].forEach((i) => ($("#tk" + i).querySelector(".tt").style.textDecoration = t >= a + 2.3 + i * 0.8 ? "line-through" : "none"));
+  tf("#priv4", { o: P(t, a + 4.5, 0.3), s: lerp(0.7, 1, P(t, a + 4.5, 0.45, E.back)) });
+
+  // 5. 4 PM
+  a = A[5];
+  head(5, t);
+  tf("#bell5", { o: P(t, a + 0.4, 0.3), s: lerp(0.5, 1, P(t, a + 0.4, 0.45, E.back)), r: t > a + 1 && t < a + 3.2 ? Math.sin(t * 30) * 8 * (1 - ((t - a - 1) % 0.8) / 0.8) : 0 });
+  const count = t < a + 1.0 ? 0 : t < a + 1.8 ? 1 : t < a + 2.6 ? 2 : 3;
+  $("#badge5").textContent = count;
+  tf("#badge5", { o: count ? 1 : 0, s: count ? 1 + Math.max(0, 0.3 - ((t - a - 1) % 0.8)) : 0.5 });
+  ["#n5a", "#n5b", "#n5c"].forEach((id, i) => tf(id, { o: P(t, a + 1.0 + i * 0.8, 0.25), y: (1 - P(t, a + 1.0 + i * 0.8, 0.5, E.back)) * -120 }));
+  tf("#sub5", { o: P(t, a + 3.6, 0.4), y: (1 - P(t, a + 3.6, 0.4)) * 30 });
+
+  // 6. 7 PM
+  a = A[6];
+  head(6, t);
+  tf("#add6", { o: P(t, a + 0.5, 0.3), y: (1 - P(t, a + 0.5, 0.5)) * 160 });
+  $("#cat6").classList.toggle("on", t >= a + 1.4);
+  typeText("#amt6", "850", t, a + 2.0, 8);
+  typeText("#note6", "Plumber, kitchen tap", t, a + 2.6, 22);
+  tapAt("#tap6", t, a + 4.0);
+  press("#save6", t, a + 4.0);
+  tf("#pp6", { o: P(t, a + 0.8, 0.3), y: (1 - P(t, a + 0.8, 0.5)) * 160, s: 1 + Math.sin(clamp((t - a - 4.3) / 0.4) * Math.PI) * 0.04 });
+  countUp("#pv6", 25314, 24464, t, a + 4.3, 0.7);
+
+  // 7. 10 PM
+  a = A[7];
+  head(7, t);
+  tf("#p7", { y: (1 - P(t, a + 0.3, 0.7)) * 1000, s: 0.82 });
+  tf("#print7", { o: P(t, a + 0.9, 0.3), s: lerp(0.6, 1, P(t, a + 0.9, 0.45, E.back)) * (1 - Math.sin(clamp((t - a - 1.4) / 0.25) * Math.PI) * 0.06) });
+  tapAt("#tap7", t, a + 1.4);
+  const sh = P(t, a + 1.7, 0.75);
+  tf("#sheet7", { x: (1 - sh) * -260, y: (1 - sh) * 140, r: lerp(-10, 3, sh), o: P(t, a + 1.7, 0.2) });
+  $$("#sheet7 .rw").forEach((r, i) => tf(r, { o: P(t, a + 2.1 + i * 0.13, 0.25) }));
+  tf("#fc7", { o: P(t, a + 3.4, 0.3), s: lerp(0.6, 1, P(t, a + 3.4, 0.45, E.back)) });
+
+  endCard(t, END);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>

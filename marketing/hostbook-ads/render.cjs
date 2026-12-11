@@ -2,8 +2,8 @@
 /* Renders the HostBook ads to MP4: opens each page in headless Chromium, draws every frame with
    window.renderFrame(t), screenshots it and pipes the frames into ffmpeg. Optionally adds sound.
 
-   node marketing/hostbook-ads/render.cjs                    all three ads → out/hostbook-<ad>.mp4 (silent)
-   node marketing/hostbook-ads/render.cjs ad2-profit         one ad
+   node marketing/hostbook-ads/render.cjs                    all six ads → out/hostbook-<ad>.mp4 (silent)
+   node marketing/hostbook-ads/render.cjs ad2-profit         one ad (or `short` / `long` for the three of each)
    node marketing/hostbook-ads/render.cjs ad2-profit --still 1,4.5,9   PNG stills at those seconds (for checking)
 
    Sound (each adds a copy next to the silent one; the silent file is always kept):
@@ -15,6 +15,7 @@
      --voice-dir DIR           your own recordings: DIR/<ad>/<line id>.wav|mp3|m4a replace the computer voice line by line
      --sfx-dir DIR             your own effects: DIR/<effect>.wav|mp3 (pop, tap, whoosh …) replace the built-in ones
      --voice-speed N           computer voice speed, 1 = normal, 1.1 = 10% faster
+     --script                  print the voiceover lines (id, start, words) as a table, e.g. for a voice artist; renders nothing
 
    Needs Playwright (with Chromium) and ffmpeg on the PATH; sound also needs Python 3 with numpy, and piper-tts
    for the computer voice (`pip install numpy piper-tts`). Set PYTHON=/path/to/python if it isn't `python3`. */
@@ -26,7 +27,9 @@ const path = require("path");
 const DIR = __dirname;
 const OUT = path.join(DIR, "out");
 const FPS = 30;
-const ADS = ["ad1-paperwork", "ad2-profit", "ad3-calendar-website"];
+const SHORT = ["ad1-paperwork", "ad2-profit", "ad3-calendar-website"];
+const LONG = ["long1-day", "long2-guest-ids", "long3-direct-bookings"];
+const ADS = [...SHORT, ...LONG];
 
 // --- arguments ---
 const VALUE_FLAGS = ["--still", "--voice-model", "--voice-dir", "--sfx-dir", "--voice-speed"];
@@ -37,6 +40,8 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (VALUE_FLAGS.includes(a)) opt[a.slice(2)] = args[++i];
   else if (a.startsWith("--")) opt[a.slice(2)] = true;
+  else if (a === "short") names.push(...SHORT);
+  else if (a === "long") names.push(...LONG);
   else names.push(a.replace(/\.html$/, ""));
 }
 const unknown = names.filter((n) => !ADS.includes(n));
@@ -135,6 +140,7 @@ async function addSound(page, name) {
   console.log(file);
 }
 
+const scripts = {};
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
@@ -142,7 +148,10 @@ async function addSound(page, name) {
     await Promise.all(
       todo.map(async (n) => {
         const page = await open(browser, n);
-        if (stills) await renderStills(page, n);
+        if (opt.script) {
+          const vo = await page.evaluate(() => window.VO || []);
+          scripts[n] = vo.map((l) => `| ${n} | \`${l.id}\` | ${l.t} s | ${l.text} |`);
+        } else if (stills) await renderStills(page, n);
         else {
           if (!opt["audio-only"]) await renderVideo(page, n);
           if (withSound) await addSound(page, n);
@@ -153,4 +162,5 @@ async function addSound(page, name) {
   } finally {
     await browser.close();
   }
+  if (opt.script) console.log(["| Ad | id | Starts | Line |", "|---|---|---|---|", ...todo.flatMap((n) => scripts[n])].join("\n"));
 })().catch((e) => { console.error(e.message || e); process.exit(1); });

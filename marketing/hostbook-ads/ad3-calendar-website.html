@@ -4,70 +4,7 @@
 <meta charset="utf-8">
 <title>HostBook ad 3: One calendar and your own booking website</title>
 <link rel="stylesheet" href="base.css">
-<style>
-  .big { font-family: "DM Serif Display", serif; color: var(--plum); font-size: 100px; line-height: 1.04; }
-  .note { position: absolute; left: 130px; width: 820px; padding: 26px 32px; display: flex; gap: 24px; align-items: center; }
-  .dot { width: 24px; height: 24px; border-radius: 50%; flex: none; }
-  .note .t { font-size: 27px; color: var(--muted); font-weight: 500; }
-  .note .t b { display: block; font-size: 32px; color: var(--ink); font-weight: 600; }
-  .note .when { margin-left: auto; font-size: 24px; color: var(--muted); }
-  .air { background: #e0565b; } .bdc { background: #2c4fb3; } .dir { background: var(--teal); } .wa { background: #25a35a; }
-
-  .sub2 { font-size: 34px; color: var(--ink); opacity: .75; font-weight: 500; padding: 0 100px; line-height: 1.4; }
-  .linkpill { position: absolute; left: 160px; padding: 20px 30px; font-size: 30px; font-weight: 600; border-radius: 22px; background: #fff; display: flex; align-items: center; gap: 16px;
-    box-shadow: 0 20px 40px -18px rgba(31,42,46,.45); }
-  .linkpill small { font-size: 22px; color: var(--muted); font-weight: 500; }
-  .cal { position: absolute; left: 50px; width: 980px; padding: 30px 0 26px; overflow: hidden; }
-  .cal .hd, .cal .rowc { display: grid; grid-template-columns: 250px repeat(7, 1fr); }
-  .cal .hd div { text-align: center; font-size: 24px; font-weight: 600; color: var(--muted); padding-bottom: 16px; line-height: 1.25; }
-  .cal .hd div b { display: block; font-size: 32px; color: var(--ink); }
-  .cal .rowc { height: 120px; border-top: 1px solid var(--line); position: relative; }
-  .cal .rowc .nm { font-size: 28px; font-weight: 600; padding-left: 30px; display: flex; align-items: center; }
-  .cal .rowc .c { border-left: 1px solid var(--line); }
-  .bk { position: absolute; top: 22px; height: 76px; border-radius: 16px; color: #fff; font-size: 26px; font-weight: 600; display: flex; align-items: center; padding: 0 18px; transform-origin: left center; white-space: nowrap; overflow: hidden; }
-  .legend { display: flex; gap: 34px; justify-content: center; font-size: 26px; font-weight: 500; color: var(--muted); }
-  .legend span { display: flex; align-items: center; gap: 10px; }
-
-  /* Booking website on a phone */
-  .urlbar { position: absolute; top: 70px; left: 24px; right: 24px; height: 64px; border-radius: 20px; background: #fff; display: flex; align-items: center; gap: 12px; padding: 0 22px; font-size: 22px; font-weight: 500; color: var(--muted); z-index: 3; }
-  .hero { position: absolute; top: 0; left: 0; right: 0; height: 470px; background: linear-gradient(#bfe0e4, #f6e6c8 75%); overflow: hidden; }
-  .hill { position: absolute; border-radius: 50%; }
-  .pine { position: absolute; width: 0; height: 0; border-left: 34px solid transparent; border-right: 34px solid transparent; border-bottom: 120px solid #2f6b55; }
-  .house { position: absolute; left: 220px; top: 270px; width: 150px; height: 100px; background: #fbf5ea; }
-  .house::before { content: ""; position: absolute; left: -16px; top: -62px; border-left: 91px solid transparent; border-right: 91px solid transparent; border-bottom: 64px solid var(--rust); }
-  .house i { position: absolute; left: 58px; bottom: 0; width: 34px; height: 54px; background: var(--sun); }
-  .site { position: absolute; top: 440px; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 36px 36px 0 0; padding: 34px 32px; }
-  .site h4 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 54px; }
-  .site .by { font-size: 22px; color: var(--muted); margin-bottom: 20px; }
-  .lst { padding: 24px; border-radius: 26px; }
-  .lst .row1 { display: flex; justify-content: space-between; align-items: baseline; }
-  .lst .nm { font-size: 30px; font-weight: 700; }
-  .lst .pr { font-size: 30px; font-weight: 700; color: var(--teal); }
-  .lst .pr small { font-size: 20px; color: var(--muted); font-weight: 500; }
-  .lst .meta { font-size: 22px; color: var(--muted); margin: 4px 0 16px; }
-  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-  .day { text-align: center; border-radius: 12px; padding: 8px 0; font-size: 18px; font-weight: 600; }
-  .day b { display: block; font-size: 26px; }
-  .day.free { background: #e3f1e8; color: var(--green); }
-  .day.taken { background: #efeae2; color: #aaa39a; text-decoration: line-through; }
-  .wabtn { margin-top: 26px; width: 100%; height: 92px; font-size: 32px; background: #25a35a; gap: 14px; }
-  .stamp { position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 8px solid var(--rust); color: var(--rust); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: "DM Serif Display", serif; text-align: center; background: rgba(251,245,234,.9); }
-  .stamp b { font-size: 108px; line-height: .9; font-weight: 400; }
-  .stamp span { font-family: Poppins; font-weight: 700; font-size: 25px; letter-spacing: 2px; text-transform: uppercase; }
-  .wabub { position: absolute; padding: 26px 32px; border-radius: 34px 34px 34px 8px; background: #fff; font-size: 32px; font-weight: 500; width: 470px; line-height: 1.35;
-    box-shadow: 0 24px 50px -20px rgba(31,42,46,.45); }
-  .wabub small { display: block; font-size: 22px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-
-  /* Caretaker */
-  .ct { position: absolute; left: 560px; width: 470px; padding: 34px; }
-  .ct .k { font-size: 22px; font-weight: 600; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; }
-  .ct h4 { font-size: 36px; font-weight: 700; margin: 4px 0 18px; }
-  .ci { display: flex; gap: 16px; align-items: center; font-size: 28px; font-weight: 600; padding: 14px 0; border-top: 1px solid var(--line); }
-  .ci .tick { width: 40px; height: 40px; font-size: 22px; flex: none; }
-  .ci .lock { width: 40px; height: 40px; border-radius: 50%; background: #efeae2; display: flex; align-items: center; justify-content: center; flex: none; }
-  .ci.off { color: var(--muted); }
-</style>
+<link rel="stylesheet" href="scenes.css">
 </head>
 <body>
 <div id="stage">
@@ -80,7 +17,7 @@
   <!-- 1. Hook -->
   <div class="scene" id="s1">
     <div class="abs center" style="top:330px"><span class="kicker" id="k1">Hosting on more than one app?</span></div>
-    <div class="abs center big" id="big" style="top:470px">Bookings in<br>three places?</div>
+    <div class="abs center big" id="big" style="top:470px; font-size:100px">Bookings in<br>three places?</div>
     <div class="card note" id="n1" style="top:820px"><i class="dot air"></i><div class="t"><b>New booking · Airbnb</b>Pine View 2BHK · 12 – 14 Dec</div><div class="when">9:41</div></div>
     <div class="card note" id="n2" style="top:990px"><i class="dot bdc"></i><div class="t"><b>New booking · Booking.com</b>Cedar Cottage · 13 – 16 Dec</div><div class="when">10:05</div></div>
     <div class="card note" id="n3" style="top:1160px"><i class="dot wa"></i><div class="t"><b>WhatsApp · Rahul</b>Is Pine View free 15 Dec? 4 of us</div><div class="when">10:12</div></div>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HostBook long ad 2: Guest IDs done right</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="scenes.css">
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="width:700px;height:700px;left:-260px;top:260px;background:#cfe5e0"></div>
+  <div class="blob" style="width:620px;height:620px;right:-240px;top:1150px;background:#f7dfb8"></div>
+  <div class="blob" style="width:500px;height:500px;right:-200px;top:-120px;background:#e9dcef"></div>
+
+  <div class="brand" id="brand" data-logo>HostBook</div>
+
+  <!-- 0. Hook -->
+  <div class="scene" id="s0">
+    <div class="abs center" style="top:330px"><span class="kicker" id="k0">For homestay &amp; Airbnb hosts in India</span></div>
+    <div class="abs center big" id="big0" style="top:470px; font-size:88px">Is your guest register<br>still on paper?</div>
+    <div class="mess mess-ledger" id="m1" style="left:60px; top:1100px">
+      <div style="font-family:'DM Serif Display';font-size:34px;color:var(--ink)">Guest register</div>
+      <div class="row"><span>R. Mehta — ID?</span></div>
+      <div class="row"><span>J. Clarke — passport…</span></div>
+      <div class="row"><span>A. Nair — Kochi</span></div>
+      <div class="row"></div>
+    </div>
+    <div class="mess idcard" id="m2" style="left:600px; top:1190px"><div class="ph"></div><div style="flex:1"><div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div></div></div>
+    <div class="mess bubble-mess" id="m3" style="left:330px; top:1480px">Bhaiya, ID ki photo blur hai, phir se bhejo?</div>
+  </div>
+
+  <!-- 1. Choose the fields -->
+  <div class="scene" id="s1">
+    <div class="abs center h2" id="h1" style="top:290px">You choose what<br>guests fill in.</div>
+    <div class="card tgcard" id="tg1" style="top:580px">
+      <h4>Check-in form</h4>
+      <div class="sub">What guests must fill in</div>
+      <div class="tg">Name<span style="font-size:24px;color:var(--muted)">Always</span></div>
+      <div class="tg">Phone<span class="sw" data-on="0"><i></i></span></div>
+      <div class="tg">ID type &amp; number<span class="sw" data-on="0"><i></i></span></div>
+      <div class="tg">ID photo, front<span class="sw" data-on="0"><i></i></span></div>
+      <div class="tg">ID photo, back<span class="sw" data-on="2.2"><i></i></span></div>
+      <div class="tg">Address<span class="sw" data-on="2.6"><i></i></span></div>
+      <div class="tg">Nationality<span class="sw" data-on="3.0"><i></i></span></div>
+      <div class="tg" style="font-weight:700; color:var(--teal)">Every adult, not just the main guest<span class="sw" data-on="3.6"><i></i></span></div>
+    </div>
+  </div>
+
+  <!-- 2. Checked as typed -->
+  <div class="scene" id="s2">
+    <div class="abs center h2" id="h2" style="top:290px">IDs are checked<br>as they're typed.</div>
+    <div class="card" id="card2" style="position:absolute; left:90px; width:900px; top:600px; padding:44px">
+      <div class="field" style="margin:0"><label>Aadhaar number</label><div class="box" id="aad-box" style="height:96px; font-size:40px"><span id="f-aad"></span><span class="tick" id="aad-tick" style="position:absolute; right:22px">✓</span></div>
+        <div class="errmsg" id="aad-err">Aadhaar must be 12 valid digits</div>
+        <div class="okmsg" id="aad-ok" style="position:absolute; margin-top:-36px">12 valid digits</div></div>
+    </div>
+    <div class="abs center sub2" id="sub2" style="top:1000px">Checked too:</div>
+    <div class="idchips" style="top:1080px">
+      <span class="idchip" id="id0"><span class="tick">✓</span>PAN</span><span class="idchip" id="id1"><span class="tick">✓</span>Voter ID</span>
+      <span class="idchip" id="id2"><span class="tick">✓</span>Driving licence</span><span class="idchip" id="id3"><span class="tick">✓</span>Passport</span>
+    </div>
+    <div class="demo-note center" id="dn2" style="top:1860px">Demo number</div>
+  </div>
+
+  <!-- 3. Ask guest to fix -->
+  <div class="scene" id="s3">
+    <div class="abs center h2" id="h3" style="top:290px">Blurry photo? Ask them<br>to fix just that part.</div>
+    <div class="card bkcard" id="bk3" style="top:590px">
+      <div class="row1"><div class="av">K</div><div><div class="nm">Kabir Sethi</div><div class="sb">Cedar Cottage · 12 – 14 Dec</div></div></div>
+      <div class="warn">ID photo (front) is blurry</div>
+      <div class="btn" id="ask3" style="margin-top:22px; height:86px; width:100%; font-size:32px">Ask guest to fix</div>
+      <div class="tap" id="tap3a" style="left:450px; top:330px"></div>
+    </div>
+    <div class="card fixsheet" id="fix3" style="top:1010px">
+      <h4>What should Kabir fix?</h4>
+      <div class="fixrow"><div class="cb"><b id="fx0">✓</b></div>ID photo (front)</div>
+      <div class="fixrow" style="color:var(--muted)"><div class="cb"></div>ID number</div>
+      <div class="fixrow" style="color:var(--muted)"><div class="cb"></div>Address</div>
+      <div class="notebox"><span id="note3"></span></div>
+      <div class="btn" id="send3" style="height:86px; width:100%; font-size:32px">Send</div>
+      <div class="tap" id="tap3b" style="left:450px; top:540px"></div>
+    </div>
+    <div class="idchips" style="top:1700px"><span class="idchip" id="done3"><span class="tick">✓</span>His link opens again, already filled in</span></div>
+    <div class="demo-note center" id="dn3" style="top:1860px">Demo guest</div>
+  </div>
+
+  <!-- 4. Private, deleted on time -->
+  <div class="scene" id="s4">
+    <div class="abs center h2" id="h4" style="top:290px">Stored privately.<br>Deleted on time.</div>
+    <div class="card lockcard" id="lock4" style="top:600px">
+      <div class="idph"><i></i><b style="top:34px;width:110px"></b><b style="top:62px;width:80px"></b><b style="top:90px;width:100px"></b>
+        <div class="lockbadge" id="lb4"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div></div>
+      <div><div class="tt">ID photos are never public</div><div class="ts">Only you and the staff you allow</div>
+        <span class="timer" id="tm4"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1f5f5b" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Link expires in 10 min</span></div>
+    </div>
+    <div class="card regrow" id="reg4" style="top:1000px">
+      <div class="ph2" id="ph4"></div>
+      <div style="flex:1">Riya Mehta · Aadhaar<div style="font-size:24px;color:var(--muted);font-weight:500" id="st4">ID photo kept for your plan's keep period</div></div>
+    </div>
+    <div class="idchips" style="top:1220px"><span class="idchip" id="keep4"><span class="tick">✓</span>The written register stays</span></div>
+    <div class="demo-note center" id="dn4" style="top:1860px">Demo guest</div>
+  </div>
+
+  <!-- 5. Returning guests -->
+  <div class="scene" id="s5">
+    <div class="abs center h2" id="h5" style="top:290px">Returning guests,<br>spotted by phone.</div>
+    <div class="card newbk" id="nb5" style="top:590px">
+      <h4>New booking</h4>
+      <div class="field"><label>Phone</label><div class="box"><span id="ph5"></span></div></div>
+      <div class="field"><label>Name</label><div class="box"><span id="nm5"></span></div></div>
+    </div>
+    <div class="retbanner" id="rb5" style="top:1060px"><div class="av">M</div><div><b>Returning guest: Meera Iyer</b><span>2 stays · ID already on file</span></div></div>
+    <div class="demo-note center" id="dn5" style="top:1860px">Demo guest</div>
+  </div>
+
+  <!-- 6. Register + Form C -->
+  <div class="scene" id="s6">
+    <div class="abs center h2" id="h6" style="top:290px">Police register and<br>Form C, ready.</div>
+    <div class="sheet" id="sheet6" style="left:240px; top:580px">
+      <h3>Guest register</h3>
+      <div class="sub">Pine View Stays · 1 – 7 Dec 2026</div>
+      <table>
+        <tr><th>Guest</th><th>From</th><th>ID</th></tr>
+        <tr class="rw"><td>Riya Mehta</td><td>Delhi</td><td>Aadhaar</td></tr>
+        <tr class="rw"><td>James Clarke</td><td>London</td><td>Passport</td></tr>
+        <tr class="rw"><td>Arjun Nair</td><td>Kochi</td><td>Driving lic.</td></tr>
+        <tr class="rw"><td>Kabir Sethi</td><td>Chandigarh</td><td>Voter ID</td></tr>
+        <tr class="rw"><td>Meera Iyer</td><td>Bengaluru</td><td>Aadhaar</td></tr>
+      </table>
+    </div>
+    <div class="card notif" id="fc6" style="top:1290px">
+      <div class="ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#e9a23b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+      <div><b>Form C reminder</b><span>James Clarke arrived 4 Dec. Submit within 24 hours.</span></div>
+    </div>
+    <div class="idchips" style="top:1480px"><span class="idchip" id="cp6"><span class="tick">✓</span>Form C details copied</span></div>
+    <div class="demo-note center" id="dn6" style="top:1860px">Demo guests</div>
+  </div>
+
+  <!-- 7. End card -->
+  <div class="scene endcard" style="opacity:0">
+    <div class="abs center logo-big" data-logo style="top:380px"></div>
+    <div class="abs center h1" style="top:620px; padding:0 70px">Guest IDs, police register and Form C. Sorted.</div>
+    <div class="abs center" style="top:1060px"><span class="cta">Try HostBook free</span></div>
+    <div class="abs center url" style="top:1230px">pandoratemplates.com/hostbook</div>
+    <div class="abs center fine" style="top:1300px">No card needed · Works on your phone</div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+window.DURATION = 49;
+const A = [0, 4.8, 11, 18.5, 26, 32.5, 37.5, 43.3];
+const END = A[7];
+
+window.SFX = [
+  [0.0, "pop", 0.6, 1.2], [0.25, "pop", 0.8], [0.4, "swish", 0.5], [0.7, "pop", 0.6], [1.0, "pop", 0.6, 1.1], [1.3, "pop", 0.6, 1.2],
+  ...A.slice(1, 7).map((a) => [a - 0.3, "whoosh", 0.8]),
+  // fields
+  [A[1] + 0.5, "swish", 0.6], ...[2.2, 2.6, 3.0, 3.6].map((d, i) => [A[1] + d, "tap", 1]),
+  // Aadhaar
+  ...typingTicks("4821 7305 916", A[2] + 0.8, 20), [A[2] + 1.7, "thunk", 1.2], ...typingTicks("4", A[2] + 2.55, 20), [A[2] + 2.7, "chime"],
+  ...[0, 1, 2, 3].map((i) => [A[2] + 3.6 + i * 0.2, "pop", 0.7, 1 + i * 0.08]),
+  // fix
+  [A[3] + 0.5, "swish", 0.6], [A[3] + 1.7, "tap"], [A[3] + 1.9, "swish", 0.6], [A[3] + 2.4, "tap"], ...typingTicks("Photo is blurry, please retake it.", A[3] + 2.8, 26, 0.35),
+  [A[3] + 4.5, "tap"], [A[3] + 4.9, "chime"],
+  // private
+  [A[4] + 0.5, "swish", 0.6], [A[4] + 1.0, "pop"], [A[4] + 2.0, "swish", 0.5], [A[4] + 3.2, "strike", 0.6], [A[4] + 3.8, "pop", 0.8, 1.2],
+  // returning
+  [A[5] + 0.4, "swish", 0.6], ...typingTicks("98100 00005", A[5] + 0.9, 16), [A[5] + 1.75, "chime"], [A[5] + 1.8, "swish", 0.5],
+  // register
+  [A[6] + 0.4, "paper"], ...[0, 1, 2, 3, 4].map((i) => [A[6] + 0.9 + i * 0.14, "tick", 0.4]), [A[6] + 2.6, "notify"], [A[6] + 3.4, "tap"], [A[6] + 3.5, "chime"],
+  ...endCardSfx(END),
+];
+window.VO = [
+  { t: 0.2, id: "01-hook", text: "Is your guest register still a notebook and a pile of WhatsApp photos?" },
+  { t: 5.1, id: "02-fields", text: "With HostBook, you choose what guests must fill in: ID photos, address, nationality, even for every adult.", say: "With Host Book, you choose what guests must fill in: ID photos, address, nationality, even for every adult." },
+  { t: 11.3, id: "03-checked", text: "Aadhaar has to be twelve valid digits, and PAN, voter ID, driving licence and passport numbers are checked too." },
+  { t: 18.9, id: "04-fix", text: "Blurry photo? Ask the guest to fix just that part. Their link opens again, already filled in." },
+  { t: 26.4, id: "05-private", text: "ID photos stay private, open through links that expire in ten minutes, and are deleted on time." },
+  { t: 32.9, id: "06-returning", text: "Returning guests are spotted by phone number, with no need to send their ID again." },
+  { t: 37.9, id: "07-register", text: "Print the police register for any dates, and copy Form C details, with a reminder." },
+  { t: 44.2, id: "08-cta", text: "HostBook. Guest IDs and paperwork, sorted. Try it free today.", say: "Host Book. Guest IDs and paperwork, sorted. Try it free today." },
+];
+
+splitWords(".endcard .h1");
+splitWords("#big0");
+[1, 2, 3, 4, 5, 6].forEach((i) => splitWords("#h" + i));
+const press = (id, t, at) => tf(id, { s: 1 - Math.sin(clamp((t - at) / 0.25) * Math.PI) * 0.05 });
+
+window.renderFrame = (t) => {
+  drift(t);
+  tf("#brand", { o: 1 - P(t, END - 0.1, 0.4) });
+  for (let i = 1; i < 7; i++) {
+    tf("#s" + i, { o: vis(t, A[i], A[i + 1] + 0.05) });
+    riseWords("#h" + i, t, A[i] + 0.1, 0.06);
+    tf("#dn" + i, { o: P(t, A[i] + 0.6, 0.4) });
+  }
+
+  // 0. Hook
+  tf("#s0", { o: 1 - P(t, A[1] - 0.35, 0.4, E.inOut), y: -P(t, A[1] - 0.35, 0.4, E.in) * 80 });
+  tf("#k0", { o: P(t, 0, 0.4), y: (1 - P(t, 0, 0.4)) * 30 });
+  riseWords("#big0", t, 0.2, 0.07, 0.55, 70);
+  [["#m1", -7, -200], ["#m2", 9, 220], ["#m3", -3, 0]].forEach(([id, r, x0], i) => {
+    const k = P(t, 0.4 + i * 0.3, 0.6, E.back);
+    tf(id, { x: (1 - k) * x0 + Math.sin(t * 1.2 + i) * 6, y: (1 - k) * 260 + Math.cos(t * 1.1 + i) * 6, r: r + Math.sin(t + i) * 1.5, o: P(t, 0.4 + i * 0.3, 0.3) });
+  });
+
+  // 1. Fields
+  let a = A[1];
+  tf("#tg1", { o: P(t, a + 0.5, 0.3), y: (1 - P(t, a + 0.5, 0.5)) * 160 });
+  $$("#tg1 .sw").forEach((sw) => {
+    const on = P(t, a + Number(sw.dataset.on), 0.25, E.inOut);
+    sw.style.background = on > 0.5 ? "var(--teal)" : "#d9d3c9";
+    sw.querySelector("i").style.transform = `translateX(${on * 40}px)`;
+  });
+
+  // 2. Aadhaar check
+  a = A[2];
+  tf("#card2", { o: P(t, a + 0.4, 0.3), y: (1 - P(t, a + 0.4, 0.5)) * 120 });
+  const full = "4821 7305 9164";
+  typeText("#f-aad", full.slice(0, 13), t, a + 0.8, 20);
+  if (t >= a + 2.55) $("#f-aad").textContent = full;
+  const bad = t >= a + 1.7 && t < a + 2.55, good = t >= a + 2.7;
+  $("#aad-box").classList.toggle("err", bad);
+  $("#aad-box").classList.toggle("ok", good);
+  tf("#aad-box", { x: bad ? Math.sin((t - a - 1.7) * 60) * 10 * (1 - P(t, a + 1.7, 0.4)) : 0 });
+  tf("#aad-err", { o: bad ? 1 : 0 });
+  tf("#aad-ok", { o: good ? P(t, a + 2.7, 0.2) : 0 });
+  tf("#aad-tick", { o: P(t, a + 2.7, 0.2), s: lerp(0.4, 1, P(t, a + 2.7, 0.35, E.back)) });
+  tf("#sub2", { o: P(t, a + 3.4, 0.3) });
+  [0, 1, 2, 3].forEach((i) => tf("#id" + i, { o: P(t, a + 3.6 + i * 0.2, 0.2), s: lerp(0.5, 1, P(t, a + 3.6 + i * 0.2, 0.45, E.back)) }));
+
+  // 3. Ask guest to fix
+  a = A[3];
+  tf("#bk3", { o: P(t, a + 0.5, 0.3), y: (1 - P(t, a + 0.5, 0.5)) * 140 });
+  tapAt("#tap3a", t, a + 1.7);
+  press("#ask3", t, a + 1.7);
+  tf("#fix3", { o: P(t, a + 1.9, 0.3), y: (1 - P(t, a + 1.9, 0.5, E.back)) * 300 });
+  tf("#fx0", { o: P(t, a + 2.4, 0.15), s: lerp(0.3, 1, P(t, a + 2.4, 0.3, E.back)) });
+  typeText("#note3", "Photo is blurry, please retake it.", t, a + 2.8, 26);
+  tapAt("#tap3b", t, a + 4.5);
+  press("#send3", t, a + 4.5);
+  tf("#done3", { o: P(t, a + 4.9, 0.3), s: lerp(0.6, 1, P(t, a + 4.9, 0.45, E.back)) });
+
+  // 4. Private, deleted on time
+  a = A[4];
+  tf("#lock4", { o: P(t, a + 0.5, 0.3), y: (1 - P(t, a + 0.5, 0.5)) * 140 });
+  tf("#lb4", { o: P(t, a + 1.0, 0.3) });
+  tf("#tm4", { o: P(t, a + 1.3, 0.3), s: lerp(0.6, 1, P(t, a + 1.3, 0.4, E.back)) });
+  tf("#reg4", { o: P(t, a + 2.0, 0.3), y: (1 - P(t, a + 2.0, 0.5)) * 140 });
+  const gone = t >= a + 3.2;
+  $("#ph4").classList.toggle("gone", gone);
+  tf("#ph4", { s: gone ? lerp(0.85, 1, P(t, a + 3.2, 0.3)) : 1 });
+  $("#st4").textContent = gone ? "ID photo removed automatically" : "ID photo kept for your plan's keep period";
+  tf("#keep4", { o: P(t, a + 3.8, 0.3), s: lerp(0.6, 1, P(t, a + 3.8, 0.45, E.back)) });
+
+  // 5. Returning guest
+  a = A[5];
+  tf("#nb5", { o: P(t, a + 0.4, 0.3), y: (1 - P(t, a + 0.4, 0.5)) * 140 });
+  typeText("#ph5", "98100 00005", t, a + 0.9, 16);
+  $("#nm5").textContent = t >= a + 1.8 ? "Meera Iyer" : "";
+  tf("#rb5", { o: P(t, a + 1.8, 0.3), y: (1 - P(t, a + 1.8, 0.5, E.back)) * 120 });
+
+  // 6. Register + Form C
+  a = A[6];
+  const sh = P(t, a + 0.4, 0.7);
+  tf("#sheet6", { y: (1 - sh) * 500, r: lerp(6, -1.5, sh), o: P(t, a + 0.4, 0.2) });
+  $$("#sheet6 .rw").forEach((r, i) => tf(r, { o: P(t, a + 0.9 + i * 0.14, 0.25) }));
+  tf("#fc6", { o: P(t, a + 2.6, 0.3), y: (1 - P(t, a + 2.6, 0.5, E.back)) * 200 });
+  tf("#cp6", { o: P(t, a + 3.5, 0.3), s: lerp(0.6, 1, P(t, a + 3.5, 0.45, E.back)) });
+
+  endCard(t, END);
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>
