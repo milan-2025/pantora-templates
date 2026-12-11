@@ -1,12 +1,23 @@
 #!/usr/bin/env node
 /* Renders the HostBook ads to MP4: opens each page in headless Chromium, draws every frame with
-   window.renderFrame(t), screenshots it and pipes the frames into ffmpeg.
+   window.renderFrame(t), screenshots it and pipes the frames into ffmpeg. Optionally adds sound.
 
-   node marketing/hostbook-ads/render.cjs                    all three ads → out/*.mp4
+   node marketing/hostbook-ads/render.cjs                    all three ads → out/hostbook-<ad>.mp4 (silent)
    node marketing/hostbook-ads/render.cjs ad2-profit         one ad
    node marketing/hostbook-ads/render.cjs ad2-profit --still 1,4.5,9   PNG stills at those seconds (for checking)
 
-   Needs Playwright (with Chromium) and ffmpeg on the PATH. */
+   Sound (each adds a copy next to the silent one; the silent file is always kept):
+     --sfx                     sound effects                → out/hostbook-<ad>-sfx.mp4
+     --voice                   voiceover                    → out/hostbook-<ad>-voice.mp4
+     --sfx --voice             both                         → out/hostbook-<ad>-voice-sfx.mp4
+     --audio-only              reuse the silent videos already in out/ instead of drawing the frames again (seconds, not minutes)
+     --voice-model NAME        Piper voice (default en_GB-cori-high), downloaded once into .voices/
+     --voice-dir DIR           your own recordings: DIR/<ad>/<line id>.wav|mp3|m4a replace the computer voice line by line
+     --sfx-dir DIR             your own effects: DIR/<effect>.wav|mp3 (pop, tap, whoosh …) replace the built-in ones
+     --voice-speed N           computer voice speed, 1 = normal, 1.1 = 10% faster
+
+   Needs Playwright (with Chromium) and ffmpeg on the PATH; sound also needs Python 3 with numpy, and piper-tts
+   for the computer voice (`pip install numpy piper-tts`). Set PYTHON=/path/to/python if it isn't `python3`. */
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
 const fs = require("fs");
@@ -17,11 +28,36 @@ const OUT = path.join(DIR, "out");
 const FPS = 30;
 const ADS = ["ad1-paperwork", "ad2-profit", "ad3-calendar-website"];
 
+// --- arguments ---
+const VALUE_FLAGS = ["--still", "--voice-model", "--voice-dir", "--sfx-dir", "--voice-speed"];
 const args = process.argv.slice(2);
-const stillIdx = args.indexOf("--still");
-const stills = stillIdx >= 0 ? args[stillIdx + 1].split(",").map(Number) : null;
-const names = args.filter((a, i) => !a.startsWith("--") && !(stillIdx >= 0 && i === stillIdx + 1));
+const opt = {};
+const names = [];
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (VALUE_FLAGS.includes(a)) opt[a.slice(2)] = args[++i];
+  else if (a.startsWith("--")) opt[a.slice(2)] = true;
+  else names.push(a.replace(/\.html$/, ""));
+}
+const unknown = names.filter((n) => !ADS.includes(n));
+if (unknown.length) {
+  console.error(`Unknown ad: ${unknown.join(", ")}. Choose from ${ADS.join(", ")}.`);
+  process.exit(1);
+}
 const todo = names.length ? names : ADS;
+const stills = opt.still ? String(opt.still).split(",").map(Number) : null;
+const withSound = opt.sfx || opt.voice;
+if (opt["audio-only"] && !withSound) {
+  console.error("--audio-only needs --sfx and/or --voice.");
+  process.exit(1);
+}
+
+const run = (cmd, argv, extra = {}) =>
+  new Promise((res, rej) => {
+    const p = spawn(cmd, argv, { stdio: ["ignore", "inherit", "inherit"], ...extra });
+    p.on("error", rej);
+    p.on("close", (c) => (c === 0 ? res() : rej(new Error(`${cmd} exited ${c}`))));
+  });
 
 async function open(browser, name) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
@@ -34,19 +70,16 @@ async function open(browser, name) {
   return page;
 }
 
-async function renderStills(browser, name) {
-  const page = await open(browser, name);
+async function renderStills(page, name) {
   for (const t of stills) {
     await page.evaluate((t) => window.renderFrame(t), t);
     const file = path.join(OUT, `${name}-${String(t).replace(".", "_")}s.png`);
     await page.screenshot({ path: file });
     console.log(file);
   }
-  await page.close();
 }
 
-async function renderVideo(browser, name) {
-  const page = await open(browser, name);
+async function renderVideo(page, name) {
   const duration = await page.evaluate(() => window.DURATION);
   const frames = Math.round(duration * FPS);
   const file = path.join(OUT, `hostbook-${name}.mp4`);
@@ -67,7 +100,38 @@ async function renderVideo(browser, name) {
   }
   ff.stdin.end();
   await done;
-  await page.close();
+  console.log(file);
+  return file;
+}
+
+/** Builds the sound track with audio.py and puts it on a copy of the silent video. */
+async function addSound(page, name) {
+  const silent = path.join(OUT, `hostbook-${name}.mp4`);
+  if (!fs.existsSync(silent)) throw new Error(`${silent} is missing: render it first (leave out --audio-only).`);
+  const cues = await page.evaluate(() => ({ duration: window.DURATION, sfx: window.SFX || [], vo: window.VO || [] }));
+  cues.name = name;
+  const work = path.join(OUT, ".work");
+  fs.mkdirSync(work, { recursive: true });
+  const cueFile = path.join(work, `${name}.json`);
+  const wav = path.join(work, `${name}.wav`);
+  fs.writeFileSync(cueFile, JSON.stringify(cues, null, 1));
+
+  const py = [path.join(DIR, "audio.py"), cueFile, wav];
+  if (opt.sfx) py.push("--sfx");
+  if (opt.voice) py.push("--voice");
+  if (opt["voice-model"]) py.push("--voice-model", opt["voice-model"]);
+  if (opt["voice-dir"]) py.push("--voice-dir", path.resolve(opt["voice-dir"]));
+  if (opt["sfx-dir"]) py.push("--sfx-dir", path.resolve(opt["sfx-dir"]));
+  if (opt["voice-speed"]) py.push("--length-scale", String(1 / Number(opt["voice-speed"])));
+  console.log(`[${name}] building sound${opt.voice ? " (voice lines below)" : ""}`);
+  await run(process.env.PYTHON || "python3", py);
+
+  const suffix = [opt.voice && "voice", opt.sfx && "sfx"].filter(Boolean).join("-");
+  const file = path.join(OUT, `hostbook-${name}-${suffix}.mp4`);
+  await run("ffmpeg", [
+    "-y", "-loglevel", "error", "-i", silent, "-i", wav,
+    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", file,
+  ]);
   console.log(file);
 }
 
@@ -75,8 +139,18 @@ async function renderVideo(browser, name) {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   try {
-    await Promise.all(todo.map((n) => (stills ? renderStills(browser, n) : renderVideo(browser, n))));
+    await Promise.all(
+      todo.map(async (n) => {
+        const page = await open(browser, n);
+        if (stills) await renderStills(page, n);
+        else {
+          if (!opt["audio-only"]) await renderVideo(page, n);
+          if (withSound) await addSound(page, n);
+        }
+        await page.close();
+      })
+    );
   } finally {
     await browser.close();
   }
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e.message || e); process.exit(1); });

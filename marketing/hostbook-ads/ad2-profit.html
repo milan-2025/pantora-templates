@@ -146,6 +146,28 @@ splitWords(".endcard .h1");
 const EXP = [1800, 2140, 799, 650, 1500];
 const FLY = [5.0, 5.4, 5.8, 6.2, 6.6];
 
+// Sound effects, timed to the animation below.
+window.SFX = [
+  [0.0, "pop", 0.6, 1.2],
+  ...Array.from({ length: 16 }, (_, i) => [0.25 + i * 0.07, "tick", 0.45]), [1.45, "coin"],
+  [0.45, "swish", 0.6], [0.75, "swish", 0.6], [1.05, "swish", 0.6], [1.6, "pop"],
+  [3.05, "whoosh"], [3.4, "swish", 0.6],
+  ...[0, 1, 2, 3, 4].map((i) => [3.8 + i * 0.12, "pop", 0.6, 1 + i * 0.08]),
+  ...FLY.flatMap((a) => [[a, "swish", 0.6], [a + 0.35, "thunk"]]),
+  [7.1, "chime"], [7.9, "whoosh"], [8.5, "swish", 0.6], [8.9, "pop"], [9.2, "swish", 0.5], [9.5, "pop", 1, 1.15], [9.7, "swish", 0.5],
+  [10.0, "tap"], [10.6, "tap"], [11.2, "tap"],
+  [12.3, "whoosh"], ...[0, 1, 2, 3, 4].map((i) => [12.7 + i * 0.12, "tick", 0.5]), [13.3, "pop"], [13.5, "pop", 1, 1.2],
+  ...endCardSfx(14.3),
+];
+// Voiceover script: each line must end before the next one starts.
+window.VO = [
+  { t: 0.2, id: "01-hook", text: "Sixty-nine thousand rupees came in. How much did you keep?" },
+  { t: 4.0, id: "02-expenses", text: "Add your cleaning, bills and repairs, and see your real profit." },
+  { t: 8.4, id: "03-listings", text: "See it for every listing, for any dates." },
+  { t: 12.4, id: "04-statement", text: "Then send your CA a clean statement.", say: "Then send your C.A. a clean statement." },
+  { t: 15.1, id: "05-cta", text: "HostBook. Try it free today.", say: "Host Book. Try it free today." },
+];
+
 window.renderFrame = (t) => {
   drift(t);
   tf("#brand", { o: 1 - P(t, 14.2, 0.4) });

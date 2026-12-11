@@ -176,6 +176,26 @@
 <script src="lib.js"></script>
 <script>
 window.DURATION = 18.5;
+
+// Sound effects, timed to the animation below.
+window.SFX = [
+  [0.0, "pop", 0.6, 1.2], [0.15, "pop", 0.8],
+  [0.5, "notify", 0.8], [0.9, "notify", 0.8], [1.3, "notify", 0.8], [1.7, "notify", 0.8],
+  [3.0, "whoosh"], [3.6, "swish", 0.6], [3.8, "swish", 0.6], [4.5, "swish", 0.7], [4.75, "swish", 0.7],
+  ...[0, 1, 2, 3, 4].map((i) => [5.05 + i * 0.2, "pop", 0.8, 1 + i * 0.07]), [6.1, "chime", 0.8],
+  [7.7, "whoosh"], [8.6, "stamp"], [10.0, "tap"], [10.4, "notify"],
+  [12.5, "whoosh"], [12.9, "swish", 0.6], ...[0, 1, 2, 3, 4].map((i) => [13.2 + i * 0.16, "pop", 0.55, 1.2 + i * 0.05]),
+  ...endCardSfx(14.7),
+];
+// Voiceover script: each line must end before the next one starts.
+window.VO = [
+  { t: 0.1, id: "01-hook", text: "Bookings on Airbnb, Booking.com and WhatsApp?", say: "Bookings on Airbnb, Booking dot com, and WhatsApp?" },
+  { t: 3.8, id: "02-calendar", text: "Paste your calendar links once, and every booking lands in one calendar." },
+  { t: 7.9, id: "03-website", text: "Your own booking website. Guests book direct, with no commission." },
+  { t: 12.7, id: "04-caretaker", text: "Your caretaker sees only what you allow." },
+  { t: 15.4, id: "05-cta", text: "HostBook. Try it free today.", say: "Host Book. Try it free today." },
+];
+
 splitWords(".endcard .h1");
 ["#h2", "#h3", "#h4"].forEach(splitWords);
 

@@ -73,6 +73,16 @@ const LOGO =
   '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1F5F5B"/><path d="M10 19.5 20 11l10 8.5V29a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 10 29z" fill="#F6F1E9"/><path d="M16 30.5v-7h8v7" fill="#E9A23B"/><circle cx="20" cy="18.5" r="2" fill="#1F5F5B"/></svg>';
 document.querySelectorAll("[data-logo]").forEach((el) => el.insertAdjacentHTML("afterbegin", LOGO));
 
+/* ---- Sound cues, read by render.cjs --sfx / --voice (see audio.py for the effect names) ----
+   window.SFX: [seconds, effect, gain?, pitch?]   window.VO: { t, id, text, say? } (say = how the voice should read it) */
+
+/** One soft key tick per typed character, matching typeText(el, text, t, a, cps). */
+function typingTicks(text, a, cps, gain = 0.5) {
+  return [...text].map((ch, i) => (ch === " " ? null : [a + (i + 1) / cps, "tick", gain])).filter(Boolean);
+}
+/** Chord as the end card arrives, pop as its button lands (see endCard below). */
+const endCardSfx = (a) => [[a, "swell", 1], [a + 1.0, "pop", 0.8, 1.3]];
+
 /** Shared end card markup is in each page; this animates it. */
 function endCard(t, a) {
   const k = P(t, a, 0.6);
