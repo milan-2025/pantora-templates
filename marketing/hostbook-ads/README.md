@@ -107,31 +107,31 @@ Recordings are cleaned up (low-cut, light compression, levelled) and placed at t
 | ad3-calendar-website | `04-caretaker` | 12.7 s | Your caretaker sees only what you allow. |
 | ad3-calendar-website | `05-cta` | 15.4 s | HostBook. Try it free today. |
 | long1-day | `01-hook` | 0.2 s | Two arrivals, two check-outs, three listings. Here's a day with HostBook. |
-| long1-day | `02-summary` | 5.3 s | At seven, your morning summary arrives: who's coming, who's leaving, and what's due. |
-| long1-day | `03-profit` | 9.9 s | Plus your profit so far this month. |
+| long1-day | `02-summary` | 5.1 s | At seven, your morning summary: who's arriving, who's leaving, what's due. |
+| long1-day | `03-profit` | 10.1 s | Plus your profit so far this month. |
 | long1-day | `04-whatsapp` | 12.4 s | Pick a WhatsApp message, and the guest's name, check-in time and Wi-Fi fill in from the booking. |
 | long1-day | `05-checkin` | 20.4 s | Guests fill in their details and ID photos from a link. Aadhaar numbers are checked as they type. |
 | long1-day | `06-tasks` | 28.4 s | Your caretaker gets today's cleaning and tasks on their own phone. Regular jobs come back on schedule. |
 | long1-day | `07-bookings` | 35.4 s | Airbnb and Booking.com bookings sync in by themselves, and you get a notification. |
 | long1-day | `08-expense` | 41.4 s | Paid the plumber? Add it in seconds, and your profit updates. |
 | long1-day | `09-register` | 48.4 s | At night, print the police register, with Form C details ready for foreign guests. |
-| long1-day | `10-cta` | 54.6 s | HostBook. Every guest, booking and rupee, in one book. Try it free today. |
+| long1-day | `10-cta` | 54.6 s | HostBook. Your whole day, in one book. Try it free today. |
 | long2-guest-ids | `01-hook` | 0.2 s | Is your guest register still a notebook and a pile of WhatsApp photos? |
-| long2-guest-ids | `02-fields` | 5.1 s | With HostBook, you choose what guests must fill in: ID photos, address, nationality, even for every adult. |
+| long2-guest-ids | `02-fields` | 5.1 s | Choose what guests must fill in: ID photos, address, nationality, even for every adult. |
 | long2-guest-ids | `03-checked` | 11.3 s | Aadhaar has to be twelve valid digits, and PAN, voter ID, driving licence and passport numbers are checked too. |
 | long2-guest-ids | `04-fix` | 18.9 s | Blurry photo? Ask the guest to fix just that part. Their link opens again, already filled in. |
 | long2-guest-ids | `05-private` | 26.4 s | ID photos stay private, open through links that expire in ten minutes, and are deleted on time. |
 | long2-guest-ids | `06-returning` | 32.9 s | Returning guests are spotted by phone number, with no need to send their ID again. |
 | long2-guest-ids | `07-register` | 37.9 s | Print the police register for any dates, and copy Form C details, with a reminder. |
-| long2-guest-ids | `08-cta` | 44.2 s | HostBook. Guest IDs and paperwork, sorted. Try it free today. |
+| long2-guest-ids | `08-cta` | 44.2 s | HostBook. Paperwork, sorted. Try it free today. |
 | long3-direct-bookings | `01-hook` | 0.2 s | What if more of your guests booked you direct? |
-| long3-direct-bookings | `02-website` | 4.9 s | HostBook gives you your own booking website, with your photos, prices and free dates. No commission and no booking fee. |
+| long3-direct-bookings | `02-website` | 4.9 s | Get your own booking website, with your photos, prices and free dates. No commission, no booking fee. |
 | long3-direct-bookings | `03-enquiry` | 12.4 s | Guests send an enquiry on WhatsApp with their dates filled in, and you get a notification. |
 | long3-direct-bookings | `04-calendar` | 18.4 s | Direct bookings sit in one calendar with Airbnb and Booking.com, which sync in on their own. |
 | long3-direct-bookings | `05-money` | 25.4 s | Then see what each listing really earns: income, expenses, occupancy and nightly rate. |
 | long3-direct-bookings | `06-statement` | 32.4 s | Download a statement or an Excel file for your CA. |
 | long3-direct-bookings | `07-offline` | 37.4 s | It works on your phone, even offline. No card needed, and no auto-renewal. |
-| long3-direct-bookings | `08-cta` | 43.9 s | HostBook. Your own booking website, with no commission. Try it free today. |
+| long3-direct-bookings | `08-cta` | 43.9 s | HostBook. Your own booking website. Try it free today. |
 
 ## Changing and re-rendering
 

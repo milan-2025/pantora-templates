@@ -165,7 +165,8 @@ def ensure_voice(model, cache):
     return onnx
 
 def speak(text, onnx, length_scale, out):
-    subprocess.run([sys.executable, "-m", "piper", "-m", onnx, "-f", out, "--length-scale", str(length_scale), "--sentence-silence", "0.12"],
+    subprocess.run([sys.executable, "-m", "piper", "-m", onnx, "-f", out, "--length-scale", str(length_scale), "--sentence-silence", "0.12",
+                    "--noise-w-scale", "0.4"],  # steadier timing from run to run
                    input=text.encode(), check=True, capture_output=True)
 
 
