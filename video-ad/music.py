@@ -1,4 +1,4 @@
-"""Original soundtrack for the Pandora Wedding Planner video ad (93.3 s, 90 BPM, D major).
+"""Original soundtrack for the Pandora Wedding Planner video ad (2:03, 90 BPM, D major).
 
 Everything is synthesized here with numpy, so there is nothing to license:
 a tanpura-like drone, a soft pad, plucked-string arpeggios, a light dhol groove, bells on the brand reveal and end card.
@@ -15,7 +15,11 @@ SR = 44100
 BPM = 90
 BEAT = 60 / BPM
 BAR = 4 * BEAT
-LENGTH = 93.33 + 0.2
+# Scene cuts in ad.html, in bars from the start (one bar = 8/3 s). Change these with the scenes.
+CUTS = [0, 3, 7, 10, 14, 18, 22, 26, 30, 34, 39, 43, 46]  # scene starts, then the end
+CHAOS, REVEAL, FULL, END = (CUTS[1] * 8 / 3, CUTS[2] * 8 / 3, CUTS[3] * 8 / 3, CUTS[11] * 8 / 3)
+FAMILY = (CUTS[8] * 8 / 3, CUTS[9] * 8 / 3)
+LENGTH = CUTS[-1] * 8 / 3 + 0.2
 N = int(LENGTH * SR)
 rng = np.random.default_rng(11)
 
@@ -134,36 +138,36 @@ bars = int(np.ceil(LENGTH / BAR))
 for b in range(bars):
     t0 = b * BAR
     bass, padn, arp = CHORDS[b % 4]
-    if t0 >= 85.33:  # end card: settle on D
+    if t0 >= END - 0.01:  # end card: settle on D
         bass, padn, arp = CHORDS[0]
-    intro = t0 < 16
-    full = 21.3 <= t0 < 85.3
-    family = 61.3 <= t0 < 69.3
+    intro = t0 < REVEAL - 0.01
+    full = FULL - 0.01 <= t0 < END - 0.01
+    family = FAMILY[0] - 0.01 <= t0 < FAMILY[1] - 0.01
 
     # pad
-    if t0 < 85.33:
+    if t0 < END - 0.01:
         add(pad(padn, BAR), t0, gain=0.10 if intro else 0.13, send=0.5)
     # bass note (from the reveal on)
-    if t0 >= 16 and t0 < 85.33:
+    if REVEAL - 0.01 <= t0 < END - 0.01:
         add(pluck(hz(bass + 12), 2.6) * 1.2, t0, gain=0.55, send=0.1)
         add(pluck(hz(bass + 12), 2.0) * 0.8, t0 + 5 * BEAT / 2, gain=0.35, send=0.1)
     # arpeggio: quarter notes in the intro, eighths after the reveal
-    if t0 < 85.33:
+    if t0 < END - 0.01:
         step = BEAT if intro else BEAT / 2
         n = 4 if intro else 8
         for k in range(n):
             note = arp[ARP[k] if not intro else k]
-            if intro and t0 >= 15.0:
+            if intro and t0 >= REVEAL - 1.0:
                 continue
             add(pluck(hz(note)), t0 + k * step, gain=0.30 if intro else 0.26, pan=-0.35 if k % 2 else 0.35, send=0.35)
             if family and k % 2 == 0:
                 add(pluck(hz(note + 12), 1.4), t0 + k * step + BEAT / 4, gain=0.12, pan=0.6, send=0.5)
     # the "chaos" scene: a ticking clock that grows louder
-    if 6.67 <= t0 < 15.0:
+    if CHAOS - 0.01 <= t0 < REVEAL - 1.0:
         for k in range(8):
             tk = t0 + k * BEAT / 2
-            if tk < 15.2:
-                add(tick(), tk, gain=0.10 + 0.25 * (tk - 6.67) / 8.5, pan=0.2 if k % 2 else -0.2)
+            if tk < REVEAL - 0.8:
+                add(tick(), tk, gain=0.10 + 0.25 * (tk - CHAOS) / (REVEAL - CHAOS - 1), pan=0.2 if k % 2 else -0.2)
     # dhol groove
     if full:
         for k in (0, 3, 6):
@@ -181,7 +185,8 @@ for f, a in ((hz(38), 1), (hz(45), 0.7), (hz(50), 0.6)):
         lfo = 0.5 + 0.5 * np.sin(2 * np.pi * (0.07 + 0.03 * h) * t + h)
         drone += a * (1 / h) * lfo * np.sin(2 * np.pi * f * h * t)
 drone *= np.clip(t / 3, 0, 1) * np.clip((LENGTH - t) / 3, 0, 1) * 0.022
-drone[(t > 15.5) & (t < 16)] *= np.linspace(1, 0.2, np.sum((t > 15.5) & (t < 16)))
+dip = (t > REVEAL - 0.5) & (t < REVEAL)
+drone[dip] *= np.linspace(1, 0.2, np.sum(dip))
 L += drone
 R += drone
 
@@ -189,21 +194,21 @@ R += drone
 rt = tt(1.4)
 rise = bandpass(noise(1.4), 800, 9000) * (rt / 1.4) ** 2.5 * 0.35
 rise += 0.15 * np.sin(2 * np.pi * np.cumsum(180 + 500 * (rt / 1.4) ** 2) / SR) * (rt / 1.4) ** 2
-add(rise, 16 - 1.4, send=0.4)
+add(rise, REVEAL - 1.4, send=0.4)
 
 # hits: reveal, end card
-for at in (16.0, 85.33):
+for at in (REVEAL, END):
     add(boom(), at, gain=0.45)
     add(bell(hz(74)), at, gain=0.8, pan=-0.2, send=0.8)
     add(bell(hz(81)), at + 0.02, gain=0.5, pan=0.3, send=0.8)
     add(bell(hz(86)), at + BEAT, gain=0.35, pan=0.1, send=0.8)
 # end card: a last slow arpeggio over a held D chord
-add(pad([50, 57, 62, 66, 69], 6.0, a=0.4, r=2.0), 85.33, gain=0.16, send=0.6)
+add(pad([50, 57, 62, 66, 69], 6.0, a=0.4, r=2.0), END, gain=0.16, send=0.6)
 for k, m in enumerate([62, 66, 69, 74, 78, 81]):
-    add(pluck(hz(m), 3.0), 86.0 + k * BEAT, gain=0.28, pan=-0.3 + 0.12 * k, send=0.6)
-add(bell(hz(74), 5), 90.0, gain=0.5, send=0.9)
+    add(pluck(hz(m), 3.0), END + 0.67 + k * BEAT, gain=0.28, pan=-0.3 + 0.12 * k, send=0.6)
+add(bell(hz(74), 5), END + 4.67, gain=0.5, send=0.9)
 # small bells on each scene change after the reveal
-for at in (21.33, 29.33, 37.33, 45.33, 53.33, 61.33, 69.33, 77.33):
+for at in [c * 8 / 3 for c in CUTS[3:11]]:
     add(bell(hz(86), 2.5), at, gain=0.16, pan=0.4, send=0.7)
 
 # ---------------------------------------------------------------- reverb (stereo, from one send)
