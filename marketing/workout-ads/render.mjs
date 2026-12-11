@@ -16,13 +16,12 @@
 // and cached in out/.cache (keyed on the page and ads.css), so trying other audio takes seconds, not minutes.
 // Needs Playwright (Chromium) and ffmpeg on PATH.
 import { createRequire } from "node:module";
-import { execSync, execFileSync, spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { homedir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { CUES } from "./cues.mjs";
+import { beat, fitLines, mix, hash, ffmpeg } from "./audio.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "out");
@@ -46,57 +45,14 @@ const sfxOn = flag("--sfx"), voOn = flag("--vo"), music = !flag("--no-music"), s
 const VOICE = opt("--voice", "en_GB-cori-high");
 const SPEED = Number(opt("--vo-speed", "1.08"));
 const ads = argv.filter((a, i) => /^[1-6]$/.test(a) && !["--voice", "--vo-speed"].includes(argv[i - 1])).map(Number);
-const hash = (s) => createHash("sha1").update(s).digest("hex").slice(0, 12);
-const ffmpeg = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: ["ignore", "inherit", "inherit"] });
-const duration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
-// ---------- music ----------
-// Kick on every beat, hi-hat on the off-beat, fading in and out. Without --sfx, ad 1 keeps the app's 3-2-1 beeps in here.
+// ---------- sound ----------
+// Without --sfx, ad 1 keeps the app's 3-2-1 beeps in the music.
 function musicSrc(ad) {
-  const DUR = ADS[ad].dur;
-  const kick = "sin(2*PI*(45+110*exp(-mod(t,0.5)*28))*mod(t,0.5))*exp(-mod(t,0.5)*9)*0.55";
-  const hat = "(random(0)*2-1)*exp(-mod(t+0.25,0.5)*55)*0.12";
-  const bass = `sin(2*PI*${{ 3: 73.4, 5: 61.7, 6: 65.4 }[ad] || 55}*t)*0.07*exp(-mod(t,1)*2)`;
-  const beep = ad === 1 && !sfxOn
+  const extra = ad === 1 && !sfxOn
     ? "+(between(t,6,6.15)+between(t,7,7.15)+between(t,8,8.15))*sin(2*PI*880*t)*0.3+between(t,9,9.4)*sin(2*PI*1320*t)*0.3"
     : "";
-  const env = `min(1,t/0.6)*min(1,(${DUR}-t)/1.2)`;
-  return `aevalsrc='(${kick}+${hat}+${bass}${beep})*${env}':s=44100:d=${DUR}`;
-}
-
-// ---------- sound effects: all synthesized, so there is nothing to license ----------
-const SFX = {
-  pop: "aevalsrc='sin(2*PI*(260+700*exp(-t*30))*t)*exp(-t*28)*0.55':s=44100:d=0.18",
-  tick: "aevalsrc='sin(2*PI*2300*t)*exp(-t*110)*0.4':s=44100:d=0.06",
-  whoosh: "aevalsrc='(random(0)*2-1)*pow(sin(PI*t/0.55),3)*0.7':s=44100:d=0.55,highpass=f=350,lowpass=f=3200",
-  riser: "aevalsrc='(random(0)*2-1)*pow(t/0.9,2.5)*0.45':s=44100:d=0.9,highpass=f=1200",
-  thump: "aevalsrc='sin(2*PI*(42+90*exp(-t*14))*t)*exp(-t*5)*0.9':s=44100:d=0.6",
-  ding: "aevalsrc='(sin(2*PI*1318.5*t)+0.55*sin(2*PI*1975.5*t)+0.25*sin(2*PI*2637*t))*exp(-t*3.5)*0.22':s=44100:d=1.3",
-  sparkle: `aevalsrc='${[1568, 1976, 2349, 3136].map((f, k) => `gte(t,${k * 0.07})*sin(2*PI*${f}*t)*exp(-(t-${k * 0.07})*7)`).join("+")}*0.14':s=44100:d=1`,
-  notify: "aevalsrc='(lt(t,0.11)*sin(2*PI*988*t)*exp(-t*12)+gte(t,0.11)*sin(2*PI*1318.5*t)*exp(-(t-0.11)*8))*0.3':s=44100:d=0.6",
-  beep: "aevalsrc='sin(2*PI*880*t)*0.32*min(1,(0.15-t)*60)':s=44100:d=0.15",
-  beepHigh: "aevalsrc='sin(2*PI*1320*t)*0.32*min(1,(0.4-t)*30)':s=44100:d=0.4",
-};
-
-// ---------- voiceover ----------
-let piperOk;
-function hasPiper() {
-  if (piperOk === undefined) { try { execSync("python3 -c 'import piper'", { stdio: "ignore" }); piperOk = true; } catch { piperOk = false; } }
-  return piperOk;
-}
-function voiceModel() {
-  const dir = join(homedir(), ".cache", "pantora-voices"), onnx = join(dir, `${VOICE}.onnx`);
-  if (existsSync(onnx) && existsSync(onnx + ".json")) return onnx;
-  mkdirSync(dir, { recursive: true });
-  const m = VOICE.match(/^(([a-z]{2})_[A-Z]{2})-(.+)-(x_low|low|medium|high)$/);
-  if (!m) throw new Error(`--voice ${VOICE}: expected a Piper voice name like en_GB-cori-high`);
-  const base = `https://huggingface.co/rhasspy/piper-voices/resolve/main/${m[2]}/${m[1]}/${m[3]}/${m[4]}/${VOICE}.onnx`;
-  console.log(`downloading voice ${VOICE}…`);
-  for (const [url, f] of [[base, onnx], [base + ".json", onnx + ".json"]]) {
-    execFileSync("curl", ["-fsSL", "-o", f + ".part", url]);
-    renameSync(f + ".part", f);
-  }
-  return onnx;
+  return beat(ADS[ad].dur, { bassHz: { 3: 73.4, 5: 61.7, 6: 65.4 }[ad] || 55, extra });
 }
 function recording(ad, n) {
   for (const ext of ["wav", "mp3", "m4a"]) { const f = join(here, "vo", `ad${ad}-${n}.${ext}`); if (existsSync(f)) return f; }
@@ -104,70 +60,15 @@ function recording(ad, n) {
 function wholeTrack(ad) {
   for (const ext of ["wav", "mp3", "m4a"]) { const f = join(here, "vo", `ad${ad}.${ext}`); if (existsSync(f)) return f; }
 }
-function speak(text) {
-  const engine = hasPiper() ? `piper:${VOICE}:${SPEED}` : "flite:slt";
-  const f = join(cache, "vo", `${hash(engine + text)}.wav`);
-  if (existsSync(f)) return f;
-  if (hasPiper()) {
-    execFileSync("python3", ["-m", "piper", "-m", voiceModel(), "-f", f, "--length-scale", String(1 / SPEED)], { input: text, stdio: ["pipe", "ignore", "ignore"] });
-  } else {
-    const txt = f.replace(/\.wav$/, ".txt");
-    writeFileSync(txt, text);
-    ffmpeg(["-f", "lavfi", "-i", `flite=textfile='${txt}':voice=slt`, f]);
-  }
-  return f;
-}
 // One entry per line: the file, when it starts, and how much to speed it up to end before the next line starts.
 function voLines(ad) {
   const whole = wholeTrack(ad);
   if (whole) { console.log(`  vo: using your recording ${whole}`); return [{ file: whole, t: 0, tempo: 1 }]; }
-  if (!hasPiper()) console.warn("  vo: Piper isn't installed (pip install piper-tts), so the robotic flite voice is used.");
-  const lines = CUES[ad].vo;
-  return lines.map((l, i) => {
-    const own = recording(ad, i + 1);
-    const file = own || speak(l.say || l.text);
-    const room = (lines[i + 1] ? lines[i + 1].t - 0.1 : ADS[ad].dur - 0.25) - l.t;
-    const len = duration(file);
-    let tempo = len > room ? len / room : 1;
-    if (tempo > 1.25) {
-      console.warn(`  vo: ad ${ad} line ${i + 1} ("${l.text}") is ${len.toFixed(1)}s for a ${room.toFixed(1)}s gap; shorten it or move the next line.`);
-      tempo = 1.25;
-    }
-    console.log(`  vo ${i + 1}: ${l.t.toFixed(1)}s +${(len / tempo).toFixed(1)}s ${own ? "(your recording)" : ""}${tempo > 1 ? ` sped up ${tempo.toFixed(2)}x` : ""}`);
-    return { file, t: l.t, tempo };
-  });
+  const lines = CUES[ad].vo.map((l, i) => ({ ...l, file: recording(ad, i + 1) }));
+  return fitLines(lines, ADS[ad].dur, { voice: VOICE, speed: SPEED, cacheDir: join(cache, "vo") }, `ad ${ad}`);
 }
-
-// ---------- audio mix ----------
 function mixAudio(ad, file) {
-  const DUR = ADS[ad].dur;
-  const inputs = ["-f", "lavfi", "-i", music ? musicSrc(ad) : `anullsrc=r=44100:cl=mono:d=${DUR}`];
-  const parts = [`[0:a]volume=${voOn ? 0.6 : 1}[m]`], sfx = [], vo = [];
-  let k = 1;
-  if (sfxOn) for (const c of CUES[ad].sfx) {
-    if (!SFX[c.type]) throw new Error(`unknown sound effect "${c.type}" in cues.mjs`);
-    inputs.push("-f", "lavfi", "-i", SFX[c.type]);
-    const ms = Math.round(c.t * 1000);
-    parts.push(`[${k}:a]adelay=${ms}:all=1,volume=${(c.gain ?? 1) * 0.9}[s${k}]`);
-    sfx.push(`[s${k++}]`);
-  }
-  if (voOn) for (const l of voLines(ad)) {
-    inputs.push("-i", l.file);
-    const ms = Math.round(l.t * 1000);
-    parts.push(`[${k}:a]aformat=sample_rates=44100:channel_layouts=mono,${l.tempo > 1 ? `atempo=${l.tempo.toFixed(3)},` : ""}adelay=${ms}:all=1,volume=1.6[v${k}]`);
-    vo.push(`[v${k++}]`);
-  }
-  const mix = ["[m]"];
-  if (vo.length) {
-    // Duck the music while someone speaks.
-    parts.push(`${vo.join("")}amix=inputs=${vo.length}:normalize=0:duration=longest,asplit[vo][key]`);
-    parts.push(`[m][key]sidechaincompress=threshold=0.012:ratio=14:attack=10:release=400[md]`);
-    mix[0] = "[md]";
-  }
-  if (sfx.length) { parts.push(`${sfx.join("")}amix=inputs=${sfx.length}:normalize=0:duration=longest[sx]`); mix.push("[sx]"); }
-  if (vo.length) mix.push("[vo]");
-  parts.push(`${mix.join("")}amix=inputs=${mix.length}:normalize=0:duration=first,atrim=0:${DUR},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,aformat=channel_layouts=stereo[a]`);
-  ffmpeg([...inputs, "-filter_complex", parts.join(";"), "-map", "[a]", "-c:a", "pcm_s16le", file]);
+  mix({ dur: ADS[ad].dur, music: music ? musicSrc(ad) : null, sfx: sfxOn ? CUES[ad].sfx : [], vo: voOn ? voLines(ad) : [], file });
 }
 
 // ---------- picture ----------

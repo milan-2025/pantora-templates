@@ -55,3 +55,5 @@ For example, `node marketing/workout-ads/render.mjs 3 --sfx --vo` writes `out/ad
 - The sound effects and music are synthesized, so there is nothing to license.
 - The default voice, `en_GB-cori-high`, and the alternatives `en_US-kristin-medium` and `en_US-joe-medium` are trained on public-domain or CC0 recordings.
 - Several other Piper voices (for example `ryan`, `hfc_female`, `lessac`) are trained on **non-commercial** datasets, so don't use them in paid ads. Check a voice's MODEL_CARD before you switch.
+
+**Code:** the sound effects, voice and mix live in `audio.mjs`, which the how-to video (`../workout-howto`) shares. Add a new sound effect to its `SFX` map and both can use it.

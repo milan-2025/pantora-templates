@@ -1,0 +1,179 @@
+<!doctype html>
+<!-- The how-to video's frame: the filmed app inside a phone, step captions, finger taps, intro and end card.
+     render.mjs passes the timeline in window.TL and calls seek(t) for every frame; nothing here runs on its own clock. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to use Pandora Workout</title>
+<style>
+@font-face{font-family:"DM Serif Display";src:url(../../public/fonts/dm-serif-display-latin.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:400;src:url(../../public/fonts/poppins-400-latin.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(../../public/fonts/poppins-500-latin.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(../../public/fonts/poppins-600-latin.woff2) format("woff2")}
+:root{--plum:#3b1f4a;--mar:#f2a93b;--cream:#fbf5ea;--coral:#d9482b;--coral2:#ee7a3c;--muted:#6b5f73;--teal:#1f7a74;
+  --serif:"DM Serif Display",Georgia,serif;--sans:Poppins,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream);font-family:var(--sans);color:var(--plum)}
+.stage{position:absolute;inset:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(10px)}
+.b1{width:900px;height:900px;left:-380px;top:-300px;background:radial-gradient(circle,#f8d9c6 0%,rgba(248,217,198,0) 70%)}
+.b2{width:1000px;height:1000px;right:-460px;bottom:-280px;background:radial-gradient(circle,#f3e1c0 0%,rgba(243,225,192,0) 70%)}
+
+/* captions */
+.cap{position:absolute;left:0;right:0;top:92px;text-align:center;padding:0 70px}
+.kick{display:inline-flex;align-items:center;gap:14px;font-weight:600;font-size:30px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.kick .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:28px;letter-spacing:0;background:linear-gradient(135deg,var(--coral),var(--coral2))}
+.ttl{font-family:var(--serif);font-size:84px;line-height:1.05;margin-top:16px}
+.sub{font-size:36px;color:var(--muted);margin-top:14px}
+
+/* phone */
+.phone{position:absolute;left:50%;top:396px;width:678px;height:1446px;margin-left:-339px;border-radius:84px;background:#1d1420;padding:16px;
+  box-shadow:0 60px 120px -40px rgba(59,31,74,.55),0 0 0 3px #3a2d3f inset}
+.screen{position:relative;width:646px;height:1398px;border-radius:70px;overflow:hidden;background:#fff}
+.screen img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.finger{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(59,31,74,.26);border:5px solid rgba(59,31,74,.7);box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0}
+.ring{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:5px solid rgba(217,72,43,.8);opacity:0}
+.veil{position:absolute;inset:0;background:var(--plum);display:grid;place-items:center;text-align:center;color:#fff;opacity:0}
+.veil b{font-family:var(--serif);font-weight:400;font-size:76px;line-height:1.1}
+.veil span{display:block;font-size:30px;margin-top:18px;opacity:.8}
+.badge{position:absolute;left:50%;top:21%;transform:translateX(-50%);padding:22px 36px;border-radius:999px;background:rgba(29,20,32,.86);color:#fff;font-weight:600;font-size:34px;white-space:nowrap;opacity:0}
+.sample{position:absolute;left:50%;top:1904px;transform:translate(-50%,-100%);font-size:24px;color:var(--muted);white-space:nowrap;opacity:0}
+
+/* intro and end */
+.full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px}
+.logo{width:180px;height:180px;border-radius:52px;background:linear-gradient(135deg,#FF8A3D,#FF3D5A);display:grid;place-items:center;box-shadow:0 30px 70px -20px rgba(255,61,90,.6)}
+.logo svg{width:120px;height:120px}
+.brand{font-weight:600;font-size:44px;margin-top:34px;letter-spacing:.01em}
+.howto{font-family:var(--serif);font-size:120px;line-height:1.02;margin-top:30px}
+.howto i{font-style:normal;color:var(--coral)}
+.endh{font-family:var(--serif);font-size:104px;line-height:1.05;margin-top:40px}
+.coral{color:var(--coral)}
+.cta{margin-top:64px;padding:40px 70px;border-radius:999px;font-weight:600;font-size:46px;color:#fff;background:linear-gradient(135deg,var(--coral),var(--coral2));box-shadow:0 26px 60px -20px rgba(217,72,43,.75)}
+.trust{margin-top:40px;font-size:32px;color:var(--muted);display:flex;gap:34px;justify-content:center}
+.url{margin-top:56px;font-size:36px;font-weight:600}
+.tip{margin-top:26px;font-size:28px;color:var(--muted)}
+.fine{position:absolute;bottom:46px;left:0;right:0;text-align:center;font-size:22px;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 40 40"><path d="M21.5 7.5c1.2 5.4-6.5 7.6-6.5 15.2a6.8 6.8 0 0 0 13.6 0c0-3.4-2-5.6-2-5.6.1 2.3-1 3.6-2.3 3.6 1.2-5.6-1-10.2-2.8-13.2z" fill="#fff"/></symbol></svg>
+<div class="stage">
+  <div class="blob b1"></div><div class="blob b2"></div>
+
+  <div class="cap" id="cap"><div class="kick" id="kick"></div><div class="ttl" id="ttl"></div><div class="sub" id="sub"></div></div>
+
+  <div class="phone" id="phone">
+    <div class="screen" id="screen">
+      <img id="shot" alt="">
+      <div class="finger" id="finger"></div><div class="ring" id="ring"></div>
+      <div class="badge" id="badge"></div>
+      <div class="veil" id="veil"><div><b id="veilT"></b><span id="veilS"></span></div></div>
+    </div>
+  </div>
+  <div class="sample" id="sample">Demo account with sample data, for illustration.</div>
+
+  <div class="full" id="intro">
+    <div class="logo" id="iLogo"><svg><use href="#logo"/></svg></div>
+    <div class="brand" id="iBrand">Pandora Workout</div>
+    <div class="howto" id="iHow">How to<br><i>use the app</i></div>
+  </div>
+
+  <div class="full" id="end">
+    <div class="logo" id="eLogo"><svg><use href="#logo"/></svg></div>
+    <div class="brand" id="eBrand">Pandora Workout</div>
+    <div class="endh" id="eH">That's it.<br><span class="coral">Day 1 starts now.</span></div>
+    <div class="cta" id="eCta">Start your challenge free</div>
+    <div class="trust" id="eTrust"><span>✓ No card needed</span><span>✓ No auto-renew</span></div>
+    <div class="url" id="eUrl">pandoratemplates.com/workout</div>
+    <div class="tip" id="eTip">Tip: add it to your Home Screen, then turn on reminders.</div>
+  </div>
+  <div class="fine" id="fine">App screens from a demo account. Not medical advice.</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const outCubic = (p) => 1 - (1 - p) ** 3;
+const back = (p) => { const c = 1.7; return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2; };
+/** 0 → 1 between a and a+d, eased. */
+const prog = (t, a, d, ease = outCubic) => ease(clamp((t - a) / d));
+function rise(el, t, a, d = 0.5, dist = 40) { const p = prog(t, a, d); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dist}px)`; }
+function pop(el, t, a, d = 0.6) { const p = clamp((t - a) / d); el.style.opacity = clamp(p * 3); el.style.transform = `scale(${p ? 0.6 + 0.4 * back(p) : 0.6})`; }
+
+let shown = "";
+/** Draws the frame at time t (seconds). Resolves once the app screenshot for it has been decoded. */
+window.seek = async (t) => {
+  const TL = window.TL, S = TL.screenScale; // app px → screen px
+  // Intro: title card, then it lifts away as the phone rises in.
+  const introOut = prog(t, TL.introEnd - 0.7, 0.6);
+  $("intro").style.opacity = 1 - introOut;
+  $("intro").style.transform = `translateY(${-120 * introOut}px)`;
+  pop($("iLogo"), t, 0.15); rise($("iBrand"), t, 0.45); rise($("iHow"), t, 0.7, 0.6, 60);
+
+  // Phone: rises in at the end of the intro, sinks away into the end card.
+  const pin = prog(t, TL.introEnd - 0.55, 0.75), pout = prog(t, TL.outro, 0.7, (p) => p * p);
+  $("phone").style.transform = `translateY(${(1 - pin) * 1500 + pout * 1600}px)`;
+
+  // The screenshot for this moment.
+  const seg = TL.segs.find((s) => t >= s.t0 && t < s.t1) || TL.segs[t < TL.segs[0].t0 ? 0 : TL.segs.length - 1];
+  const f = Math.min(seg.frames, Math.max(1, 1 + Math.floor((t - seg.start) * TL.fps + 1e-6)));
+  const src = `${seg.dir}/${String(f).padStart(5, "0")}.jpg`;
+
+  // Finger: shows up 0.12 s before a tap lands, rings out after it.
+  const ft = (t - seg.start) * TL.fps; // frames into the clip
+  const tap = seg.taps.filter((k) => !k.key && ft >= k.f - 1 && ft < k.f + 16).pop();
+  if (tap) {
+    const age = (ft - k0(tap)) / TL.fps; // seconds since the finger appeared
+    const x = tap.x * S, y = tap.y * S;
+    for (const el of [$("finger"), $("ring")]) { el.style.left = x + "px"; el.style.top = y + "px"; }
+    const down = clamp(age / 0.1), up = clamp((age - 0.16) / 0.25);
+    $("finger").style.opacity = 0.95 * down * (1 - up);
+    $("finger").style.transform = `scale(${1.15 - 0.25 * down + 0.1 * up})`;
+    const r = clamp((age - 0.12) / 0.4);
+    $("ring").style.opacity = r > 0 && r < 1 ? 0.9 * (1 - r) : 0;
+    $("ring").style.transform = `scale(${0.8 + 1.1 * r})`;
+  } else { $("finger").style.opacity = 0; $("ring").style.opacity = 0; }
+
+  // Plum card over the phone between the clips ("11 days later").
+  const gap = TL.gap, gp = t >= gap.t0 - 0.4 && t < gap.t1 + 0.5 ? Math.min(prog(t, gap.t0 - 0.4, 0.4), 1 - prog(t, gap.t1, 0.45)) : 0;
+  $("veil").style.opacity = gp;
+  $("veilT").textContent = gap.title; $("veilS").textContent = gap.sub;
+  $("veilT").style.transform = `translateY(${(1 - prog(t, gap.t0 - 0.3, 0.5)) * 30}px)`;
+
+  // Badge over the cut in the workout ("17 minutes later").
+  const bd = TL.badges.find((b) => t >= b.t - 0.05 && t < b.t + b.d + 0.4);
+  if (bd) { $("badge").textContent = bd.text; $("badge").style.opacity = Math.min(prog(t, bd.t - 0.05, 0.25), 1 - prog(t, bd.t + bd.d, 0.35)); }
+  else $("badge").style.opacity = 0;
+
+  // Captions: the current one rises in; the one before it fades up and out.
+  const caps = TL.caps, i = caps.findLastIndex((c) => t >= c.t);
+  const capEl = $("cap");
+  if (i < 0 || t >= TL.outro) { capEl.style.opacity = i < 0 ? 0 : 1 - prog(t, TL.outro, 0.4); }
+  if (i >= 0) {
+    const c = caps[i], next = caps[i + 1];
+    const key = i + "";
+    if (shown !== key) {
+      $("kick").innerHTML = c.n ? `<span class="n">${c.n}</span>${c.kick}` : c.kick;
+      $("ttl").textContent = c.title; $("sub").textContent = c.sub; shown = key;
+    }
+    const leave = next ? prog(t, next.t - 0.3, 0.3) : 0;
+    if (t < TL.outro) {
+      capEl.style.opacity = Math.min(prog(t, c.t, 0.45), 1 - leave);
+      capEl.style.transform = `translateY(${(1 - prog(t, c.t, 0.5)) * 36 - leave * 24}px)`;
+    }
+  }
+  $("sample").style.opacity = t >= TL.sample[0] && t < TL.outro ? prog(t, TL.sample[0], 0.5) * (1 - prog(t, TL.outro, 0.4)) : 0;
+  $("fine").style.opacity = prog(t, TL.outro + 1.8, 0.5);
+
+  // End card.
+  const e = TL.outro + 0.4;
+  pop($("eLogo"), t, e); rise($("eBrand"), t, e + 0.2); rise($("eH"), t, e + 0.4, 0.6, 50);
+  pop($("eCta"), t, e + 1.0); rise($("eTrust"), t, e + 1.4); rise($("eUrl"), t, e + 1.6); rise($("eTip"), t, e + 1.8);
+
+  const img = $("shot");
+  if (img.getAttribute("src") !== src) { img.setAttribute("src", src); await img.decode().catch(() => {}); }
+};
+// The frame the finger appeared on: the recorder holds 0.12 s (4 frames) before each tap lands.
+function k0(tap) { return tap.f; }
+</script>
+</body>
+</html>
