@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pandora Workout ads · 30 s</title>
+<!-- Three 30-second 9:16 ads for Pandora Workout. Open with ?ad=4, ?ad=5 or ?ad=6 to watch one in a browser;
+     render.mjs drives seek(t) frame by frame to make the MP4s. Copy comes from workout-app/landing.js and programs.js. -->
+<link rel="stylesheet" href="ads.css">
+<style>
+.blob{animation-duration:30s}
+.head{position:absolute;left:0;right:0;text-align:center;top:150px;font-size:84px}
+.grid9{position:absolute;left:60px;top:560px;width:960px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.grid9 .card{height:215px;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
+.grid9 b{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.05}
+.lvl{font-size:22px;font-weight:600;color:var(--teal);background:var(--mint);border-radius:99px;padding:6px 16px;align-self:flex-start}
+.phases{position:absolute;left:60px;right:60px;display:flex;gap:12px}
+.phases div{flex:1;text-align:center;font-weight:600;font-size:28px}
+.phases i{display:block;height:28px;border-radius:99px;background:var(--line);margin-bottom:16px;overflow:hidden}
+.phases i s{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--coral2))}
+.tile{position:absolute;left:90px;right:90px;display:flex;align-items:center;gap:34px;padding:34px 40px}
+.tile .big{font-size:84px;font-weight:600;line-height:1}
+.tile .t{font-family:var(--serif);font-size:52px;line-height:1.05}
+.badge{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.badge svg{width:52px;height:52px}
+.prog{position:absolute;left:90px;right:90px;height:220px;display:flex;align-items:center;gap:36px;padding:34px 40px}
+.prog .ic{flex:none;width:140px;height:140px;border-radius:40px;display:grid;place-items:center}
+.prog .ic svg{width:80px;height:80px}
+.prog b{display:block;font-family:var(--serif);font-weight:400;font-size:58px;line-height:1.05}
+.prog span{font-size:32px;color:var(--muted);font-weight:500}
+.av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:600}
+.row{position:absolute;left:70px;right:70px;height:170px;display:flex;align-items:center;gap:28px;padding:0 34px}
+.row .nm{font-family:var(--serif);font-size:54px;width:200px}
+.row .pill{font-size:26px}
+.lb{display:flex;align-items:center;gap:20px;padding:22px 26px;border-radius:28px;font-size:32px;font-weight:600}
+.lb .rk{width:44px;color:var(--muted)}
+.lb .x{margin-left:auto;font-variant-numeric:tabular-nums}
+.toast{position:absolute;left:80px;right:80px;display:flex;align-items:center;gap:26px;padding:30px 34px}
+.toast b{font-weight:600;font-size:36px}
+.heat{position:absolute;left:72px;top:700px;display:grid;grid-template-rows:repeat(7,30px);grid-auto-flow:column;grid-auto-columns:30px;gap:6px}
+.heat i{border-radius:7px;background:var(--line)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF3D5A"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+  <linearGradient id="g1"><stop offset="0" stop-color="#d9482b"/><stop offset="1" stop-color="#ee7a3c"/></linearGradient>
+  <symbol id="flame" viewBox="0 0 40 40"><path d="M21.5 4c1.4 6.4-8 9-8 18a8.2 8.2 0 0 0 16.4 0c0-4-2.4-6.6-2.4-6.6.1 2.7-1.2 4.2-2.7 4.2 1.4-6.6-1.2-12-3.3-15.6z" fill="url(#fl)"/></symbol>
+  <symbol id="logo" viewBox="0 0 40 40"><path d="M21.5 7.5c1.2 5.4-6.5 7.6-6.5 15.2a6.8 6.8 0 0 0 13.6 0c0-3.4-2-5.6-2-5.6.1 2.3-1 3.6-2.3 3.6 1.2-5.6-1-10.2-2.8-13.2z" fill="#fff"/></symbol>
+</defs></svg>
+
+<!-- ============ AD 4 · The full tour: a little every day ============ -->
+<div class="stage" id="ad4">
+  <div class="blob" style="left:-200px;top:-160px;width:760px;height:760px;background:var(--blush)"></div>
+  <div class="blob" style="right:-260px;top:900px;width:820px;height:820px;background:var(--sand)"></div>
+  <div class="blob" style="left:-180px;bottom:-300px;width:640px;height:640px;background:var(--mint)"></div>
+
+  <!-- S1 0–3.6: the problem -->
+  <div class="abs center" style="top:470px;animation:out .4s ease-in 3.4s forwards">
+    <div class="serif" style="font-size:104px;animation:up .6s var(--ease) .15s both">Most challenges<br>don’t fail on day 1.</div>
+    <div id="dots4" style="margin:80px auto 0;width:840px;display:grid;grid-template-columns:repeat(7,1fr);gap:26px 0;justify-items:center;animation:fadein .4s .5s both"></div>
+    <div class="serif coral" style="font-size:104px;margin-top:80px;animation:up .6s var(--ease) 1.9s both">They fade out<br>by week 2.</div>
+  </div>
+
+  <!-- S2 3.7–7.3: the promise -->
+  <div class="abs center" style="top:600px;animation:out .4s ease-in 7.1s forwards">
+    <div class="logo" style="margin:0 auto;animation:pop .6s var(--spring) 3.8s both"><svg><use href="#logo"/></svg></div>
+    <div class="serif" style="font-size:150px;margin-top:70px;animation:up .7s var(--ease) 4.2s both">A little<br>every day.</div>
+    <div class="serif coral" style="font-size:118px;margin-top:30px;animation:up .7s var(--ease) 5.1s both">Results all year.</div>
+  </div>
+
+  <!-- S3 7.4–12.2: pick a challenge -->
+  <div class="head serif" style="animation:up .6s var(--ease) 7.4s both,out .4s ease-in 12s forwards">Pick a challenge.<br><span class="coral">Switch any time.</span></div>
+  <div class="grid9" id="grid4" style="animation:out .4s ease-in 12s forwards"></div>
+  <div class="abs center" style="top:1330px;font-size:38px;font-weight:600;animation:fadein .4s 10s both,out .4s ease-in 12s forwards">9 to 100 days · four phases</div>
+  <div class="phases" style="top:1430px;animation:up .5s var(--ease) 10.1s both,out .4s ease-in 12s forwards">
+    <div><i><s data-ph="0"></s></i>Foundation</div><div><i><s data-ph="1"></s></i>Build</div><div><i><s data-ph="2"></s></i>Strengthen</div><div><i><s data-ph="3"></s></i>Peak</div>
+  </div>
+
+  <!-- S4 12.3–17.6: the coach -->
+  <div class="head serif" style="top:120px;font-size:78px;animation:up .6s var(--ease) 12.4s both,out .4s ease-in 17.4s forwards">Press play.<br><span class="coral">Just follow along.</span></div>
+  <div class="phone" style="top:420px;animation:phoneIn .9s var(--ease) 12.2s both,phoneOut .6s ease-in 17.4s forwards">
+    <div class="screen"><div class="notch"></div>
+      <div class="app" style="text-align:center">
+        <div class="small">Day 12 of 30 · Build phase</div>
+        <div class="serif" style="font-size:78px;margin-top:22px">Jumping jacks</div>
+        <div style="position:relative;width:420px;height:420px;margin:34px auto 0;border-radius:50%;background:var(--blush)">
+          <svg class="fig" viewBox="0 0 200 260" style="position:absolute;inset:40px">
+            <circle cx="100" cy="38" r="22"/><line x1="100" y1="64" x2="100" y2="140"/>
+            <line class="arm" x1="100" y1="72" x2="100" y2="130" style="animation:armL .38s ease-in-out infinite alternate"/>
+            <line class="arm" x1="100" y1="72" x2="100" y2="130" style="animation:armR .38s ease-in-out infinite alternate"/>
+            <line class="leg" x1="100" y1="140" x2="100" y2="225" style="animation:legL .38s ease-in-out infinite alternate"/>
+            <line class="leg" x1="100" y1="140" x2="100" y2="225" style="animation:legR .38s ease-in-out infinite alternate"/>
+          </svg>
+        </div>
+        <div style="position:relative;width:300px;height:300px;margin:40px auto 0">
+          <svg viewBox="0 0 300 300" style="position:absolute;inset:0;transform:rotate(-90deg)">
+            <circle cx="150" cy="150" r="128" fill="none" stroke="var(--line)" stroke-width="22"/>
+            <circle id="ring4" cx="150" cy="150" r="128" fill="none" stroke="url(#g1)" stroke-width="22" stroke-linecap="round" stroke-dasharray="804.2"/>
+          </svg>
+          <div id="timer4" class="abs center" style="top:92px;font-size:96px;font-weight:600;line-height:1">0:04</div>
+          <div id="beep4" class="abs" style="inset:-30px;border-radius:50%;border:10px solid var(--coral);opacity:0"></div>
+        </div>
+        <div class="card" style="position:absolute;left:44px;right:44px;bottom:60px;display:flex;align-items:center;justify-content:space-between;padding:30px 36px;font-size:30px">
+          <span><span class="small">Next:</span> <b style="font-weight:600">Squats · 12 reps</b></span><span class="pill" style="background:var(--mint);color:var(--teal)">18 min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chip" style="left:30px;top:1030px;animation:chipL .5s var(--spring) 13.3s both,fadeout .3s 17.4s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></i>A voice tells you what’s next</div>
+  <div class="chip" style="right:30px;top:760px;animation:chipR .5s var(--spring) 14.4s both,fadeout .3s 17.4s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></i>“Too easy / too hard”</div>
+  <div class="chip" style="left:40px;top:1480px;animation:chipL .5s var(--spring) 15.4s both,fadeout .3s 17.4s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg></i>Works with no internet</div>
+
+  <!-- S5 17.7–22.4: a little addictive -->
+  <div class="head serif" style="animation:up .6s var(--ease) 17.7s both,out .4s ease-in 22.2s forwards">Built to be<br><span class="coral">a little addictive.</span></div>
+  <div class="card tile" style="top:520px;animation:chipL .5s var(--ease) 18s both,out .4s ease-in 22.2s forwards">
+    <svg style="width:130px;height:130px;flex:none"><use href="#flame"/></svg>
+    <div><div class="big" id="streak4">1</div><div class="small">day streak · freezes keep it safe</div></div>
+  </div>
+  <div class="card tile" style="top:800px;flex-direction:column;align-items:stretch;gap:20px;animation:chipR .5s var(--ease) 18.6s both,out .4s ease-in 22.25s forwards">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t" id="lvl4">Level 11</span><span class="small">20 levels · Fresh Start to GOAT</span></div>
+    <div style="height:30px;border-radius:99px;background:var(--line);overflow:hidden"><div id="bar4" style="height:100%;width:30%;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--mar))"></div></div>
+  </div>
+  <div class="card tile" style="top:1080px;flex-direction:column;align-items:stretch;gap:24px;animation:chipL .5s var(--ease) 19.2s both,out .4s ease-in 22.3s forwards">
+    <div class="t">26 badges to collect</div>
+    <div style="display:flex;justify-content:space-between" id="badges4"></div>
+  </div>
+  <div class="card tile" style="top:1430px;animation:chipR .5s var(--ease) 20.2s both,out .4s ease-in 22.35s forwards">
+    <div style="position:relative;width:110px;height:110px;flex:none">
+      <svg viewBox="0 0 60 60" style="position:absolute;inset:0">
+        <rect x="8" y="26" width="44" height="26" rx="5" fill="#b86e06"/><rect x="8" y="26" width="44" height="6" fill="#8a4f00"/>
+        <g style="transform-box:view-box;transform-origin:8px 26px;animation:lid .5s var(--spring) 21.2s both"><path d="M8 26v-6a10 10 0 0 1 10-10h24a10 10 0 0 1 10 10v6z" fill="#f2a93b"/></g>
+        <rect x="26" y="22" width="8" height="12" rx="2" fill="#fff4d6"/>
+      </svg>
+    </div>
+    <div><div class="t">3 daily quests</div><div class="small">Finish them all to open a chest</div></div>
+  </div>
+
+  <!-- S6 22.6–26: the long run -->
+  <div class="head serif" style="font-size:80px;animation:up .6s var(--ease) 22.6s both,out .4s ease-in 25.8s forwards">Not just 30 days.<br><span class="coral">Your whole fitness story.</span></div>
+  <div class="card abs" style="left:46px;right:46px;top:600px;height:440px;animation:pop .5s var(--spring) 22.8s both,out .4s ease-in 25.8s forwards">
+    <div style="font-weight:600;font-size:32px">Your year</div>
+  </div>
+  <div class="heat" id="heat4" style="animation:fadein .3s 23s both,out .4s ease-in 25.8s forwards"></div>
+  <div class="chip" style="left:80px;top:1130px;animation:chipL .5s var(--spring) 23.6s both,fadeout .3s 25.8s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/></svg></i>Weight &amp; measurements</div>
+  <div class="chip" style="right:80px;top:1270px;animation:chipR .5s var(--spring) 24s both,fadeout .3s 25.8s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></i>Meals, with everyday Indian foods</div>
+  <div class="chip" style="left:120px;top:1410px;animation:chipL .5s var(--spring) 24.4s both,fadeout .3s 25.8s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg></i>Private progress photos</div>
+
+  <div class="end">
+    <div class="logo" style="animation:pop .6s var(--spring) 26.1s both"><svg><use href="#logo"/></svg></div>
+    <div class="brand" style="animation:up .5s var(--ease) 26.3s both">Pandora Workout</div>
+    <div class="serif endh" style="animation:up .6s var(--ease) 26.5s both">Your streak<br><span class="coral">starts today.</span></div>
+    <div class="cta" style="animation:pop .6s var(--spring) 27.1s both">Start your challenge free</div>
+    <div class="trust" style="animation:fadein .5s 27.6s both"><span>✓ No card needed</span><span>✓ No auto-renew</span></div>
+    <div class="url" style="animation:fadein .5s 27.9s both">pandoratemplates.com/workout</div>
+  </div>
+  <div class="fine">App screens shown for illustration. Not medical advice.</div>
+</div>
+
+<!-- ============ AD 5 · New to workouts? ============ -->
+<div class="stage" id="ad5">
+  <div class="blob" style="right:-240px;top:-200px;width:820px;height:820px;background:var(--mint)"></div>
+  <div class="blob" style="left:-260px;top:1000px;width:760px;height:760px;background:var(--sand)"></div>
+
+  <!-- S1 0–4 -->
+  <div class="abs center" style="top:380px;animation:out .4s ease-in 3.8s forwards">
+    <div class="serif" style="font-size:140px;animation:up .6s var(--ease) .15s both">New to<br>workouts?</div>
+    <div style="position:relative;width:420px;height:420px;margin:70px auto 0;animation:pop .6s var(--spring) .9s both">
+      <svg viewBox="0 0 300 300" style="position:absolute;inset:0;transform:rotate(-90deg)">
+        <circle cx="150" cy="150" r="128" fill="none" stroke="var(--line)" stroke-width="20"/>
+        <circle id="ring5" cx="150" cy="150" r="128" fill="none" stroke="url(#g1)" stroke-width="20" stroke-linecap="round" stroke-dasharray="804.2" stroke-dashoffset="804.2"/>
+      </svg>
+      <div class="abs center" style="top:120px"><div style="font-size:130px;font-weight:600;line-height:1">10</div><div class="small" style="font-size:34px">minutes</div></div>
+    </div>
+    <div class="serif coral" style="font-size:96px;margin-top:70px;animation:up .6s var(--ease) 1.7s both">Start with<br>10 minutes a day.</div>
+  </div>
+
+  <!-- S2 4.1–9 -->
+  <div class="head serif" style="animation:up .6s var(--ease) 4.1s both,out .4s ease-in 8.8s forwards">Gentle plans<br><span class="coral">to begin with.</span></div>
+  <div class="card prog" style="top:540px;animation:chipL .5s var(--ease) 4.5s both,out .4s ease-in 8.8s forwards">
+    <div class="ic" style="background:var(--blush)"><svg viewBox="0 0 24 24" fill="none" stroke="#d9482b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></div>
+    <div><b>Beginner Home Workout</b><span>No equipment</span></div>
+  </div>
+  <div class="card prog" style="top:800px;animation:chipR .5s var(--ease) 5.1s both,out .4s ease-in 8.85s forwards">
+    <div class="ic" style="background:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="#b86e06" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 2v4M7 12l3-4 4 1 2 3 3 1M11 15l-1-6"/></svg></div>
+    <div><b>Walking &amp; Steps</b><span>Comfortable shoes</span></div>
+  </div>
+  <div class="card prog" style="top:1060px;animation:chipL .5s var(--ease) 5.7s both,out .4s ease-in 8.9s forwards">
+    <div class="ic" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="none" stroke="#1f7a74" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v6M5 11l7 2 7-2M8 21l4-7 4 7"/></svg></div>
+    <div><b>Yoga &amp; Flexibility</b><span>A mat or towel</span></div>
+  </div>
+  <div class="abs center" style="top:1380px;font-size:40px;font-weight:600;animation:fadein .5s 6.6s both,out .4s ease-in 8.8s forwards">Today’s workout, sized to your level.</div>
+
+  <!-- S3 9.2–16: easier versions + too hard -->
+  <div class="head serif" style="top:120px;font-size:78px;animation:up .6s var(--ease) 9.2s both,out .4s ease-in 15.8s forwards">Every move has<br><span class="coral">an easier version.</span></div>
+  <div class="phone" style="top:420px;animation:phoneIn .9s var(--ease) 9.1s both,phoneOut .6s ease-in 15.8s forwards">
+    <div class="screen"><div class="notch"></div>
+      <div class="app" style="text-align:center">
+        <div class="small">Day 3 of 30 · Foundation</div>
+        <div style="position:relative;height:96px;margin-top:22px">
+          <div class="abs center serif" style="font-size:78px;animation:fadeout .2s 11.5s forwards">Squats</div>
+          <div class="abs center serif" style="font-size:78px;animation:fadein .3s 11.6s both">Chair squats</div>
+        </div>
+        <div style="position:relative;width:400px;height:400px;margin:30px auto 0;border-radius:50%;background:var(--mint)">
+          <svg class="fig" viewBox="0 0 200 260" style="position:absolute;inset:40px">
+            <rect x="122" y="168" width="50" height="10" rx="4" fill="#b86e06" style="animation:fadein .3s 11.6s both"/>
+            <line x1="164" y1="178" x2="164" y2="226" style="stroke:#b86e06;stroke-width:8;animation:fadein .3s 11.6s both"/>
+            <g style="animation:squatTop .6s ease-in-out infinite alternate">
+              <circle cx="100" cy="38" r="22"/><line x1="100" y1="64" x2="100" y2="140"/>
+              <line x1="100" y1="80" x2="160" y2="92"/><line x1="100" y1="80" x2="40" y2="92"/>
+            </g>
+            <path d="M86 222 L92 182 L100 140 L108 182 L114 222" style="animation:squatLegs .6s ease-in-out infinite alternate"/>
+          </svg>
+        </div>
+        <div style="display:flex;gap:18px;justify-content:center;margin-top:44px;animation:up .4s var(--ease) 10.2s both">
+          <span id="easy5" class="pill" style="background:var(--mint);color:var(--teal);font-size:28px;padding:16px 26px">Easier: Chair squats</span>
+          <span class="pill" style="background:var(--blush);color:var(--coral);font-size:28px;padding:16px 26px">Harder: Squat jumps</span>
+        </div>
+        <div style="position:absolute;left:44px;right:44px;bottom:70px;display:flex;gap:20px;animation:up .4s var(--ease) 12.8s both">
+          <span class="card" style="flex:1;font-weight:600;font-size:32px;padding:30px">Too easy</span>
+          <span id="hard5" class="card" style="flex:1;font-weight:600;font-size:32px;padding:30px">Too hard</span>
+        </div>
+      </div>
+      <div class="card toast" style="left:30px;right:30px;top:90px;z-index:6;animation:slideDown .5s var(--spring) 14.1s both">
+        <div class="av" style="width:76px;height:76px;flex:none;background:var(--teal)"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></div>
+        <div style="text-align:left"><b>Got it.</b><div class="small">Your next workouts will be lighter.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 16.2–21: grows with you -->
+  <div class="head serif" style="animation:up .6s var(--ease) 16.2s both,out .4s ease-in 20.8s forwards">As you get stronger,<br><span class="coral">it grows with you.</span></div>
+  <div class="abs center" style="top:560px;animation:pop .5s var(--spring) 16.5s both,out .4s ease-in 20.8s forwards">
+    <div class="small" style="font-size:40px">Day</div>
+    <div id="day5" class="serif" style="font-size:260px;line-height:1">1</div>
+  </div>
+  <div class="phases" style="top:1060px;animation:up .5s var(--ease) 16.6s both,out .4s ease-in 20.8s forwards">
+    <div><i><s data-ph5="0"></s></i>Foundation</div><div><i><s data-ph5="1"></s></i>Build</div><div><i><s data-ph5="2"></s></i>Strengthen</div><div><i><s data-ph5="3"></s></i>Peak</div>
+  </div>
+  <div class="abs center" style="top:1240px;font-size:38px;color:var(--muted);font-weight:500;animation:fadein .5s 17.6s both,out .4s ease-in 20.8s forwards">Recovery days and test days built in.</div>
+
+  <!-- S5 21.2–25.6: tests -->
+  <div class="head serif" style="animation:up .6s var(--ease) 21.2s both,out .4s ease-in 25.4s forwards">See how far<br><span class="coral">you’ve come.</span></div>
+  <div class="card abs" style="left:90px;right:90px;top:520px;height:880px;padding:50px;animation:pop .5s var(--spring) 21.5s both,out .4s ease-in 25.4s forwards">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><b class="serif" style="font-size:60px;font-weight:400">Push-ups in one go</b><span class="pill" style="background:var(--sand);color:var(--gold)">Example</span></div>
+    <div style="position:absolute;left:80px;right:80px;bottom:150px;height:480px;display:flex;align-items:flex-end;justify-content:space-around">
+      <div style="text-align:center"><div id="n5a" style="font-size:52px;font-weight:600">4</div><div class="tb" data-h="4" style="width:150px;height:0;border-radius:24px 24px 8px 8px;background:var(--line)"></div></div>
+      <div style="text-align:center"><div id="n5b" style="font-size:52px;font-weight:600">7</div><div class="tb" data-h="7" style="width:150px;height:0;border-radius:24px 24px 8px 8px;background:linear-gradient(180deg,var(--coral2),var(--coral))"></div></div>
+      <div style="text-align:center"><div id="n5c" style="font-size:52px;font-weight:600">10</div><div class="tb" data-h="10" style="width:150px;height:0;border-radius:24px 24px 8px 8px;background:linear-gradient(180deg,var(--mar),var(--coral))"></div></div>
+    </div>
+    <div style="position:absolute;left:80px;right:80px;bottom:80px;display:flex;justify-content:space-around;font-size:28px;color:var(--muted);font-weight:500"><span>Day 1</span><span>A third in</span><span>Two-thirds in</span></div>
+  </div>
+  <div class="abs center" style="top:1460px;animation:pop .5s var(--spring) 23.8s both,out .4s ease-in 25.4s forwards"><span class="pill" style="font-size:44px;padding:20px 44px;background:var(--teal);color:#fff">+150% stronger</span></div>
+
+  <div class="end">
+    <div class="logo" style="animation:pop .6s var(--spring) 25.8s both"><svg><use href="#logo"/></svg></div>
+    <div class="brand" style="animation:up .5s var(--ease) 26s both">Pandora Workout</div>
+    <div class="serif endh" style="animation:up .6s var(--ease) 26.2s both">10 minutes a day.<br><span class="coral">That’s how it starts.</span></div>
+    <div class="cta" style="animation:pop .6s var(--spring) 26.8s both">Start your challenge free</div>
+    <div class="trust" style="animation:fadein .5s 27.3s both"><span>✓ No card needed</span><span>✓ No equipment to start</span></div>
+    <div class="url" style="animation:fadein .5s 27.6s both">pandoratemplates.com/workout</div>
+  </div>
+  <div class="fine">App screens and test results shown for illustration. Not medical advice.</div>
+</div>
+
+<!-- ============ AD 6 · Work out together ============ -->
+<div class="stage" id="ad6">
+  <div class="blob" style="left:-200px;top:-160px;width:760px;height:760px;background:var(--lavender, #ebe2ef)"></div>
+  <div class="blob" style="right:-260px;top:900px;width:820px;height:820px;background:var(--blush)"></div>
+
+  <!-- S1 0–4 -->
+  <div class="abs center" style="top:430px;animation:out .4s ease-in 3.8s forwards">
+    <div style="display:flex;justify-content:center;gap:24px">
+      <div class="av" style="width:150px;height:150px;font-size:64px;background:#3b1f4a;animation:pop .5s var(--spring) .1s both">P</div>
+      <div class="av" style="width:150px;height:150px;font-size:64px;background:#e0675a;animation:pop .5s var(--spring) .3s both">M</div>
+      <div class="av" style="width:150px;height:150px;font-size:64px;background:#1f7a74;animation:pop .5s var(--spring) .5s both">R</div>
+      <div class="av" style="width:150px;height:150px;font-size:64px;background:linear-gradient(135deg,#d9482b,#ee7a3c);animation:pop .5s var(--spring) .7s both">You</div>
+    </div>
+    <div class="serif" style="font-size:150px;margin-top:90px;animation:up .6s var(--ease) .9s both">Work out<br>together.</div>
+    <div class="serif coral" style="font-size:100px;margin-top:40px;animation:up .6s var(--ease) 1.6s both">The whole family,<br>one plan.</div>
+  </div>
+
+  <!-- S2 4.1–9.2: own challenge each -->
+  <div class="head serif" style="animation:up .6s var(--ease) 4.1s both,out .4s ease-in 9s forwards">Everyone gets<br><span class="coral">their own challenge.</span></div>
+  <div id="rows6"></div>
+
+  <!-- S3 9.4–15.6: leaderboard -->
+  <div class="head serif" style="top:120px;font-size:78px;animation:up .6s var(--ease) 9.4s both,out .4s ease-in 15.4s forwards">A weekly<br><span class="coral">leaderboard.</span></div>
+  <div class="phone" style="top:420px;animation:phoneIn .9s var(--ease) 9.3s both,phoneOut .6s ease-in 15.4s forwards">
+    <div class="screen" style="background:#f6f1ea"><div class="notch"></div>
+      <div class="app">
+        <div class="small">This week</div>
+        <div class="serif" style="font-size:62px;margin:6px 0 30px">Sharma Fit Squad</div>
+        <div id="lb6" style="display:flex;flex-direction:column;gap:18px"></div>
+        <div class="card" style="margin-top:34px;display:flex;align-items:center;gap:20px;padding:26px;animation:up .5s var(--ease) 13.2s both">
+          <svg viewBox="0 0 24 24" width="56" height="56" fill="#e0675a"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
+          <div><b style="font-weight:600;font-size:30px">Papa cheered you on</b><div class="small">“Top 3, beta!”</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chip" style="left:30px;top:1250px;animation:chipL .5s var(--spring) 11s both,fadeout .3s 15.4s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 15v6M8 3h8v5a4 4 0 0 1-8 0zM16 4h3v2a3 3 0 0 1-3 3M8 4H5v2a3 3 0 0 0 3 3M8 21h8"/></svg></i>XP for every workout</div>
+  <div class="chip" style="right:30px;top:1480px;animation:chipR .5s var(--spring) 12.2s both,fadeout .3s 15.4s forwards"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></i>Cheers &amp; nudges</div>
+
+  <!-- S4 15.8–20.6: nudges -->
+  <div class="head serif" style="animation:up .6s var(--ease) 15.8s both,out .4s ease-in 20.4s forwards">Nobody wants to<br><span class="coral">break the streak.</span></div>
+  <div class="card toast" style="top:560px;animation:slideDown .5s var(--spring) 16.2s both,out .4s ease-in 20.4s forwards">
+    <div class="av" style="width:96px;height:96px;flex:none;font-size:44px;background:#1f7a74">R</div>
+    <div><b>Riya nudged Mummy</b><div class="small" style="font-size:30px">“Let’s do it together tomorrow”</div></div>
+  </div>
+  <div class="card toast" style="top:800px;animation:slideDown .5s var(--spring) 17.4s both,out .4s ease-in 20.45s forwards">
+    <div class="av" style="width:96px;height:96px;flex:none;font-size:44px;background:#e0675a">M</div>
+    <div><b>Mummy finished today’s yoga</b><div class="small" style="font-size:30px">Streak saved · day 6</div></div>
+    <svg viewBox="0 0 24 24" width="70" height="70" style="margin-left:auto;flex:none;animation:pop .4s var(--spring) 18s both"><circle cx="12" cy="12" r="11" fill="#1f7a74"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+  </div>
+  <div class="card toast" style="top:1040px;animation:slideDown .5s var(--spring) 18.6s both,out .4s ease-in 20.5s forwards">
+    <div class="av" style="width:96px;height:96px;flex:none;font-size:44px;background:#3b1f4a">P</div>
+    <div><b>Papa cheered Mummy</b><div class="small" style="font-size:30px">“Proud of you!”</div></div>
+    <svg viewBox="0 0 24 24" width="64" height="64" fill="#e0675a" style="margin-left:auto;flex:none;animation:pop .4s var(--spring) 19.1s both"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
+  </div>
+
+  <!-- S5 20.8–25.6: invite -->
+  <div class="head serif" style="animation:up .6s var(--ease) 20.8s both,out .4s ease-in 25.4s forwards">Invite everyone<br><span class="coral">with one link.</span></div>
+  <div class="card abs" style="left:150px;right:150px;top:540px;padding:40px;animation:pop .5s var(--spring) 21.2s both,out .4s ease-in 25.4s forwards">
+    <div class="small">Join the Sharma Fit Squad</div>
+    <div style="font-weight:600;font-size:34px;margin-top:10px;color:var(--teal)">pandoratemplates.com/workout</div>
+    <div class="pill" style="margin-top:26px;background:#25a35a;color:#fff;font-size:30px;padding:16px 30px">Share on WhatsApp</div>
+  </div>
+  <div class="abs center" style="top:950px;animation:out .4s ease-in 25.4s forwards">
+    <div style="display:flex;justify-content:center;gap:18px" id="seats6"></div>
+    <div class="serif" style="font-size:72px;margin-top:50px;animation:up .5s var(--ease) 22.8s both">Up to 7 people<br><span class="coral">on one plan.*</span></div>
+    <div style="font-size:32px;color:var(--muted);margin-top:40px;font-weight:500;animation:fadein .5s 23.6s both">Each with their own challenge and streak.<br>Friends only see your first name, streak,<br>level and today’s tick.</div>
+  </div>
+
+  <div class="end">
+    <div class="logo" style="animation:pop .6s var(--spring) 25.8s both"><svg><use href="#logo"/></svg></div>
+    <div class="brand" style="animation:up .5s var(--ease) 26s both">Pandora Workout</div>
+    <div class="serif endh" style="animation:up .6s var(--ease) 26.2s both">One plan.<br><span class="coral">The whole family.</span></div>
+    <div class="cta" style="animation:pop .6s var(--spring) 26.8s both">Start your challenge free</div>
+    <div class="trust" style="animation:fadein .5s 27.3s both"><span>✓ No card needed</span><span>✓ No auto-renew</span></div>
+    <div class="url" style="animation:fadein .5s 27.6s both">pandoratemplates.com/workout</div>
+  </div>
+  <div class="fine">*7 people on Pro, 3 on Basic. App screens shown for illustration.</div>
+</div>
+
+<script>
+const AD = new URLSearchParams(location.search).get('ad') || '4';
+const DUR = 30;
+document.getElementById('ad' + AD).classList.add('on');
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (p) => 1 - Math.pow(1 - p, 3);
+const span = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1));
+
+// ---- ad 4 markup ----
+$('dots4').innerHTML = Array.from({ length: 14 }, (_, i) => `<div class="d4" style="width:88px;height:88px;border-radius:50%;border:5px solid var(--line)"></div>`).join('');
+const PROGS = [['Beginner Home Workout', 'Beginner'], ['Walking & Steps', 'Gentle'], ['Couch to 5K', 'Beginner+'], ['Yoga & Flexibility', 'Gentle'], ['Core & Abs', 'Intermediate'], ['Fat-Burn HIIT & Cardio', 'Intermediate'], ['Shaadi Fit', 'All levels'], ['Diwali Glow 21', 'Beginner+'], ['Navratri Dance Cardio', 'All levels']];
+$('grid4').innerHTML = PROGS.map(([n, l], i) => `<div class="card g4" style="animation:pop .45s var(--spring) ${(7.7 + i * 0.12).toFixed(2)}s both"><b>${n.replace('&', '&amp;')}</b><span class="lvl">${l}</span></div>`).join('');
+const BADGE_COL = ['#d9482b', '#f2a93b', '#1f7a74', '#e0675a', '#3b1f4a', '#b86e06'];
+const BADGE_ICON = ['<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"/>', '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/>', '<path d="M3 17l6-6 4 4 8-8"/>', '<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>', '<path d="M5 12l5 5 9-10"/>', '<path d="M6 3h12v6a6 6 0 0 1-12 0zM12 15v6M8 21h8"/>'];
+$('badges4').innerHTML = BADGE_COL.map((c, i) => `<div class="badge" style="background:${c};animation:pop .4s var(--spring) ${(19.5 + i * 0.15).toFixed(2)}s both"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${BADGE_ICON[i]}</svg></div>`).join('');
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const HEAT = Array.from({ length: 26 * 7 }, (_, i) => { const r = rnd(); return r < 0.18 ? 0 : r < 0.45 ? 1 : r < 0.8 ? 2 : 3; });
+$('heat4').innerHTML = HEAT.map(() => '<i></i>').join('');
+
+// ---- ad 6 markup ----
+const FAM = [['Papa', 'P', '#3b1f4a', 'Walking & Steps', 12], ['Mummy', 'M', '#e0675a', 'Yoga & Flexibility', 5], ['Riya', 'R', '#1f7a74', 'Couch to 5K', 9], ['You', 'You', 'linear-gradient(135deg,#d9482b,#ee7a3c)', 'Core & Abs', 12]];
+$('rows6').innerHTML = FAM.map(([n, a, c, p, s], i) => `<div class="card row" style="top:${520 + i * 200}px;animation:chipL .5s var(--ease) ${(4.5 + i * 0.4).toFixed(1)}s both,out .4s ease-in ${(9 + i * 0.04).toFixed(2)}s forwards">
+  <div class="av" style="width:110px;height:110px;flex:none;font-size:${a.length > 1 ? 38 : 50}px;background:${c}">${a}</div>
+  <div><div class="nm serif">${n}</div><span class="pill" style="background:var(--mint);color:var(--teal);margin-top:6px">${p.replace('&', '&amp;')}</span></div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600;font-size:44px"><svg style="width:54px;height:54px"><use href="#flame"/></svg><span class="st6" data-s="${s}">0</span></div>
+  <svg class="tk6" viewBox="0 0 24 24" width="70" height="70" style="flex:none;opacity:0"><circle cx="12" cy="12" r="11" fill="#1f7a74"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>`).join('');
+const LB = [['1', 'Papa', 12, 860], ['2', 'Riya', 9, 790], ['3', 'You', 12, 760], ['4', 'Mummy', 5, 410]];
+$('lb6').innerHTML = LB.map(([r, n, s, x], i) => `<div class="card lb" style="${n === 'You' ? 'box-shadow:0 0 0 4px #d9482b;' : ''}animation:up .4s var(--ease) ${(10.1 + i * 0.15).toFixed(2)}s both"><span class="rk">${r}</span><span>${n}</span><span style="display:flex;align-items:center;gap:4px;color:var(--muted);font-size:28px"><svg style="width:34px;height:34px"><use href="#flame"/></svg>${s}</span><span class="x lbx" data-x="${x}">0</span></div>`).join('');
+const SEAT = [['P', '#3b1f4a'], ['M', '#e0675a'], ['R', '#1f7a74'], ['You', '#d9482b'], ['+', '#b86e06'], ['+', '#5a2f6e'], ['+', '#ee7a3c']];
+$('seats6').innerHTML = SEAT.map(([l, c], i) => `<div class="av" style="width:110px;height:110px;background:${c};font-size:${l.length > 1 ? 34 : 48}px;animation:pop .4s var(--spring) ${(21.6 + i * 0.15).toFixed(2)}s both">${l}</div>`).join('');
+
+function seek(t) {
+  for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000; }
+  if (AD === '4') {
+    document.querySelectorAll('.d4').forEach((el, i) => {
+      const on = i < 9 ? t >= 0.6 + i * 0.12 : false;
+      const faded = i >= 9 && t >= 2.0;
+      el.style.background = on ? 'linear-gradient(135deg,#d9482b,#ee7a3c)' : '';
+      el.style.borderColor = on ? 'transparent' : 'var(--line)';
+      el.style.borderStyle = faded ? 'dashed' : 'solid';
+      el.style.opacity = faded ? 1 - 0.65 * span(t, 2.0, 2.6) : 1;
+    });
+    document.querySelectorAll('.g4').forEach((el, i) => {
+      const pick = i === 4 && t >= 9.5;
+      el.style.boxShadow = pick ? '0 0 0 6px #d9482b, 0 20px 40px -14px rgba(217,72,43,.5)' : '';
+      el.style.opacity = t >= 9.5 && !pick ? 0.45 : 1;
+    });
+    document.querySelectorAll('[data-ph]').forEach((el) => { const k = +el.dataset.ph; el.style.width = span(t, 10.4 + k * 0.35, 10.75 + k * 0.35) * 100 + '%'; });
+    const rem = clamp(17 - t, 0, 4);
+    $('timer4').textContent = '0:0' + Math.ceil(rem);
+    $('ring4').style.strokeDashoffset = 804.2 * (1 - rem / 4);
+    const beeping = t >= 14 && t < 17, b = beeping ? (t - 14) % 1 : 1;
+    $('beep4').style.opacity = beeping ? (1 - b) * .9 : 0;
+    $('beep4').style.transform = `scale(${1 + b * .35})`;
+    $('timer4').style.color = beeping ? 'var(--coral)' : '';
+    $('streak4').textContent = Math.max(1, Math.round(30 * span(t, 18.2, 19.8)));
+    const xp = span(t, 18.9, 20.4);
+    $('bar4').style.width = (30 + 70 * xp) + '%';
+    $('lvl4').textContent = t >= 20.5 ? 'Level 12!' : 'Level 11';
+    $('lvl4').style.color = t >= 20.5 ? 'var(--coral)' : '';
+    const cols = ['var(--line)', '#f8c9b6', '#ee7a3c', '#d9482b'];
+    document.querySelectorAll('#heat4 i').forEach((el, i) => {
+      const c = Math.floor(i / 7), on = t >= 23.1 + c * 0.07;
+      el.style.background = on ? cols[HEAT[i]] : 'var(--line)';
+    });
+  }
+  if (AD === '5') {
+    $('ring5').style.strokeDashoffset = 804.2 * (1 - span(t, 1.0, 2.6));
+    const ez = t >= 11.2 && t < 11.6;
+    $('easy5').style.transform = ez ? 'scale(1.12)' : '';
+    $('easy5').style.boxShadow = t >= 11.2 ? '0 0 0 4px #1f7a74' : '';
+    const hd = t >= 13.7;
+    $('hard5').style.background = hd ? 'linear-gradient(135deg,#d9482b,#ee7a3c)' : '';
+    $('hard5').style.color = hd ? '#fff' : '';
+    $('hard5').style.transform = t >= 13.7 && t < 13.95 ? 'scale(.94)' : '';
+    const dp = span(t, 16.8, 20.2);
+    $('day5').textContent = Math.max(1, Math.round(30 * dp));
+    document.querySelectorAll('[data-ph5]').forEach((el) => { const k = +el.dataset.ph5; el.style.width = clamp(dp * 4 - k, 0, 1) * 100 + '%'; });
+    const bars = document.querySelectorAll('.tb');
+    bars.forEach((el, i) => { const g = span(t, 22 + i * 0.5, 22.6 + i * 0.5); el.style.height = (+el.dataset.h * 38 * g) + 'px'; el.previousElementSibling.style.opacity = g; });
+  }
+  if (AD === '6') {
+    document.querySelectorAll('.st6').forEach((el, i) => { el.textContent = Math.round(+el.dataset.s * span(t, 5.2 + i * 0.3, 6.6 + i * 0.3)); });
+    document.querySelectorAll('.tk6').forEach((el, i) => {
+      const k = t - (7.1 + i * 0.3);
+      el.style.opacity = k >= 0 ? 1 : 0;
+      el.style.transform = k >= 0 && k < 0.25 ? `scale(${1 + .4 * (1 - k / .25)})` : '';
+    });
+    document.querySelectorAll('.lbx').forEach((el, i) => { el.textContent = Math.round(+el.dataset.x * span(t, 10.6 + i * 0.15, 12.4 + i * 0.15)) + ' XP'; });
+  }
+}
+window.seek = seek;
+if (!navigator.webdriver) { const t0 = performance.now(); const loop = () => { seek(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

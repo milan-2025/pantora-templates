@@ -1,0 +1,81 @@
+/* Shared look for ads.html (15 s) and ads-long.html (30 s). */
+@font-face{font-family:"DM Serif Display";src:url(../../public/fonts/dm-serif-display-latin.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:400;src:url(../../public/fonts/poppins-400-latin.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(../../public/fonts/poppins-500-latin.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(../../public/fonts/poppins-600-latin.woff2) format("woff2")}
+:root{--plum:#3b1f4a;--mar:#f2a93b;--cream:#fbf5ea;--paper:#fffdf8;--teal:#1f7a74;--coral:#d9482b;--coral2:#ee7a3c;--muted:#6b5f73;--line:#ebe2ef;--sand:#fbe9c8;--blush:#f8e1dd;--mint:#dcedea;--gold:#b86e06;
+  --serif:"DM Serif Display",Georgia,serif;--sans:Poppins,system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.5,.5,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+body{font-family:var(--sans);color:var(--plum)}
+.stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--cream);display:none}
+.stage.on{display:block}
+.abs{position:absolute}
+.center{left:0;right:0;text-align:center}
+.serif{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:1.02}
+.coral{color:var(--coral)}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.75;animation:drift 15s linear both}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,-90px) scale(1.15)}}
+
+/* generic motion */
+@keyframes up{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes out{to{opacity:0;transform:translateY(-60px)}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes phoneIn{from{transform:translateY(1900px) rotate(6deg)}to{transform:none}}
+@keyframes phoneOut{to{transform:translateY(240px) scale(.8);opacity:0}}
+@keyframes chipL{from{opacity:0;transform:translateX(-120px) rotate(-4deg)}to{opacity:1;transform:rotate(-3deg)}}
+@keyframes chipR{from{opacity:0;transform:translateX(120px) rotate(4deg)}to{opacity:1;transform:rotate(3deg)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-140px)}to{opacity:1;transform:none}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+/* phone */
+.phone{position:absolute;left:220px;top:330px;width:640px;height:1300px;border-radius:92px;background:#1d1226;padding:20px;box-shadow:0 50px 120px -30px rgba(59,31,74,.55),0 0 0 3px #3a2a46 inset}
+.screen{position:relative;width:100%;height:100%;border-radius:74px;overflow:hidden;background:var(--paper)}
+.notch{position:absolute;top:22px;left:50%;width:170px;height:44px;margin-left:-85px;background:#1d1226;border-radius:30px;z-index:5}
+.app{position:absolute;inset:0;padding:100px 44px 40px}
+.small{font-size:26px;color:var(--muted);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;font-weight:600;font-size:24px}
+.card{background:#fff;border-radius:34px;box-shadow:0 1px 2px rgb(59 31 74/.06),0 14px 34px -14px rgb(59 31 74/.25);padding:28px}
+
+/* side chips */
+.chip{position:absolute;z-index:10;background:#fff;border-radius:28px;padding:22px 30px;font-size:32px;font-weight:600;box-shadow:0 20px 50px -18px rgba(59,31,74,.45);display:flex;align-items:center;gap:16px;white-space:nowrap}
+.chip i{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;font-style:normal;color:#fff;background:linear-gradient(135deg,var(--coral),var(--coral2))}
+.chip i svg{width:30px;height:30px}
+
+/* end card */
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px}
+.logo{width:180px;height:180px;border-radius:52px;background:linear-gradient(135deg,#FF8A3D,#FF3D5A);display:grid;place-items:center;box-shadow:0 30px 70px -20px rgba(255,61,90,.6)}
+.logo svg{width:120px;height:120px}
+.brand{font-family:var(--sans);font-weight:600;font-size:44px;margin-top:34px;letter-spacing:.01em}
+.endh{font-size:112px;margin-top:40px}
+.cta{margin-top:70px;padding:40px 70px;border-radius:999px;font-weight:600;font-size:46px;color:#fff;background:linear-gradient(135deg,var(--coral),var(--coral2));box-shadow:0 26px 60px -20px rgba(217,72,43,.75)}
+.trust{margin-top:40px;font-size:32px;color:var(--muted);display:flex;gap:34px;justify-content:center}
+.url{margin-top:60px;font-size:36px;font-weight:600;color:var(--plum)}
+.fine{position:absolute;bottom:46px;left:0;right:0;text-align:center;font-size:22px;color:var(--muted);opacity:.8}
+@keyframes shine{0%{background-position:-400px 0}100%{background-position:1000px 0}}
+
+/* figure */
+.fig line,.fig path{stroke:var(--plum);stroke-width:15;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig circle{fill:var(--coral)}
+.fig .arm{transform-box:view-box;transform-origin:100px 72px}
+.fig .leg{transform-box:view-box;transform-origin:100px 140px}
+@keyframes armL{from{transform:rotate(18deg)}to{transform:rotate(155deg)}}
+@keyframes armR{from{transform:rotate(-18deg)}to{transform:rotate(-155deg)}}
+@keyframes legL{from{transform:rotate(6deg)}to{transform:rotate(26deg)}}
+@keyframes legR{from{transform:rotate(-6deg)}to{transform:rotate(-26deg)}}
+@keyframes squatTop{from{transform:translateY(0)}to{transform:translateY(34px)}}
+@keyframes squatLegs{from{d:path("M86 222 L92 182 L100 140 L108 182 L114 222")}to{d:path("M80 222 L64 196 L100 174 L136 196 L120 222")}}
+
+/* ad 3 */
+#ad3{background:var(--plum);color:var(--cream)}
+.petal{position:absolute;top:-60px;border-radius:60% 0 60% 0;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(2100px) rotate(540deg)}}
+.phase{position:absolute;left:90px;right:90px;height:250px;border-radius:44px;padding:40px 44px;display:flex;align-items:center;gap:36px;background:rgba(255,253,248,.08);border:2px solid rgba(242,169,59,.35)}
+.phase .ic{flex:none;width:150px;height:150px;border-radius:40px;display:grid;place-items:center}
+.phase .ic svg{width:86px;height:86px}
+.phase b{display:block;font-family:var(--serif);font-weight:400;font-size:66px;line-height:1.05}
+.phase span{font-size:34px;color:var(--mar);font-weight:500}
+@keyframes lid{from{transform:none}to{transform:rotate(-38deg) translate(-4px,-6px)}}

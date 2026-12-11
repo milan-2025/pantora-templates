@@ -1,8 +1,10 @@
 # Pandora Workout ads
 
-Three 15-second vertical ads (1080×1920, 30 fps, H.264 + AAC) for Reels, Shorts, TikTok and Stories.
+Six vertical ads (1080×1920, 30 fps, H.264 + AAC) for Reels, Shorts, TikTok and Stories: three 15-second ads and three 30-second ones.
 
 Each ad comes in two cuts: `out/adN-….mp4` has music only (made to be watched muted), and `out/adN-…-sfx-vo.mp4` adds sound effects and a voiceover.
+
+**15 seconds:**
 
 | File | Angle | Link to use |
 |---|---|---|
@@ -10,15 +12,23 @@ Each ad comes in two cuts: `out/adN-….mp4` has music only (made to be watched 
 | `out/ad2-streak.mp4` | Never miss a day: streaks, week ticks, a buddy's cheer, chest gift, levels and badges | `/workout?v=streak` |
 | `out/ad3-shaadi.mp4` | Shaadi Fit: wedding countdown plan (arms and back, sangeet cardio, yoga) | `/workout?v=shaadi` |
 
+**30 seconds:**
+
+| File | Story | Link to use |
+|---|---|---|
+| `out/ad4-tour.mp4` | The full tour: why challenges fade by week 2 → nine challenges in four phases → the coach → streaks, levels, badges and quests → long-term tracking | `/workout` |
+| `out/ad5-beginner.mp4` | New to workouts: 10 minutes a day → gentle plans → easier versions and "too hard" → the plan grows with you → retests | `/workout?v=beginner` |
+| `out/ad6-family.mp4` | Work out together: own challenge each → weekly leaderboard → nudges and cheers → invite with one link | `/workout?v=family` |
+
 Linking each ad to its `?v=` variant shows the matching landing-page headline (see `LP_HERO` in `workout-app/landing.js`).
 
-Copy follows the landing page and `programs.js`. The CTA says "Start your challenge free" without a day count, because the trial length comes from the API at runtime. Ad 2 carries "App screens shown for illustration" (Riya and the numbers are sample data), and ad 3 a not-medical-advice line.
+Copy follows the landing page and `programs.js`. The CTA says "Start your challenge free" without a day count, because the trial length comes from the API at runtime. Ads 2 and 4–6 carry "App screens shown for illustration": names, streaks and XP are sample data, as on the landing page, and ad 5's push-up test is marked "Example". Ads 3–5 have a not-medical-advice line. Ad 6 says "Up to 7 people on one plan*", with the footnote "7 people on Pro, 3 on Basic", from the landing page FAQ.
 
 ## Editing and re-rendering
 
-- `ads.html` holds all three ads. Open `ads.html?ad=2` in a browser to watch one loop live.
-- `node marketing/workout-ads/render.mjs` renders all three; pass `1`, `2` or `3` for some of them and `--stills` for PNG previews instead of video.
-- The picture takes about a minute per ad and is cached in `out/.cache` until `ads.html` changes, so re-rendering with different sound takes seconds.
+- `ads.html` holds ads 1–3 and `ads-long.html` ads 4–6; both share `ads.css`. Open `ads.html?ad=2` or `ads-long.html?ad=5` in a browser to watch one loop live.
+- `node marketing/workout-ads/render.mjs` renders all six; pass numbers (`4 5 6`) for some of them and `--stills` for PNG previews instead of video.
+- The picture takes about a minute per 15 seconds of ad and is cached in `out/.cache` until its page or `ads.css` changes, so re-rendering with different sound takes seconds.
 - Needs Playwright's Chromium and ffmpeg.
 
 ## Sound effects and voiceover

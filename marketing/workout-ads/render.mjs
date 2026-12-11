@@ -1,6 +1,6 @@
-// Renders ads.html into 1080x1920 MP4s with a synthesized 120 BPM beat, and optionally sound effects and a voiceover.
+// Renders ads.html (ads 1–3, 15 s) and ads-long.html (ads 4–6, 30 s) into 1080x1920 MP4s with a synthesized 120 BPM beat, and optionally sound effects and a voiceover.
 //
-//   node marketing/workout-ads/render.mjs [1|2|3 ...] [--sfx] [--vo] [--no-music] [--voice <name>] [--vo-speed <n>] [--stills]
+//   node marketing/workout-ads/render.mjs [1-6 ...] [--sfx] [--vo] [--no-music] [--voice <name>] [--vo-speed <n>] [--stills]
 //
 //   --sfx           add sound effects (whooshes, pops, ticks, chimes) timed to the animation. Cues are in cues.mjs.
 //   --vo            add a voiceover. Lines and timings are in cues.mjs. Your own recordings in vo/ win over text-to-speech:
@@ -13,7 +13,7 @@
 //   --stills        write PNG previews instead of video.
 //
 // The output name says what's in it: out/ad1-home.mp4, out/ad1-home-sfx-vo.mp4, ... The picture is rendered once
-// and cached in out/.cache (keyed on ads.html), so trying other audio takes seconds, not minutes.
+// and cached in out/.cache (keyed on the page and ads.css), so trying other audio takes seconds, not minutes.
 // Needs Playwright (Chromium) and ffmpeg on PATH.
 import { createRequire } from "node:module";
 import { execSync, execFileSync, spawn } from "node:child_process";
@@ -28,8 +28,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "out");
 const cache = join(out, ".cache");
 mkdirSync(join(cache, "vo"), { recursive: true });
-const FPS = 30, DUR = 15;
-const names = { 1: "ad1-home", 2: "ad2-streak", 3: "ad3-shaadi" };
+const FPS = 30;
+const ADS = {
+  1: { name: "ad1-home", page: "ads.html", dur: 15 },
+  2: { name: "ad2-streak", page: "ads.html", dur: 15 },
+  3: { name: "ad3-shaadi", page: "ads.html", dur: 15 },
+  4: { name: "ad4-tour", page: "ads-long.html", dur: 30 },
+  5: { name: "ad5-beginner", page: "ads-long.html", dur: 30 },
+  6: { name: "ad6-family", page: "ads-long.html", dur: 30 },
+};
 
 const argv = process.argv.slice(2);
 const flag = (f) => argv.includes(f);
@@ -37,7 +44,7 @@ const opt = (f, d) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : d);
 const sfxOn = flag("--sfx"), voOn = flag("--vo"), music = !flag("--no-music"), stills = flag("--stills");
 const VOICE = opt("--voice", "en_GB-cori-high");
 const SPEED = Number(opt("--vo-speed", "1.08"));
-const ads = argv.filter((a, i) => /^[123]$/.test(a) && !["--voice", "--vo-speed"].includes(argv[i - 1])).map(Number);
+const ads = argv.filter((a, i) => /^[1-6]$/.test(a) && !["--voice", "--vo-speed"].includes(argv[i - 1])).map(Number);
 const hash = (s) => createHash("sha1").update(s).digest("hex").slice(0, 12);
 const ffmpeg = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: ["ignore", "inherit", "inherit"] });
 const duration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
@@ -45,9 +52,10 @@ const duration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_en
 // ---------- music ----------
 // Kick on every beat, hi-hat on the off-beat, fading in and out. Without --sfx, ad 1 keeps the app's 3-2-1 beeps in here.
 function musicSrc(ad) {
+  const DUR = ADS[ad].dur;
   const kick = "sin(2*PI*(45+110*exp(-mod(t,0.5)*28))*mod(t,0.5))*exp(-mod(t,0.5)*9)*0.55";
   const hat = "(random(0)*2-1)*exp(-mod(t+0.25,0.5)*55)*0.12";
-  const bass = ad === 3 ? "sin(2*PI*73.4*t)*0.08*exp(-mod(t,1)*2)" : "sin(2*PI*55*t)*0.07*exp(-mod(t,1)*2)";
+  const bass = `sin(2*PI*${{ 3: 73.4, 5: 61.7, 6: 65.4 }[ad] || 55}*t)*0.07*exp(-mod(t,1)*2)`;
   const beep = ad === 1 && !sfxOn
     ? "+(between(t,6,6.15)+between(t,7,7.15)+between(t,8,8.15))*sin(2*PI*880*t)*0.3+between(t,9,9.4)*sin(2*PI*1320*t)*0.3"
     : "";
@@ -117,7 +125,7 @@ function voLines(ad) {
   return lines.map((l, i) => {
     const own = recording(ad, i + 1);
     const file = own || speak(l.say || l.text);
-    const room = (lines[i + 1] ? lines[i + 1].t - 0.1 : DUR - 0.25) - l.t;
+    const room = (lines[i + 1] ? lines[i + 1].t - 0.1 : ADS[ad].dur - 0.25) - l.t;
     const len = duration(file);
     let tempo = len > room ? len / room : 1;
     if (tempo > 1.25) {
@@ -131,8 +139,9 @@ function voLines(ad) {
 
 // ---------- audio mix ----------
 function mixAudio(ad, file) {
+  const DUR = ADS[ad].dur;
   const inputs = ["-f", "lavfi", "-i", music ? musicSrc(ad) : `anullsrc=r=44100:cl=mono:d=${DUR}`];
-  const parts = [`[0:a]volume=${voOn ? 0.75 : 1}[m]`], sfx = [], vo = [];
+  const parts = [`[0:a]volume=${voOn ? 0.6 : 1}[m]`], sfx = [], vo = [];
   let k = 1;
   if (sfxOn) for (const c of CUES[ad].sfx) {
     if (!SFX[c.type]) throw new Error(`unknown sound effect "${c.type}" in cues.mjs`);
@@ -151,7 +160,7 @@ function mixAudio(ad, file) {
   if (vo.length) {
     // Duck the music while someone speaks.
     parts.push(`${vo.join("")}amix=inputs=${vo.length}:normalize=0:duration=longest,asplit[vo][key]`);
-    parts.push(`[m][key]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=350[md]`);
+    parts.push(`[m][key]sidechaincompress=threshold=0.012:ratio=14:attack=10:release=400[md]`);
     mix[0] = "[md]";
   }
   if (sfx.length) { parts.push(`${sfx.join("")}amix=inputs=${sfx.length}:normalize=0:duration=longest[sx]`); mix.push("[sx]"); }
@@ -170,12 +179,13 @@ async function page(ad) {
     browser = await chromium.launch();
   }
   const p = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await p.goto(pathToFileURL(join(here, "ads.html")).href + `?ad=${ad}`);
+  await p.goto(pathToFileURL(join(here, ADS[ad].page)).href + `?ad=${ad}`);
   await p.evaluate(() => document.fonts.ready);
   return p;
 }
 async function picture(ad) {
-  const file = join(cache, `video-ad${ad}-${hash(readFileSync(join(here, "ads.html"), "utf8") + FPS + DUR)}.mp4`);
+  const { page: html, dur: DUR } = ADS[ad];
+  const file = join(cache, `video-ad${ad}-${hash(readFileSync(join(here, html), "utf8") + readFileSync(join(here, "ads.css"), "utf8") + FPS + DUR)}.mp4`);
   if (existsSync(file)) return file;
   const p = await page(ad);
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
@@ -192,23 +202,24 @@ async function picture(ad) {
   return file;
 }
 
-for (const ad of ads.length ? ads : [1, 2, 3]) {
+for (const ad of ads.length ? ads : [1, 2, 3, 4, 5, 6]) {
   if (stills) {
     const p = await page(ad);
-    for (const t of [1.6, 4.5, 7.2, 8.5, 10, 14]) {
+    const times = ADS[ad].dur > 15 ? [2.4, 5.6, 9, 11.4, 14.6, 16, 19.6, 23, 24.8, 28.5] : [1.6, 4.5, 7.2, 8.5, 10, 14];
+    for (const t of times) {
       await p.evaluate((t) => window.seek(t), t);
-      await p.screenshot({ path: join(out, `${names[ad]}-${t}s.png`) });
+      await p.screenshot({ path: join(out, `${ADS[ad].name}-${t}s.png`) });
     }
-    console.log("stills", names[ad]);
+    console.log("stills", ADS[ad].name);
     continue;
   }
-  console.log(names[ad]);
+  console.log(ADS[ad].name);
   const video = await picture(ad);
   const wav = join(cache, `audio-ad${ad}.wav`);
   mixAudio(ad, wav);
   const suffix = (sfxOn ? "-sfx" : "") + (voOn ? "-vo" : "") + (music ? "" : "-nomusic");
-  const file = join(out, `${names[ad]}${suffix}.mp4`);
-  ffmpeg(["-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", file]);
+  const file = join(out, `${ADS[ad].name}${suffix}.mp4`);
+  ffmpeg(["-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", String(ADS[ad].dur), "-movflags", "+faststart", file]);
   console.log("  wrote", file);
 }
 if (browser) await browser.close();
