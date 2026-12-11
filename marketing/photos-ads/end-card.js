@@ -16,6 +16,7 @@ window.endCard = function ({ t, head, fine, photos }) {
     const r = (i - 1) * 9;
     tl(e, [[t, { opacity: 0, transform: `translateY(120px) rotate(${r * 2}deg) scale(.8)` }], [t + 0.7 + i * 0.08, { opacity: 1, transform: `rotate(${r}deg)` }]]);
   });
+  sfx(t - 0.25, 'whoosh', 0.8); sfx(t + 0.55, 'thud', 0.6); sfx(t + 0.6, 'sparkle', 0.45); sfx(t + 0.95, 'pop', 0.6, 0.9);
   inn('#end .brand', t + 0.1);
   inn('#end .head', t + 0.35);
   tl('#end .cta', [[t + 0.7, { opacity: 0, transform: 'translateX(-50%) scale(.7)' }], [t + 1.1, { opacity: 1, transform: 'translateX(-50%) scale(1.06)' }], [t + 1.3, { transform: 'translateX(-50%) scale(1)' }],

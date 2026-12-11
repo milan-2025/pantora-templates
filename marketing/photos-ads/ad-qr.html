@@ -95,6 +95,10 @@
     $$('.A-b').forEach((e, i) => tl(e, [[-0.35 + i * 0.5, { opacity: 0, transform: `translateY(40px) scale(.85)` }], [0 + i * 0.5, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)'],
       [2.6, { transform: 'none' }], [2.68, { transform: `translateX(${i % 2 ? 10 : -10}px)` }, 'linear'], [2.76, { transform: `translateX(${i % 2 ? -10 : 10}px)` }, 'linear'], [2.84, { transform: 'none' }]]));
 
+    [0.02, 0.25, 0.75, 1.25].forEach((t, i) => sfx(t, 'bloop', 0.55, 1 + (i % 2) * 0.12));
+    sfx(2.6, 'rattle', 0.6);
+    say(0.3, 'After the wedding, everyone asks for the photos.');
+
     // B · QR (3.3 – 6.8)
     scene('#B', 3.3, 6.8);
     tl('#B-bg', [[3.0, { transform: 'scale(1.15)' }], [6.8, { transform: 'scale(1.02)' }, 'linear']]);
@@ -102,6 +106,10 @@
     tl('#B-st', [[3.5, { opacity: 0, transform: 'translateY(220px) scale(.85)' }], [4.2, { opacity: 1, transform: 'none' }], [6.8, { transform: 'scale(1.18)' }, 'ease-in']]);
     tl('#B-st .br', [[4.5, { opacity: 0, transform: 'scale(1.5)' }], [4.9, { opacity: 1, transform: 'scale(1)' }]]);
     tl('#B-line', [[4.8, { opacity: 0, top: '0%' }], [4.9, { opacity: 1, top: '0%' }, 'ease-in-out'], [5.6, { opacity: 1, top: '100%' }, 'ease-in-out'], [5.75, { opacity: 0, top: '100%' }]]);
+
+    sfx(3.05, 'whoosh', 0.8); sfx(4.05, 'thud', 0.8); sfx(4.5, 'tap', 0.6); sfx(4.8, 'scan', 0.5); sfx(5.7, 'chime', 0.6);
+    say(3.5, 'Put one QR code at the venue.');
+    say(5.5, 'Guests just scan.');
 
     // C · Gallery (6.8 – 10.9)
     scene('#C', 6.8, 10.9);
@@ -117,12 +125,22 @@
     tl('#C-c1', [[8.4, { opacity: 0, transform: 'translateX(-60px) scale(.7)' }], [8.8, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)']]);
     tl('#C-c2', [[9.2, { opacity: 0, transform: 'translateX(60px) scale(.7)' }], [9.6, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.5,.5,1)']]);
 
+    sfx(6.55, 'whoosh', 0.8); sfx(7.35, 'thud', 0.5);
+    [7.7, 8.4, 9.2, 10.1].forEach((t) => sfx(t, 'tap', 0.45));
+    sfx(8.6, 'pop', 0.55); sfx(9.4, 'pop', 0.55, 1.1);
+    say(7.0, 'And everyone sees every photo, album by album.');
+
     // D · Share (10.9 – 13.1)
     scene('#D', 10.9, 13.1);
     inn('#D1', 10.95);
     tl('#D-link', [[11.0, { opacity: 0, transform: 'translateX(-50%) scale(.6)' }], [11.4, { opacity: 1, transform: 'translateX(-50%) scale(1)' }, 'cubic-bezier(.3,1.5,.5,1)']]);
     stagger('.D-p', 11.45, 0.18, 'translateY(60px)', 0.45);
     $$('.D-p .ok').forEach((e, i) => tl(e, [[11.9 + i * 0.2, { opacity: 0, transform: 'scale(.4)' }], [12.2 + i * 0.2, { opacity: 1, transform: 'none' }, 'cubic-bezier(.3,1.6,.5,1)']]));
+
+    sfx(10.65, 'whoosh', 0.8); sfx(11.2, 'pop', 0.6, 0.9);
+    [0, 1, 2].forEach((i) => { sfx(11.45 + i * 0.18, 'swish', 0.3, 1 + i * 0.1); sfx(12.1 + i * 0.2, 'pop', 0.55, 1 + i * 0.12); });
+    say(11.0, 'Couldn’t come? Send them the same link.');
+    say(13.0, 'Create your free gallery with Pandora.');
 
     endCard({ t: 13.1, head: 'One QR code at the venue. <em style="white-space:nowrap">Every photo in one place.</em>', fine: 'No app for guests · Share on WhatsApp or by QR', photos: ['mehendi-hands', 'couple-walking', 'haldi-marigold-hand'] });
   </script>

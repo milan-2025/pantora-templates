@@ -1,5 +1,6 @@
 // Renders each ad HTML to an MP4 (1080×1920, 30 fps, H.264, no audio).
-// Usage: node render.mjs [ad-guests ad-qr ad-albums]   (needs Playwright's Chromium and ffmpeg)
+// Usage: node render.mjs [ad-guests ad-qr ad-albums] [--sfx] [--voice] [--music file] [--voice-name af_heart]
+// (needs Playwright's Chromium and ffmpeg). With --sfx / --voice / --music it then runs sound.mjs on the new videos.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'node:child_process';
@@ -9,7 +10,11 @@ import path from 'node:path';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const FPS = 30;
-const ads = process.argv.slice(2).length ? process.argv.slice(2) : ['ad-guests', 'ad-qr', 'ad-albums'];
+const args = process.argv.slice(2);
+const opt = (k) => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; };
+const flag = (k) => { const i = args.indexOf(k); return i < 0 ? false : (args.splice(i, 1), true); };
+const sound = { music: opt('--music'), voiceName: opt('--voice-name') || 'af_heart', sfx: flag('--sfx'), voice: flag('--voice'), wav: flag('--wav') };
+const ads = args.length ? args : ['ad-guests', 'ad-qr', 'ad-albums'];
 mkdirSync(path.join(dir, 'out'), { recursive: true });
 
 const browser = await chromium.launch();
@@ -34,3 +39,7 @@ for (const name of ads) {
   await page.close();
 }
 await browser.close();
+if (sound.sfx || sound.voice || sound.music) {
+  const { addSound } = await import('./sound.mjs');
+  await addSound(ads, sound);
+}

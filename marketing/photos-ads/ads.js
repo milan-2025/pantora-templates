@@ -32,6 +32,13 @@
     $$(sel).forEach((e, i) => inn(e, t + i * gap, from, dur, to));
   };
   window.hook = (fn) => hooks.push(fn);
+  // Sound cues, read by sound.mjs (the HTML preview itself stays silent).
+  // sfx(t, name, gain, pitch): a sound effect from sfx.mjs at t seconds.
+  // say(t, text): a voiceover line starting at t. It must end before the next line starts (sound.mjs speeds it up a little to fit,
+  // or warns). Give a word an exact pronunciation in IPA with Word{ipa}, e.g. Sangeet{sˈʌŋɡiːt}.
+  window.AD_SOUND = { sfx: [], voice: [] };
+  window.sfx = (t, name, gain = 1, pitch = 1) => AD_SOUND.sfx.push([t, name, gain, pitch]);
+  window.say = (t, text) => AD_SOUND.voice.push([t, text]);
   // Number that counts from a to b between t0 and t1.
   window.counter = function (sel, a, b, t0, t1) {
     const e = $(sel);
