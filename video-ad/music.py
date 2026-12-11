@@ -1,4 +1,4 @@
-"""Original soundtrack for the Pandora Wedding Planner video ad (2:03, 90 BPM, D major).
+"""Original soundtrack for the Pandora Wedding Planner video ad (1:07, 90 BPM, D major).
 
 Everything is synthesized here with numpy, so there is nothing to license:
 a tanpura-like drone, a soft pad, plucked-string arpeggios, a light dhol groove, bells on the brand reveal and end card.
@@ -16,9 +16,10 @@ BPM = 90
 BEAT = 60 / BPM
 BAR = 4 * BEAT
 # Scene cuts in ad.html, in bars from the start (one bar = 8/3 s). Change these with the scenes.
-CUTS = [0, 3, 7, 10, 14, 18, 22, 26, 30, 34, 39, 43, 46]  # scene starts, then the end
-CHAOS, REVEAL, FULL, END = (CUTS[1] * 8 / 3, CUTS[2] * 8 / 3, CUTS[3] * 8 / 3, CUTS[11] * 8 / 3)
-FAMILY = (CUTS[8] * 8 / 3, CUTS[9] * 8 / 3)
+# chaos, reveal, dashboard, guests, budget, family, extras, offer, end card, (end)
+CUTS = [0, 3, 5, 8, 11, 14, 17, 20, 23, 25]
+CHAOS, REVEAL, FULL, END = 0.0, CUTS[1] * 8 / 3, CUTS[2] * 8 / 3, CUTS[-2] * 8 / 3
+FAMILY = (CUTS[5] * 8 / 3, CUTS[6] * 8 / 3)
 LENGTH = CUTS[-1] * 8 / 3 + 0.2
 N = int(LENGTH * SR)
 rng = np.random.default_rng(11)
@@ -203,12 +204,12 @@ for at in (REVEAL, END):
     add(bell(hz(81)), at + 0.02, gain=0.5, pan=0.3, send=0.8)
     add(bell(hz(86)), at + BEAT, gain=0.35, pan=0.1, send=0.8)
 # end card: a last slow arpeggio over a held D chord
-add(pad([50, 57, 62, 66, 69], 6.0, a=0.4, r=2.0), END, gain=0.16, send=0.6)
-for k, m in enumerate([62, 66, 69, 74, 78, 81]):
+add(pad([50, 57, 62, 66, 69], 4.0, a=0.4, r=1.5), END, gain=0.16, send=0.6)
+for k, m in enumerate([62, 66, 69, 74]):
     add(pluck(hz(m), 3.0), END + 0.67 + k * BEAT, gain=0.28, pan=-0.3 + 0.12 * k, send=0.6)
-add(bell(hz(74), 5), END + 4.67, gain=0.5, send=0.9)
+add(bell(hz(74), 4), END + 3.33, gain=0.5, send=0.9)
 # small bells on each scene change after the reveal
-for at in [c * 8 / 3 for c in CUTS[3:11]]:
+for at in [c * 8 / 3 for c in CUTS[3:-2]]:
     add(bell(hz(86), 2.5), at, gain=0.16, pan=0.4, send=0.7)
 
 # ---------------------------------------------------------------- reverb (stereo, from one send)
