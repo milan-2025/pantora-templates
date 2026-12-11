@@ -4,6 +4,7 @@ import { REVIEWS_CSS, reviewsHtml, type Review } from "@/lib/reviews";
 import { appJsonLd, jsonLdScript, stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
 import { BRAND_HEAD } from "@/lib/brand";
+import { legalLinksHtml } from "@/lib/siteLinks";
 import { planFeatures, type PhotoPlan } from "@/lib/photos/core";
 import { esc, inr, jsonScript, page } from "@/lib/photos/pages/shared";
 import { SAMPLE_ALBUMS, SAMPLE_PHOTOS, sampleFull, sampleThumb, type SamplePhoto } from "@/lib/photos/samples";
@@ -64,7 +65,7 @@ export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPric
     )
     .join("");
   const title = "Wedding Photo Sharing: one link for every wedding photo and video | Pandora Templates";
-  const description = `Share all your wedding photos and videos with family in one beautiful link. Albums for every function, QR code for the venue, guest uploads. Start free, plans from ${inr(Math.min(...paid.map((p) => p.price)))}.`;
+  const description = `All your wedding photos and videos in one beautiful link: albums for every function, a QR code for the venue, guest uploads. Start free, plans from ${inr(Math.min(...paid.map((p) => p.price)))}.`;
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
 
   const body = `
@@ -191,6 +192,7 @@ ${stickyCtaHtml("Create my gallery, free", "#start", { bg: "#7a1424", fg: "#fff"
 <footer class="ft"><div class="w ft-in">
  <a class="logo" href="/"><img src="/icon.svg" alt="" width="26" height="26">Pandora Templates</a>
  <nav aria-label="More from Pandora Templates"><a href="/photos/demo" data-demo="footer">Sample gallery</a><a href="/shaadi">Wedding invite maker</a><a href="/planner">Online wedding planner</a><a href="/shaadi-pack">Shaadi Pack</a></nav>
+ <nav class="ft-legal" aria-label="Terms and contact">${legalLinksHtml("")}</nav>
 </div></footer>
 
 <dialog id="signin"><div class="dlg">
@@ -354,7 +356,7 @@ main .pt-reviews h2{font-family:var(--pt-serif)}.pt-reviews .pt-rv{border-color:
 .ft{background:var(--plum);color:#dccbe0;padding:34px 0 40px}
 .ft-in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .ft .logo{color:#fff}.ft .logo img{background:var(--pt-cream);border-radius:8px;padding:3px}
-.ft nav{display:flex;flex-wrap:wrap;gap:8px 24px}.ft nav a{color:#efe4ef;text-decoration:none}.ft nav a:hover{text-decoration:underline}
+.ft nav{display:flex;flex-wrap:wrap;gap:8px 24px}.ft nav a{color:#efe4ef;text-decoration:none}.ft nav a:hover{text-decoration:underline}.ft nav a{padding:6px 0}.ft .ft-legal{width:100%;font-size:14px}.ft .ft-legal a{color:#dccbe0}
 @media (max-width:860px){.ft{padding-bottom:110px}}
 .gl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 `;

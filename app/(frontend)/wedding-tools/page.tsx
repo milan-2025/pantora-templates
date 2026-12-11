@@ -19,7 +19,7 @@ const ACCENT = c.accent;
 const TINT = c.tint;
 
 const TITLE = "Free Wedding Tools & Apps: calculators, checklist, planner, invites";
-const DESCRIPTION = `${WEDDING_TOOLS.length} free wedding calculators (budget, cost splitter, shagun, catering, bar, savings and a checklist) and the apps to plan, invite and share photos with your whole family.`;
+const DESCRIPTION = `${WEDDING_TOOLS.length} free wedding calculators (budget, cost splitter, shagun, catering, bar, savings, checklist) plus apps to plan, invite and share photos with family.`;
 
 export const metadata: Metadata = {
   title: TITLE,

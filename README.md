@@ -161,7 +161,7 @@ npm run dev                    # http://localhost:3000 (admin at /admin)
 | Payment gateway abstraction | `lib/payments.ts` |
 | Emails | `lib/email.ts` |
 | Starting content | `scripts/seed.ts` |
-| Link map: landing pages outside the admin, old addresses that redirect, robots.txt rules | `lib/siteLinks.ts` (used by `next.config.ts`, the footer, the homepage block, the sitemap and robots.txt) |
+| Link map: landing pages outside the admin, old addresses that redirect, the Terms · Privacy · Refunds · Contact links every app footer shows (`LEGAL_LINKS`; `tests/legal-links.test.ts` checks each app page), robots.txt rules | `lib/siteLinks.ts` (used by `next.config.ts`, the footer, the homepage block, the sitemap and robots.txt) |
 | The shared look of every landing page (cream and plum, DM Serif headings, Poppins text; each app keeps one accent colour) | `public/brand/pandora.css` (fonts and `--pt-*` colours); `lib/brand.ts` adds it to the Shaadi and Photos pages, the CRM pages link it, and `scripts/build-workout.mjs` inlines it for `/workout`. The apps themselves, after sign-in, keep their own look. |
 | Search-engine data (breadcrumbs, organisation, website) | `lib/structuredData.ts`, `lib/cms/seo.ts`, `lib/cms/pageText.ts` |
 

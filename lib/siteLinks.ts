@@ -53,7 +53,7 @@ export const CATEGORIES: readonly Category[] = [
     label: "Business Software",
     url: "/business",
     tagline: "Follow up every lead",
-    description: "Software for small sales teams, builders and brokers: every lead called, every follow-up on time, property inventory and site visits, and reports that show which ads bring buyers.",
+    description: "Software for small sales teams, builders and brokers: every lead called on time, property inventory, site visits and reports on which ads bring buyers.",
     accent: "#3F4BA8",
     tint: "#E3E6F7",
     icon: "Users",
@@ -310,6 +310,21 @@ export const LEGACY_REDIRECTS: readonly { source: string; destination: string }[
   { source: "/crm-software.html", destination: "/crm-software" },
   { source: "/real-estate-crm.html", destination: "/real-estate-crm" },
 ];
+
+/**
+ * The legal and contact pages. Every page that takes a payment or a customer's details links to all four in its
+ * footer: payment providers check for them, and people look for them before they pay or upload IDs and photos.
+ * The planner and workout landing pages are plain scripts with their own copy (tests/legal-links.test.ts checks them).
+ */
+export const LEGAL_LINKS: readonly { url: string; label: string }[] = [
+  { url: "/terms", label: "Terms" },
+  { url: "/privacy", label: "Privacy" },
+  { url: "/refund", label: "Refunds" },
+  { url: "/contact", label: "Contact" },
+];
+
+/** LEGAL_LINKS as plain HTML links, for the pages built as HTML strings. */
+export const legalLinksHtml = (separator = " · "): string => LEGAL_LINKS.map((l) => `<a href="${l.url}">${l.label}</a>`).join(separator);
 
 /** Product slugs that moved: old checkout links (?product=wedding_planner) still find the product. */
 export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = { wedding_planner: "wedding_planner_sheet", workout_challenge: "workout_challange" };

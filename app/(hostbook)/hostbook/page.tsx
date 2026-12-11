@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { BellRing, CalendarSync, Check, ClipboardCheck, Globe, IdCard, IndianRupee, MessageCircle, ShieldCheck, Users2, Wrench } from "lucide-react";
 import { getPayloadClient } from "@/lib/cms/queries";
+import { LEGAL_LINKS } from "@/lib/siteLinks";
 import { publicPlans } from "@/lib/hostbook/server";
 import { FEATURES } from "@/lib/hostbook/features";
 import { AppPixel } from "@/components/AppPixel";
@@ -14,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "HostBook: guest register, bookings & profit for Airbnb hosts | Pandora Templates",
-  description: "Keep guest details and IDs, sync Airbnb and Booking.com calendars, track every expense and see real profit for each listing. Police register and Form C ready. Try it free.",
+  description: "Guest details and IDs, Airbnb and Booking.com calendar sync, expenses and real profit per listing, with the police register and Form C ready. Try it free.",
   alternates: { canonical: "/hostbook" },
   openGraph: { title: "Pandora HostBook for Airbnb & homestay hosts", description: "Guest records, online check-in, tasks, expenses and profit for every listing.", url: "/hostbook", images: [{ url: "/og/hostbook.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
@@ -175,18 +177,40 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
         <section className="mx-auto max-w-6xl px-5 pt-16">
           <h2 className={H2}>Made for hosts in India</h2>
           <p className="mt-2 max-w-2xl text-ink/65">Most host software is built for calendars and pricing abroad. HostBook starts with what Indian hosts are asked for: the guest register, IDs and Form C.</p>
-          <div className="mt-8 overflow-x-auto rounded-3xl bg-white shadow-sm">
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead><tr className="border-b border-line bg-mist/60"><th className="p-4 font-semibold"></th><th className="p-4 font-semibold text-teal">HostBook</th><th className="p-4 font-semibold">Typical channel manager</th></tr></thead>
-              <tbody>
-                <tr className="border-b border-line"><th className="p-4 font-semibold">Police guest register</th><td className="p-4">Prints for any dates, in one tap</td><td className="p-4 text-ink/60">Usually not included</td></tr>
-                <tr className="border-b border-line"><th className="p-4 font-semibold">Guest IDs</th><td className="p-4">Collected before arrival and checked as typed (Aadhaar, PAN, passport…)</td><td className="p-4 text-ink/60">Usually not included</td></tr>
-                <tr className="border-b border-line"><th className="p-4 font-semibold">Form C for foreign guests</th><td className="p-4">Details ready to copy, with a 24-hour reminder</td><td className="p-4 text-ink/60">Usually not included</td></tr>
-                <tr className="border-b border-line"><th className="p-4 font-semibold">Profit per listing</th><td className="p-4">Income, every expense and a statement for your CA</td><td className="p-4 text-ink/60">Often bookings and payouts only</td></tr>
-                <tr><th className="p-4 font-semibold">Price</th><td className="p-4"><b>{inr(cheapest.price)} a year</b> (about {inr(cheapest.price / 12)} a month), no auto-renewal</td><td className="p-4 text-ink/60">Usually billed every month, often per listing</td></tr>
-              </tbody>
-            </table>
-          </div>
+          {(() => {
+            // One list for both layouts: a table from tablet width up, and on phones a card per row, so the
+            // "Typical channel manager" column is not hidden off the right edge of a sideways-scrolling table.
+            const rows: { label: string; hostbook: ReactNode; other: string }[] = [
+              { label: "Police guest register", hostbook: "Prints for any dates, in one tap", other: "Usually not included" },
+              { label: "Guest IDs", hostbook: "Collected before arrival and checked as typed (Aadhaar, PAN, passport…)", other: "Usually not included" },
+              { label: "Form C for foreign guests", hostbook: "Details ready to copy, with a 24-hour reminder", other: "Usually not included" },
+              { label: "Profit per listing", hostbook: "Income, every expense and a statement for your CA", other: "Often bookings and payouts only" },
+              { label: "Price", hostbook: <><b>{inr(cheapest.price)} a year</b> (about {inr(cheapest.price / 12)} a month), no auto-renewal</>, other: "Usually billed every month, often per listing" },
+            ];
+            return (
+              <>
+                <div className="mt-8 hidden overflow-hidden rounded-3xl bg-white shadow-sm sm:block">
+                  <table className="w-full text-left text-sm">
+                    <thead><tr className="border-b border-line bg-mist/60"><th className="p-4 font-semibold"></th><th className="p-4 font-semibold text-teal">HostBook</th><th className="p-4 font-semibold">Typical channel manager</th></tr></thead>
+                    <tbody>
+                      {rows.map((r, i) => (
+                        <tr key={r.label} className={i < rows.length - 1 ? "border-b border-line" : undefined}><th className="p-4 font-semibold">{r.label}</th><td className="p-4">{r.hostbook}</td><td className="p-4 text-ink/60">{r.other}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-8 space-y-3 sm:hidden">
+                  {rows.map((r) => (
+                    <div key={r.label} className="rounded-2xl bg-white p-4 text-sm shadow-sm">
+                      <p className="font-semibold">{r.label}</p>
+                      <p className="mt-2"><span className="font-semibold text-teal">HostBook: </span>{r.hostbook}</p>
+                      <p className="mt-1 text-ink/60"><span className="font-semibold">Typical channel manager: </span>{r.other}</p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            );
+          })()}
           <p className="mt-3 text-xs text-muted">HostBook syncs Airbnb and Booking.com calendars. It does not push prices to booking sites; if you need that, use it alongside your channel manager.</p>
         </section>
       )}
@@ -255,7 +279,12 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
         </div>
       </section>
       <StickyCta label={freeLine} href={signup} bg="#1F5F5B" />
-      <footer className="border-t border-line py-8 text-center text-xs text-muted">© Pandora Templates · <Link href="/" className="underline">pandoratemplates.com</Link></footer>
+      <footer className="border-t border-line py-8 text-center text-xs text-muted">
+        <p>© Pandora Templates · <Link href="/" className="underline">pandoratemplates.com</Link></p>
+        <nav aria-label="Terms and contact" className="mt-2 flex flex-wrap justify-center gap-x-4">
+          {LEGAL_LINKS.map((l) => <Link key={l.url} href={l.url} className="inline-block py-2 underline">{l.label}</Link>)}
+        </nav>
+      </footer>
     </div>
   );
 }

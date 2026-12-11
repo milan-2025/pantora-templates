@@ -207,7 +207,7 @@ a.lp-link{font-weight:600}
 .lp-left b{color:var(--marigold)}
 .lp-final .lp-micro{color:#cdbfd6}
 .lp-foot{padding:26px 0 90px;text-align:center;font-size:13px;color:var(--muted)}
-.lp-foot a{color:var(--plum)}
+.lp-foot a{color:var(--plum);display:inline-block;padding:6px 2px}
 .lp-more{margin-top:10px;line-height:1.9}
 
 /* sticky CTA (phones) + WhatsApp */

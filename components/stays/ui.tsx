@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Bath, BedDouble, Eye, MapPin, MessageCircle, Phone, Sparkles, Users } from "lucide-react";
 import { inr, waLink, waNumber } from "@/lib/stays/core";
-import { LANDING_PAGES } from "@/lib/siteLinks";
+import { LANDING_PAGES, LEGAL_LINKS } from "@/lib/siteLinks";
 import { CardCarousel } from "./Gallery";
 import type { AdminExtras, PublicCard } from "@/lib/stays/views";
 
@@ -108,6 +108,9 @@ export function Footer({ site }: { site: SiteInfo }) {
           {site.contactNumber && <p className="mt-1 text-plum">{site.contactNumber}</p>}
         </div>
       </div>
+      <nav aria-label="Terms and contact" className="flex flex-wrap justify-center gap-x-4 text-xs text-muted">
+        {LEGAL_LINKS.map((l) => <Link key={l.url} href={l.url} className="inline-block py-2 hover:text-plum">{l.label}</Link>)}
+      </nav>
       <p className="pb-8 text-center text-xs text-muted">© {new Date().getFullYear()} {site.siteName}</p>
     </footer>
   );

@@ -4,6 +4,7 @@ import { REVIEWS_CSS, reviewsHtml, type Review } from "@/lib/reviews";
 import { stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
 import { BRAND_HEAD } from "@/lib/brand";
+import { legalLinksHtml } from "@/lib/siteLinks";
 import type { Plan } from "@/lib/invites";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -70,7 +71,7 @@ export function landingHtml(opts: { plans: Plan[]; banner: string; months: numbe
   const from = Math.min(...opts.plans.map((p) => p.price));
   const title = "Wedding Invite Maker: digital Indian wedding invitations with RSVP | Pandora Templates";
   const description =
-    "Make a beautiful digital wedding invitation online: every function with its date, venue and map, RSVPs, photos and music. Share it on WhatsApp in minutes. Free to design.";
+    "Make a digital wedding invitation online: every function with date, venue and map, RSVPs, photos and music. Share on WhatsApp in minutes. Free to design.";
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -248,7 +249,7 @@ details p{color:var(--mut);margin:10px 0 0}
 .end h2{max-width:14em;margin:0 auto 22px}
 footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:15px;color:var(--mut)}
 footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{color:var(--mut)}
+footer a{color:var(--mut);display:inline-block;padding:6px 0}footer .legal{width:100%}
 ${REVIEWS_CSS}</style>${trackingScript("invites")}</head>
 <body>
 <div class="back" id="back" role="region" aria-label="Your invite"><div class="w"><span id="backtx">You have an invite in progress on this device.</span><a id="backlink" href="${esc(create)}">Continue my invite</a><button type="button" class="bx" aria-label="Close" onclick="document.body.classList.remove('has-back')">×</button></div></div>
@@ -345,7 +346,8 @@ ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}
 ${stickyCtaHtml("Make my invite, free", create, { bg: "var(--sindoor)", fg: "#fff" })}
 <footer><div class="w">
   <span>Pandora Templates</span>
-  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a></span>
+  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a></span>
+  <span class="legal">${legalLinksHtml()}</span>
 </div></footer>
 
 <script>
