@@ -481,12 +481,13 @@ def main():
             place(voice, y, line["t"], 0.95, 0.0)
 
     # duck the music under the voice
-    lvl = np.abs(voice[0])
-    win = t2s(0.12)
-    lvl = np.convolve(lvl, np.ones(win) / win, mode="same")
-    duck = 1 - 0.45 * np.clip(lvl / 0.05, 0, 1)
-    sm = t2s(0.25)
-    duck = np.convolve(duck, np.ones(sm) / sm, mode="same")
+    def smooth(x, win):
+        """Centred moving average (running sum, so it stays fast on long tracks)."""
+        c = np.concatenate([[0], np.cumsum(np.pad(x, (win // 2, win - win // 2), mode="edge"))])
+        return (c[win:] - c[:-win])[: len(x)] / win
+
+    lvl = smooth(np.abs(voice[0]), t2s(0.12))
+    duck = smooth(1 - 0.45 * np.clip(lvl / 0.05, 0, 1), t2s(0.25))
     mus_ducked = mus * duck
 
     def norm(x, peak=0.89):
