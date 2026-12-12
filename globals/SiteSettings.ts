@@ -33,6 +33,8 @@ export const SiteSettings: GlobalConfig = {
             },
             { name: "whatsappMessage", type: "text", admin: { description: "Pre-filled WhatsApp message" } },
             { name: "instagramUrl", type: "text" },
+            { name: "youtubeUrl", type: "text" },
+            { name: "facebookUrl", type: "text" },
             { name: "supportEmail", type: "email" },
           ],
         },

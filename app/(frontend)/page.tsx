@@ -34,7 +34,7 @@ export default async function HomePage() {
           name: brand,
           description: settings.tagline,
           email: settings.supportEmail,
-          sameAs: [settings.instagramUrl],
+          sameAs: [settings.instagramUrl, settings.youtubeUrl, settings.facebookUrl],
         })}
       />
       <JsonLd data={websiteJsonLd(brand)} />

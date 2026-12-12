@@ -3779,6 +3779,8 @@ export interface SiteSetting {
    */
   whatsappMessage?: string | null;
   instagramUrl?: string | null;
+  youtubeUrl?: string | null;
+  facebookUrl?: string | null;
   supportEmail?: string | null;
   navLinks?:
     | {
@@ -4127,6 +4129,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   whatsappNumber?: T;
   whatsappMessage?: T;
   instagramUrl?: T;
+  youtubeUrl?: T;
+  facebookUrl?: T;
   supportEmail?: T;
   navLinks?:
     | T
