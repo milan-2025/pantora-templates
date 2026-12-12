@@ -30,7 +30,7 @@ if (document.documentElement.classList.contains('boot-out') && !/^\/planner\/(lo
 <script src="/pt-review.js" data-product="planner" data-app="the wedding planner" defer></script>
 </head>
 <body>
-<div class="top"><button id="burger" aria-label="Menu">☰</button><b>Pandora Wedding Planner</b><span class="sp"></span><button id="undo-m" class="tb" hidden aria-label="Undo">↶</button><button id="srch-m" class="tb" aria-label="Search">🔍</button><span id="sync-m"></span></div>
+<div class="top"><button id="burger" aria-label="Menu">☰</button><b>Pandora Wedding Planner</b><span class="sp"></span><button id="undo-m" class="tb" hidden aria-label="Undo">↶</button><button id="bell-m" class="tb bell" type="button" aria-label="Notifications">🔔<i class="bellb" hidden></i></button><button id="srch-m" class="tb" aria-label="Search">🔍</button><span id="sync-m"></span></div>
 <div class="app">
   <aside class="side" id="side">
     <button class="sidex" id="side-x" type="button" aria-label="Close menu">✕</button>
@@ -39,7 +39,7 @@ if (document.documentElement.classList.contains('boot-out') && !/^\/planner\/(lo
       <div><b>Pandora</b><small>TEMPLATES</small></div>
     </div>
     <div id="planchip"></div>
-    <div class="stools"><button id="srch" type="button">🔍 Search <kbd>Ctrl K</kbd></button><button id="undo" type="button" hidden>↶ Undo</button></div>
+    <div class="stools"><button id="srch" type="button">🔍 Search <kbd>Ctrl K</kbd></button><button id="undo" type="button" hidden>↶ Undo</button><button id="bell" class="bell" type="button" title="Notifications" aria-label="Notifications">🔔<i class="bellb" hidden></i></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot"><button id="install" class="btn sm" type="button" hidden>📲 Install the app</button><div id="sync" class="sync"></div>Indian Wedding Planner<br>Open the box. Everything’s ready.<br><a href="/" style="color:#F2A93B">pandoratemplates.com</a></div>
   </aside>

@@ -1,0 +1,120 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mail = vi.hoisted(() => ({ sent: [] as { to: { email: string }[]; subject: string; html: string }[] }));
+const pushes = vi.hoisted(() => ({ sent: [] as { endpoint: string; urgency: string }[], dead: new Set<string>() }));
+vi.mock("@/lib/brevo", () => ({ sendWithBrevo: async (m: never) => { mail.sent.push(m); return true; } }));
+vi.mock("@/lib/workout/push", () => ({
+  makeVapidKeys: async () => ({ publicKey: "pub", privateJwk: "priv" }),
+  sendPush: async (_k: unknown, s: { endpoint: string }, urgency: string) => { pushes.sent.push({ endpoint: s.endpoint, urgency }); return !pushes.dead.has(s.endpoint); },
+  validSub: (s: { endpoint?: string }) => !!s?.endpoint?.startsWith("https://"),
+}));
+
+import { myNotify, notifyAssigned, runDailyNotifications, unreadFor, updateMyNotify } from "@/lib/planner/notifyServer";
+import type { State } from "@/lib/planner/core";
+
+/** Just enough of Payload for the notification code: the planner-notify rows, planners and one global. */
+function fakePayload(planners: Record<string, unknown>[] = []) {
+  const rows: Record<string, unknown>[] = [];
+  let g: Record<string, unknown> = {}, n = 0;
+  const match = (d: Record<string, unknown>, w: Record<string, unknown>): boolean => {
+    if (Array.isArray(w.and)) return w.and.every((x) => match(d, x as never));
+    return Object.entries(w).every(([k, c]) => { const v = d[k], cond = c as { equals?: unknown; not_equals?: unknown }; return "equals" in cond ? v === cond.equals : v !== cond.not_equals; });
+  };
+  return {
+    rows,
+    payload: {
+      find: async ({ collection, where }: { collection: string; where: Record<string, unknown> }) => {
+        const src = collection === "planners" ? planners : rows;
+        return { docs: src.filter((d) => match(d, where)).map((d) => structuredClone(d)), hasNextPage: false };
+      },
+      create: async ({ data }: { data: Record<string, unknown> }) => { const d = { id: "r" + ++n, ...data }; rows.push(d); return d; },
+      update: async ({ id, data }: { id: string; data: Record<string, unknown> }) => { const d = rows.find((r) => r.id === id)!; Object.assign(d, structuredClone(data)); return d; },
+      findGlobal: async () => g,
+      updateGlobal: async ({ data }: { data: Record<string, unknown> }) => { g = { ...g, ...data }; return g; },
+    } as never,
+  };
+}
+
+const plan = (state: Partial<State> = {}) => ({
+  id: "pl1", names: "Asha & Ravi", ownerEmail: "owner@example.com", status: "paid",
+  collaborators: [{ email: "mama@example.com", role: "editor" }, { email: "view@example.com", role: "viewer" }],
+  state: { settings: { date: "2027-02-20", start: "2026-02-20" }, people: [{ id: "p1", name: "Mama ji", email: "mama@example.com" }, { id: "p2", name: "Owner" }], tasks: [], payments: [], ...state },
+});
+
+beforeEach(() => { mail.sent = []; pushes.sent = []; pushes.dead.clear(); });
+
+describe("settings for the 🔔 window", () => {
+  it("only for people on the planner, with defaults by role", async () => {
+    const { payload } = fakePayload();
+    const mine = await myNotify(payload, plan(), "view@example.com");
+    expect(mine.prefs.on).toEqual({ assign: true, myTasks: true, allTasks: false, payments: false });
+    expect(mine.vapid).toBe("pub");
+    await expect(myNotify(payload, plan(), "stranger@example.com")).rejects.toThrow(/people on this planner/);
+  });
+
+  it("saves each person's own choices, and phones", async () => {
+    const { payload, rows } = fakePayload();
+    let r = await updateMyNotify(payload, plan(), "mama@example.com", { on: { payments: false }, email: false, me: " Mama ji " });
+    expect(r.prefs).toMatchObject({ me: "Mama ji", email: false, on: { payments: false, assign: true } });
+    r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "https://push.example/1", keys: {} } });
+    expect(r.push).toBe(1);
+    r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: null, endpoint: "https://push.example/1" });
+    expect(r.push).toBe(0);
+    await expect(updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "nope" } })).rejects.toThrow();
+    expect(rows).toHaveLength(1);
+    // the owner's settings are separate
+    expect((await myNotify(payload, plan(), "owner@example.com")).prefs.on.payments).toBe(true);
+  });
+});
+
+describe("when a task is assigned", () => {
+  it("notifies the person on the planner by email and phone, and marks it unread", async () => {
+    const { payload } = fakePayload();
+    await updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "https://push.example/m", keys: {} } });
+    const before = plan().state as State, after = plan({ tasks: [{ id: "t1", task: "Book the DJ", who: "Mama ji", daysBefore: 30, priority: "High" }] }).state as State;
+    expect(await notifyAssigned(payload, plan(), before, after, "owner@example.com")).toBe(1);
+    expect(pushes.sent).toEqual([{ endpoint: "https://push.example/m", urgency: "high" }]);
+    expect(mail.sent[0].to).toEqual([{ email: "mama@example.com" }]);
+    expect(mail.sent[0].subject).toContain("New task for you: Book the DJ");
+    expect(await unreadFor(payload, "pl1", "mama@example.com")).toBe(1);
+    await updateMyNotify(payload, plan(), "mama@example.com", { seen: true });
+    expect(await unreadFor(payload, "pl1", "mama@example.com")).toBe(0);
+  });
+
+  it("skips your own tasks, muted people, people not on the planner, and no-email choices", async () => {
+    const { payload } = fakePayload();
+    const after = (who: string) => plan({ tasks: [{ id: "t1", task: "Cards", who }], people: [{ id: "p1", name: "Mama ji", email: "mama@example.com" }, { id: "p3", name: "Chacha", email: "chacha@example.com" }] }).state as State;
+    const before = plan().state as State;
+    expect(await notifyAssigned(payload, plan(), before, after("Mama ji"), "mama@example.com")).toBe(0);
+    expect(await notifyAssigned(payload, plan(), before, after("Chacha"), "owner@example.com")).toBe(0);
+    await updateMyNotify(payload, plan(), "mama@example.com", { on: { assign: false } });
+    expect(await notifyAssigned(payload, plan(), before, after("Mama ji"), "owner@example.com")).toBe(0);
+    await updateMyNotify(payload, plan(), "mama@example.com", { on: { assign: true }, email: false });
+    expect(await notifyAssigned(payload, plan(), before, after("Mama ji"), "owner@example.com")).toBe(1);
+    expect(mail.sent).toHaveLength(0);
+  });
+
+  it("drops a phone that no longer takes notifications", async () => {
+    const { payload, rows } = fakePayload();
+    await updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "https://push.example/old", keys: {} } });
+    pushes.dead.add("https://push.example/old");
+    await notifyAssigned(payload, plan(), plan().state as State, plan({ tasks: [{ id: "t1", task: "X", who: "Mama ji" }] }).state as State, "owner@example.com");
+    expect(rows[0].subs).toEqual([]);
+  });
+});
+
+describe("daily reminders", () => {
+  it("sends once a day, to active planners only", async () => {
+    const tasks = [{ id: "t1", task: "Overdue one", who: "Mama ji", daysBefore: 40 }];
+    const active = plan({ tasks }), ended = { ...plan({ tasks }), id: "pl2", status: "trial", expiresAt: "2027-01-05T00:00:00Z" };
+    const { payload } = fakePayload([active, ended]);
+    // wedding 20 Feb 2027, daysBefore 40 → due 11 Jan 2027; on 12 Jan it is 1 day overdue
+    const now = new Date("2027-01-12T03:00:00Z");
+    const r = await runDailyNotifications(payload, now);
+    expect(r).toMatchObject({ planners: 1, day: "2027-01-12" });
+    expect(mail.sent.map((m) => m.to[0].email).sort()).toEqual(["mama@example.com", "owner@example.com"]);
+    mail.sent = [];
+    await runDailyNotifications(payload, now);
+    expect(mail.sent).toHaveLength(0);
+  });
+});

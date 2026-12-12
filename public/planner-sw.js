@@ -2,7 +2,7 @@
  * - The planner page: network first (so updates arrive), the saved copy when there is no connection.
  * - Its own files, icons and fonts: served from the cache, refreshed in the background.
  * - /api/*: never cached here. The app keeps its own copy of the planner and syncs when back online. */
-const VERSION = '9ac4a1f7bb8d';
+const VERSION = 'b47647f9d615';
 const CACHE = 'pp-' + VERSION;
 const PAGE = '/planner';
 const PAGES = ['/planner', '/planner/', '/planner/signup', '/planner/login'];
@@ -53,4 +53,42 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') e.respondWith(asset(req));
+});
+
+/* ---------- notifications ---------- */
+// The server sends an empty push; the worker asks for the newest notifications (signed in with the copy of the
+// sign-in the page keeps in the "planner-auth" cache) and shows the ones it hasn't shown yet.
+const AUTH = 'planner-auth';
+async function authGet(k) { const c = await caches.open(AUTH); const r = await c.match(k); return r ? r.text() : ''; }
+async function authPut(k, v) { const c = await caches.open(AUTH); await c.put(k, new Response(v)); }
+async function showLatest() {
+  const tok = await authGet('/__pp_token').catch(() => '');
+  let items = [];
+  if (tok) {
+    try {
+      const r = await fetch('/api/planner/notify/latest', { headers: { authorization: 'Bearer ' + tok }, cache: 'no-store' });
+      if (r.ok) items = (await r.json()).items || [];
+    } catch (e) { /* offline: show the general note below */ }
+  }
+  const last = await authGet('/__pp_shown').catch(() => '');
+  const fresh = items.filter((i) => i.at > last);
+  if (items.length) await authPut('/__pp_shown', items.reduce((m, i) => (i.at > m ? i.at : m), last)).catch(() => null);
+  const icon = '/planner/icon-192.png';
+  if (!fresh.length) return self.registration.showNotification('Wedding planner', { body: 'You have a new update. Tap to open.', icon, tag: 'pp', data: { route: '' } });
+  if (fresh.length === 1) {
+    const i = fresh[0];
+    return self.registration.showNotification(i.title, { body: i.body || '', icon, tag: 'pp-' + i.id, data: { route: i.route } });
+  }
+  return self.registration.showNotification(fresh.length + ' new notifications', { body: fresh.slice(0, 4).map((i) => '• ' + i.title).join('\n'), icon, tag: 'pp', data: { route: '#notifications' } });
+}
+self.addEventListener('push', (e) => { e.waitUntil(showLatest()); });
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const r = (e.notification.data && e.notification.data.route) || '';
+  const url = '/planner' + (r ? (r.charAt(0) === '#' ? r : '#' + r) : '');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const w = list.find((c) => new URL(c.url).pathname.indexOf('/planner') === 0);
+    if (w) return w.focus().then((f) => (f && 'navigate' in f ? f.navigate(url) : null)).catch(() => self.clients.openWindow(url));
+    return self.clients.openWindow(url);
+  }));
 });
