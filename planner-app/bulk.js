@@ -27,7 +27,11 @@ function bulkTable(text) {
     else cell += c;
   }
   row.push(cell); rows.push(row);
-  return rows.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean));
+  // Blank rows stay where they are, so row 7 of the sheet stays row 7 here; only empty rows at the ends go.
+  const out = rows.map(r => r.map(x => x.trim()));
+  while (out.length && !out[0].some(Boolean)) out.shift();
+  while (out.length && !out[out.length - 1].some(Boolean)) out.pop();
+  return out;
 }
 
 /** What a header cell is about, or ''. */
@@ -39,10 +43,10 @@ function bulkHead(h) {
   if (/(first|given|middle) ?name/.test(h)) return 'first';
   if (/(last|sur|family) ?name|surname/.test(h)) return 'last';
   if (/phone|mobile|mob\b|cell|whatsapp|contact (no|num)|\bnumber\b|\btel\b|\bph\b/.test(h)) return 'phone';
-  if (/\bside\b/.test(h)) return 'side';
+  if (/\bside\b|taraf|paksh|ladki ?wale|ladke ?wale/.test(h)) return 'side';
   if (/note|remark|comment/.test(h)) return 'notes';
   if (/organi[sz]ation|company|\borg\b/.test(h)) return 'role';
-  if (/city|town|\bplace\b|location|^address$|\bfrom\b|village/.test(h)) return 'city';
+  if (/city|town|\bplace\b|location|^address$|\bfrom\b|village|sh[ae]h[ae]r|gaon|\bgaav\b/.test(h)) return 'city';
   if (/role|relation|rishta|designation|\bjob\b|work/.test(h)) return 'role';
   if (/family|group|household|parivar|khandan/.test(h)) return 'group';
   if (/name|guest|naam|person|\bwho\b|contact/.test(h)) return 'name';
@@ -77,7 +81,7 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
     const rest = cols.filter(k => k !== 'name' && k !== 'phone' && k !== 'side');
     for (let i = 0; i < width; i++) map.push(i === ph ? 'phone' : i === nm ? 'name' : (rest.shift() || ''));
   }
-  return body.map(r => {
+  const res = body.map(r => {
     const o = {}; const first = [], last = [];
     map.forEach((k, i) => {
       const v = (r[i] || '').trim(); if (!v || !k || k === 'skip') return;
@@ -88,6 +92,55 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
     if (!o.name && (first.length || last.length)) o.name = first.concat(last).join(' ');
     return o;
   }).filter(o => keepAll || o.name || o.phone);
+  Object.defineProperty(res, 'keys', { value: [...new Set(map.map(k => k === 'first' || k === 'last' ? 'name' : k).filter(k => k && k !== 'skip'))] }); // which fields the paste covers
+  return res;
+}
+
+/* --- spreadsheet files: the person matches the columns, as in the CRM import --- */
+
+const bulkColName = i => { let s = ''; i++; while (i) { s = String.fromCharCode(65 + (i - 1) % 26) + s; i = Math.floor((i - 1) / 26); } return s; };
+/** The row (within the first 15) that holds the headings, or -1. */
+const bulkHeadRow = aoa => {
+  // The row with the most recognisable headings wins, so a title like "My Wedding Guests" above the table doesn't.
+  let best = -1, score = 0;
+  aoa.slice(0, 15).forEach((r, i) => { if (r.some(bulkPhoneLike)) return; const n = r.map(bulkHead).filter(k => k && k !== 'skip').length + r.filter(c => bulkHead(c) === 'skip').length * 0.5; if (n > score && r.filter(Boolean).length >= 2) { score = n; best = i; } });
+  return best;
+};
+
+/** Best first guess at which column is which. Values are column numbers, -1 for none, or 'fl:a:b' for first + last name. */
+function bulkGuess(aoa, hr, fields) {
+  const g = {}; fields.forEach(f => { g[f] = -1; });
+  const width = Math.max(0, ...aoa.map(r => r.length));
+  if (hr >= 0) {
+    const hk = aoa[hr].map(bulkHead), at = k => hk.indexOf(k);
+    const phones = hk.map((k, i) => k === 'phone' ? i : -1).filter(i => i >= 0);
+    if (at('name') >= 0) g.name = at('name');
+    else if (at('first') >= 0 && at('last') >= 0) g.name = 'fl:' + at('first') + ':' + at('last');
+    else if (at('first') >= 0) g.name = at('first');
+    // "Guest name | Family name": the family is the group.
+    if (at('name') >= 0 && at('last') >= 0 && /family/i.test(aoa[hr][at('last')]) && 'group' in g && at('group') < 0) g.group = at('last');
+    if (phones[0] != null) g.phone = phones[0];
+    if (phones[1] != null && 'phone2' in g) g.phone2 = phones[1];
+    ['group', 'role', 'city', 'side', 'notes'].forEach(k => { if (k in g && g[k] < 0 && at(k) >= 0) g[k] = at(k); });
+  }
+  const body = aoa.slice(hr + 1);
+  if (g.phone === -1) {
+    let best = 0.5;
+    for (let i = 0; i < width; i++) { const v = body.map(r => r[i]).filter(Boolean), s = v.length ? v.filter(bulkPhoneLike).length / v.length : 0; if (s > best) { best = s; g.phone = i; } }
+  }
+  if (g.name === -1) { const i = [...Array(width).keys()].find(i => i !== g.phone && body.some(r => /[a-z\u0900-\u0DFF]/i.test(r[i] || ''))); if (i != null) g.name = i; }
+  return g;
+}
+
+/** Rows of a sheet → contacts, by the chosen columns. Rows with nothing in the chosen columns are left out; nothing moves between rows. */
+function bulkMapRows(aoa, hr, map) {
+  const cell = (r, v) => { v = String(v); if (v.indexOf('fl:') === 0) { const p = v.split(':'); return ((r[+p[1]] || '') + ' ' + (r[+p[2]] || '')).trim(); } return +v >= 0 ? String(r[+v] == null ? '' : r[+v]).trim() : ''; };
+  return aoa.slice(hr + 1).map(r => {
+    const o = {}; Object.keys(map).forEach(k => { const v = cell(r, map[k]); if (v && k !== 'phone2') o[k] = v; });
+    const p2 = cell(r, map.phone2 == null ? -1 : map.phone2);
+    if (p2) { if (!o.phone) o.phone = p2; else o.notes = [o.notes, 'Also: ' + p2].filter(Boolean).join(' · '); }
+    return o;
+  }).filter(o => Object.keys(o).length);
 }
 
 /* --- .vcf (vCard 2.1, 3.0 and 4.0: what Android, iPhone, Google and Outlook export) --- */
@@ -176,10 +229,11 @@ function bulkImport(coll) {
   const pick = 'contacts' in navigator && 'select' in navigator.contacts;
   const m = modal(
     '<h2>Import ' + B.many + '</h2>' +
-    '<p class="note" style="margin-top:0">Copy rows from your Excel or Google Sheet and paste them into the first cell below. Copy the header row too (<b>Name</b>, <b>Mobile</b>, <b>City</b>…) so each column lands in the right place. Or bring in contacts from your phone. Check the list, then add.</p>' +
+    '<p class="note" style="margin-top:0"><b>Upload your Excel</b> and pick which column is the name, the number and so on. Or copy rows from Excel or Google Sheets and paste them into the first cell below (copy the header row too). Blank cells stay blank, so names and numbers stay together. Check the list, then add.</p>' +
     '<div class="bar bi-src">' +
-    (pick ? '<button class="btn dark" data-pick>📱 Pick from phone contacts</button>' : '') +
-    '<label class="btn' + (pick ? '' : ' dark') + '" style="cursor:pointer">📇 Upload contacts file<input type="file" data-f multiple accept=".vcf,.vcard,.csv,.tsv,.txt,.xlsx,.xls,text/vcard,text/x-vcard,text/csv" hidden></label>' +
+    (pick ? '<button class="btn" data-pick>📱 Pick from phone contacts</button>' : '') +
+    '<label class="btn dark" style="cursor:pointer">📊 Upload Excel / CSV<input type="file" data-x1 accept=".xlsx,.xls,.ods,.csv,.tsv,.txt,text/csv" hidden></label>' +
+    '<label class="btn" style="cursor:pointer">📇 Upload contacts (.vcf)<input type="file" data-f multiple accept=".vcf,.vcard,text/vcard,text/x-vcard" hidden></label>' +
     '<button class="btn ghost" data-help>How do I get a .vcf?</button></div>' +
     '<div class="bi-help" hidden><p class="note"><b>Android:</b> Contacts app → ☰ or ⋮ → <i>Fix &amp; manage</i> / <i>Settings</i> → <i>Export</i> → save the .vcf file, then upload it here. ' +
     '<b>iPhone:</b> Contacts app → <i>Lists</i> → hold a list → <i>Export</i>, or open a contact → <i>Share Contact</i> → <i>Save to Files</i>. ' +
@@ -241,7 +295,7 @@ function bulkImport(coll) {
 
   /** Put contacts into the table: into the empty rows first, else at the end. */
   const fill = (list, at) => {
-    if (!list.length) { toast('No names or numbers found there.'); return; }
+    if (!list.some(o => o.name || o.phone)) { toast('No names or numbers found there.'); return; }
     list = list.map(o => Object.assign(blank(), o, { side: bulkSide(o.side) }));
     if (at == null) { at = rows.findIndex(bulkEmpty); if (at < 0) at = rows.length; }
     let k = 0; while (at + k < rows.length && k < list.length && bulkEmpty(rows[at + k])) k++;
@@ -266,9 +320,9 @@ function bulkImport(coll) {
     if (!/[\t\n]/.test(text.trim())) return;
     e.preventDefault();
     const i = +inp.closest('tr').dataset.i, c = cols.indexOf(inp.dataset.k);
-    const list = bulkFromTable(bulkTable(text), cols, c, c > 0);
+    const list = bulkFromTable(bulkTable(text), cols, c, true);
     if (c > 0) { // into an existing column: fill down from this row, keep what's in the other columns
-      list.forEach((o, j) => { const r = rows[i + j] || (rows[i + j] = blank()); Object.keys(o).forEach(k => { r[k] = k === 'side' ? bulkSide(o[k]) : o[k]; }); });
+      list.forEach((o, j) => { const r = rows[i + j] || (rows[i + j] = blank()); list.keys.forEach(k => { r[k] = k === 'side' ? bulkSide(o[k]) : (o[k] || ''); }); });
       draw(); return;
     }
     fill(list, bulkEmpty(rows[i]) ? i : i + 1);
@@ -289,27 +343,32 @@ function bulkImport(coll) {
   $('[data-help]', m).onclick = () => { const h = $('.bi-help', m); h.hidden = !h.hidden; };
   $('[data-x]', m).onclick = () => m.remove();
 
+  /** Spreadsheet file → its sheets as rows of text cells (blank cells and rows kept, so rows never shift). */
+  const readSheets = async f => {
+    if (/\.(xlsx|xls|ods)$/i.test(f.name)) {
+      await loadXlsx();
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+      return wb.SheetNames.map(n => ({ name: n, aoa: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: true }).map(r => Array.from(r, v => String(v == null ? '' : v).trim())) }))
+        .filter(x => x.aoa.some(r => r.some(Boolean)));
+    }
+    return [{ name: f.name, aoa: bulkTable(await f.text()) }];
+  };
+  const mapFile = async f => {
+    let sheets;
+    try { sheets = await readSheets(f); } catch (err) { toast('Could not read that file: ' + err.message); return; }
+    if (!sheets.length) { toast('That file looks empty.'); return; }
+    bulkMapper(sheets, f.name, coll, list => fill(list));
+  };
+  $('[data-x1]', m).onchange = e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (f) mapFile(f); };
+
   $('[data-f]', m).onchange = async e => {
     const files = Array.from(e.target.files || []); e.target.value = '';
+    const sheet = files.find(f => /\.(xlsx|xls|ods|csv|tsv)$/i.test(f.name)); if (sheet) { mapFile(sheet); return; }
     let list = [];
     try {
       for (const f of files) {
-        if (/\.xlsx?$/i.test(f.name)) {
-          await loadXlsx();
-          const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-          // The sheet with the most rows that looks like a list of people.
-          let best = [];
-          wb.SheetNames.forEach(n => {
-            const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }).map(r => r.map(v => String(v).trim()));
-            const h = aoa.findIndex(r => r.map(bulkHead).filter(k => k && k !== 'skip').length >= 1 && !r.some(bulkPhoneLike));
-            const got = bulkFromTable(h >= 0 && h < 15 ? aoa.slice(h) : aoa.filter(r => r.some(Boolean)), cols, 0);
-            if (got.length > best.length) best = got;
-          });
-          list = list.concat(best);
-        } else {
-          const text = await f.text();
-          list = list.concat(/BEGIN:VCARD/i.test(text) ? parseVcf(text) : bulkFromTable(bulkTable(text), cols, 0));
-        }
+        const text = await f.text();
+        list = list.concat(/BEGIN:VCARD/i.test(text) ? parseVcf(text) : bulkFromTable(bulkTable(text), cols, 0));
       }
     } catch (err) { toast('Could not read that file: ' + err.message); return; }
     if (coll === 'guests') list.forEach(o => { o.role = ''; }); else list.forEach(o => { o.group = ''; o.city = ''; });
@@ -361,4 +420,67 @@ function bulkImport(coll) {
 
   draw();
   setTimeout(() => { const f = $('[data-k="name"]', tb); if (f && !MOBILE()) f.focus(); }, 30);
+}
+
+/**
+ * "Match your columns": pick the sheet, the heading row and which column is the name, phone, family…
+ * The preview follows every change. done(list) gets the rows in sheet order.
+ */
+function bulkMapper(sheets, fname, coll, done) {
+  const B = BULK[coll];
+  const F = [['name', 'Name'], ['phone', 'Phone'], ['phone2', 'Second number (goes to notes)'], [B.x[0], B.x[1]]].concat(B.city ? [['city', 'City']] : []).concat([['side', 'Side'], ['notes', 'Notes']]);
+  const fields = F.map(f => f[0]);
+  // Start on the sheet with the most filled rows.
+  let si = sheets.reduce((b, x, i) => (x.aoa.filter(r => r.some(Boolean)).length > sheets[b].aoa.filter(r => r.some(Boolean)).length ? i : b), 0);
+  let hr, map;
+  const memKey = () => 'pp_bimap:' + coll + ':' + (hr >= 0 ? sheets[si].aoa[hr].join('|') : '');
+  const reset = () => {
+    hr = bulkHeadRow(sheets[si].aoa);
+    map = bulkGuess(sheets[si].aoa, hr, fields);
+    try { const mem = JSON.parse(localStorage.getItem(memKey()) || 'null'); if (mem && hr >= 0) map = Object.assign(map, mem); } catch (e) { /* no storage */ }
+  };
+  reset();
+  const m = modal('<h2>Match your columns</h2><p class="note" style="margin-top:0" data-sub></p><div class="bm-top"></div><div class="bm-fields"></div>' +
+    '<div class="bm-pv"></div><div class="bar" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-reset>Reset</button><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Continue</button></div>');
+  m.firstChild.classList.add('wide');
+  const aoa = () => sheets[si].aoa;
+  const sample = i => { for (const r of aoa().slice(hr + 1, hr + 40)) { const v = (r[i] || '').trim(); if (v) return v.length > 24 ? v.slice(0, 23) + '…' : v; } return ''; };
+  const width = () => Math.max(0, ...aoa().map(r => r.length));
+  const colLabel = i => bulkColName(i) + (hr >= 0 && aoa()[hr][i] ? ' · ' + aoa()[hr][i] : '') + (sample(i) ? ' — ' + sample(i) : '');
+  const drawTop = () => {
+    $('[data-sub]', m).innerHTML = esc(fname) + ' · <b>' + bulkMapRows(aoa(), hr, map).length + '</b> rows with something in them. Check each field points to the right column; the preview below follows your choices.';
+    $('.bm-top', m).innerHTML = '<div class="row2" style="margin-bottom:10px">' +
+      (sheets.length > 1 ? '<label class="field">Sheet<select class="sel" data-sheet>' + sheets.map((x, i) => '<option value="' + i + '"' + (i === si ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' : '') +
+      '<label class="field">Column headings are in<select class="sel" data-hr><option value="-1"' + (hr < 0 ? ' selected' : '') + '>No heading row</option>' +
+      aoa().slice(0, 15).map((r, i) => '<option value="' + i + '"' + (i === hr ? ' selected' : '') + '>Row ' + (i + 1) + (r.some(Boolean) ? ': ' + esc(r.filter(Boolean).slice(0, 3).join(', ').slice(0, 40)) : ' (empty)') + '</option>').join('') + '</select></label></div>';
+    const w = width(), first = String(map.name).indexOf('fl:') === 0 ? map.name : null;
+    const hk = hr >= 0 ? aoa()[hr].map(bulkHead) : [], fi = hk.indexOf('first'), li = hk.indexOf('last');
+    $('.bm-fields', m).innerHTML = '<div class="bm-grid">' + F.map(([k, n]) => '<label class="field">' + esc(n) + '<select class="sel" data-m="' + k + '"><option value="-1">— none —</option>' +
+      (k === 'name' && fi >= 0 && li >= 0 ? '<option value="fl:' + fi + ':' + li + '"' + (first === 'fl:' + fi + ':' + li ? ' selected' : '') + '>First name + Last name</option>' : '') +
+      [...Array(w).keys()].map(i => '<option value="' + i + '"' + (String(map[k]) === String(i) ? ' selected' : '') + '>' + esc(colLabel(i)) + '</option>').join('') + '</select></label>').join('') + '</div>';
+    drawPv();
+  };
+  const drawPv = () => {
+    const list = bulkMapRows(aoa(), hr, map), shown = list.slice(0, 6), pk = F.filter(f => f[0] !== 'phone2' && String(map[f[0]]) !== '-1');
+    $('.bm-pv', m).innerHTML = '<b style="font-size:13px">Preview</b>' + (shown.length ? '<div class="tw" style="margin-top:6px;max-height:none"><table class="g"><thead><tr>' + pk.map(f => '<th>' + esc(f[1]) + '</th>').join('') + '</tr></thead><tbody>' +
+      shown.map(o => '<tr>' + pk.map(f => '<td class="c" style="background:#fff">' + (o[f[0]] ? esc(o[f[0]]) : '<span class="note">blank</span>') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+      (list.length > shown.length ? '<div class="note" style="margin-top:4px">…and ' + (list.length - shown.length) + ' more</div>' : '') : '<div class="note">Pick at least the Name or Phone column.</div>');
+    const n = list.filter(o => o.name || o.phone).length, ok = $('[data-ok]', m);
+    ok.textContent = n ? 'Continue with ' + n + ' row' + (n === 1 ? '' : 's') : 'Continue'; ok.disabled = !n;
+  };
+  m.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-sheet]')) { si = +t.value; reset(); drawTop(); }
+    else if (t.matches('[data-hr]')) { hr = +t.value; const keep = map; map = bulkGuess(aoa(), hr, fields); if (hr < 0) Object.assign(map, keep); drawTop(); }
+    else if (t.matches('[data-m]')) { map[t.dataset.m] = t.value.indexOf('fl:') === 0 ? t.value : +t.value; drawTop(); }
+  });
+  $('[data-reset]', m).onclick = () => { try { localStorage.removeItem(memKey()); } catch (e) { /* ignore */ } reset(); drawTop(); };
+  $('[data-x]', m).onclick = () => m.remove();
+  $('[data-ok]', m).onclick = () => {
+    try { if (hr >= 0) localStorage.setItem(memKey(), JSON.stringify(map)); } catch (e) { /* ignore */ }
+    const list = bulkMapRows(aoa(), hr, map).filter(o => o.name || o.phone);
+    if (coll !== 'guests') list.forEach(o => { delete o.group; delete o.city; }); else list.forEach(o => { delete o.role; });
+    m.remove(); done(list);
+  };
+  drawTop();
 }
