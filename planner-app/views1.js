@@ -66,10 +66,13 @@ VIEWS.tasks = function () {
   const f = UI.f.t, kp = el('<div class="grid g4" style="margin-bottom:12px"></div>');
   const upd = () => {
     const o = d(); kp.innerHTML = kpi('Tasks', S.tasks.length, o.tDone + ' done') + kpi('Progress', pct(o.tDone, S.tasks.length) + '%', 'complete', 't') + kpi('Overdue', o.tOver, 'need action now', 'c') + kpi('Due in 7 days', o.tSoon, 'coming up soon', 'm');
-    work.innerHTML = '<b style="font-size:12px;color:#7A6F80">OPEN TASKS BY PERSON &nbsp;</b>' + TEAM().map(p => { const n = S.tasks.filter(t => t.who === p && t.status !== 'Done').length; return n ? '<button class="chip' + (f.who === p ? ' on' : '') + '" data-who="' + esc(p) + '">' + esc(p) + ' · ' + n + '</button>' : ''; }).join(' ');
+    const me = myName();
+    work.innerHTML = '<button class="chip' + (me && f.who === me ? ' on' : '') + '" data-mytasks>👤 My tasks' + (me ? ' · ' + openTasksOf(me).length : '') + '</button> <b style="font-size:12px;color:#7A6F80">OPEN TASKS BY PERSON &nbsp;</b>' + TEAM().map(p => { const n = S.tasks.filter(t => t.who === p && t.status !== 'Done').length; return n ? '<button class="chip' + (f.who === p ? ' on' : '') + '" data-who="' + esc(p) + '">' + esc(p) + ' · ' + n + '</button>' : ''; }).join(' ') + (f.who && !RO() ? ' <span class="sp"></span>' + taskListBtn(f.who) : '');
   };
   const work = el('<div class="bar"></div>');
-  work.onclick = e => { const b = e.target.closest('[data-who]'); if (!b) return; f.who = f.who === b.dataset.who ? '' : b.dataset.who; whoSel.value = f.who; g.build(); upd(); };
+  work.onclick = e => {
+    if (e.target.closest('[data-mytasks]')) { const me = myName(); const pick = n => { f.who = f.who === n ? '' : n; f.st = 'Open'; renderAll(); }; if (me) pick(me); else pickMe(pick); return; }
+    const b = e.target.closest('[data-who]'); if (!b) return; f.who = f.who === b.dataset.who ? '' : b.dataset.who; whoSel.value = f.who; g.build(); upd(); };
   let whoSel;
   const g = grid({
     coll: 'tasks', after: upd, empty: 'No tasks match these filters.', limit: 300,
@@ -210,7 +213,8 @@ VIEWS.guests = function () {
   const msgBtn = el('<button class="btn">✎ ' + (on('templates') ? 'Messages' : 'Invite message') + '</button>');
   msgBtn.onclick = () => { UI.tab.msg = 'invite'; go('setup'); setTimeout(() => { const t = $('#msgbox'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } }, 50); };
   const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '</div>');
-  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) head.querySelector('.page-h').appendChild(imp); head.querySelector('.page-h').appendChild(add);
+  const qBtn = el('<button class="btn" title="Send invitations, reminders or thank-yous on WhatsApp, one person after another">📨 Send one by one</button>'); qBtn.onclick = () => sendQueue(() => { g.build(); upd(); });
+  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add);
   upd();
   return [head.firstChild, kp, chk, bar, g.root];
 };

@@ -34,11 +34,11 @@ export const isOn = (prefs: NotifyPrefs | null | undefined, role: MemberRole, ty
 /** Today's date in India ("YYYY-MM-DD"): reminders follow the couple's calendar, not the server's. */
 export const istToday = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 
-const dayNum = (iso: unknown) => {
+export const dayNum = (iso: unknown) => {
   const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso ?? ""));
   return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null;
 };
-const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/[^\d.-]/g, "")); return Number.isFinite(n) ? n : 0; };
+export const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/[^\d.-]/g, "")); return Number.isFinite(n) ? n : 0; };
 
 /**
  * A task's deadline (day number), as the app works it out (planner-app/core.js taskDeadline): "days before the wedding",
@@ -62,7 +62,7 @@ export const reminderDay = (left: number) => left === 7 || left === 3 || left ==
 const shortDate = (n: number) => { const d = new Date(n * 864e5); return d.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]; };
 export const whenText = (left: number, day: number) =>
   left === 0 ? "due today" : left === 1 ? "due tomorrow" : left > 0 ? `due in ${left} days (${shortDate(day)})` : `overdue by ${-left} day${left === -1 ? "" : "s"} (was due ${shortDate(day)})`;
-const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
+export const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
 /** Planner members: the owner and every family member with access, with their role. */
 export function members(doc: { ownerEmail?: unknown; collaborators?: unknown }): { email: string; role: MemberRole }[] {

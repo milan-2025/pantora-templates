@@ -178,7 +178,7 @@ export async function meta(payload: Payload, doc: Doc, role: Role, subject = "")
     sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite") },
     shareToken: role === "owner" || role === "editor" ? doc.shareToken || null : null,
     /** Unread notifications for the signed-in person (the 🔔 badge). */
-    unread: role === "support" ? 0 : await import("./notifyServer").then((m) => m.unreadFor(payload, String(doc.id), subjectFor(doc, role, subject))).catch(() => 0),
+    ...(role === "support" ? { unread: 0, me: "" } : await import("./notifyServer").then((m) => m.notifyMeta(payload, String(doc.id), subjectFor(doc, role, subject))).catch(() => ({ unread: 0, me: "" }))),
     rev: doc.rev ?? 0,
   };
 }

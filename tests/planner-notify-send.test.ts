@@ -119,3 +119,23 @@ describe("daily reminders", () => {
     expect(mail.sent).toHaveLength(0);
   });
 });
+
+describe("calendar link", () => {
+  it("is made, found, reset and turned off by its owner", async () => {
+    const { payload } = fakePayload([plan()]);
+    (payload as unknown as { findByID: unknown }).findByID = async ({ id }: { id: string }) => (id === "pl1" ? plan() : null);
+    const { calendarFor } = await import("@/lib/planner/notifyServer");
+    let r = await updateMyNotify(payload, plan(), "view@example.com", { cal: "on", me: "Priya" });
+    const token = r.cal.split("/cal/")[1].replace(".ics", "");
+    expect(r.cal).toMatch(/\/api\/planner\/cal\/[\w-]{24}\.ics$/);
+    expect(await calendarFor(payload, token)).toMatchObject({ me: "Priya", payments: false });
+    r = await updateMyNotify(payload, plan(), "view@example.com", { cal: "on" });
+    expect(r.cal).toContain(token); // asking again keeps the same link
+    r = await updateMyNotify(payload, plan(), "view@example.com", { cal: "reset" });
+    expect(r.cal).not.toContain(token);
+    expect(await calendarFor(payload, token)).toBeNull();
+    await updateMyNotify(payload, plan(), "view@example.com", { cal: "off" });
+    expect((await myNotify(payload, plan(), "view@example.com")).cal).toBe("");
+    expect(await calendarFor(payload, "short")).toBeNull();
+  });
+});
