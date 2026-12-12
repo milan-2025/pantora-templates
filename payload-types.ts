@@ -4105,6 +4105,10 @@ export interface PhotoPlan {
          */
         months?: number | null;
         freeDays?: number | null;
+        /**
+         * Empty = the general renewal price above. Ignored for Free.
+         */
+        renewalPrice?: number | null;
         guestUploads?: boolean | null;
         originals?: boolean | null;
         faces?: boolean | null;
@@ -4374,6 +4378,7 @@ export interface PhotoPlansSelect<T extends boolean = true> {
         videoGb?: T;
         months?: T;
         freeDays?: T;
+        renewalPrice?: T;
         guestUploads?: T;
         originals?: T;
         faces?: T;

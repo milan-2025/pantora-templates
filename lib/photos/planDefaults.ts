@@ -22,6 +22,8 @@ export type PhotoPlanDefault = {
   originals: boolean;
   /** Face sorting: People in the dashboard, and guests' "Find my photos" with a selfie. */
   faces: boolean;
+  /** This plan's own price for one more year (₹). Leave out to use the general renewal price. */
+  renewalPrice?: number;
   features: { text: string }[];
 };
 
@@ -94,6 +96,8 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     guestUploads: true,
     originals: true,
     faces: true,
+    // Full-size originals make a Royal gallery far costlier to keep online, so its renewal costs more.
+    renewalPrice: 999,
     features: [
       { text: "Everything in Premium" },
       { text: "Up to 20,000 photos and 25 GB of video" },

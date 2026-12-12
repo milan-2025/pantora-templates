@@ -4,7 +4,7 @@ import { REVIEWS_CSS, reviewsHtml, type Review } from "@/lib/reviews";
 import { appJsonLd, jsonLdScript, stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
 import { BRAND_HEAD } from "@/lib/brand";
-import { planFeatures, type PhotoPlan } from "@/lib/photos/core";
+import { planFeatures, renewalFor, type PhotoPlan } from "@/lib/photos/core";
 import { esc, inr, jsonScript, page } from "@/lib/photos/pages/shared";
 import { SAMPLE_ALBUMS, SAMPLE_PHOTOS, sampleFull, sampleThumb, type SamplePhoto } from "@/lib/photos/samples";
 
@@ -37,6 +37,12 @@ const faq = (o: { freeDays: number; freeGrace: number; paidGrace: number }): [st
 
 /** /photos: the landing page, with sign-up and sign-in. */
 /** "6 months to 1 year": how long the paid plans stay online, for the line under "Pay once". Empty when unknown. */
+/** "₹499 a year" plus any plan whose own renewal price differs, e.g. "₹499 a year (₹999 on Royal)". */
+function renewalLine(plans: PhotoPlan[], general: number) {
+  const own = plans.filter((p) => p.id !== "free" && renewalFor(plans, general, p.id) !== general);
+  return `${inr(general)} a year${own.length ? ` (${own.map((p) => `${inr(renewalFor(plans, general, p.id))} on ${esc(p.name)}`).join(", ")})` : ""}`;
+}
+
 function onlineSpan(plans: PhotoPlan[]) {
   const m = plans.filter((p) => p.price > 0 && p.months > 0).map((p) => p.months);
   if (!m.length) return "";
@@ -157,7 +163,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 </div></section>
 
 <section id="plans" class="pl"><div class="w">
- <div class="pl-head"><h2>Pay once. No monthly fees.</h2><p>Start free for ${free.freeDays} days from your first photo. ${onlineSpan(o.plans) ? `Paid plans stay online for ${onlineSpan(o.plans)}; after that, ${inr(o.renewalPrice)} a year keeps your gallery online.` : `Keep any plan online longer for ${inr(o.renewalPrice)} a year.`}</p></div>
+ <div class="pl-head"><h2>Pay once. No monthly fees.</h2><p>Start free for ${free.freeDays} days from your first photo. ${onlineSpan(o.plans) ? `Paid plans stay online for ${onlineSpan(o.plans)}; after that, ${renewalLine(o.plans, o.renewalPrice)} keeps your gallery online.` : `Keep any plan online longer for ${renewalLine(o.plans, o.renewalPrice)}.`}</p></div>
  <div class="plans">${cards}</div>
  ${o.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, a digital invite and a ${esc(o.plans.find((p) => p.id === (o.pack?.photoPlan ?? "premium"))?.name ?? "Premium")} photo gallery for ${inr(o.pack.price)}, in one payment. <span>See the Shaadi Pack</span></a>` : ""}
 </div></section>

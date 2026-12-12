@@ -7,7 +7,7 @@ import { quoteWithCode } from "@/lib/pricing";
 import { bunnyDelete, bunnyEmbedUrl, bunnyEnabled, bunnyFetch, bunnyFind, bunnyStatus } from "@/lib/photos/bunny";
 import {
   DEFAULT_ALBUMS, GUEST_ALBUM, MAX, PhotosError, VIDEO_TYPES, afterPayment, checkRoom, cleanAlbums, cleanUpload, deleteAt, freeClockStarts, graceDays, isOnline, orderBase,
-  slugify,
+  renewalFor, slugify,
   type Album, type CleanUpload,
 } from "@/lib/photos/core";
 import { getPhotoPlans, planOf } from "@/lib/photos/plans";
@@ -190,7 +190,7 @@ export async function manageView(payload: Payload, g: Doc) {
     grace: { free: graceDays("unpaid", cfg), paid: graceDays("paid", cfg) },
     plan,
     plans: cfg.plans,
-    renewalPrice: cfg.renewalPrice,
+    renewalPrice: renewalFor(cfg.plans, cfg.renewalPrice, g.plan),
     usage: { photos: u.photos, videos: u.videos, videoBytes: u.videoBytes, bytes: u.bytes },
     bunny: bunnyEnabled(),
     faces: { allowed: plan.faces, ...faceSettingsOf(g.faceSettings) },
@@ -701,7 +701,7 @@ export async function dailyCron(payload: Payload, now = new Date()) {
 
   const remind = (await payload.find({ collection: G, where: { state: { equals: "active" }, expiresAt: { less_than: soon, greater_than: now.toISOString() }, reminderSentAt: { exists: false } }, limit: 200, depth: 0, overrideAccess: true })).docs as Doc[];
   for (const g of remind) {
-    await sendReminder(g, cfg.renewalPrice, graceDays(g.paymentStatus, cfg)).catch((e) => console.error("[photos] reminder", e));
+    await sendReminder(g, renewalFor(cfg.plans, cfg.renewalPrice, g.plan), graceDays(g.paymentStatus, cfg)).catch((e) => console.error("[photos] reminder", e));
     await payload.update({ collection: G, id: g.id, data: { reminderSentAt: now.toISOString() } as never, overrideAccess: true, depth: 0 });
     out.reminded++;
   }
@@ -715,11 +715,11 @@ export async function dailyCron(payload: Payload, now = new Date()) {
     if (end > now.getTime()) {
       const when = new Date(end).toISOString();
       if (!g.offlineMailAt) {
-        await sendOffline(g, when, cfg.renewalPrice, false).catch((e) => console.error("[photos] offline email", e));
+        await sendOffline(g, when, renewalFor(cfg.plans, cfg.renewalPrice, g.plan), false).catch((e) => console.error("[photos] offline email", e));
         await payload.update({ collection: G, id: g.id, data: { offlineMailAt: now.toISOString() } as never, overrideAccess: true, depth: 0 });
         out.warned++;
       } else if (!g.deleteWarnAt && end - now.getTime() <= LAST_WARNING_DAYS * 864e5) {
-        await sendOffline(g, when, cfg.renewalPrice, true).catch((e) => console.error("[photos] last warning email", e));
+        await sendOffline(g, when, renewalFor(cfg.plans, cfg.renewalPrice, g.plan), true).catch((e) => console.error("[photos] last warning email", e));
         await payload.update({ collection: G, id: g.id, data: { deleteWarnAt: now.toISOString() } as never, overrideAccess: true, depth: 0 });
         out.warned++;
       }
