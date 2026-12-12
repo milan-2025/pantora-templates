@@ -264,8 +264,10 @@ VIEWS.setup = function () {
   const data = el('<div class="card" style="margin-top:14px"><h3>Your data</h3><p class="note" style="margin-top:0">Everything is saved automatically in this browser. Export a copy now and then to keep it safe, or to move to another device.</p><div class="bar">' +
     '<button class="btn dark" data-x="xlsx">⬇ Export to Excel</button><button class="btn" data-x="json">⬇ Backup (JSON)</button><label class="btn pri" style="cursor:pointer">⬆ Import Excel or backup<input type="file" id="imp" accept=".xlsx,.xls,.json" style="display:none"></label></div>' +
     '<div class="note">Import reads the <b>Pandora Indian Wedding Planner v0.3</b> Excel (your Guests, Vendors, Payments, Tasks and all other input sheets), or a backup file from here.</div>' +
+    '<div class="note" style="margin-top:6px">Guest list in your own Excel, or in your phone? Use <a href="#guests" data-bulk="guests"><b>⬆ Import contacts</b></a> on the Guest List: paste the rows, or upload a .vcf contacts file. Nothing you already have is replaced.</div>' +
     '<hr style="border:0;border-top:1px dashed #EADFC9;margin:14px 0"><div class="bar"><button class="btn" data-x="fresh">Start a fresh plan</button><button class="btn ghost" data-x="demo">Reload sample data</button></div></div>');
   data.addEventListener('click', async e => {
+    const bl = e.target.closest('[data-bulk]'); if (bl) { e.preventDefault(); go('guests'); bulkImport('guests'); return; }
     const x = e.target.dataset.x; if (!x) return;
     if (x === 'xlsx') { try { await exportWorkbook(); } catch (err) { toast('Export failed: ' + err.message); } }
     else if (x === 'json') exportJSON();

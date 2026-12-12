@@ -222,7 +222,9 @@ VIEWS.contacts = function () {
         title: r => r.name || 'New person', sub: r => [r.role, r.phone].filter(Boolean).join(' · '),
         cols: [T('name', 'Name', { w: 170, sticky: true }), T('role', 'Role / relation', { w: 170, ph: 'e.g. Bride’s mama, Pandit ji' }), TEL('phone', 'Phone'), SEL('side', 'Side', () => L('Side'), { w: 110 }), SEL('star', '⭐ Wedding day', YN, { w: 100, tip: 'Starred people show first, in Wedding-day mode and on the shared run sheet' }), T('notes', 'Notes', { w: 200 })] });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add person</button>'); add.onclick = () => g.add();
-      return [el('<p class="note">These names fill the “Assigned to”, “Responsible” and “For whom” dropdowns everywhere in the planner.</p>'), g.root, add];
+      const imp = el('<button class="btn" style="margin:12px 0 12px 8px">⬆ Import contacts</button>'); imp.onclick = () => bulkImport('people');
+      const btns = el('<div></div>'); btns.appendChild(add); if (!RO()) btns.appendChild(imp);
+      return [el('<p class="note">These names fill the “Assigned to”, “Responsible” and “For whom” dropdowns everywhere in the planner.</p>'), g.root, btns];
     }
     const chips = [['', 'All'], ['star', '⭐ Starred'], ['team', 'Family & team'], ['vendor', 'Vendors'], ['hotel', 'Hotels'], ['vehicle', 'Transport'], ['guest', 'Guests']].filter(c => !KIND[c[0]] || !KIND[c[0]][1] || routeOn(KIND[c[0]][1]));
     const bar = el('<div class="bar"><input class="inp" type="search" data-free placeholder="Search name, role, number…" style="min-width:220px"></div>');
