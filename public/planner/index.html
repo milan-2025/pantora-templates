@@ -571,6 +571,26 @@ body:has(.pickbar.on) .toast{bottom:92px}
 .mgg .mgr{font-size:13px;line-height:1.5}
 .mgres{background:#f6f1f8;border-radius:8px;padding:6px 9px;margin:7px 0;font-size:13px;font-weight:600;color:var(--plum)}
 @media print{.pickbar{display:none!important}}
+/* what's due when, files */
+.duew{margin-bottom:12px;padding:12px 14px}
+.duew-h{display:flex;align-items:center;gap:10px}
+.duew-h>div{flex:1}.duew-h small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.duew .red{color:#C0392B;font-weight:600}
+.duew-c{display:flex;align-items:flex-end;gap:6px;margin:12px 0 6px;height:84px}
+.duew-c>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.duew-c i{display:block;width:100%;max-width:46px;background:var(--marigold);border-radius:6px 6px 2px 2px}
+.duew-c small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.duew-w{border-top:1px solid var(--line);padding:8px 0}
+.duew-w.over .duew-wh b{color:#C0392B}
+.duew-wh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:2px}
+.duew-i{display:grid;grid-template-columns:1fr auto 92px;gap:8px;width:100%;text-align:left;background:none;border:0;padding:4px 6px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;color:inherit}
+.duew-i:hover{background:#f6f1f8}.duew-i small{color:var(--muted)}.duew-i>small{text-align:right;white-space:nowrap}
+.fbtn{white-space:nowrap}
+.files{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.fthumb{width:56px;height:56px;flex:none;border:0;border-radius:8px;background:#f6f1f8;overflow:hidden;cursor:pointer;padding:0;font-size:26px;display:flex;align-items:center;justify-content:center}
+.fthumb img{width:100%;height:100%;object-fit:cover}
+.fmeta{flex:1;min-width:0}.fmeta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmeta small{color:var(--muted);font-size:12px}
 
 /* ===== landing page (/planner before sign-in) ===== */
 #lp{display:none}
@@ -2873,9 +2893,9 @@ function lpPhone(src, alt, eager) {
 const LP_FEATURES = [
   ['guests', 'Guests & RSVP', 'Every family and every function, in one list.', ['Bring your list in at once: paste it from Excel, or import your phone contacts', 'Families grouped by bride’s side and groom’s side', 'RSVP per function: who’s coming to Haldi, who’s only at the Reception', 'Send your invite on WhatsApp in one tap, with each family’s own invite link, and see who still hasn’t got it', 'Ready WhatsApp messages for invites, reminders and thank-yous, sent one family after another: tap, send, next', 'Guests entered twice found and merged in one click, wrong phone numbers flagged']],
   ['functions', 'Every function', 'From Roka to Vidaai, all set up.', ['Roka, Haldi, Mehndi, Sangeet, Baraat & Milni, Pheras, Reception…', 'Rename, switch off, or add your own functions', 'Date, time and countdown for each', 'Day-of run sheet: who does what, when']],
-  ['budget', 'Budget', 'Planned, committed and paid, side by side.', ['Your total budget split into categories, ready to adjust', 'Planned vs committed vs paid, for every line', 'Warns you before a category goes over']],
-  ['vendors', 'Vendors & quotes', 'Three caterers, three quotes? Compare them side by side.', ['Log every quote with contact, rating and notes', 'Compare quotes for the same job and pick one', 'The chosen vendor flows straight into your budget']],
-  ['payments', 'Payments', 'Who got an advance, and when the rest is due.', ['Every advance and instalment with its due date', 'Overdue and due-soon alerts on the dashboard', 'Pay a vendor by UPI from the planner: GPay, PhonePe or Paytm opens with the amount filled in', 'Paid amounts update the budget automatically']],
+  ['budget', 'Budget', 'Planned, committed and paid, side by side.', ['Your total budget split into categories, ready to adjust', 'Planned vs committed vs paid, for every line', 'Warns you before a category goes over', 'What the bride’s family and the groom’s family have each paid and still have to pay']],
+  ['vendors', 'Vendors & quotes', 'Three caterers, three quotes? Compare them side by side.', ['Log every quote with contact, rating and notes', 'Compare quotes for the same job and pick one', 'The chosen vendor flows straight into your budget', 'Keep photos of quotes and signed contracts with each vendor']],
+  ['payments', 'Payments', 'Who got an advance, and when the rest is due.', ['Every advance and instalment with its due date', 'Overdue and due-soon alerts on the dashboard', 'What’s due in the next 60 days, week by week, with weekly totals', 'Snap the receipt or bill and keep it with the payment', 'Pay a vendor by UPI from the planner: GPay, PhonePe or Paytm opens with the amount filled in', 'Paid amounts update the budget automatically']],
   ['stay', 'Stay, travel & food', 'Rooms, cars and plates, all counted.', ['Allocate families to hotel rooms; see who still needs one', 'Cars and pickups, with who travels in which', 'Plates to order per function, worked out from your guest list']],
   ['shagun', 'Shagun & len-den', 'Who gave what, remembered for you.', ['Shagun and gifts received and given, per function', 'Thank-yous still to send', 'Returns pending, so nothing gets missed']],
   ['tasks', 'Tasks & timeline', '90+ tasks, already in order.', ['A ready checklist with deadlines worked out from your wedding date', 'Only a few weeks left? Express and emergency timelines squeeze it to fit', 'Assign a task and that person gets a notification on their phone, or a 1-tap WhatsApp with the task and deadline filled in', 'Reminders before deadlines and payments are due, and when they’re overdue', 'Break a task into steps, post updates for the family, or push it back a few days']],
@@ -5074,11 +5094,7 @@ VIEWS.budget = function () {
       o.cats.map(x => '<tr><td class="c">' + esc(x.c.name) + '</td><td class="c num">' + inr(x.planned) + '</td><td class="c num">' + inr(x.committed) + '</td><td class="c num">' + inr(x.paid) + '</td><td class="c num">' + inr(x.committed - x.paid) + '</td><td class="c num" style="color:' + (x.planned - x.committed < 0 ? '#E0675A' : 'inherit') + '">' + inr(x.planned - x.committed) + '</td><td class="c num">' + (x.planned ? pct(x.committed, x.planned) + '%' : '') + '</td><td class="c">' + statusPill(o.catStatus(x)) + '</td></tr>').join('') +
       '<tr><td class="c"><b>Total</b></td><td class="c num"><b>' + inr(o.planned) + '</b></td><td class="c num"><b>' + inr(o.committed) + '</b></td><td class="c num"><b>' + inr(o.paid) + '</b></td><td class="c num"><b>' + inr(bal) + '</b></td><td class="c num"><b>' + inr(o.planned - o.committed) + '</b></td><td class="c num"><b>' + (o.planned ? pct(o.committed, o.planned) + '%' : '') + '</b></td><td class="c"></td></tr></tbody></table></div>';
     const bars = '<div class="card"><h3>Planned vs committed vs paid</h3>' + o.cats.map(x => hbar(x.c.name, [{ v: x.planned, c: '#EADFC9' }, { v: x.committed, c: o.catStatus(x) === 'Over budget' ? '#E0675A' : '#1F7A74' }, { v: x.paid, c: '#F2A93B', top: 1 }], mx, short(x.committed) + ' / ' + short(x.planned))).join('') + '<div class="legend"><span><i style="background:#EADFC9"></i>Planned</span><span><i style="background:#1F7A74"></i>Committed</span><span><i style="background:#F2A93B"></i>Paid</span></div></div>';
-    const who = ['Bride Family', 'Groom Family', 'Shared'].map(w => ({ w, v: S.payments.filter(p => p.status === 'Paid' && (p.by || '') === w).reduce((a, p) => a + num(p.amount), 0) }));
-    const unspec = S.payments.filter(p => p.status === 'Paid' && !p.by).reduce((a, p) => a + num(p.amount), 0);
-    if (unspec) who.push({ w: 'Not specified', v: unspec });
-    const wm = Math.max.apply(null, who.map(x => x.v).concat([1]));
-    const fam = '<div class="card"><h3>Paid so far, by family</h3>' + who.map(x => hbar(x.w, [{ v: x.v, c: x.w === 'Bride Family' ? '#E0675A' : x.w === 'Groom Family' ? '#1F7A74' : '#F2A93B' }], wm, inr(x.v) + ' · ' + pct(x.v, o.paid) + '%')).join('') + '</div>';
+    const fam = famCard(o);
     const f = UI.f.bl = UI.f.bl || { cat: '' };
     const lines = el('<div></div>');
     const drawL = () => { lines.innerHTML = '<div class="bar" style="margin-top:14px"><h3 style="margin-right:8px">Budget line detail</h3><select class="sel" data-free><option value="">All categories</option>' + S.budgetCats.map(c => '<option' + (c.name === f.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div><div class="tw"><table class="g"><thead><tr><th>Category</th><th>Budget line</th><th>Planned</th><th>Committed</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>' +
@@ -5113,7 +5129,7 @@ VIEWS.vendors = function () {
     }
     const g = grid({ coll: 'vendors', limit: 300, quick: r => r.phone, prof: 'vendor', title: r => r.vendor || 'New quote', sub: r => [r.line, d().vCalc[r.id] && d().vCalc[r.id].eff ? inr(d().vCalc[r.id].eff) : '', r.decision].filter(Boolean).join(' · '), empty: 'No quotes yet. Add your first vendor quote.', blank: () => ({ line: '', vendor: '', decision: 'Considering', contract: 'No' }),
       cols: [SEL('line', 'Budget line', LINES, { w: 190 }), T('vendor', 'Vendor / company', { w: 190, prof: 'vendor' }), T('contact', 'Contact', { w: 110 }), TEL('phone', 'Phone'), T('upi', 'UPI ID', { w: 150, ph: 'name@okbank', tip: 'To pay this vendor from Payments with any UPI app' }), NUM('quoted', 'Quoted (₹)', { w: 100 }), NUM('negotiated', 'Negotiated (₹)', { w: 100 }), { k: 'rating', label: 'Rating', t: 'rating', w: 60 }, SEL('decision', 'Decision', () => L('Vendor Decision'), { w: 110 }), SEL('contract', 'Contract?', YN, { w: 80 }), T('notes', 'What is included / notes', { w: 220 }),
-        CALC('eff', 'Effective price', r => d().vCalc[r.id].eff, { fmt: moneyCell, num: 1 }), CALC('rk', 'Rank', r => d().vCalc[r.id].rank, { num: 1 }), CALC('va', 'vs line avg', r => d().vCalc[r.id].vsAvg, { fmt: pctCell, num: 1 }), CALC('vp', 'vs plan', r => d().vCalc[r.id].vsPlan, { fmt: pctCell, num: 1 }), CALC('pd', 'Paid', r => d().vCalc[r.id].decision === 'x' ? '' : (r.decision === 'Selected' ? d().vCalc[r.id].paid : ''), { fmt: moneyCell, num: 1 }), CALC('bl', 'Balance', r => d().vCalc[r.id].bal, { fmt: moneyCell, num: 1 }), CALC('ps', 'Payment', r => d().vCalc[r.id].st, { fmt: statusPill })] });
+        CALC('eff', 'Effective price', r => d().vCalc[r.id].eff, { fmt: moneyCell, num: 1 }), CALC('rk', 'Rank', r => d().vCalc[r.id].rank, { num: 1 }), CALC('va', 'vs line avg', r => d().vCalc[r.id].vsAvg, { fmt: pctCell, num: 1 }), CALC('vp', 'vs plan', r => d().vCalc[r.id].vsPlan, { fmt: pctCell, num: 1 }), CALC('pd', 'Paid', r => d().vCalc[r.id].decision === 'x' ? '' : (r.decision === 'Selected' ? d().vCalc[r.id].paid : ''), { fmt: moneyCell, num: 1 }), CALC('bl', 'Balance', r => d().vCalc[r.id].bal, { fmt: moneyCell, num: 1 }), CALC('ps', 'Payment', r => d().vCalc[r.id].st, { fmt: statusPill }), { k: 'files', label: 'Files', t: 'html', th: 'a', html: r => filesBtn('vendors', r), tip: 'Quotes, contracts and bills' }] });
     const add = el('<button class="btn pri" style="margin:12px 0">+ Add vendor quote</button>'); add.onclick = () => g.add();
     return [g.root, add];
   });
@@ -5124,7 +5140,8 @@ VIEWS.vendors = function () {
 VIEWS.payments = function () {
   UI.f.p = UI.f.p || { st: 'Pending', line: '', q: '' };
   const f = UI.f.p, kp = el('<div class="grid g4" style="margin-bottom:12px"></div>');
-  const upd = () => { const o = d(); kp.innerHTML = kpi('Scheduled', short(o.payPaid + o.payPending), S.payments.length + ' payments') + kpi('Paid', short(o.payPaid), S.payments.filter(p => p.status === 'Paid').length + ' done', 't') + kpi('Pending', short(o.payPending), S.payments.filter(p => p.status !== 'Paid').length + ' to go', 'm') + kpi('Overdue', o.payOver.length, short(o.payOver.reduce((a, p) => a + num(p.amount), 0)), 'c'); };
+  let dw = null;
+  const upd = () => { if (dw) dw.redraw(); const o = d(); kp.innerHTML = kpi('Scheduled', short(o.payPaid + o.payPending), S.payments.length + ' payments') + kpi('Paid', short(o.payPaid), S.payments.filter(p => p.status === 'Paid').length + ' done', 't') + kpi('Pending', short(o.payPending), S.payments.filter(p => p.status !== 'Paid').length + ' to go', 'm') + kpi('Overdue', o.payOver.length, short(o.payOver.reduce((a, p) => a + num(p.amount), 0)), 'c'); };
   const g = grid({
     coll: 'payments', after: upd, limit: 300, title: r => r.payee || r.line || 'New payment', sub: r => [r.amount ? inr(r.amount) : '', r.desc, r.due ? 'due ' + dshow(r.due) : '', r.status === 'Paid' ? 'paid' : ''].filter(Boolean).join(' · '), empty: 'No payments match. Add advances and instalments as vendors agree them.',
     blank: () => ({ line: f.line, payee: '', desc: 'Advance', amount: '', status: 'Pending', mode: 'Bank Transfer', by: 'Bride Family' }),
@@ -5137,12 +5154,14 @@ VIEWS.payments = function () {
     cols: [SEL('line', 'Budget line', LINES, { w: 190 }), T('payee', 'Payee', { w: 180, list: 'dl-vendors', prof: r => { const v = vendorByName(r.payee); return v ? 'vendor:' + v.id : null; } }), SEL('desc', 'Type', () => L('Payment Type'), { w: 120 }), DT('due', 'Due date'), NUM('amount', 'Amount (₹)', { w: 110 }), DT('paid', 'Paid on'), SEL('status', 'Status', () => L('Payment Status'), { w: 100 }), { k: 'pay', label: 'Pay', t: 'html', th: 'a', html: r => RO() ? '' : payUpiCell(r) }, SEL('mode', 'Mode', () => L('Payment Mode'), { w: 130 }), SEL('by', 'Paid by', () => L('Paid By'), { w: 120 }), T('upi', 'UPI ID', { w: 150, tip: 'Only if different from the vendor’s UPI ID' }), T('notes', 'Notes', { w: 160 }),
       CALC('ds', 'Due status', r => d().payCalc[r.id].st, { fmt: statusPill }), CALC('dd', 'Days to due', r => { const c = d().payCalc[r.id]; return c.paid || c.dd == null ? '' : c.dd; }, { num: 1 }),
       { k: 'mp', label: '', t: 'html', th: 'a', html: r => r.status === 'Paid' ? '' : '<button class="btn sm" data-act="paid">Mark paid</button>' },
+      { k: 'files', label: 'Receipts', t: 'html', th: 'a', html: r => filesBtn('payments', r), tip: 'Photos of receipts, bills and contracts' },
       { k: 'ct', label: 'Contact', t: 'html', th: 'a', html: r => { const h = phoneOf(r.payee); return (h ? telBtns(h.phone, { name: h.name, wa: !on('templates') }) : '') + (on('templates') && r.payee ? ' <button class="btn sm" data-act="note" title="Send a payment note on WhatsApp">💬 Note</button>' : '') || '<span class="note" title="Add the vendor’s phone in Vendors">–</span>'; } }]
   });
   const bar = filterBar([{ type: 'search', get: () => f.q, set: v => { f.q = v; g.build(); } }, { type: 'chips', opts: ['Pending', 'Overdue', 'Due soon', 'Paid', 'All'], get: () => f.st, set: v => { f.st = v; g.build(); } }, { type: 'sel', label: 'All budget lines', opts: LINES(), get: () => f.line, set: v => { f.line = v; g.build(); } }]);
   const add = el('<button class="btn pri">+ Add payment</button>'); add.onclick = () => { f.st = 'All'; g.add(); };
+  dw = dueWhenCard(id => { f.st = 'All'; f.q = ''; f.line = ''; const y = window.scrollY; renderAll(); window.scrollTo(0, y); setTimeout(() => { const r = document.querySelector('.gw [data-id="' + id + '"]'); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.add('flash'); } }, 50); });
   const head = el('<div>' + ph('Payments', 'Every advance and instalment, with due dates and alerts. Paid amounts flow into Budget and Vendors automatically.') + '</div>'); head.querySelector('.page-h').appendChild(add);
-  upd(); return [head.firstChild, kp, bar, g.root];
+  upd(); return [head.firstChild, kp, dw, bar, g.root];
 };
 
 /* ---------- Shagun / Milni / Shopping ---------- */
@@ -5891,6 +5910,134 @@ function mergeDupes(after) {
   $('[data-n]', m).onclick = () => m.remove();
   draw();
 }
+
+/* ===== money.js ===== */
+/* ---------- money: what's due when, totals by family, receipts and contracts ---------- */
+const FAMS = ['Bride Family', 'Groom Family', 'Shared'];
+/** Paid and still-to-pay amounts for each "Paid by" value, plus the shared costs split half-half between the two families. */
+function sideTotals(pays) {
+  const m = new Map(FAMS.map(w => [w, { w, paid: 0, due: 0 }]));
+  pays.forEach(p => {
+    const a = Number(p.amount) || 0; if (!a) return;
+    const w = String(p.by || '').trim() || 'Not specified';
+    if (!m.has(w)) m.set(w, { w, paid: 0, due: 0 });
+    const x = m.get(w); if (p.status === 'Paid') x.paid += a; else x.due += a;
+  });
+  const rows = [...m.values()].filter(x => FAMS.indexOf(x.w) >= 0 || x.paid || x.due);
+  const sh = m.get('Shared'), half = k => Math.round(sh[k] / 2);
+  const split = ['Bride Family', 'Groom Family'].map(w => { const x = m.get(w); return { w, paid: x.paid + half('paid'), due: x.due + half('due') }; });
+  return { rows, split, shared: sh.paid + sh.due };
+}
+/** Unpaid payments for the next `days` days in weeks from today, with what's overdue and what has no date. dd = days to due. */
+function dueWeeks(pays, dd, days) {
+  days = days || 60;
+  const out = { over: { items: [], total: 0 }, weeks: [], later: 0, undated: 0 };
+  for (let i = 0; i * 7 < days; i++) out.weeks.push({ from: i * 7, to: Math.min(i * 7 + 6, days - 1), items: [], total: 0 });
+  pays.forEach(p => {
+    if (p.status === 'Paid') return;
+    const a = Number(p.amount) || 0, n = dd(p);
+    if (n == null) { out.undated++; return; }
+    const b = n < 0 ? out.over : n < days ? out.weeks[Math.floor(n / 7)] : null;
+    if (!b) { out.later += a; return; }
+    b.items.push(p); b.total += a;
+  });
+  [out.over].concat(out.weeks).forEach(b => b.items.sort((x, y) => dd(x) - dd(y)));
+  return out;
+}
+
+/* ---------- the "What's due when" card on Payments ---------- */
+function dueWhenCard(onPick) {
+  const f = UI.f.dw = UI.f.dw || { open: false };
+  const box = el('<div class="card duew noprint"></div>');
+  const draw = () => {
+    const o = d(), dd = p => { const c = o.payCalc[p.id]; return c && c.dd != null ? c.dd : null; }, w = dueWeeks(S.payments, dd, 60);
+    const next = w.weeks.reduce((s, b) => s + b.total, 0), n = w.weeks.reduce((s, b) => s + b.items.length, 0), t = today();
+    const day = k => { const x = new Date(t); x.setDate(x.getDate() + k); return x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
+    const head = '<div class="duew-h"><div><b>📅 What’s due when</b><small>' + (n ? inr(next) + ' due in the next 60 days · ' + n + ' payment' + (n > 1 ? 's' : '') : 'Nothing due in the next 60 days') + (w.over.total ? ' · <span class="red">' + inr(w.over.total) + ' overdue</span>' : '') + '</small></div><button class="btn sm ghost" data-dw>' + (f.open ? 'Hide' : 'Show by week') + '</button></div>';
+    const item = p => '<button class="duew-i" data-dwp="' + p.id + '"><span>' + esc(p.payee || p.line || 'Payment') + (p.desc ? ' <small>' + esc(p.desc) + '</small>' : '') + '</span><span class="num">' + inr(num(p.amount)) + '</span><small>' + (p.due ? dshow(p.due) : '') + '</small></button>';
+    const wk = (label, b, cls) => '<div class="duew-w' + (cls || '') + '"><div class="duew-wh"><b>' + label + '</b><span class="num">' + (b.items.length ? inr(b.total) : '–') + '</span></div>' + b.items.map(item).join('') + '</div>';
+    const mx = Math.max.apply(null, w.weeks.map(b => b.total).concat([1]));
+    const chart = '<div class="duew-c">' + w.weeks.map((b, i) => '<div title="' + esc((i ? day(b.from) + '–' + day(b.to) : 'This week') + ': ' + inr(b.total)) + '"><i style="height:' + Math.max(b.total ? 6 : 2, Math.round(b.total / mx * 60)) + 'px"></i><small>' + (i ? day(b.from) : 'Now') + '</small></div>').join('') + '</div>';
+    box.innerHTML = head + (f.open ? chart + (w.over.items.length ? wk('Overdue', w.over, ' over') : '') + w.weeks.map((b, i) => b.items.length ? wk(i === 0 ? 'This week' : i === 1 ? 'Next week' : day(b.from) + ' – ' + day(b.to), b) : '').join('') +
+      (w.later || w.undated ? '<p class="note">' + [w.later ? inr(w.later) + ' due later' : '', w.undated ? w.undated + ' unpaid without a due date' : ''].filter(Boolean).join(' · ') + '</p>' : '') : '');
+  };
+  box.onclick = e => {
+    if (e.target.closest('[data-dw]')) { f.open = !f.open; draw(); return; }
+    const p = e.target.closest('[data-dwp]'); if (p && onPick) onPick(p.dataset.dwp);
+  };
+  draw(); box.redraw = draw; return box;
+}
+
+/* ---------- totals by family on Budget ---------- */
+function famCard(o) {
+  const t = sideTotals(S.payments), mx = Math.max.apply(null, t.rows.map(x => x.paid + x.due).concat([1]));
+  const col = w => w === 'Bride Family' ? '#E0675A' : w === 'Groom Family' ? '#1F7A74' : '#F2A93B';
+  return '<div class="card"><h3>By family (from “Paid by” in Payments)</h3><div class="tw" style="max-height:none;margin:8px 0 10px"><table class="g"><thead><tr><th>Family</th><th>Paid</th><th>Still to pay</th><th>Total</th></tr></thead><tbody>' +
+    t.rows.map(x => '<tr><td class="c">' + esc(x.w) + '</td><td class="c num">' + inr(x.paid) + '</td><td class="c num">' + inr(x.due) + '</td><td class="c num"><b>' + inr(x.paid + x.due) + '</b></td></tr>').join('') + '</tbody></table></div>' +
+    t.rows.map(x => hbar(x.w, [{ v: x.paid + x.due, c: '#EADFC9' }, { v: x.paid, c: col(x.w), top: 1 }], mx, short(x.paid) + ' paid' + (o.paid ? ' · ' + pct(x.paid, o.paid) + '%' : ''))).join('') +
+    (t.shared ? '<p class="note" style="margin-top:8px">With shared costs split half-half: ' + t.split.map(x => '<b>' + esc(x.w.replace(' Family', '’s family')) + '</b> ' + inr(x.paid + x.due) + ' (' + inr(x.paid) + ' paid)').join(' · ') + '</p>' : '') + '</div>';
+}
+
+/* ---------- receipts, bills and contracts (stored with the photo gallery's storage, see lib/planner/files.ts) ---------- */
+const FILE_COLLS = { payments: 'payment', vendors: 'vendor' };
+const filesBtn = (coll, r) => { const n = (r.files || []).length; if (!CLOUD.on || (RO() && !n)) return ''; return '<button class="btn sm ghost fbtn" data-files="' + coll + ':' + r.id + '" title="Receipts, bills and contracts">📎' + (n ? ' ' + n : '') + '</button>'; };
+const fileUrl = k => api('/planners/' + CLOUD.id + '/files?k=' + encodeURIComponent(k)).then(x => x.url);
+/** A phone photo made small enough to send quickly: at most 2000 px on the long side, as JPEG. */
+async function shrinkPhoto(file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('This photo could not be read. Try a JPEG or a screenshot.')); i.src = URL.createObjectURL(file); });
+  const s = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+}
+async function uploadFile(file) {
+  const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  const blob = pdf ? file : await shrinkPhoto(file), type = pdf ? 'application/pdf' : 'image/jpeg';
+  if (blob.size > 10 * 1024 * 1024) throw new Error(file.name + ' is over 10 MB');
+  const s = await api('/planners/' + CLOUD.id + '/files', { method: 'POST', body: { op: 'start', size: blob.size, type } });
+  const r = await fetch(s.url, { method: 'PUT', headers: { 'content-type': type }, body: blob });
+  if (!r.ok) throw new Error('Upload failed (' + r.status + '). Please try again.');
+  return { k: s.key, n: String(file.name || (pdf ? 'Document.pdf' : 'Photo.jpg')).slice(0, 80), t: pdf ? 'pdf' : 'jpg', at: new Date().toISOString().slice(0, 10), by: CLOUD.email || '' };
+}
+function filesModal(coll, id) {
+  const r = (S[coll] || []).find(x => x.id === id); if (!r) return;
+  if (!CLOUD.on) return toast('Sign in to attach receipts and contracts');
+  const name = coll === 'vendors' ? r.vendor || 'vendor' : [r.payee, r.desc].filter(Boolean).join(' · ') || 'payment';
+  const m = modal('<h2>📎 ' + esc(name) + '</h2><p class="note">Receipts, bills, quotes and contracts for this ' + FILE_COLLS[coll] + '. Everyone with access to the planner can open them.</p><div class="files" data-fl></div>' +
+    (RO() ? '' : '<div class="bar" style="margin-top:12px"><label class="btn pri">📷 Add photo or PDF<input type="file" accept="image/*,application/pdf" multiple hidden data-fi></label><span class="note" data-fs></span></div>') +
+    '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>Close</button></div>');
+  const fl = $('[data-fl]', m), st = $('[data-fs]', m);
+  const draw = () => {
+    const fs = r.files || [];
+    fl.innerHTML = fs.length ? fs.map((f, i) => '<div class="file" data-i="' + i + '"><button class="fthumb" data-open="' + i + '">' + (f.t === 'pdf' ? '<span>📄</span>' : '<img alt="" data-k="' + esc(f.k) + '">') + '</button><div class="fmeta"><b>' + esc(f.n) + '</b><small>' + dshow(f.at) + (f.by ? ' · ' + esc(f.by) : '') + '</small></div>' + (RO() ? '' : '<button class="btn sm ghost" data-rm="' + i + '" title="Remove this file for everyone">✕</button>') + '</div>').join('') : '<p class="note">Nothing attached yet. Take a photo of the bill, receipt or signed contract.</p>';
+    $$('img[data-k]', fl).forEach(im => fileUrl(im.dataset.k).then(u => { im.src = u; }).catch(() => { im.replaceWith(document.createTextNode('🖼')); }));
+  };
+  const sync = () => { dirty(); const y = window.scrollY; renderAll(); window.scrollTo(0, y); };
+  m.addEventListener('click', async e => {
+    if (e.target.closest('[data-x]')) return m.remove();
+    const o = e.target.closest('[data-open]');
+    if (o) { const f = r.files[+o.dataset.open], w = window.open('', '_blank'); try { const u = await fileUrl(f.k); if (w) w.location = u; else location.href = u; } catch (err) { if (w) w.close(); toast(err.message); } return; }
+    const rm = e.target.closest('[data-rm]');
+    if (rm && !RO()) {
+      const f = r.files[+rm.dataset.rm];
+      if (!(await ask('Remove “' + f.n + '”?', 'It is deleted for everyone and can’t be brought back.', 'Remove'))) return;
+      try { await api('/planners/' + CLOUD.id + '/files', { method: 'POST', body: { op: 'delete', k: f.k } }); } catch (err) { if (err.status !== 404) return toast(err.message); }
+      r.files = r.files.filter(x => x.k !== f.k); if (!r.files.length) delete r.files; sync(); draw();
+    }
+  });
+  const fi = $('[data-fi]', m);
+  if (fi) fi.onchange = async () => {
+    const list = [...fi.files]; fi.value = '';
+    for (const file of list) {
+      if ((r.files || []).length >= 12) { toast('Up to 12 files each. Remove one to add more.'); break; }
+      st.textContent = 'Uploading ' + file.name + '…';
+      try { const f = await uploadFile(file); r.files = (r.files || []).concat([f]); sync(); draw(); } catch (err) { toast(err.message || 'Upload failed'); }
+    }
+    st.textContent = '';
+  };
+  draw();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-files]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const [c, id] = b.dataset.files.split(':'); filesModal(c, id); });
 
 });
 </script>

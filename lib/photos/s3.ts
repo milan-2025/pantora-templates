@@ -160,8 +160,8 @@ export async function deleteObjects(keys: string[]) {
 
 /* ---------------- local development storage ---------------- */
 
-/** Only keys we make: g/<gallery>/<random>/<file>. Stops "../" tricks. */
-export const safeKey = (k: string) => /^g\/[a-z0-9]{1,40}\/[a-z0-9]{8,40}\/[a-z]{1,2}\.(jpg|mp4|mov|webm|m4v)$/.test(k);
+/** Only keys we make: g/<gallery>/<random>/<file>, or a planner's receipts r/<planner>/<random>/f.jpg|pdf. Stops "../" tricks. */
+export const safeKey = (k: string) => /^g\/[a-z0-9]{1,40}\/[a-z0-9]{8,40}\/[a-z]{1,2}\.(jpg|mp4|mov|webm|m4v)$/.test(k) || /^r\/[a-z0-9]{1,40}\/[a-z0-9]{24}\/f\.(jpg|pdf)$/.test(k);
 
 export async function localPut(key: string, url: URL, body: ArrayBuffer) {
   if (!localStorageAllowed() || s3Config()) return { status: 404 };
