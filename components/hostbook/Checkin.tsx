@@ -1,9 +1,9 @@
 "use client";
 /** Guest online check-in (/hostbook/c/<code>): guests fill in their details and upload IDs before arrival, and can fix them later. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Camera, CheckCircle2, FileText, Loader2, MapPin, Pencil, Plus, ShieldCheck, Trash2, Wifi } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
-import { ID_FIELDS, ID_RULES, checkGuest, idNeeded, idSides, isIndian, type CheckinField } from "@/lib/hostbook/core";
+import { ID_FIELDS, ID_RULES, TYPED_CHECKS, checkGuest, checkTyped, idNeeded, idSides, isIndian, type CheckinField, type TypedCheck } from "@/lib/hostbook/core";
 import { ID_ACCEPT, fileKind, uploadSigned } from "./api";
 import { Button, Card, Field, Input, Select, Textarea, cx, fmtDay } from "./ui";
 
@@ -33,6 +33,12 @@ const fromSaved = (g: Saved): Person => ({
   idType: g.idType || "Aadhaar", idNumber: "", idMasked: g.idMasked, hasId: g.hasId, passport: "", passportMasked: g.passportMasked, passportExpiry: g.passportExpiry, visa: g.visa,
   visaType: g.visaType, visaExpiry: g.visaExpiry, arrivalInIndia: g.arrivalInIndia, arrivedFrom: g.arrivedFrom, nextDestination: g.nextDestination, photos: [], had: g.photos,
 });
+/** Which typed checks to run again when a field changes: the ID number depends on its type and the nationality. */
+const recheck: Record<string, TypedCheck[]> = { idNumber: ["idNumber"], idType: ["idNumber"], passport: ["passport"], phone: ["phone"], email: ["email"], nationality: ["idNumber", "passport"] };
+/** How long the guest can pause before a mistake shows, so it doesn't flash up after every key. */
+const PAUSE_MS = 700;
+/** Copy of a per-guest list with a slot for every guest up to `i`, so holes never shift guests when one is removed. */
+const fill = <T,>(xs: Record<string, T>[], i: number) => Array.from({ length: Math.max(xs.length, i + 1) }, (_, j) => xs[j] ?? {});
 const formFor = (v: View): Person[] => (v.guests.length ? v.guests.map(fromSaved) : Array.from({ length: Math.max(1, Math.min(6, v.stay.adults || 1)) }, blank));
 
 export function CheckinPage({ code }: { code: string }) {
@@ -40,14 +46,39 @@ export function CheckinPage({ code }: { code: string }) {
   const [err, setErr] = useState("");
   const [people, setPeople] = useState<Person[]>([blank()]);
   const [errors, setErrors] = useState<Record<string, string>[]>([]);
+  // Fields that were checked while typing and look right (shown with a green tick).
+  const [good, setGood] = useState<Record<string, boolean>[]>([]);
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const [agree, setAgree] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), [editing, setEditing] = useState(false);
   useEffect(() => {
     call<View>(code).then((x) => { setV(x); setPeople(formFor(x)); }).catch((e) => setErr(e.message));
   }, [code]);
+  useEffect(() => { const t = timers; return () => Object.values(t.current).forEach(clearTimeout); }, []);
+  const stopTimers = () => { Object.values(timers.current).forEach(clearTimeout); timers.current = {}; };
+  /**
+   * Checks a field the way the form does on send, while the guest types. Right → green tick at once. Wrong → the
+   * message shows once they pause or leave the field (`now`), so it doesn't flash up mid-number.
+   */
+  const live = (i: number, p: Person, k: TypedCheck, now = false) => {
+    const r = checkTyped(k, p);
+    const key = `${i}:${k}`;
+    clearTimeout(timers.current[key]);
+    delete timers.current[key];
+    setGood((gs) => fill(gs, i).map((g, j) => (j === i ? { ...g, [k]: r.ok } : g)));
+    // Empty: nothing to check yet, and a "needed" message from sending stays until they type.
+    if (!r.ok && !r.error) return;
+    const show = () => setErrors((es) => fill(es, i).map((e, j) => (j === i ? { ...e, [k]: r.error ?? "" } : e)));
+    if (!r.error || now) show();
+    else timers.current[key] = setTimeout(show, PAUSE_MS);
+  };
   const set = (i: number, k: string, val: unknown) => {
     setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, [k]: val } : p)));
     setErrors((es) => es.map((e, j) => (j === i ? { ...e, [k === "idType" ? "idNumber" : k]: "" } : e)));
+    const p = people[i];
+    if (p && recheck[k]) for (const c of recheck[k]) live(i, { ...p, [k]: val }, c, k === "idType");
   };
+  /** Leaving a field shows its mistake straight away. */
+  const leave = (i: number, k: TypedCheck) => { const p = people[i]; if (p) live(i, p, k, true); };
   const upload = async (i: number, side: string, file: File) => {
     set(i, "_busy", side);
     try {
@@ -67,15 +98,17 @@ export function CheckinPage({ code }: { code: string }) {
     if (!v) return;
     setMsg("");
     // Same checks as the server, so mistakes show next to the field straight away.
+    stopTimers();
     const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, idRequired: idNeeded(i, v.idGuests ?? 0), photos: idSides(p.photos as { side: string; format?: string; both?: boolean }[]), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
     setErrors(found);
+    setGood(people.map((p) => Object.fromEntries(TYPED_CHECKS.map((k) => [k, checkTyped(k, p).ok]))));
     const first = found.findIndex((e) => Object.values(e).some(Boolean));
     if (first >= 0) { setMsg(`Please check ${first === 0 ? "the main guest" : `guest ${first + 1}`}: ${Object.values(found[first]).find(Boolean)}`); return; }
     if (!agree) return setMsg("Please tick that you agree to the house rules.");
     setBusy(true);
     try {
       const out = await call<View>(`${code}/submit`, { guests: people.map(({ _busy: _b, _both: _bo, had: _h, idMasked: _m, hasId: _x, passportMasked: _pm, ...p }) => { void _b; void _bo; void _h; void _m; void _x; void _pm; return p; }), agree });
-      setV(out); setPeople(formFor(out)); setEditing(false); setAgree(false); window.scrollTo({ top: 0, behavior: "smooth" });
+      setV(out); setPeople(formFor(out)); setGood([]); setEditing(false); setAgree(false); window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       const d = (e as { data?: { errors?: Record<string, string>[] } }).data;
       if (d?.errors) setErrors(d.errors);
@@ -94,7 +127,10 @@ export function CheckinPage({ code }: { code: string }) {
   const idOptional = (i: number) => v.required.some((k) => ID_FIELDS.includes(k)) && !idNeeded(i, v.idGuests ?? 0);
   const label = (text: string, i: number, k?: CheckinField) => `${text}${k && req(i, k) ? " *" : ""}`;
   const flag = (k: string) => (ask.has(k) ? "ring-2 ring-rust/60 rounded-xl" : "");
-  const hint = (i: number, k: string, extra?: string) => (errors[i]?.[k] ? <span className="text-rust">{errors[i][k]}</span> : extra);
+  const hint = (i: number, k: string, extra?: string) =>
+    errors[i]?.[k] ? <span className="text-rust" role="alert">{errors[i][k]}</span>
+    : good[i]?.[k] ? <span className="inline-flex items-center gap-1 text-leaf"><CheckCircle2 className="size-3" /> Looks right</span>
+    : extra;
   return (
     <Shell host={v.host}>
       <Card className="mb-4">
@@ -136,11 +172,11 @@ export function CheckinPage({ code }: { code: string }) {
             const both = Boolean(p._both);
             return (
               <Card key={p.id ?? `n${i}`} className="mb-3">
-                <div className="mb-2 flex items-center justify-between"><b>{i === 0 ? "Main guest" : `Guest ${i + 1}`}{idOptional(i) && <span className="ml-2 text-xs font-normal text-muted">ID optional</span>}</b>{i > 0 && <button onClick={() => { setPeople(people.filter((_, j) => j !== i)); setErrors(errors.filter((_, j) => j !== i)); }} className="text-rust" aria-label="Remove guest"><Trash2 className="size-4" /></button>}</div>
+                <div className="mb-2 flex items-center justify-between"><b>{i === 0 ? "Main guest" : `Guest ${i + 1}`}{idOptional(i) && <span className="ml-2 text-xs font-normal text-muted">ID optional</span>}</b>{i > 0 && <button onClick={() => { stopTimers(); setPeople(people.filter((_, j) => j !== i)); setErrors(fill(errors, people.length - 1).filter((_, j) => j !== i)); setGood(fill(good, people.length - 1).filter((_, j) => j !== i)); }} className="text-rust" aria-label="Remove guest"><Trash2 className="size-4" /></button>}</div>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Full name (as on ID) *" className={cx("col-span-2", flag("name"))} hint={hint(i, "name")}><Input value={p.name} onChange={(e) => set(i, "name", e.target.value)} autoComplete={i === 0 ? "name" : "off"} /></Field>
-                  <Field label={label("Phone", i, "phone")} className={flag("phone")} hint={hint(i, "phone")}><Input inputMode="tel" value={p.phone} onChange={(e) => set(i, "phone", e.target.value)} placeholder="98765 43210" /></Field>
-                  <Field label={label("Email", i, "email")} className={flag("email")} hint={hint(i, "email")}><Input type="email" value={p.email} onChange={(e) => set(i, "email", e.target.value)} /></Field>
+                  <Field label={label("Phone", i, "phone")} className={flag("phone")} hint={hint(i, "phone")}><Input inputMode="tel" value={p.phone} onChange={(e) => set(i, "phone", e.target.value)} onBlur={() => leave(i, "phone")} placeholder="98765 43210" /></Field>
+                  <Field label={label("Email", i, "email")} className={flag("email")} hint={hint(i, "email")}><Input type="email" value={p.email} onChange={(e) => set(i, "email", e.target.value)} onBlur={() => leave(i, "email")} /></Field>
                   <Field label={label("Home address", i, "address")} className={cx("col-span-2", flag("address"))} hint={hint(i, "address")}><Textarea rows={2} value={p.address} onChange={(e) => set(i, "address", e.target.value)} /></Field>
                   <Field label={label("City", i, "city")} className={flag("city")} hint={hint(i, "city")}><Input value={p.city} onChange={(e) => set(i, "city", e.target.value)} /></Field>
                   <Field label={label("Nationality", i, "nationality")} className={flag("nationality")} hint={hint(i, "nationality")}><Input value={p.nationality} onChange={(e) => set(i, "nationality", e.target.value)} /></Field>
@@ -148,10 +184,10 @@ export function CheckinPage({ code }: { code: string }) {
                   <Field label={label("Age", i, "age")} className={flag("age")} hint={hint(i, "age")}><Input type="number" inputMode="numeric" value={p.age} onChange={(e) => set(i, "age", e.target.value)} /></Field>
                   <Field label={label("ID type", i, "id")} className={flag("id")}><Select value={p.idType} onChange={(e) => set(i, "idType", e.target.value)} options={foreign ? ["Passport", ...ID_TYPES.filter((x) => x !== "Passport")] : ID_TYPES} /></Field>
                   <Field label={label("ID number", i, "id")} className={flag("id")} hint={hint(i, "idNumber", p.idMasked && !p.idNumber ? `Saved: ${p.idMasked}. Leave blank to keep it.` : rule.hint)}>
-                    <Input value={p.idNumber} onChange={(e) => set(i, "idNumber", e.target.value)} placeholder={p.idMasked || rule.example} inputMode={p.idType === "Aadhaar" ? "numeric" : undefined} autoCapitalize="characters" />
+                    <Input value={p.idNumber} onChange={(e) => set(i, "idNumber", e.target.value)} onBlur={() => leave(i, "idNumber")} placeholder={p.idMasked || rule.example} inputMode={p.idType === "Aadhaar" ? "numeric" : undefined} autoCapitalize="characters" />
                   </Field>
                   {foreign && v.foreignFields && <div className={cx("col-span-2 grid grid-cols-2 gap-3", flag("passport"), flag("visa"))}>
-                    <Field label="Passport no." hint={hint(i, "passport", p.passportMasked && !p.passport ? `Saved: ${p.passportMasked}` : undefined)}><Input value={p.passport ?? ""} onChange={(e) => set(i, "passport", e.target.value)} placeholder={p.passportMasked} /></Field>
+                    <Field label="Passport no." hint={hint(i, "passport", p.passportMasked && !p.passport ? `Saved: ${p.passportMasked}` : undefined)}><Input value={p.passport ?? ""} onChange={(e) => set(i, "passport", e.target.value)} onBlur={() => leave(i, "passport")} placeholder={p.passportMasked} /></Field>
                     <Field label="Passport expiry"><Input type="date" value={p.passportExpiry ?? ""} onChange={(e) => set(i, "passportExpiry", e.target.value)} /></Field>
                     <Field label="Visa no."><Input value={p.visa ?? ""} onChange={(e) => set(i, "visa", e.target.value)} /></Field>
                     <Field label="Visa type"><Input value={p.visaType ?? ""} onChange={(e) => set(i, "visaType", e.target.value)} placeholder="e.g. e-Tourist" /></Field>
@@ -187,7 +223,7 @@ export function CheckinPage({ code }: { code: string }) {
           <p className="mb-4 flex items-start gap-2 text-xs text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal" />Your ID photos and documents are shared only with your host, kept privately, and deleted automatically after {v.idDays} days.</p>
           {msg && <p className="mb-3 rounded-xl bg-rust/10 px-3 py-2 text-sm text-rust">{msg}</p>}
           <div className="flex gap-2">
-            {editing && <Button tone="ghost" onClick={() => { setEditing(false); setPeople(formFor(v)); setErrors([]); setMsg(""); }}>Cancel</Button>}
+            {editing && <Button tone="ghost" onClick={() => { setEditing(false); setPeople(formFor(v)); stopTimers(); setErrors([]); setGood([]); setMsg(""); }}>Cancel</Button>}
             <Button className="flex-1" onClick={submit} disabled={busy || people.some((p) => p._busy)}>{busy ? <Loader2 className="size-4 animate-spin" /> : v.guests.length && v.status !== "pending" ? "Send updated details" : "Send my details"}</Button>
           </div>
         </>

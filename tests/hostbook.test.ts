@@ -3,7 +3,7 @@ import {
   addMonths, buildReport, cleanRecord, fillTemplate, icalIsBlock, icalPhoneLast4, maskId, nextDue, nights, nightsIn, ownerStatement, parseIcal, planQuote, toCsv, waLink,
   type PlanLite, type Rec,
 } from "@/lib/hostbook/core";
-import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone, bookingIdGuests, cleanIdGuests, idGuestsLabel, idNeeded } from "@/lib/hostbook/core";
+import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone, checkTyped, TYPED_CHECKS, bookingIdGuests, cleanIdGuests, idGuestsLabel, idNeeded } from "@/lib/hostbook/core";
 import { DEFAULT_HOSTBOOK_PLANS, FEATURE_KEYS } from "@/lib/hostbook/features";
 import { dealFor } from "@/lib/coupons";
 
@@ -216,5 +216,27 @@ describe("account statement", () => {
     const st = buildStatement(items, "2026-11-01", "2026-11-30", { listingId: "l1" });
     expect(st.rows.some((r) => r.title === "Internet")).toBe(false);
     expect(st.closing).toBe(2500 + 9000 + 500 - 1200);
+  });
+});
+
+describe("guest ID, phone and email checks while typing", () => {
+  it("says right or wrong as the guest types, and nothing for an empty field", () => {
+    expect(checkTyped("idNumber", { idType: "Aadhaar", idNumber: "2341 2341 2346" })).toEqual({ ok: true });
+    expect(checkTyped("idNumber", { idType: "Aadhaar", idNumber: "2341 23" }).error).toMatch(/12 digits \(this has 6\)/);
+    expect(checkTyped("idNumber", { idType: "PAN", idNumber: "abcde1234f" }).ok).toBe(true);
+    expect(checkTyped("idNumber", { idType: "Aadhaar", idNumber: "  " })).toEqual({ ok: false });
+    expect(checkTyped("phone", { phone: "98765 43210" }).ok).toBe(true);
+    expect(checkTyped("phone", { phone: "12345" }).error).toBeTruthy();
+    expect(checkTyped("email", { email: "a@b" }).error).toBeTruthy();
+  });
+  it("uses the nationality for passports, like the check on send", () => {
+    expect(checkTyped("idNumber", { idType: "Passport", idNumber: "X12345" }).error).toMatch(/Indian passport/);
+    expect(checkTyped("idNumber", { idType: "Passport", idNumber: "X12345", nationality: "French" }).ok).toBe(true);
+    expect(checkTyped("passport", { passport: "X12345", nationality: "French" }).ok).toBe(true);
+  });
+  it("gives the same message as the check on send", () => {
+    const g = { name: "Asha", idType: "Aadhaar", idNumber: "2341 2341 2347", phone: "123", email: "x@", passport: "zz" };
+    const onSend = checkGuest(g, { required: [], all: true, main: true });
+    for (const k of TYPED_CHECKS) expect(checkTyped(k, g).error).toBe(onSend[k]);
   });
 });
