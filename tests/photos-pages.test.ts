@@ -29,6 +29,8 @@ describe("photo gallery sample photos", () => {
     // the album tiles show every function of the sample gallery
     for (const a of SAMPLE_ALBUMS) expect(html).toContain(`class="tile t-${a.id}"`);
     expect(html).toContain("https://example.com/photos/og.jpg");
+    // Royal's own renewal price is shown beside the general one.
+    expect(html).toContain("₹399 a year (₹999 on Royal) keeps your gallery online");
   });
 
   it("shows face sorting on the landing page and on plan cards whose admin feature list leaves it out", () => {

@@ -16,6 +16,8 @@ export type PhotoPlan = {
   guestUploads: boolean;
   originals: boolean;
   faces: boolean;
+  /** This plan's own renewal price (₹ per extra year), or null to use the general renewal price. */
+  renewalPrice: number | null;
   features: string[];
 };
 
@@ -57,10 +59,16 @@ export function mergePlans(rows: Record<string, unknown>[] | null | undefined): 
       guestUploads: typeof r.guestUploads === "boolean" ? r.guestUploads : d.guestUploads,
       originals: typeof r.originals === "boolean" ? r.originals : d.originals,
       faces: typeof r.faces === "boolean" ? r.faces : d.faces,
+      // Not saved yet → the plan's starting value; emptied in the admin → the general renewal price.
+      renewalPrice: d.planId === "free" ? null : !("renewalPrice" in r) ? (d.renewalPrice ?? null) : typeof r.renewalPrice === "number" && r.renewalPrice >= 1 ? Math.round(r.renewalPrice) : null,
       features: feats.length ? feats : d.features.map((f) => f.text),
     };
   });
 }
+
+/** What one more year costs for a gallery on this plan: the plan's own renewal price, else the general one. */
+export const renewalFor = (plans: PhotoPlan[], general: number, planId?: string | null) =>
+  plans.find((p) => p.id === planId)?.renewalPrice ?? general;
 
 export const GB = 1024 ** 3;
 export const MAX = {
@@ -197,13 +205,14 @@ export const addMonths = (from: Date, months: number) => {
  * What an order costs before codes, and what it does once paid.
  * - A Free gallery buying a plan pays its price.
  * - A paid gallery buying a higher plan pays the difference.
- * - "renew" (paid galleries only) adds a year at the renewal price.
+ * - "renew" (paid galleries only) adds a year at the plan's renewal price.
  */
 export function orderBase(plans: PhotoPlan[], renewalPrice: number, current: { plan?: string | null; paymentStatus?: string | null }, want: string) {
   const paid = current.paymentStatus === "paid";
   if (want === "renew") {
     if (!paid) throw new PhotosError("Choose a plan first");
-    return { base: renewalPrice, full: renewalPrice, name: "1 more year" };
+    const price = renewalFor(plans, renewalPrice, current.plan);
+    return { base: price, full: price, name: "1 more year" };
   }
   const target = plans.find((p) => p.id === want && p.id !== "free");
   if (!target) throw new PhotosError("Unknown plan");

@@ -29,9 +29,9 @@ Coupon codes: add a product deal of type *Wedding photo gallery plan* (or leave 
 | Premium | ₹2,999 | 8,000 | 5 GB | 2 years | yes | no | yes |
 | Royal | ₹5,999 | 20,000 | 25 GB | 5 years | yes | yes | yes |
 
-Renewal: ₹399 per extra year. Upgrades pay the difference. Paying never shortens how long a gallery stays online.
+Renewal: ₹399 per extra year, except Royal at ₹999 (each plan has its own optional renewal price; empty = the general one). Upgrades pay the difference. Paying never shortens how long a gallery stays online.
 
-**Live on 4 Dec 2026** (changed in the admin, so they differ from the defaults above): Free ₹0, 300 photos, 30 days, guest uploads on; Basic ₹1,299, online 6 months; Premium ₹2,999, online 1 year; Royal ₹4,999, online 1 year. Renewal ₹499. Photos are kept 14 days (Free) or 31 days (paid) after a gallery ends.
+**Live on 4 Dec 2026** (changed in the admin, so they differ from the defaults above): Free ₹0, 300 photos, 30 days, guest uploads on; Basic ₹1,299, online 6 months; Premium ₹2,999, online 1 year; Royal ₹4,999, online 1 year. Renewal ₹499; Royal renewal ₹999 (from 12 Dec 2026, because full-size originals make a Royal year cost far more to store than ₹499). Photos are kept 14 days (Free) or 31 days (paid) after a gallery ends.
 
 A Free gallery's days start when the couple adds their first photo (`freeStartedAt`), not when it is made. After any gallery ends, its photos are kept 14 days (Free) or 31 days (paid), then deleted; both numbers are in **Photo gallery plans & prices**. Every online wedding planner includes a free gallery on its Photo Gallery page (`lib/plannerPhotos.ts`; the gallery's `planner` field links it).
 

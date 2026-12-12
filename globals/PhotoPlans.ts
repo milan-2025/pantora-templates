@@ -16,8 +16,10 @@ export const PhotoPlans: GlobalConfig = {
     // Plans saved before a feature switch existed get that switch's starting value, so the admin sees the truth.
     afterRead: [
       ({ doc }) => {
-        for (const row of (doc?.plans ?? []) as { planId?: string; faces?: boolean | null }[]) {
-          if (typeof row.faces !== "boolean") row.faces = DEFAULT_PHOTO_PLANS.find((d) => d.planId === row.planId)?.faces ?? false;
+        for (const row of (doc?.plans ?? []) as { planId?: string; faces?: boolean | null; renewalPrice?: number | null }[]) {
+          const d = DEFAULT_PHOTO_PLANS.find((x) => x.planId === row.planId);
+          if (typeof row.faces !== "boolean") row.faces = d?.faces ?? false;
+          if (!("renewalPrice" in row) && d?.renewalPrice) row.renewalPrice = d.renewalPrice;
         }
         return doc;
       },
@@ -28,7 +30,7 @@ export const PhotoPlans: GlobalConfig = {
     {
       type: "row",
       fields: [
-        { name: "renewalPrice", type: "number", min: 1, defaultValue: DEFAULT_RENEWAL_PRICE, label: "Renewal price (₹ per extra year)", admin: { width: "50%", description: "What a couple pays to keep a paid gallery online one more year." } },
+        { name: "renewalPrice", type: "number", min: 1, defaultValue: DEFAULT_RENEWAL_PRICE, label: "Renewal price (₹ per extra year)", admin: { width: "50%", description: "What a couple pays to keep a paid gallery online one more year, unless the plan below has its own renewal price." } },
         { name: "reminderDays", type: "number", min: 1, max: 60, defaultValue: 14, label: "Remind couples this many days before it expires", admin: { width: "50%" } },
       ],
     },
@@ -92,6 +94,13 @@ export const PhotoPlans: GlobalConfig = {
             { name: "months", type: "number", min: 0, label: "Online for (months)", admin: { width: "25%", description: "Paid plans" } },
             { name: "freeDays", type: "number", min: 1, label: "Free: online for (days)", admin: { width: "25%" } },
           ],
+        },
+        {
+          name: "renewalPrice",
+          type: "number",
+          min: 1,
+          label: "This plan's renewal price (₹ per extra year)",
+          admin: { description: "Empty = the general renewal price above. Ignored for Free.", condition: (_, row) => row?.planId !== "free" },
         },
         {
           type: "row",

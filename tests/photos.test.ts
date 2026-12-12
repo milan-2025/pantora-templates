@@ -12,7 +12,7 @@ vi.mock("@/lib/cms/queries", async () => {
 
 import { fakePayload } from "./plannerFakePayload";
 import { presign } from "@/lib/photos/s3";
-import { afterPayment, checkRoom, cleanAlbums, cleanUpload, mergePlans, orderBase, GB } from "@/lib/photos/core";
+import { afterPayment, checkRoom, cleanAlbums, cleanUpload, mergePlans, orderBase, renewalFor, GB } from "@/lib/photos/core";
 
 // The shared fake has no pagination: false / page support; the photo code uses both.
 const baseFind = fakePayload.find.bind(fakePayload);
@@ -65,6 +65,16 @@ describe("plan rules", () => {
     expect(() => orderBase(plans, 399, { plan: "royal", paymentStatus: "paid" }, "premium")).toThrow(/higher/);
     expect(() => orderBase(plans, 399, { plan: "free", paymentStatus: "unpaid" }, "renew")).toThrow();
     expect(orderBase(plans, 399, { plan: "basic", paymentStatus: "paid" }, "renew").base).toBe(399);
+  });
+  it("Royal renews at its own price; other plans use the general renewal price", () => {
+    expect(orderBase(plans, 499, { plan: "royal", paymentStatus: "paid" }, "renew").base).toBe(999);
+    expect(orderBase(plans, 499, { plan: "premium", paymentStatus: "paid" }, "renew").base).toBe(499);
+    expect(renewalFor(plans, 499, "royal")).toBe(999);
+    expect(renewalFor(plans, 499, "basic")).toBe(499);
+    // Saved before the field existed → Royal's starting ₹999; emptied in the admin → the general price; set → that price.
+    expect(renewalFor(mergePlans([{ planId: "royal", price: 4999 }]), 499, "royal")).toBe(999);
+    expect(renewalFor(mergePlans([{ planId: "royal", renewalPrice: null }]), 499, "royal")).toBe(499);
+    expect(renewalFor(mergePlans([{ planId: "premium", renewalPrice: 699 }]), 499, "premium")).toBe(699);
   });
   it("paying never shortens how long a gallery stays online", () => {
     const now = new Date("2027-01-01T00:00:00Z");
