@@ -333,6 +333,26 @@ export function checkEmail(raw: unknown): { value: string; error?: string } {
 
 export const isIndian = (nationality: unknown) => !String(nationality ?? "").trim() || /^(india|indian|in|bharat|bhartiya)$/i.test(String(nationality).trim());
 
+/** Check-in fields whose format is checked while the guest types. */
+export const TYPED_CHECKS = ["idNumber", "passport", "phone", "email"] as const;
+export type TypedCheck = (typeof TYPED_CHECKS)[number];
+
+/**
+ * The same format check `checkGuest` runs on send, for one field while the guest types it. `ok` = filled in and looks
+ * right; `error` = what to show next to the field. An empty field gets neither: whether it's needed is checked on send.
+ */
+export function checkTyped(k: TypedCheck, g: Record<string, unknown>): { ok: boolean; error?: string } {
+  const raw = g[k];
+  if (!String(raw ?? "").trim()) return { ok: false };
+  const indian = isIndian(g.nationality);
+  const r =
+    k === "idNumber" ? checkId(String(g.idType || "Other"), raw, { indian })
+    : k === "passport" ? checkId("Passport", raw, { indian })
+    : k === "phone" ? checkPhone(raw)
+    : checkEmail(raw);
+  return r.error ? { ok: false, error: r.error } : { ok: true };
+}
+
 /** Fields a host can make required on the check-in form. Name is always required. */
 export const CHECKIN_FIELDS = [
   { key: "phone", label: "Phone" },
