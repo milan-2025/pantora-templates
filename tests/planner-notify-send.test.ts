@@ -47,7 +47,7 @@ describe("settings for the 🔔 window", () => {
   it("only for people on the planner, with defaults by role", async () => {
     const { payload } = fakePayload();
     const mine = await myNotify(payload, plan(), "view@example.com");
-    expect(mine.prefs.on).toEqual({ assign: true, myTasks: true, allTasks: false, payments: false });
+    expect(mine.prefs.on).toEqual({ assign: true, myTasks: true, allTasks: false, payments: false, updates: true });
     expect(mine.vapid).toBe("pub");
     await expect(myNotify(payload, plan(), "stranger@example.com")).rejects.toThrow(/people on this planner/);
   });
@@ -55,7 +55,7 @@ describe("settings for the 🔔 window", () => {
   it("saves each person's own choices, and phones", async () => {
     const { payload, rows } = fakePayload();
     let r = await updateMyNotify(payload, plan(), "mama@example.com", { on: { payments: false }, me: " Mama ji " });
-    expect(r.prefs).toEqual({ me: "Mama ji", on: { payments: false, assign: true, myTasks: true, allTasks: false } });
+    expect(r.prefs).toEqual({ me: "Mama ji", on: { payments: false, assign: true, myTasks: true, allTasks: false, updates: true } });
     r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "https://push.example/1", keys: {} } });
     expect(r.push).toBe(1);
     r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: null, endpoint: "https://push.example/1" });
@@ -137,5 +137,20 @@ describe("calendar link", () => {
     await updateMyNotify(payload, plan(), "view@example.com", { cal: "off" });
     expect((await myNotify(payload, plan(), "view@example.com")).cal).toBe("");
     expect(await calendarFor(payload, "short")).toBeNull();
+  });
+});
+
+describe("updates on tasks", () => {
+  it("tells the assignee and whoever gave out the task, not the poster", async () => {
+    const { payload } = fakePayload();
+    const t = { id: "t1", task: "Book DJ", who: "Mama ji", asgBy: "owner@example.com" };
+    const before = plan({ tasks: [t] }).state as State;
+    const after = plan({ tasks: [{ ...t, log: [{ id: "u1", at: "2026-12-12T10:00:00Z", by: "Mama ji", byEmail: "mama@example.com", t: "Called him" }] }] }).state as State;
+    expect(await notifyAssigned(payload, plan(), before, after, "mama@example.com")).toBe(1);
+    const owner = await myNotify(payload, plan(), "owner@example.com");
+    expect(owner.inbox[0]).toMatchObject({ type: "updates", body: "Mama ji: Called him" });
+    await updateMyNotify(payload, plan(), "owner@example.com", { on: { updates: false } });
+    const after2 = plan({ tasks: [{ ...t, log: [...(after.tasks![0].log as never[]), { id: "u2", at: "x", by: "Mama ji", t: "Booked" }] }] }).state as State;
+    expect(await notifyAssigned(payload, plan(), after, after2, "mama@example.com")).toBe(0);
   });
 });

@@ -6,11 +6,12 @@
  *  - myTasks   "My tasks are due soon or overdue": tasks assigned to you, 7, 3 and 1 days before, on the day, the day after, then weekly.
  *  - allTasks  "Anyone's task is overdue": every overdue task (the day after, then weekly). On for the owner, off for others.
  *  - payments  "Payments due soon or overdue": unpaid payments on the same days as tasks. Off for view-only family members.
+ *  - updates   "Updates on tasks": someone posted an update on a task assigned to you, or one you gave out.
  * A person is "you" when the Family & team row with that name has your email, or you picked that name in your settings.
  */
 import type { Row, State } from "./core";
 
-export const NOTIFY_TYPES = ["assign", "myTasks", "allTasks", "payments"] as const;
+export const NOTIFY_TYPES = ["assign", "myTasks", "allTasks", "payments", "updates"] as const;
 export type NotifyType = (typeof NOTIFY_TYPES)[number];
 export type MemberRole = "owner" | "editor" | "viewer";
 
@@ -45,6 +46,8 @@ export const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/[
  * squeezed into a short planning window, never before the planning start.
  */
 export function taskDeadline(t: Row, settings: Record<string, unknown>, today: string): number | null {
+  const fixed = dayNum(t.due); // a fixed date (or a postponed task) wins over "days before the wedding"
+  if (fixed != null) return fixed;
   const wd = dayNum(settings.date);
   if (wd == null) return null;
   const st = dayNum(settings.start) ?? dayNum(today)!;
@@ -143,6 +146,67 @@ export function summary(items: InboxItem[]): string {
   if (items.length === 1) return items[0].title;
   const n = (t: NotifyType[]) => items.filter((i) => t.includes(i.type)).length;
   const a = n(["assign"]), tk = n(["myTasks", "allTasks"]), p = n(["payments"]);
-  return [a && `${a} new task${a > 1 ? "s" : ""} for you`, tk && `${tk} task${tk > 1 ? "s" : ""} due or overdue`, p && `${p} payment${p > 1 ? "s" : ""} due or overdue`].filter(Boolean).join(", ");
+  const u = n(["updates"]);
+  return [a && `${a} new task${a > 1 ? "s" : ""} for you`, u && `${u} task update${u > 1 ? "s" : ""}`, tk && `${tk} task${tk > 1 ? "s" : ""} due or overdue`, p && `${p} payment${p > 1 ? "s" : ""} due or overdue`].filter(Boolean).join(", ");
 }
 
+
+/* ---------- updates posted on a task ---------- */
+
+/** One update in a task's thread (task.log). byEmail is the poster's sign-in email when they were signed in. */
+export type TaskUpdate = { id: string; at: string; by?: string; byEmail?: string; t: string };
+const logOf = (t: Row | undefined) => (Array.isArray(t?.log) ? (t!.log as TaskUpdate[]) : []).filter((u) => u && typeof u.id === "string");
+
+/** Updates added in this save, per task. */
+export function newTaskUpdates(before: State, after: State): { task: Row; updates: TaskUpdate[] }[] {
+  const old = new Map(((before.tasks ?? []) as Row[]).map((t) => [t.id, new Set(logOf(t).map((u) => u.id))]));
+  return ((after.tasks ?? []) as Row[]).map((task) => {
+    const seen = old.get(task.id) ?? new Set<string>();
+    return { task, updates: logOf(task).filter((u) => !seen.has(u.id) && String(u.t ?? "").trim()) };
+  }).filter((x) => x.updates.length);
+}
+
+/** Who hears about an update: the people the task is assigned to and whoever gave it out, never the poster. */
+export function updateRecipients(task: Row, state: State, poster: string, prefsByEmail: Record<string, NotifyPrefs | undefined>, memberEmails: string[]): string[] {
+  const out = new Set(emailsFor(task.who, state, prefsByEmail, memberEmails));
+  const giver = String(task.asgBy ?? "").trim().toLowerCase();
+  if (giver && memberEmails.includes(giver)) out.add(giver);
+  out.delete(poster.trim().toLowerCase());
+  return [...out];
+}
+
+export function updateItem(task: Row, u: TaskUpdate): InboxItem {
+  const text = String(u.t).replace(/\s+/g, " ").trim();
+  return {
+    id: itemId(), at: new Date().toISOString(), type: "updates", route: "tasks", ref: task.id,
+    title: `Update on “${String(task.task ?? "a task").slice(0, 60)}”`,
+    body: `${u.by || "Someone"}: ${text.length > 140 ? text.slice(0, 139) + "…" : text}`,
+  };
+}
+
+/* ---------- acting on a phone notification without opening the app ---------- */
+
+export type NotifyAct = { kind: "task" | "payment"; ref: string; act: "done" | "snooze" | "paid" };
+const isoDay = (day: number) => new Date(day * 864e5).toISOString().slice(0, 10);
+
+/**
+ * The change a "Mark done", "Snooze 2 days" or "Mark paid" button on a notification makes: the row as it should be
+ * saved, and a line for the planner's history. Snoozing fixes the task's date 2 days after its deadline (or after
+ * today, when it's already overdue).
+ */
+export function applyNotifyAction(state: State, a: NotifyAct, today: string): { c: "tasks" | "payments"; id: string; r: Row; summary: string } {
+  const c = a.kind === "payment" ? "payments" : "tasks";
+  const row = ((state[c] ?? []) as Row[]).find((r) => r.id === a.ref);
+  if (!row) throw new Error(a.kind === "payment" ? "That payment is no longer in the planner" : "That task is no longer in the planner");
+  if (c === "payments") {
+    if (a.act !== "paid") throw new Error("Unknown action");
+    return { c, id: row.id, r: { ...row, status: "Paid", paid: row.paid || today }, summary: `Marked paid from a notification: ${row.payee || row.desc || "a payment"}` };
+  }
+  if (a.act === "done") return { c, id: row.id, r: { ...row, status: "Done" }, summary: `Marked done from a notification: ${row.task || "a task"}` };
+  if (a.act === "snooze") {
+    const tn = dayNum(today)!, dl = taskDeadline(row, (state.settings ?? {}) as Record<string, unknown>, today) ?? tn;
+    const due = isoDay(Math.max(dl, tn) + 2);
+    return { c, id: row.id, r: { ...row, due }, summary: `Snoozed from a notification to ${due}: ${row.task || "a task"}` };
+  }
+  throw new Error("Unknown action");
+}

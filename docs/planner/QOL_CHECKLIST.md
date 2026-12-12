@@ -10,7 +10,7 @@ Rules for every item:
 - It's added to the README planner features, and to the landing page where it's worth selling.
 - It has tests for the logic, and it's checked in a browser before the PR.
 
-## Batch 1: quick wins (built, in review)
+## Batch 1: quick wins (live, #92)
 
 - [x] **1. WhatsApp send queue (Guest List).** Step through guests one by one for invites, RSVP reminders or thank-yous. Each step opens WhatsApp with the message filled in. Coming back marks the guest "Sent" (for invites) and moves to the next guest. You can skip, pause or resume. WhatsApp doesn't allow bulk sending, so this is the fastest allowed way.
 - [x] **2. Add to calendar.** A private calendar link (webcal/.ics) that updates itself. It covers functions, run sheet items, task deadlines and payment due dates, and works with Google Calendar and iPhone. Each person turns it on in 🔔 Settings, and can reset the link.
@@ -18,12 +18,12 @@ Rules for every item:
 - [x] **4. Pay by UPI.** A UPI ID on vendors (and payments). "Pay ₹X" opens GPay, PhonePe or Paytm with the amount and a note filled in. Afterwards it asks "Mark as paid?" and fills in the paid date.
 - [x] **5. "My tasks".** A "Me" chip in Tasks and a "Your next tasks" card on the dashboard, using the name picked in 🔔 Settings.
 
-## Batch 2: tasks
+## Batch 2: tasks (built, in review)
 
-- [ ] **6. Act from the phone notification.** "Mark done" and "Snooze 2 days" on task notifications, and "Mark paid" on payment notifications. They work without opening the app.
-- [ ] **7. Fixed date or postpone.** A task can have a fixed date instead of "days before the wedding". There's also a "Push by 1 day / 3 days / 1 week" option.
-- [ ] **8. Checklist inside a task.** Sub-steps with ticks, shown as "2/4" in the grid.
-- [ ] **9. Updates on a task.** A short thread of updates on a task. The person who assigned it is notified when the assignee posts, and the other way round.
+- [x] **6. Act from the phone notification.** "Mark done" and "Snooze 2 days" on task notifications, and "Mark paid" on payment notifications. They work without opening the app.
+- [x] **7. Fixed date or postpone.** A task can have a fixed date instead of "days before the wedding". There's also a "Push by 1 day / 3 days / 1 week" option.
+- [x] **8. Checklist inside a task.** Sub-steps with ticks, shown as "2/4" in the grid.
+- [x] **9. Updates on a task.** A short thread of updates on a task. The person who assigned it is notified when the assignee posts, and the other way round.
 
 ## Batch 3: grids
 

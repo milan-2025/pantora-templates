@@ -5,7 +5,8 @@ const NOTE_TYPES = [
   ['assign', '🆕', 'A task is assigned to me', 'Right away, when someone else gives you a task.'],
   ['myTasks', '⏰', 'My task deadlines', '7, 3 and 1 day before, on the day, then while it is overdue.'],
   ['allTasks', '📋', 'Other people’s overdue tasks', 'Tasks of everyone else once they are past their deadline.'],
-  ['payments', '💸', 'Payments due soon or overdue', '7, 3 and 1 day before the due date, on the day, then while unpaid.']
+  ['payments', '💸', 'Payments due soon or overdue', '7, 3 and 1 day before the due date, on the day, then while unpaid.'],
+  ['updates', '💬', 'Updates on tasks', 'When someone posts an update on a task you’re assigned or gave out.']
 ];
 const NT = { data: null, tab: 'list', tokSaved: false };
 const AUTH_CACHE = 'planner-auth'; // not "pp-…": the offline worker clears those on each update
@@ -78,7 +79,7 @@ function attention(me) {
   return out.sort((a, b) => a.k - b.k);
 }
 const ntRow = (i, n, unread) => '<button class="nt-i' + (unread ? ' new' : '') + '" data-j="' + n + '"><span class="ic">' + i.ic + '</span><span class="ft"><b>' + esc(i.title) + '</b><small>' + esc(i.sub || '') + (i.when ? ' · ' + esc(i.when) : '') + '</small></span></button>';
-const TYPE_IC = { assign: '🆕', myTasks: '⏰', allTasks: '📋', payments: '💸' };
+const TYPE_IC = { assign: '🆕', myTasks: '⏰', allTasks: '📋', payments: '💸', updates: '💬' };
 
 function bellModal(tab) {
   NT.tab = tab || NT.tab || 'list';

@@ -538,6 +538,16 @@ table.bi td.bi-st{min-width:120px;background:#fff}
 .upi-qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:10px;margin:8px auto;max-width:260px;min-height:120px}
 .upi-qr svg{width:220px;height:220px}
 .mytasks h3 small{font-weight:400;font-size:12px}
+/* task details */
+.taskm{max-width:640px}
+.steps,.tlog{list-style:none;padding:0;margin:0 0 8px}
+.steps li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.steps li label{flex:1;display:flex;gap:8px;align-items:center;cursor:pointer}
+.steps input[type=checkbox]{width:18px;height:18px;accent-color:#1F7A74}
+.steps .done{text-decoration:line-through;color:var(--muted)}
+.steps .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px}
+.tlog li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 6px}
+.tlog li div{margin-top:2px;white-space:pre-wrap}
 
 /* ===== landing page (/planner before sign-in) ===== */
 #lp{display:none}
@@ -1361,6 +1371,8 @@ function fnState(g, fn) {
 }
 
 function taskDeadline(t, o) {
+  const fixed = pd(t.due); // a fixed date (or a postponed task) wins over "days before the wedding"
+  if (fixed) return fixed;
   if (!o.wd) return null;
   const db = t.daysBefore === '' || t.daysBefore == null ? 0 : num(t.daysBefore);
   const comp = o.avail >= 365 ? 1 : Math.max(0, (o.avail - 14) / (365 - 14));
@@ -2821,7 +2833,7 @@ const LP_FEATURES = [
   ['payments', 'Payments', 'Who got an advance, and when the rest is due.', ['Every advance and instalment with its due date', 'Overdue and due-soon alerts on the dashboard', 'Pay a vendor by UPI from the planner: GPay, PhonePe or Paytm opens with the amount filled in', 'Paid amounts update the budget automatically']],
   ['stay', 'Stay, travel & food', 'Rooms, cars and plates, all counted.', ['Allocate families to hotel rooms; see who still needs one', 'Cars and pickups, with who travels in which', 'Plates to order per function, worked out from your guest list']],
   ['shagun', 'Shagun & len-den', 'Who gave what, remembered for you.', ['Shagun and gifts received and given, per function', 'Thank-yous still to send', 'Returns pending, so nothing gets missed']],
-  ['tasks', 'Tasks & timeline', '90+ tasks, already in order.', ['A ready checklist with deadlines worked out from your wedding date', 'Only a few weeks left? Express and emergency timelines squeeze it to fit', 'Assign a task and that person gets a notification on their phone, or a 1-tap WhatsApp with the task and deadline filled in', 'Reminders before deadlines and payments are due, and when they’re overdue']],
+  ['tasks', 'Tasks & timeline', '90+ tasks, already in order.', ['A ready checklist with deadlines worked out from your wedding date', 'Only a few weeks left? Express and emergency timelines squeeze it to fit', 'Assign a task and that person gets a notification on their phone, or a 1-tap WhatsApp with the task and deadline filled in', 'Reminders before deadlines and payments are due, and when they’re overdue', 'Break a task into steps, post updates for the family, or push it back a few days']],
 ];
 
 /* Line icons (24×24, stroke), used instead of emoji so the page looks the same on every phone. */
@@ -3173,7 +3185,8 @@ VIEWS.tasks = function () {
   let whoSel;
   const g = grid({
     coll: 'tasks', after: upd, empty: 'No tasks match these filters.', limit: 300,
-    onChange: (r, k, old) => { if (k === 'who' && r.who && r.who !== old) taskAssigned(r); },
+    onChange: (r, k, old) => { if (k === 'who' && r.who && r.who !== old) { if (CLOUD.on && CLOUD.email) r.asgBy = CLOUD.email; taskAssigned(r); } },
+    act: { det: r => { taskModal(r, () => { g.build(); upd(); }); return false; } },
     quick: r => { const w = taskWa(r); return w ? w.phone : ''; }, quickMsg: r => fillMsg(msgText('task'), taskVals(r)), quickName: r => r.who,
     blank: () => ({ task: '', cat: 'Other', who: '', priority: 'Medium', status: 'Not Started', daysBefore: 30 }),
     filter: t => { const c = d().tCalc[t.id]; return (!f.st || f.st === 'All' || (f.st === 'Open' && t.status !== 'Done') || (f.st === 'Done' && t.status === 'Done') || (f.st === 'Overdue' && c.alert === 'Overdue') || (f.st === 'Due soon' && c.alert === 'Due soon')) && (!f.who || t.who === f.who) && (!f.cat || t.cat === f.cat) && matchQ(t, ['task', 'notes', 'who', 'cat'], f.q); },
@@ -3182,7 +3195,9 @@ VIEWS.tasks = function () {
       { id: 'done', k: 'status', t: 'chk', label: '✓', on: 'Done', off: 'Not Started', w: 34, tip: 'Mark done' },
       T('task', 'Task', { w: 340 }), SEL('cat', 'Category', () => L('Task Category'), { w: 150 }), SEL('fn', 'Function', FNS, { w: 130 }), SEL('who', 'Assigned to', TEAM, { w: 150 }),
       { k: 'wa', label: 'Send', t: 'html', th: 'a', tip: 'WhatsApp the person this task is assigned to, with the task and its deadline filled in', html: r => taskWaCell(r) },
-      CALC('dl', 'Deadline', (r) => { const c = d().tCalc[r.id]; return c.dl ? dshow(fd(c.dl)) : ''; }),
+      CALC('dl', 'Deadline', (r) => { const c = d().tCalc[r.id]; return c.dl ? dshow(fd(c.dl)) + (r.due ? ' 📌' : '') : ''; }),
+      DT('due', 'Fixed date', { tip: 'Pick a date to fix this task’s deadline (or tap Details → Push). Leave empty to follow the wedding date.' }),
+      { k: 'det', label: 'Details', t: 'html', th: 'a', tip: 'Steps, updates and postponing', html: r => taskDetBtn(r) },
       SEL('priority', 'Priority', () => L('Priority'), { w: 90 }), SEL('status', 'Status', () => L('Task Status'), { w: 120 }),
       CALC('left', 'Days left', r => { const c = d().tCalc[r.id]; return c.left == null || c.alert === 'Done' ? '' : c.left; }, { num: 1 }),
       CALC('alert', 'Alert', r => d().tCalc[r.id].alert, { fmt: statusPill }),
@@ -5225,7 +5240,8 @@ const NOTE_TYPES = [
   ['assign', '🆕', 'A task is assigned to me', 'Right away, when someone else gives you a task.'],
   ['myTasks', '⏰', 'My task deadlines', '7, 3 and 1 day before, on the day, then while it is overdue.'],
   ['allTasks', '📋', 'Other people’s overdue tasks', 'Tasks of everyone else once they are past their deadline.'],
-  ['payments', '💸', 'Payments due soon or overdue', '7, 3 and 1 day before the due date, on the day, then while unpaid.']
+  ['payments', '💸', 'Payments due soon or overdue', '7, 3 and 1 day before the due date, on the day, then while unpaid.'],
+  ['updates', '💬', 'Updates on tasks', 'When someone posts an update on a task you’re assigned or gave out.']
 ];
 const NT = { data: null, tab: 'list', tokSaved: false };
 const AUTH_CACHE = 'planner-auth'; // not "pp-…": the offline worker clears those on each update
@@ -5298,7 +5314,7 @@ function attention(me) {
   return out.sort((a, b) => a.k - b.k);
 }
 const ntRow = (i, n, unread) => '<button class="nt-i' + (unread ? ' new' : '') + '" data-j="' + n + '"><span class="ic">' + i.ic + '</span><span class="ft"><b>' + esc(i.title) + '</b><small>' + esc(i.sub || '') + (i.when ? ' · ' + esc(i.when) : '') + '</small></span></button>';
-const TYPE_IC = { assign: '🆕', myTasks: '⏰', allTasks: '📋', payments: '💸' };
+const TYPE_IC = { assign: '🆕', myTasks: '⏰', allTasks: '📋', payments: '💸', updates: '💬' };
 
 function bellModal(tab) {
   NT.tab = tab || NT.tab || 'list';
@@ -5604,6 +5620,57 @@ function calHtml(cal) {
   const web = cal.replace(/^https?:/, 'webcal:'), g = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(web);
   return '<div class="feat"><span class="ic">📅</span><span class="ft"><b>Your wedding calendar</b><small>Functions, run sheet, ' + (myName() ? 'your task deadlines' : 'task deadlines') + ' and payments. Calendars refresh it every few hours. Keep the link private: anyone with it can see these dates.</small>' +
     '<span class="bar" style="margin-top:8px;flex-wrap:wrap;gap:6px"><a class="btn sm pri" href="' + esc(g) + '" target="_blank" rel="noopener">Google Calendar</a><a class="btn sm" href="' + esc(web) + '">iPhone / Outlook</a><button class="btn sm" data-calcopy="' + esc(cal) + '">Copy link</button><button class="btn sm ghost" data-cal="reset">New link</button><button class="btn sm ghost" data-cal="off">Turn off</button></span></span></div>';
+}
+
+/* ----- task details: postpone or fix the date, steps, updates ----- */
+const STEPS_MAX = 20, LOG_MAX = 25;
+function taskDetBtn(t) {
+  const st = Array.isArray(t.steps) ? t.steps : [], lg = Array.isArray(t.log) ? t.log : [];
+  const bits = [st.length ? '☑ ' + st.filter(s => s.d).length + '/' + st.length : '', lg.length ? '💬 ' + lg.length : ''].filter(Boolean);
+  return '<button class="btn sm" data-act="det" title="Steps, updates and postponing">' + (bits.length ? bits.join(' · ') : 'Details') + '</button>';
+}
+const posterName = () => myName() || (CLOUD.on && CLOUD.email ? CLOUD.email.split('@')[0] : '') || 'Me';
+function taskModal(t, after) {
+  const ro = RO();
+  const m = modal('<h2 data-tt></h2><p class="note" data-tm style="margin-top:-6px"></p><div data-tb></div><div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>Close</button></div>');
+  m.querySelector('.modal').classList.add('taskm');
+  const box = $('[data-tb]', m);
+  const change = (label, fn) => { undoRow('tasks', t, label + ': ' + String(t.task || 'a task').slice(0, 30)); fn(); dirty(); draw(); if (after) after(); };
+  const draw = () => {
+    const c = d().tCalc[t.id] || {}, st = Array.isArray(t.steps) ? t.steps : [], lg = Array.isArray(t.log) ? t.log : [];
+    $('[data-tt]', m).textContent = t.task || 'Task';
+    $('[data-tm]', m).textContent = [t.who ? 'Assigned to ' + t.who : 'Not assigned', t.priority ? t.priority + ' priority' : '', t.status || ''].filter(Boolean).join(' · ');
+    box.innerHTML =
+      '<h3 class="nt-h">Deadline</h3><p style="margin:0 0 8px"><b>' + (c.dl ? dlong(fd(c.dl)) : 'No deadline yet') + '</b>' + (c.dl && t.status !== 'Done' ? ' · ' + leftWords(c.left) : '') +
+      '<br><small class="note">' + (t.due ? '📌 Fixed date. ' : 'Follows the wedding date (' + (num(t.daysBefore) || 0) + ' days before). ') + '</small></p>' +
+      (ro ? '' : '<div class="bar" style="gap:6px;flex-wrap:wrap"><span class="note">Push by</span><button class="btn sm" data-push="1">1 day</button><button class="btn sm" data-push="3">3 days</button><button class="btn sm" data-push="7">1 week</button>' +
+        '<span class="sp"></span><label class="note">Fixed date <input type="date" class="inp" data-due value="' + esc(t.due || '') + '" style="width:auto"></label>' + (t.due ? '<button class="btn sm ghost" data-unfix>Follow wedding date</button>' : '') + '</div>') +
+      '<h3 class="nt-h">Steps' + (st.length ? ' · ' + st.filter(s => s.d).length + ' of ' + st.length + ' done' : '') + '</h3>' +
+      (st.length ? '<ul class="steps">' + st.map((s, i) => '<li><label><input type="checkbox" data-sd="' + i + '"' + (s.d ? ' checked' : '') + (ro ? ' disabled' : '') + '> <span' + (s.d ? ' class="done"' : '') + '>' + esc(s.t) + '</span></label>' + (ro ? '' : '<button class="x" data-sx="' + i + '" title="Remove this step">✕</button>') + '</li>').join('') + '</ul>' : '<p class="note" style="margin:0 0 6px">Break it into small steps, e.g. tasting, final menu, advance paid.</p>') +
+      (ro || st.length >= STEPS_MAX ? '' : '<form data-sadd class="bar" style="gap:6px"><input class="inp" name="s" maxlength="120" placeholder="Add a step" style="flex:1"><button class="btn sm">Add</button></form>') +
+      '<h3 class="nt-h">Updates</h3>' +
+      (lg.length ? '<ul class="tlog">' + lg.map(u => '<li><b>' + esc(u.by || 'Someone') + '</b> <small class="note">' + esc(ago(u.at)) + '</small><div>' + esc(u.t) + '</div></li>').join('') + '</ul>' : '<p class="note" style="margin:0 0 6px">No updates yet. Post one so everyone knows where this stands' + (CLOUD.on ? ': ' + (t.who ? esc(t.who) + ' and whoever gave out the task get a notification.' : 'the person it’s assigned to gets a notification.') : '.') + '</p>') +
+      (ro ? '' : '<form data-ladd><textarea class="inp" name="u" maxlength="280" rows="2" placeholder="e.g. Called the DJ, waiting for the quote" style="width:100%"></textarea><div class="bar" style="justify-content:flex-end;margin-top:6px"><button class="btn sm pri">Post update</button></div></form>');
+  };
+  m.addEventListener('click', e => {
+    if (e.target === m || e.target.closest('[data-x]')) { m.remove(); return; }
+    const p = e.target.closest('[data-push]');
+    if (p) { const n = +p.dataset.push, c = d().tCalc[t.id] || {}, base = c.dl && c.dl >= today() ? c.dl : today(); change('Postponed', () => { t.due = fd(new Date(base.getFullYear(), base.getMonth(), base.getDate() + n)); }); toast('Moved to ' + dshow(t.due)); return; }
+    if (e.target.closest('[data-unfix]')) { change('Deadline follows the wedding date', () => { delete t.due; }); return; }
+    const sx = e.target.closest('[data-sx]'); if (sx) { change('Removed a step', () => { t.steps = t.steps.filter((_, i) => i !== +sx.dataset.sx); }); }
+  });
+  m.addEventListener('change', e => {
+    const sd = e.target.closest('[data-sd]'); if (sd) { change('Ticked a step', () => { t.steps = t.steps.map((s, i) => i === +sd.dataset.sd ? Object.assign({}, s, { d: sd.checked }) : s); }); return; }
+    if (e.target.closest('[data-due]')) { const v = e.target.value; change(v ? 'Fixed the date' : 'Deadline follows the wedding date', () => { if (v) t.due = v; else delete t.due; }); }
+  });
+  m.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    if ('sadd' in f.dataset) { const v = f.s.value.trim(); if (!v) return; change('Added a step', () => { t.steps = (Array.isArray(t.steps) ? t.steps : []).concat([{ t: v.slice(0, 120), d: false }]).slice(0, STEPS_MAX); }); const i = $('[data-sadd] input', m); if (i) i.focus(); return; }
+    if ('ladd' in f.dataset) { const v = f.u.value.trim(); if (!v) return; change('Posted an update', () => { t.log = (Array.isArray(t.log) ? t.log : []).concat([Object.assign({ id: uid(), at: new Date().toISOString(), by: posterName(), t: v.slice(0, 280) }, CLOUD.on && CLOUD.email ? { byEmail: CLOUD.email } : {})]).slice(-LOG_MAX); }); }
+  });
+  draw();
+  return m;
 }
 
 });
