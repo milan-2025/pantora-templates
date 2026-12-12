@@ -7,13 +7,16 @@ const phones = readFileSync("planner-app/contacts.js", "utf8").split("/** The ph
 const bulk = readFileSync("planner-app/bulk.js", "utf8");
 const ctx: Record<string, unknown> = { TextEncoder, TextDecoder, L: () => ["Bride Side", "Groom Side"], esc: (s: string) => s };
 vm.createContext(ctx);
-vm.runInContext(phones + bulk + ";this.api={parseVcf,bulkFromTable,bulkTable,bulkSide};", ctx);
+vm.runInContext(phones + bulk + ";this.api={parseVcf,bulkFromTable,bulkTable,bulkSide,bulkHeadRow,bulkGuess,bulkMapRows};", ctx);
 type Row = Record<string, string>;
 const api = ctx.api as {
   parseVcf: (t: string) => Row[];
   bulkFromTable: (cells: string[][], cols: string[], start: number, keepAll?: boolean) => Row[];
   bulkTable: (t: string) => string[][];
   bulkSide: (v: string) => string;
+  bulkHeadRow: (aoa: string[][]) => number;
+  bulkGuess: (aoa: string[][], hr: number, fields: string[]) => Record<string, number | string>;
+  bulkMapRows: (aoa: string[][], hr: number, map: Record<string, number | string>) => Row[];
 };
 const GUEST_COLS = ["name", "phone", "group", "city", "side", "notes"];
 
@@ -47,5 +50,46 @@ describe("planner bulk import: pasted rows", () => {
   });
   it("understands sides typed the Indian way", () => {
     expect(["Ladkiwale", "ladkewale", "Bride's", "dulha", "x"].map(api.bulkSide)).toEqual(["Bride Side", "Groom Side", "Bride Side", "Groom Side", ""]);
+  });
+});
+
+describe("planner bulk import: blank cells keep names and numbers together", () => {
+  it("a pasted number column keeps its blank cells in place", () => {
+    const list = api.bulkFromTable(api.bulkTable("98100 00001\n\n98100 00003\n\n98100 00005\n"), GUEST_COLS, 1, true);
+    expect(list.map((o) => o.phone || "")).toEqual(["98100 00001", "", "98100 00003", "", "98100 00005"]);
+  });
+  it("a pasted names column with gaps keeps its gaps", () => {
+    expect(api.bulkFromTable(api.bulkTable("Amit\n\nSita\n"), GUEST_COLS, 0, true).map((o) => o.name || "")).toEqual(["Amit", "", "Sita"]);
+  });
+});
+
+describe("planner bulk import: Excel column matching", () => {
+  const aoa = [
+    ["My Wedding Guests"], [],
+    ["Sr", "Naam", "Parivar", "Mobile No", "Alt number", "Shehar", "Kis taraf"],
+    ["1", "Amit Kumar", "Kumar family", "9810000001", "", "Agra", "Ladkiwale"],
+    ["2", "Ravi Das", "Das family", "", "", "Delhi", "Ladkewale"],
+    [],
+    ["3", "Sita Ram", "", "9810000003", "9810000033", "Agra", ""],
+  ];
+  const fields = ["name", "phone", "phone2", "group", "city", "side", "notes"];
+  it("finds the heading row under a title and guesses every column", () => {
+    const hr = api.bulkHeadRow(aoa);
+    expect(hr).toBe(2);
+    expect(api.bulkGuess(aoa, hr, fields)).toEqual({ name: 1, phone: 3, phone2: 4, group: 2, city: 5, side: 6, notes: -1 });
+  });
+  it("maps rows by the chosen columns without moving anything between rows", () => {
+    const map = api.bulkGuess(aoa, 2, fields);
+    expect(api.bulkMapRows(aoa, 2, map)).toEqual([
+      { name: "Amit Kumar", phone: "9810000001", group: "Kumar family", city: "Agra", side: "Ladkiwale" },
+      { name: "Ravi Das", group: "Das family", city: "Delhi", side: "Ladkewale" },
+      { name: "Sita Ram", phone: "9810000003", city: "Agra", notes: "Also: 9810000033" },
+    ]);
+  });
+  it("joins first and last name columns", () => {
+    const g = [["First Name", "Last Name", "Phone"], ["Ravi", "Verma", "9000012345"]];
+    const map = api.bulkGuess(g, 0, fields);
+    expect(map.name).toBe("fl:0:1");
+    expect(api.bulkMapRows(g, 0, map)[0]).toMatchObject({ name: "Ravi Verma", phone: "9000012345" });
   });
 });
