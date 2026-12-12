@@ -13,7 +13,7 @@ import {
 export { PlannerError };
 
 const secret = () => process.env.PAYLOAD_SECRET || "dev-secret-change-me";
-const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const SESSION_DAYS = 60;
@@ -93,9 +93,9 @@ export async function trialPlan(payload: Payload) {
 
 /* ---------- sign-in ---------- */
 
-const emailShell = (body: string) =>
+export const emailShell = (body: string) =>
   `<!doctype html><html><body style="margin:0;background:#FBF5EA;font-family:Arial,Helvetica,sans-serif;color:#2A2A2A"><div style="max-width:520px;margin:0 auto;padding:32px 20px"><div style="background:#FFFDF8;border:1px solid #EBE2EF;border-radius:24px;padding:28px">${body}</div><p style="text-align:center;font-size:12px;color:#888">Pandora Templates · Open the box. Everything’s ready.</p></div></body></html>`;
-const button = (href: string, text: string) =>
+export const button = (href: string, text: string) =>
   `<a href="${href}" style="display:inline-block;padding:12px 22px;background:#3B1F4A;color:#fff;border-radius:999px;text-decoration:none;font-weight:600">${text}</a>`;
 
 const auth = emailLogin({
@@ -177,6 +177,8 @@ export async function meta(payload: Payload, doc: Doc, role: Role, subject = "")
     /** May the signed-in person edit the photo gallery / the invite (Photos and Invite pages)? */
     sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite") },
     shareToken: role === "owner" || role === "editor" ? doc.shareToken || null : null,
+    /** Unread notifications for the signed-in person (the 🔔 badge). */
+    unread: role === "support" ? 0 : await import("./notifyServer").then((m) => m.unreadFor(payload, String(doc.id), subjectFor(doc, role, subject))).catch(() => 0),
     rev: doc.rev ?? 0,
   };
 }
@@ -263,6 +265,10 @@ export async function savePlanner(payload: Payload, id: string, by: string, role
       overrideAccess: true,
     });
     if (rev % 25 === 0) void prune(payload, doc.id, rev).catch((e) => console.error("[planner-prune]", e));
+    if (!replace && ops.some((o) => "c" in o && o.c === "tasks")) {
+      // Tell people about tasks someone else just assigned to them (in the background: the save is already done).
+      void import("./notifyServer").then((m) => m.notifyAssigned(payload, doc, before, after, by)).catch((e) => console.error("[planner-notify] assign", e));
+    }
     if (doc.invite && ops.some((o) => "replace" in o || ("c" in o && (o.c === "guests" || o.c === "functions")) || ("k" in o && o.k === "settings"))) {
       // Keep the connected wedding invite in step (guest list, functions, names, date). Loaded on demand: it imports this file.
       try {

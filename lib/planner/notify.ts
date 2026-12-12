@@ -1,0 +1,148 @@
+/**
+ * Wedding planner notifications: the pure rules (no database), shared by the server and tests.
+ *
+ * Who hears about what:
+ *  - assign    "A task is assigned to me": sent as soon as someone else assigns you a task.
+ *  - myTasks   "My tasks are due soon or overdue": tasks assigned to you, 7, 3 and 1 days before, on the day, the day after, then weekly.
+ *  - allTasks  "Anyone's task is overdue": every overdue task (the day after, then weekly). On for the owner, off for others.
+ *  - payments  "Payments due soon or overdue": unpaid payments on the same days as tasks. Off for view-only family members.
+ * A person is "you" when the Family & team row with that name has your email, or you picked that name in your settings.
+ */
+import type { Row, State } from "./core";
+
+export const NOTIFY_TYPES = ["assign", "myTasks", "allTasks", "payments"] as const;
+export type NotifyType = (typeof NOTIFY_TYPES)[number];
+export type MemberRole = "owner" | "editor" | "viewer";
+
+export type PushSub = { endpoint: string; at?: string };
+/** What one person chose. Anything left out falls back to the defaults for their role. */
+export type NotifyPrefs = { mute?: Partial<Record<NotifyType, boolean>>; me?: string };
+export type InboxItem = { id: string; at: string; type: NotifyType; title: string; body: string; route: string; ref?: string };
+
+/** Off unless the person turns it on. */
+const DEFAULT_MUTED: Record<MemberRole, Partial<Record<NotifyType, boolean>>> = {
+  owner: {},
+  editor: { allTasks: true },
+  viewer: { allTasks: true, payments: true },
+};
+
+export const isOn = (prefs: NotifyPrefs | null | undefined, role: MemberRole, type: NotifyType) => {
+  const m = prefs?.mute?.[type];
+  return !(m ?? DEFAULT_MUTED[role][type] ?? false);
+};
+
+/** Today's date in India ("YYYY-MM-DD"): reminders follow the couple's calendar, not the server's. */
+export const istToday = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+
+const dayNum = (iso: unknown) => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso ?? ""));
+  return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null;
+};
+const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/[^\d.-]/g, "")); return Number.isFinite(n) ? n : 0; };
+
+/**
+ * A task's deadline (day number), as the app works it out (planner-app/core.js taskDeadline): "days before the wedding",
+ * squeezed into a short planning window, never before the planning start.
+ */
+export function taskDeadline(t: Row, settings: Record<string, unknown>, today: string): number | null {
+  const wd = dayNum(settings.date);
+  if (wd == null) return null;
+  const st = dayNum(settings.start) ?? dayNum(today)!;
+  const avail = wd - st;
+  const db = t.daysBefore === "" || t.daysBefore == null ? 0 : num(t.daysBefore);
+  const comp = avail >= 365 ? 1 : Math.max(0, (avail - 14) / (365 - 14));
+  const dd = db <= 14 ? db : 14 + (db - 14) * comp;
+  const dl = Math.round(wd - dd);
+  return dl < st ? st : dl;
+}
+
+/** Days on which a reminder goes out: a week, 3 days and a day before, on the day, the day after, then once a week. */
+export const reminderDay = (left: number) => left === 7 || left === 3 || left === 1 || left === 0 || (left < 0 && (-left - 1) % 7 === 0);
+
+const shortDate = (n: number) => { const d = new Date(n * 864e5); return d.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]; };
+export const whenText = (left: number, day: number) =>
+  left === 0 ? "due today" : left === 1 ? "due tomorrow" : left > 0 ? `due in ${left} days (${shortDate(day)})` : `overdue by ${-left} day${left === -1 ? "" : "s"} (was due ${shortDate(day)})`;
+const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
+
+/** Planner members: the owner and every family member with access, with their role. */
+export function members(doc: { ownerEmail?: unknown; collaborators?: unknown }): { email: string; role: MemberRole }[] {
+  const out: { email: string; role: MemberRole }[] = [];
+  const own = String(doc.ownerEmail ?? "").trim().toLowerCase();
+  if (own) out.push({ email: own, role: "owner" });
+  for (const c of (Array.isArray(doc.collaborators) ? doc.collaborators : []) as Record<string, unknown>[]) {
+    const e = String(c.email ?? "").trim().toLowerCase();
+    if (e && !out.some((x) => x.email === e)) out.push({ email: e, role: c.role === "viewer" ? "viewer" : "editor" });
+  }
+  return out;
+}
+
+/** The emails of the planner members who are the person called `who` (Family & team email, or "this is me" in settings). */
+export function emailsFor(who: unknown, state: State, prefsByEmail: Record<string, NotifyPrefs | undefined>, memberEmails: string[]): string[] {
+  const name = String(who ?? "").trim().toLowerCase();
+  if (!name) return [];
+  const out = new Set<string>();
+  for (const p of (state.people ?? []) as Row[]) {
+    const e = String(p.email ?? "").trim().toLowerCase();
+    if (e && String(p.name ?? "").trim().toLowerCase() === name) out.add(e);
+  }
+  for (const [e, p] of Object.entries(prefsByEmail)) if (p?.me && p.me.trim().toLowerCase() === name) out.add(e);
+  return [...out].filter((e) => memberEmails.includes(e));
+}
+
+/** Tasks that someone has just assigned (new task with a person, or a different person than before). */
+export function newAssignments(before: State, after: State): Row[] {
+  const old = new Map(((before.tasks ?? []) as Row[]).map((t) => [t.id, t]));
+  return ((after.tasks ?? []) as Row[]).filter((t) => {
+    const who = String(t.who ?? "").trim();
+    if (!who || t.status === "Done") return false;
+    const b = old.get(t.id);
+    return !b || String(b.who ?? "").trim() !== who;
+  });
+}
+
+let seq = 0;
+const itemId = () => Date.now().toString(36) + (++seq).toString(36) + Math.random().toString(36).slice(2, 6);
+
+/** The notification for a task someone else just assigned to you. */
+export function assignItem(t: Row, state: State, by: string, today: string): InboxItem {
+  const dl = taskDeadline(t, (state.settings ?? {}) as Record<string, unknown>, today), tn = dayNum(today)!;
+  const bits = [dl != null ? whenText(dl - tn, dl).replace(/^due/, "Due") : "", t.priority === "High" ? "High priority" : "", by ? "Assigned by " + by : ""].filter(Boolean);
+  return { id: itemId(), at: new Date().toISOString(), type: "assign", title: `New task for you: ${String(t.task || "Untitled task")}`, body: bits.join(" · "), route: "tasks", ref: t.id };
+}
+
+/** Today's reminders for one member: their tasks, everyone's overdue tasks and payments, on reminder days only. */
+export function dailyItems(state: State, today: string, email: string, role: MemberRole, prefs: NotifyPrefs | undefined, prefsByEmail: Record<string, NotifyPrefs | undefined>, memberEmails: string[]): InboxItem[] {
+  const set = (state.settings ?? {}) as Record<string, unknown>, tn = dayNum(today)!, out: InboxItem[] = [], at = new Date().toISOString();
+  const mine = (t: Row) => emailsFor(t.who, state, prefsByEmail, memberEmails).includes(email);
+  for (const t of (state.tasks ?? []) as Row[]) {
+    if (t.status === "Done" || !String(t.task ?? "").trim()) continue;
+    const dl = taskDeadline(t, set, today);
+    if (dl == null) continue;
+    const left = dl - tn;
+    if (!reminderDay(left)) continue;
+    if (mine(t) ? isOn(prefs, role, "myTasks") : left < 0 && isOn(prefs, role, "allTasks")) {
+      out.push({ id: itemId(), at, type: mine(t) ? "myTasks" : "allTasks", title: `${String(t.task)}: ${whenText(left, dl)}`, body: [mine(t) ? "Your task" : t.who ? "Assigned to " + t.who : "Not assigned to anyone", t.priority === "High" ? "High priority" : ""].filter(Boolean).join(" · "), route: "tasks", ref: t.id });
+    }
+  }
+  if (isOn(prefs, role, "payments")) {
+    for (const p of (state.payments ?? []) as Row[]) {
+      if (p.status === "Paid") continue;
+      const due = dayNum(p.due);
+      if (due == null) continue;
+      const left = due - tn;
+      if (!reminderDay(left)) continue;
+      const who = [p.payee, p.desc].filter(Boolean).join(" · ") || String(p.line ?? "a payment");
+      out.push({ id: itemId(), at, type: "payments", title: `Payment ${num(p.amount) ? inr(num(p.amount)) + " " : ""}${whenText(left, due)}`, body: who + (p.by ? " · paid by " + p.by : ""), route: "payments", ref: p.id });
+    }
+  }
+  return out;
+}
+
+/** A one-line summary for a phone notification or an email subject. */
+export function summary(items: InboxItem[]): string {
+  if (items.length === 1) return items[0].title;
+  const n = (t: NotifyType[]) => items.filter((i) => t.includes(i.type)).length;
+  const a = n(["assign"]), tk = n(["myTasks", "allTasks"]), p = n(["payments"]);
+  return [a && `${a} new task${a > 1 ? "s" : ""} for you`, tk && `${tk} task${tk > 1 ? "s" : ""} due or overdue`, p && `${p} payment${p > 1 ? "s" : ""} due or overdue`].filter(Boolean).join(", ");
+}
+

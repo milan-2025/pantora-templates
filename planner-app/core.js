@@ -62,17 +62,19 @@ const MSG_KINDS = [
   ['remind', 'RSVP reminder', 'Guest List: guests who have not replied.'],
   ['stay', 'Stay & pickup details', 'Guest List and Hotels: guests with a room or a pickup.'],
   ['thanks', 'Thank-you', 'Shagun Register: shagun received.'],
-  ['pay', 'Vendor payment note', 'Payments: to the vendor being paid.']
+  ['pay', 'Vendor payment note', 'Payments: to the vendor being paid.'],
+  ['task', 'Task for someone', 'Tasks: the 💬 WhatsApp button, to the person the task is assigned to.']
 ];
 function defaultMsgs() {
   return {
     remind: 'Namaste {name} 🙏\n\nA gentle reminder about {bride} & {groom}’s wedding on {date} in {city}. Could you let us know if you will be joining us?\n\nWith love,\n{bride} & {groom}',
     stay: 'Namaste {name} 🙏\n\nYour stay for {bride} & {groom}’s wedding is arranged:\n🏨 {hotel}{room}\n📅 Check-in {checkin}, check-out {checkout}\n🚗 {pickup}\n\nCall us if you need anything. See you soon!',
     thanks: 'Dear {name} 🙏\n\nThank you so much for your blessings and your lovely gift. It meant a lot to us to have you with us.\n\nWith love,\n{bride} & {groom}',
-    pay: 'Namaste {vendor} 🙏\n\nAbout {bride} & {groom}’s wedding on {date}: {payment}.\n\nPlease confirm. Thank you!'
+    pay: 'Namaste {vendor} 🙏\n\nAbout {bride} & {groom}’s wedding on {date}: {payment}.\n\nPlease confirm. Thank you!',
+    task: 'Namaste {name} 🙏\n\nA task for {bride} & {groom}’s wedding:\n✅ {task}\n📅 Deadline: {deadline} ({daysleft})\n⭐ Priority: {priority}\n🎉 Function: {function}\n📝 {notes}\n\nPlease let me know once it’s done. Thank you!'
   };
 }
-const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}' };
+const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}', task: '{name} {task} {deadline} {daysleft} {priority} {function} {category} {notes} {bride} {groom} {date} {city}' };
 /** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link}. */
 function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
 const msgText = k => k === 'invite' ? inviteText() : ((S.msgs || {})[k] || defaultMsgs()[k] || '');

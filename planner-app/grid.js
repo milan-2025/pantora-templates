@@ -111,7 +111,7 @@ function grid(cfg) {
       return '<tr data-id="' + r.id + '"><td class="idx">' + (i + 1) + '</td>' + cols.map((c, ci) => { const x = inner(c, r, i, ci); return '<td class="' + x[0] + '"' + (x[2] ? ' data-cc="' + ci + '"' : '') + '>' + x[1] + '</td>'; }).join('') + '<td class="x">' + (cfg.noDel ? '' : '<button data-act="del" title="Delete this row">✕</button>') + '</td></tr>';
     }
     const isOpen = open.has(r.id);
-    const q = cfg.quick ? telBtns(cfg.quick(r), { wa: cfg.quickWa }) : '';
+    const q = cfg.quick ? telBtns(cfg.quick(r), { wa: cfg.quickWa, text: cfg.quickMsg ? cfg.quickMsg(r) : '', name: cfg.quickName ? cfg.quickName(r) : '' }) : '';
     return '<div class="cr' + (isOpen ? ' on' : '') + '" data-id="' + r.id + '"><div class="ch" data-tog><div class="ct"><b data-head>' + esc(head(r, i)) + '</b><small data-sub>' + esc(sub(r, i)) + '</small></div>' + (q ? '<span class="q">' + q + '</span>' : '') + '<span data-pill>' + pillHtml(r, i) + '</span><span class="chev">›</span></div>' +
       (isOpen ? cardBody(r, i) : '') + '</div>';
   }

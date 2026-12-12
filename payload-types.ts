@@ -75,6 +75,7 @@ export interface Config {
     'planner-plans': PlannerPlan;
     'planner-history': PlannerHistory;
     'planner-logins': PlannerLogin;
+    'planner-notify': PlannerNotify;
     'app-passwords': AppPassword;
     'photo-galleries': PhotoGallery;
     'photo-items': PhotoItem;
@@ -115,6 +116,7 @@ export interface Config {
     'planner-plans': PlannerPlansSelect<false> | PlannerPlansSelect<true>;
     'planner-history': PlannerHistorySelect<false> | PlannerHistorySelect<true>;
     'planner-logins': PlannerLoginsSelect<false> | PlannerLoginsSelect<true>;
+    'planner-notify': PlannerNotifySelect<false> | PlannerNotifySelect<true>;
     'app-passwords': AppPasswordsSelect<false> | AppPasswordsSelect<true>;
     'photo-galleries': PhotoGalleriesSelect<false> | PhotoGalleriesSelect<true>;
     'photo-items': PhotoItemsSelect<false> | PhotoItemsSelect<true>;
@@ -1126,6 +1128,10 @@ export interface Planner {
    */
   adminNote?: string | null;
   /**
+   * Off by default. When ticked, people on this planner also get their task and payment notifications (the ones they haven't muted in 🔔) by email. The app never mentions email notifications, so only you can switch this on.
+   */
+  notifyEmail?: boolean | null;
+  /**
    * Family members who can open this planner with their own email. The plan decides how many the owner may add themselves; you can add more here.
    */
   collaborators?:
@@ -1270,6 +1276,45 @@ export interface PlannerLogin {
   codeHash: string;
   expiresAt: string;
   attempts?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planner-notify".
+ */
+export interface PlannerNotify {
+  id: string;
+  planner: string;
+  email: string;
+  prefs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  subs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  inbox?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastDaily?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2369,6 +2414,10 @@ export interface PayloadLockedDocument {
         value: string | PlannerLogin;
       } | null)
     | ({
+        relationTo: 'planner-notify';
+        value: string | PlannerNotify;
+      } | null)
+    | ({
         relationTo: 'app-passwords';
         value: string | AppPassword;
       } | null)
@@ -2853,6 +2902,7 @@ export interface PlannersSelect<T extends boolean = true> {
   promoCode?: T;
   source?: T;
   adminNote?: T;
+  notifyEmail?: T;
   collaborators?:
     | T
     | {
@@ -2946,6 +2996,20 @@ export interface PlannerLoginsSelect<T extends boolean = true> {
   codeHash?: T;
   expiresAt?: T;
   attempts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planner-notify_select".
+ */
+export interface PlannerNotifySelect<T extends boolean = true> {
+  planner?: T;
+  email?: T;
+  prefs?: T;
+  subs?: T;
+  inbox?: T;
+  lastDaily?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3923,6 +3987,8 @@ export interface PlannerLanding {
    */
   crossSellOn?: boolean | null;
   seededAt?: string | null;
+  vapidPublic?: string | null;
+  vapidPrivate?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4223,6 +4289,8 @@ export interface PlannerLandingSelect<T extends boolean = true> {
   packPhotoPlan?: T;
   crossSellOn?: T;
   seededAt?: T;
+  vapidPublic?: T;
+  vapidPrivate?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

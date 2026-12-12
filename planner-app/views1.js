@@ -73,12 +73,15 @@ VIEWS.tasks = function () {
   let whoSel;
   const g = grid({
     coll: 'tasks', after: upd, empty: 'No tasks match these filters.', limit: 300,
+    onChange: (r, k, old) => { if (k === 'who' && r.who && r.who !== old) taskAssigned(r); },
+    quick: r => { const w = taskWa(r); return w ? w.phone : ''; }, quickMsg: r => fillMsg(msgText('task'), taskVals(r)), quickName: r => r.who,
     blank: () => ({ task: '', cat: 'Other', who: '', priority: 'Medium', status: 'Not Started', daysBefore: 30 }),
     filter: t => { const c = d().tCalc[t.id]; return (!f.st || f.st === 'All' || (f.st === 'Open' && t.status !== 'Done') || (f.st === 'Done' && t.status === 'Done') || (f.st === 'Overdue' && c.alert === 'Overdue') || (f.st === 'Due soon' && c.alert === 'Due soon')) && (!f.who || t.who === f.who) && (!f.cat || t.cat === f.cat) && matchQ(t, ['task', 'notes', 'who', 'cat'], f.q); },
     sort: (a, b) => { const o = d(); return ((o.tCalc[a.id].dl || 0) - (o.tCalc[b.id].dl || 0)) || 0; },
     cols: [
       { id: 'done', k: 'status', t: 'chk', label: '✓', on: 'Done', off: 'Not Started', w: 34, tip: 'Mark done' },
       T('task', 'Task', { w: 340 }), SEL('cat', 'Category', () => L('Task Category'), { w: 150 }), SEL('fn', 'Function', FNS, { w: 130 }), SEL('who', 'Assigned to', TEAM, { w: 150 }),
+      { k: 'wa', label: 'Send', t: 'html', th: 'a', tip: 'WhatsApp the person this task is assigned to, with the task and its deadline filled in', html: r => taskWaCell(r) },
       CALC('dl', 'Deadline', (r) => { const c = d().tCalc[r.id]; return c.dl ? dshow(fd(c.dl)) : ''; }),
       SEL('priority', 'Priority', () => L('Priority'), { w: 90 }), SEL('status', 'Status', () => L('Task Status'), { w: 120 }),
       CALC('left', 'Days left', r => { const c = d().tCalc[r.id]; return c.left == null || c.alert === 'Done' ? '' : c.left; }, { num: 1 }),

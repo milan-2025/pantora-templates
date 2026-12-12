@@ -129,6 +129,9 @@ export const PlannerLanding: GlobalConfig = {
       ],
     },
     { name: "seededAt", type: "date", admin: { hidden: true } },
+    // Phone notification keys for the planner, made once on first use (lib/planner/notifyServer.ts).
+    { name: "vapidPublic", type: "text", admin: { hidden: true } },
+    { name: "vapidPrivate", type: "text", admin: { hidden: true } },
   ],
 };
 

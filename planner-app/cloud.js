@@ -150,6 +150,7 @@ function applyMeta(m) {
   CLOUD.meta = m;
   CLOUD.readOnly = !m.canWrite;
   document.body.classList.toggle('ro', CLOUD.readOnly);
+  if (typeof notifyMeta === 'function') notifyMeta();
 }
 
 /* ---------- plan limits in the app ---------- */
@@ -307,6 +308,7 @@ function startLocal(msg) {
 }
 
 function signOut(expired) {
+  if (typeof forgetWorkerToken === 'function') forgetWorkerToken();
   clearInterval(CLOUD.pollT); clearTimeout(CLOUD.pushT);
   if (CLOUD.on && CLOUD.id) store.del('pp_cache_' + CLOUD.id);
   store.del(TOKEN_KEY); store.del('pp_last'); try { sessionStorage.removeItem('pp_support'); } catch (e) { /* ignore */ }

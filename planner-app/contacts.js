@@ -220,7 +220,7 @@ VIEWS.contacts = function () {
     if (tab === 'team') {
       const g = grid({ coll: 'people', limit: 300, empty: 'Add family members, friends helping out, your planner and the pandit.', blank: () => ({ name: '', role: '', phone: '', side: '', star: 'No' }), full: ['name'], quick: r => r.phone,
         title: r => r.name || 'New person', sub: r => [r.role, r.phone].filter(Boolean).join(' · '),
-        cols: [T('name', 'Name', { w: 170, sticky: true }), T('role', 'Role / relation', { w: 170, ph: 'e.g. Bride’s mama, Pandit ji' }), TEL('phone', 'Phone'), SEL('side', 'Side', () => L('Side'), { w: 110 }), SEL('star', '⭐ Wedding day', YN, { w: 100, tip: 'Starred people show first, in Wedding-day mode and on the shared run sheet' }), T('notes', 'Notes', { w: 200 })] });
+        cols: [T('name', 'Name', { w: 170, sticky: true }), T('role', 'Role / relation', { w: 170, ph: 'e.g. Bride’s mama, Pandit ji' }), TEL('phone', 'Phone'), T('email', 'Email', { w: 190, ph: 'Their sign-in email', tip: 'If this person is on the planner (Share), the email they sign in with links them to tasks assigned to this name, so they get notified' }), SEL('side', 'Side', () => L('Side'), { w: 110 }), SEL('star', '⭐ Wedding day', YN, { w: 100, tip: 'Starred people show first, in Wedding-day mode and on the shared run sheet' }), T('notes', 'Notes', { w: 200 })] });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add person</button>'); add.onclick = () => g.add();
       const imp = el('<button class="btn" style="margin:12px 0 12px 8px">⬆ Import contacts</button>'); imp.onclick = () => bulkImport('people');
       const btns = el('<div></div>'); btns.appendChild(add); if (!RO()) btns.appendChild(imp);
