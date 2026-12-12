@@ -57,12 +57,13 @@ function columnEditor(key, base, coll, onDone) {
 }
 
 function grid(cfg) {
-  const coll = cfg.coll, key = cfg.key || coll, base = cfg.cols, mobile = MOBILE(), open = new Set();
-  let cols = visibleCols(key, base);
+  const coll = cfg.coll, key = cfg.key || coll, base = cfg.cols, mobile = MOBILE(), open = new Set(), pick = new Set(), canPick = () => !cfg.noSel && !RO();
+  let cols = visibleCols(key, base), picking = false, lastPick = -1;
   const root = el('<div class="gw"></div>');
-  const tools = el('<div class="gtools"><span class="note" data-count></span><span class="sp"></span>' + (cfg.noCols ? '' : '<button class="btn sm ghost colbtn" data-cols title="Show, hide, rename, reorder or add columns">⚙ Columns</button>') + '</div>');
+  const tools = el('<div class="gtools"><span class="note" data-count></span><span class="sp"></span>' + (cfg.noSel || RO() ? '' : '<button class="btn sm ghost" data-pickon title="Tick several rows, then change, assign or delete them together">☑ Select</button>') + (cfg.noCols ? '' : '<button class="btn sm ghost colbtn" data-cols title="Show, hide, rename, reorder or add columns">⚙ Columns</button>') + '</div>');
   const box = mobile ? el('<div class="cards"></div>') : el('<div class="tw"><table class="g"><thead></thead><tbody></tbody></table></div>');
-  root.appendChild(tools); root.appendChild(box);
+  const bar = el('<div class="pickbar noprint"></div>');
+  root.appendChild(tools); root.appendChild(box); root.appendChild(bar);
   const thead = mobile ? null : $('thead', box), host = mobile ? box : $('tbody', box);
   const byId = () => { const m = new Map(); S[coll].forEach(r => m.set(r.id, r)); return m; };
   const visible = () => { let r = S[coll]; if (cfg.filter) r = r.filter(cfg.filter); if (cfg.sort) r = r.slice().sort(cfg.sort); return r; };
@@ -108,11 +109,11 @@ function grid(cfg) {
 
   function rowHtml(r, i) {
     if (!mobile) {
-      return '<tr data-id="' + r.id + '"><td class="idx">' + (i + 1) + '</td>' + cols.map((c, ci) => { const x = inner(c, r, i, ci); return '<td class="' + x[0] + '"' + (x[2] ? ' data-cc="' + ci + '"' : '') + '>' + x[1] + '</td>'; }).join('') + '<td class="x">' + (cfg.noDel ? '' : '<button data-act="del" title="Delete this row">✕</button>') + '</td></tr>';
+      return '<tr data-id="' + r.id + '"' + (pick.has(r.id) ? ' class="pkd"' : '') + '><td class="idx">' + (canPick() ? '<input type="checkbox" class="pk" data-pick title="Select (Shift-click selects a range)"' + (pick.has(r.id) ? ' checked' : '') + '>' : '') + '<span>' + (i + 1) + '</span></td>' + cols.map((c, ci) => { const x = inner(c, r, i, ci); return '<td class="' + x[0] + '"' + (x[2] ? ' data-cc="' + ci + '"' : '') + '>' + x[1] + '</td>'; }).join('') + '<td class="x">' + (cfg.noDel ? '' : '<button data-act="del" title="Delete this row">✕</button>') + '</td></tr>';
     }
     const isOpen = open.has(r.id);
     const q = cfg.quick ? telBtns(cfg.quick(r), { wa: cfg.quickWa, text: cfg.quickMsg ? cfg.quickMsg(r) : '', name: cfg.quickName ? cfg.quickName(r) : '' }) : '';
-    return '<div class="cr' + (isOpen ? ' on' : '') + '" data-id="' + r.id + '"><div class="ch" data-tog><div class="ct"><b data-head>' + esc(head(r, i)) + '</b><small data-sub>' + esc(sub(r, i)) + '</small></div>' + (q ? '<span class="q">' + q + '</span>' : '') + '<span data-pill>' + pillHtml(r, i) + '</span><span class="chev">›</span></div>' +
+    return '<div class="cr' + (isOpen ? ' on' : '') + (pick.has(r.id) ? ' pkd' : '') + '" data-id="' + r.id + '"><div class="ch" data-tog>' + (picking && canPick() ? '<input type="checkbox" class="pk" data-pick' + (pick.has(r.id) ? ' checked' : '') + '>' : '') + '<div class="ct"><b data-head>' + esc(head(r, i)) + '</b><small data-sub>' + esc(sub(r, i)) + '</small></div>' + (q ? '<span class="q">' + q + '</span>' : '') + '<span data-pill>' + pillHtml(r, i) + '</span><span class="chev">›</span></div>' +
       (isOpen ? cardBody(r, i) : '') + '</div>';
   }
   const cardBody = (r, i) => '<div class="cb">' + cols.map((c, ci) => { const x = inner(c, r, i, ci); return '<div class="fld ' + x[0] + '"' + (x[2] ? ' data-cc="' + ci + '"' : '') + '><label>' + esc(c.label) + '</label><div class="fv">' + x[1] + '</div></div>'; }).join('') + (cfg.noDel && !cfg.prof ? '' : '<div class="cfoot">' + (cfg.prof ? '<button class="btn sm pri" data-prof="' + cfg.prof + ':' + r.id + '">👤 All details</button> ' : '') + (cfg.noDel ? '' : '<button class="btn sm danger" data-act="del">Delete</button>') + '</div>') + '</div>';
@@ -120,13 +121,31 @@ function grid(cfg) {
   function build() {
     cols = visibleCols(key, base);
     const rs = visible(), lim = cfg.limit || (mobile ? 150 : 400);
-    if (thead) thead.innerHTML = '<tr><th style="width:34px">#</th>' + cols.map(c => '<th class="' + (c.th || '') + (c.custom ? ' cu' : '') + (c.sticky ? ' s' : '') + '" title="' + esc(c.tip || c.label) + '" style="' + (c.w ? 'min-width:' + (c.w + (c.t === 'sel' ? 28 : 0)) + 'px' : '') + '">' + esc(c.label) + '</th>').join('') + '<th></th></tr>';
+    const ids = new Set(S[coll].map(r => r.id)); [...pick].forEach(id => { if (!ids.has(id)) pick.delete(id); });
+    if (thead) thead.innerHTML = '<tr><th style="width:34px" class="idx">' + (canPick() ? '<input type="checkbox" class="pk" data-pickall title="Select all shown">' : '') + '<span>#</span></th>' + cols.map(c => '<th class="' + (c.th || '') + (c.custom ? ' cu' : '') + (c.sticky ? ' s' : '') + '" title="' + esc(c.tip || c.label) + '" style="' + (c.w ? 'min-width:' + (c.w + (c.t === 'sel' ? 28 : 0)) + 'px' : '') + '">' + esc(c.label) + '</th>').join('') + '<th></th></tr>';
     const more = rs.length > lim ? '<div class="empty">Showing the first ' + lim + ' of ' + rs.length + '. Use search and filters to narrow down.</div>' : '';
     const none = !rs.length ? '<div class="empty">' + (cfg.empty || 'Nothing here yet.') + '</div>' : '';
     host.innerHTML = rs.slice(0, lim).map(rowHtml).join('') + (mobile ? more + none : (more || none ? '<tr><td colspan="' + (cols.length + 2) + '">' + more + none + '</td></tr>' : ''));
     const total = S[coll].length, ln = typeof limitNote === 'function' ? limitNote(cfg.limitKey || coll, total) : '';
     $('[data-count]', tools).innerHTML = (rs.length === total ? total + ' row' + (total === 1 ? '' : 's') : rs.length + ' of ' + total + ' shown') + (ln ? ' · ' + ln : '');
+    pickUpd();
   }
+  /* ticking rows: the bar and its actions are in pick.js */
+  const P = { coll, cfg, pick, bar, cols: () => cols, visible, picking: () => picking, update: () => { if (mobile) build(); else pickUpd(); },
+    stop: () => { picking = false; pick.clear(); build(); }, rebuild: () => { build(); if (cfg.after) cfg.after(); badges(); } };
+  function pickUpd() {
+    root.classList.toggle('picking', canPick() && (picking || pick.size > 0));
+    $$('[data-id]', host).forEach(rowEl => { const on = pick.has(rowEl.dataset.id), c = $('[data-pick]', rowEl); rowEl.classList.toggle('pkd', on); if (c) c.checked = on; });
+    const all = thead && $('[data-pickall]', thead); if (all) { const v = visible(); all.checked = !!v.length && v.every(r => pick.has(r.id)); }
+    if (typeof pickBar === 'function') pickBar(P);
+  }
+  function togglePick(id, onOff, range) {
+    const v = visible(), i = v.findIndex(r => r.id === id);
+    if (range && lastPick >= 0 && i >= 0) v.slice(Math.min(i, lastPick), Math.max(i, lastPick) + 1).forEach(r => onOff ? pick.add(r.id) : pick.delete(r.id));
+    else if (onOff) pick.add(id); else pick.delete(id);
+    lastPick = i; picking = true; pickUpd();
+  }
+  if (thead) thead.addEventListener('click', e => { const a = e.target.closest('[data-pickall]'); if (!a || !canPick()) return; const v = visible().slice(0, cfg.limit || 400); if (a.checked) v.forEach(r => pick.add(r.id)); else pick.clear(); picking = true; pickUpd(); });
   function refresh() {
     const m = byId();
     $$('[data-id]', host).forEach((rowEl, i) => {
@@ -153,7 +172,10 @@ function grid(cfg) {
   host.addEventListener('click', e => {
     const lk = e.target.closest('a[href]'); if (lk && !lk.dataset.act) return; // call / WhatsApp links just open
     if (e.target.closest('[data-prof]')) return; // opens the details panel (handled for the whole page)
+    const pk = e.target.closest('[data-pick]');
+    if (pk) { e.stopPropagation(); togglePick(pk.closest('[data-id]').dataset.id, pk.checked, e.shiftKey); return; }
     const tog = e.target.closest('[data-tog]');
+    if (tog && picking && canPick()) { const id = tog.closest('[data-id]').dataset.id; togglePick(id, !pick.has(id)); return; }
     if (tog) { const rowEl = tog.closest('[data-id]'), id = rowEl.dataset.id, r = byId().get(id); if (open.has(id)) { open.delete(id); rowEl.classList.remove('on'); const b = $('.cb', rowEl); if (b) b.remove(); } else if (r) { open.add(id); rowEl.classList.add('on'); rowEl.insertAdjacentHTML('beforeend', cardBody(r, visible().indexOf(r))); } return; }
     const b = e.target.closest('[data-act]'); if (!b || RO()) return;
     const rowEl = b.closest('[data-id]'); if (!rowEl) return;
@@ -172,7 +194,7 @@ function grid(cfg) {
       if (cfg.act[act](r, rowEl, e) === false) { UNDO.pop(); undoBtn(); return; } dirty(); setTimeout(() => { build(); if (cfg.after) cfg.after(); badges(); }, 60);
     }
   });
-  tools.addEventListener('click', e => { if (e.target.closest('[data-cols]')) columnEditor(key, base, coll, () => { build(); if (cfg.after) cfg.after(); }); });
+  tools.addEventListener('click', e => { if (e.target.closest('[data-pickon]')) { if (picking) P.stop(); else { picking = true; if (mobile) build(); else pickUpd(); } return; } if (e.target.closest('[data-cols]')) columnEditor(key, base, coll, () => { build(); if (cfg.after) cfg.after(); }); });
   function add(row) {
     if (RO()) return;
     if (typeof canAdd === 'function' && !canAdd(cfg.limitKey || coll)) return;

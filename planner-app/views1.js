@@ -76,7 +76,9 @@ VIEWS.tasks = function () {
   let whoSel;
   const g = grid({
     coll: 'tasks', after: upd, empty: 'No tasks match these filters.', limit: 300,
-    onChange: (r, k, old) => { if (k === 'who' && r.who && r.who !== old) { if (CLOUD.on && CLOUD.email) r.asgBy = CLOUD.email; taskAssigned(r); } },
+    onChange: (r, k, old, many) => { if (k === 'who' && r.who && r.who !== old) { if (CLOUD.on && CLOUD.email) r.asgBy = CLOUD.email; if (!many) taskAssigned(r); } },
+    bulk: [{ label: '✔ Mark done', done: 'Marked done', fn: r => { r.status = 'Done'; } }],
+    bulkDone: (k, v) => { const w = k === 'who' && v && taskListWa(v); if (w) toast('Assigned to ' + v, '💬 Send their task list', () => window.open(w.href, '_blank', 'noopener')); return !!w; },
     act: { det: r => { taskModal(r, () => { g.build(); upd(); }); return false; } },
     quick: r => { const w = taskWa(r); return w ? w.phone : ''; }, quickMsg: r => fillMsg(msgText('task'), taskVals(r)), quickName: r => r.who,
     blank: () => ({ task: '', cat: 'Other', who: '', priority: 'Medium', status: 'Not Started', daysBefore: 30 }),
@@ -185,10 +187,10 @@ VIEWS.guests = function () {
     ISS = guestIssues();
     const n1 = ISS.dup.size, n2 = ISS.bad.size;
     chk.innerHTML = n1 || n2 || f.chk ? '<div class="banner noprint"><span>☎️ ' + [n1 ? '<b>' + n1 + '</b> guests may be entered twice (same name, or a number shared by two families)' : '', n2 ? '<b>' + n2 + '</b> phone number' + (n2 > 1 ? 's look' : ' looks') + ' wrong' : ''].filter(Boolean).join(' · ') + (!n1 && !n2 ? 'All fixed. ✔' : '') + '</span><span class="sp"></span>' +
-      (n1 ? '<button class="btn sm' + (f.chk === 'dup' ? ' dark' : '') + '" data-chk="dup">' + (f.chk === 'dup' ? 'Show all guests' : 'Show possible duplicates') + '</button>' : '') + (n2 ? ' <button class="btn sm' + (f.chk === 'bad' ? ' dark' : '') + '" data-chk="bad">' + (f.chk === 'bad' ? 'Show all guests' : 'Show wrong numbers') + '</button>' : '') + (f.chk && !n1 && !n2 ? '<button class="btn sm" data-chk="">Show all guests</button>' : '') + '</div>' : '';
+      (n1 && !RO() ? '<button class="btn sm pri" data-merge>🔗 Merge duplicates</button> ' : '') + (n1 ? '<button class="btn sm' + (f.chk === 'dup' ? ' dark' : '') + '" data-chk="dup">' + (f.chk === 'dup' ? 'Show all guests' : 'Show possible duplicates') + '</button>' : '') + (n2 ? ' <button class="btn sm' + (f.chk === 'bad' ? ' dark' : '') + '" data-chk="bad">' + (f.chk === 'bad' ? 'Show all guests' : 'Show wrong numbers') + '</button>' : '') + (f.chk && !n1 && !n2 ? '<button class="btn sm" data-chk="">Show all guests</button>' : '') + '</div>' : '';
   };
   issues();
-  chk.onclick = e => { const b = e.target.closest('[data-chk]'); if (!b) return; f.chk = f.chk === b.dataset.chk ? '' : b.dataset.chk; issues(); g.build(); };
+  chk.onclick = e => { if (e.target.closest('[data-merge]')) return mergeDupes(() => { const y = window.scrollY; renderAll(); window.scrollTo(0, y); }); const b = e.target.closest('[data-chk]'); if (!b) return; f.chk = f.chk === b.dataset.chk ? '' : b.dataset.chk; issues(); g.build(); };
   const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nGuests - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
   const fcols = S.functions.filter(x => x.name && x.active !== 'No').map(x => ({ id: 'fn:' + x.name, k: x.name, label: x.name.slice(0, 4), tip: x.name, t: 'fn', th: 'f', w: 34 }));
   const g = grid({
@@ -196,6 +198,7 @@ VIEWS.guests = function () {
     blank: () => ({ name: '', group: '', side: f.side || '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {} }),
     full: ['group'],
     filter: r => (!f.chk || ISS[f.chk].has(r.id)) && matchQ(r, ['name', 'group', 'city', 'phone', 'notes'], f.q) && (!f.side || r.side === f.side) && (!f.rsvp || r.rsvp === f.rsvp) && (!f.inv || (f.inv === 'Not sent' ? r.invited !== 'Yes' : r.invited === 'Yes')) && (!f.fn || (r.fn || {})[f.fn]) && (!f.stay || (f.stay === 'Needs stay' ? r.stay === 'Yes' : r.transport === 'Yes')),
+    bulk: [{ label: '✉ Mark invite sent', done: 'Marked invite sent', fn: r => { r.invited = 'Yes'; } }],
     act: { wa: r => { r.invited = 'Yes'; }, msg: r => { msgPicker({ phone: r.phone, title: 'Message ' + (r.name || 'guest'), choices: guestChoices(r, () => { g.build(); upd(); }) }); return false; } },
     quick: r => r.phone, quickWa: false, prof: 'guest',
     cols: [T('name', 'Guest name', { w: 190, sticky: true, prof: 'guest' }), T('group', 'Family / group', { w: 140, list: 'dl-groups' }), SEL('side', 'Side', () => L('Side'), { w: 100 }), SEL('cat', 'Category', () => L('Guest Category'), { w: 100 }), SEL('age', 'Age', () => L('Age Group'), { w: 80 }), T('city', 'City', { w: 100 }), TEL('phone', 'Phone', { wa: false }), SEL('diet', 'Diet', () => L('Diet'), { w: 130 }),
