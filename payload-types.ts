@@ -1315,6 +1315,7 @@ export interface PlannerNotify {
     | boolean
     | null;
   lastDaily?: string | null;
+  calToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3010,6 +3011,7 @@ export interface PlannerNotifySelect<T extends boolean = true> {
   subs?: T;
   inbox?: T;
   lastDaily?: T;
+  calToken?: T;
   updatedAt?: T;
   createdAt?: T;
 }

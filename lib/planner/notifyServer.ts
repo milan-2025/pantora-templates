@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "node:crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { makeVapidKeys, sendPush, validSub, type VapidKeys } from "@/lib/workout/push";
@@ -47,6 +48,22 @@ const memberRole = (doc: Doc, email: string): MemberRole | null => members(doc).
 
 /* ---------- the signed-in person's own settings (the 🔔 window) ---------- */
 
+const calUrl = (token: string) => `${siteUrl()}/api/planner/cal/${token}.ics`;
+
+/** For the calendar feed: the person, planner and choices behind a calendar link, or null. */
+export async function calendarFor(payload: Payload, token: string) {
+  if (!/^[\w-]{20,40}$/.test(token)) return null;
+  const r = await payload.find({ collection: C, where: { calToken: { equals: token } }, limit: 1, depth: 0, overrideAccess: true });
+  const row = r.docs[0] as Doc | undefined;
+  if (!row) return null;
+  const doc = (await payload.findByID({ collection: "planners", id: row.planner, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
+  if (!doc) return null;
+  const role = memberRole(doc, row.email);
+  if (!role || effectiveStatus(doc) === "suspended") return null;
+  const p = prefsOf(row);
+  return { doc, me: p.me ?? "", payments: isOn(p, role, "payments") };
+}
+
 /** Settings, recent notifications and the push key for the signed-in person. */
 export async function myNotify(payload: Payload, doc: Doc, subject: string) {
   const email = normEmail(subject), role = memberRole(doc, email);
@@ -56,18 +73,24 @@ export async function myNotify(payload: Payload, doc: Doc, subject: string) {
     email, role,
     prefs: { me: p.me ?? "", on: Object.fromEntries(NOTIFY_TYPES.map((t) => [t, isOn(p, role, t)])) },
     inbox: inboxOf(row), seen: p.seen ?? "", unread: unreadOf(row), push: subsOf(row).length, vapid: (await plannerVapid(payload)).publicKey,
+    cal: row?.calToken ? calUrl(row.calToken) : "",
   };
 }
 
-/** Unread count for the app's regular check (meta). Never fails the planner load. */
-export async function unreadFor(payload: Payload, plannerId: string, subject: string) {
+/** For the app's regular check (meta): the unread count and the Family & team name this person picked. Never fails the planner load. */
+export async function notifyMeta(payload: Payload, plannerId: string, subject: string) {
   const email = normEmail(subject);
-  if (!email || email.startsWith("support:")) return 0;
-  return unreadOf(await rowOf(payload, plannerId, email).catch(() => null));
+  if (!email || email.startsWith("support:")) return { unread: 0, me: "" };
+  const row = await rowOf(payload, plannerId, email).catch(() => null);
+  return { unread: unreadOf(row), me: prefsOf(row).me ?? "" };
+}
+/** Unread count alone. */
+export async function unreadFor(payload: Payload, plannerId: string, subject: string) {
+  return (await notifyMeta(payload, plannerId, subject)).unread;
 }
 
 /**
- * POST body: { on: {assign: true, …}, me: "Mama ji" } to change settings; { sub } or { sub: null, endpoint }
+ * POST body: { on: {assign: true, …}, me: "Mama ji" } to change settings; { cal: "on" | "reset" | "off" } for the calendar link; { sub } or { sub: null, endpoint }
  * to turn this phone's notifications on or off; { seen: true } after opening the list.
  */
 export async function updateMyNotify(payload: Payload, doc: Doc, subject: string, b: Doc) {
@@ -80,6 +103,8 @@ export async function updateMyNotify(payload: Payload, doc: Doc, subject: string
     data.prefs = p;
   }
   if (typeof b.me === "string") { p.me = b.me.trim().slice(0, 80); data.prefs = p; }
+  if (b.cal === "on" || b.cal === "reset") { if (b.cal === "reset" || !row?.calToken) data.calToken = randomBytes(18).toString("base64url"); }
+  if (b.cal === "off") data.calToken = "";
   if (b.seen === true) { p.seen = new Date().toISOString(); data.prefs = p; }
   if ("sub" in b) {
     let subs = subsOf(row);

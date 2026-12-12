@@ -17,5 +17,7 @@ export const PlannerNotify: CollectionConfig = {
     { name: "subs", type: "json" },
     { name: "inbox", type: "json" },
     { name: "lastDaily", type: "text" },
+    // Secret part of this person's calendar link (/api/planner/cal/<token>.ics); empty when turned off.
+    { name: "calToken", type: "text", index: true },
   ],
 };

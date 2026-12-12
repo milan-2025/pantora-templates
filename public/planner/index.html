@@ -531,6 +531,13 @@ table.bi td.bi-st{min-width:120px;background:#fff}
 .bi-help{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 14px;margin-bottom:12px}
 .bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px;margin-bottom:12px}
 .bm-grid .sel{width:100%}
+/* send queue, UPI */
+.sendq{max-width:620px}
+.sq-prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 6px}
+.sq-prog i{display:block;height:100%;background:var(--teal);transition:width .2s}
+.upi-qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:10px;margin:8px auto;max-width:260px;min-height:120px}
+.upi-qr svg{width:220px;height:220px}
+.mytasks h3 small{font-weight:400;font-size:12px}
 
 /* ===== landing page (/planner before sign-in) ===== */
 #lp{display:none}
@@ -1167,7 +1174,7 @@ a.lp-link{font-weight:600}
 </div>
 <div id="lp" data-pre="main"><div class="lp-offerbar" hidden></div><header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="12" width="34" height="25" rx="5" fill="#FBF5EA"/><rect x="3" y="12" width="34" height="8" rx="3" fill="#F2A93B"/><rect x="17.5" y="12" width="5" height="25" fill="#E0675A"/><path d="M20 12c-3-7-11-5-8 0 2 2 6 1 8 0zm0 0c3-7 11-5 8 0-2 2-6 1-8 0z" fill="none" stroke="#F2A93B" stroke-width="2.2" stroke-linejoin="round"/><text x="10" y="32" font-family="DM Serif Display,Georgia,serif" font-size="13" fill="#3B1F4A">P</text></svg>
-      <div><b>Pandora</b><small>TEMPLATES</small></div></a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a><a class="lp-btn sm" href="/planner/signup" data-cta="nav">Start free trial</a></div></header><section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt"><p class="lp-eyebrow">Online Indian Wedding Planner</p><h1>Your whole wedding, planned <em>in one place.</em></h1><p class="lp-lead">Guests, functions, budget, vendors, payments and shagun, from Roka to Vidaai. One planner the whole family can open, live on every phone.</p><div class="lp-ctas"><a class="lp-btn big" href="/planner/signup" data-cta="hero">Start your <span data-trial-days>31</span>-day free trial →</a><button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div><p class="lp-micro">✓ No card needed &nbsp; ✓ Free for <span data-trial-days>31</span> days &nbsp; ✓ Ready in 2 minutes</p><p class="lp-proof" hidden></p></div><div class="lp-hero-vis"><div class="lp-phone"><img src="/planner/lp/dash.webp" alt="Wedding dashboard: days to go, guests, budget and payments" width="300" height="649" fetchpriority="high" decoding="async"></div><div class="lp-float f1"><b>286</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg> 2 payments due this week</div></div></div><div class="lp-w"><div class="lp-stats"><div><b>90+</b><span>tasks with deadlines, ready</span></div><div><b>10</b><span>functions set up, Roka to Vidaai</span></div><div><b>18</b><span>planning screens in one place</span></div><div><b>1</b><span>planner for the whole family</span></div></div></div></section><section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section><section class="lp-sec lp-how" id="lp-how"><div class="lp-w"><p class="lp-eyebrow c">How it works</p><h2 class="c">Your wedding plan, <em>in half a minute.</em></h2><div class="lp-how-x" data-cta-href="/planner/signup"></div></div></section><section class="lp-sec lp-vs"><div class="lp-w"><p class="lp-eyebrow c">Sound familiar?</p><h2 class="c">Wedding planning, <em>before and after.</em></h2><div class="lp-vsgrid"><div class="lp-vscol bad"><h3>Without Pandora</h3><ul><li><b>5 WhatsApp groups, 3 Excel sheets, 1 diary.</b> The latest guest list is… somewhere.</li><li><b>“Beta, kitne guests final hue?”</b> Asked every evening, answered from memory.</li><li><b>“Caterer ko advance kitna diya tha?”</b> Receipts in one place, promises in another.</li><li><b>Rooms and cars on paper.</b> Someone’s Mausi still has no room on the wedding night.</li></ul></div><div class="lp-vscol good"><h3>With Pandora</h3><ul class="lp-ticks"><li><b>One guest list</b> with RSVP for every function, always up to date</li><li><b>Live counts</b> everyone in the family can check on their phone</li><li><b>Every payment</b> with its due date, and alerts before it’s due</li><li><b>Rooms and cars allocated</b>, with a list of who still needs one</li></ul></div></div></div></section><section class="lp-sec lp-featsec" id="lp-features"><div class="lp-w"><p class="lp-eyebrow c">Everything inside</p><h2 class="c">Built for Indian weddings, <em>not adapted to them.</em></h2><div class="lp-tabs" role="tablist"><button role="tab" data-ft="0" aria-selected="true">Guests &amp; RSVP</button><button role="tab" data-ft="1">Every function</button><button role="tab" data-ft="2">Budget</button><button role="tab" data-ft="3">Vendors &amp; quotes</button><button role="tab" data-ft="4">Payments</button><button role="tab" data-ft="5">Stay, travel &amp; food</button><button role="tab" data-ft="6">Shagun &amp; len-den</button><button role="tab" data-ft="7">Tasks &amp; timeline</button></div><div class="lp-feat"><div class="lp-feat-vis"><div class="lp-phone"><img src="/planner/lp/guests.webp" alt="Guests &amp; RSVP" width="300" height="649" loading="lazy" decoding="async"></div></div><div class="lp-feat-txt" aria-live="polite"></div></div><div class="lp-also"><b>Also inside:</b> works offline at the venue · wedding-day mode with arrivals check-in · ready WhatsApp messages · phone notifications for tasks, deadlines & payments · import guests from Excel or phone contacts · milni list · shopping & outfits · printable family handout · import & export to Excel · activity log & restore · search everything (Ctrl+K) & undo · switch off the pages you don’t need</div></div></section><section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2><p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks"><li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li><li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li><li>Blessings from guests are saved, with a thank-you message ready to send</li><li>Change a function’s date or venue in the planner, and the invite updates too</li></ul><div class="lp-bundle" data-lp-bundle hidden></div><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="invite">Plan & invite, free</a><a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div><div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family</em></div><div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg></i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div></div></section><section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2><p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks"><li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. The gallery has its own <span data-photo-free-days>30</span> free days, separate from the planner trial, and they start when you add your <b>first photo</b></li><li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li><li>Guests can add their own photos (you approve them), with an optional PIN</li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="photos">Start planning, free</a><a class="lp-link" href="/photos" target="_blank" rel="noopener">See the photo gallery →</a></div></div><div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div></div></section><section class="lp-sec lp-fam"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Plan together</p><h2>Mummy, Papa, Didi… <em>everyone on one plan.</em></h2><p>Invite your family with their email. Each person signs in on their own phone and sees the same planner, live.</p><ul class="lp-ticks"><li><b>Can edit</b> or <b>view only</b>: you decide for each person</li><li>Changes show on everyone’s phone within seconds</li><li>Activity log shows who changed what, and you can restore an earlier version</li><li data-fam-count></li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="family">Start planning together</a></div></div><div class="lp-famcard" aria-hidden="true"><div class="lp-act"><i style="background:#F2A93B">M</i><div><b>Mummy</b> marked 4 guests as confirmed<small>Sangeet · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">P</i><div><b>Papa</b> added a payment of ₹50,000<small>Caterer advance · 3 min ago</small></div></div><div class="lp-act"><i style="background:#E0675A">D</i><div><b>Didi</b> finished “Book mehndi artist”<small>Tasks · 10 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">A</i><div><b>You</b> invited Chacha ji as view only<small>Sharing · 1 hr ago</small></div></div></div></div></section><section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-bundles" hidden><h3 class="c">Everything for the wedding, one payment</h3><div class="lp-plans two"></div><h3 class="c lp-or">Or start with the planner on its own</h3></div><div class="lp-plans lp-main"><div class="lp-empty">Loading plans…</div></div><p class="c lp-paynote"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section><section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div></div></section><section class="lp-final"><div class="lp-w lp-narrow c"><h2>When is the shaadi?</h2><p>Pick the date and see how much time you have.</p><div class="lp-date"><input type="date" class="inp" data-lp-date aria-label="Wedding date"><div class="lp-left" data-lp-left></div></div><a class="lp-btn big" href="/planner/signup" data-cta="final">Start your free trial →</a><p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section><footer class="lp-foot"><div class="lp-w">© <span data-lp-year></span> Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding-planner-spreadsheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer><div class="lp-sticky"><a class="lp-btn " href="/planner/signup" data-cta="sticky">Start free trial</a></div><a class="lp-wa" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.5-.4z"/></svg></a></div>
+      <div><b>Pandora</b><small>TEMPLATES</small></div></a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a><a class="lp-btn sm" href="/planner/signup" data-cta="nav">Start free trial</a></div></header><section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt"><p class="lp-eyebrow">Online Indian Wedding Planner</p><h1>Your whole wedding, planned <em>in one place.</em></h1><p class="lp-lead">Guests, functions, budget, vendors, payments and shagun, from Roka to Vidaai. One planner the whole family can open, live on every phone.</p><div class="lp-ctas"><a class="lp-btn big" href="/planner/signup" data-cta="hero">Start your <span data-trial-days>31</span>-day free trial →</a><button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div><p class="lp-micro">✓ No card needed &nbsp; ✓ Free for <span data-trial-days>31</span> days &nbsp; ✓ Ready in 2 minutes</p><p class="lp-proof" hidden></p></div><div class="lp-hero-vis"><div class="lp-phone"><img src="/planner/lp/dash.webp" alt="Wedding dashboard: days to go, guests, budget and payments" width="300" height="649" fetchpriority="high" decoding="async"></div><div class="lp-float f1"><b>286</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg> 2 payments due this week</div></div></div><div class="lp-w"><div class="lp-stats"><div><b>90+</b><span>tasks with deadlines, ready</span></div><div><b>10</b><span>functions set up, Roka to Vidaai</span></div><div><b>18</b><span>planning screens in one place</span></div><div><b>1</b><span>planner for the whole family</span></div></div></div></section><section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section><section class="lp-sec lp-how" id="lp-how"><div class="lp-w"><p class="lp-eyebrow c">How it works</p><h2 class="c">Your wedding plan, <em>in half a minute.</em></h2><div class="lp-how-x" data-cta-href="/planner/signup"></div></div></section><section class="lp-sec lp-vs"><div class="lp-w"><p class="lp-eyebrow c">Sound familiar?</p><h2 class="c">Wedding planning, <em>before and after.</em></h2><div class="lp-vsgrid"><div class="lp-vscol bad"><h3>Without Pandora</h3><ul><li><b>5 WhatsApp groups, 3 Excel sheets, 1 diary.</b> The latest guest list is… somewhere.</li><li><b>“Beta, kitne guests final hue?”</b> Asked every evening, answered from memory.</li><li><b>“Caterer ko advance kitna diya tha?”</b> Receipts in one place, promises in another.</li><li><b>Rooms and cars on paper.</b> Someone’s Mausi still has no room on the wedding night.</li></ul></div><div class="lp-vscol good"><h3>With Pandora</h3><ul class="lp-ticks"><li><b>One guest list</b> with RSVP for every function, always up to date</li><li><b>Live counts</b> everyone in the family can check on their phone</li><li><b>Every payment</b> with its due date, and alerts before it’s due</li><li><b>Rooms and cars allocated</b>, with a list of who still needs one</li></ul></div></div></div></section><section class="lp-sec lp-featsec" id="lp-features"><div class="lp-w"><p class="lp-eyebrow c">Everything inside</p><h2 class="c">Built for Indian weddings, <em>not adapted to them.</em></h2><div class="lp-tabs" role="tablist"><button role="tab" data-ft="0" aria-selected="true">Guests &amp; RSVP</button><button role="tab" data-ft="1">Every function</button><button role="tab" data-ft="2">Budget</button><button role="tab" data-ft="3">Vendors &amp; quotes</button><button role="tab" data-ft="4">Payments</button><button role="tab" data-ft="5">Stay, travel &amp; food</button><button role="tab" data-ft="6">Shagun &amp; len-den</button><button role="tab" data-ft="7">Tasks &amp; timeline</button></div><div class="lp-feat"><div class="lp-feat-vis"><div class="lp-phone"><img src="/planner/lp/guests.webp" alt="Guests &amp; RSVP" width="300" height="649" loading="lazy" decoding="async"></div></div><div class="lp-feat-txt" aria-live="polite"></div></div><div class="lp-also"><b>Also inside:</b> works offline at the venue · wedding-day mode with arrivals check-in · ready WhatsApp messages · phone notifications for tasks, deadlines & payments · functions and deadlines in Google Calendar or on your iPhone · import guests from Excel or phone contacts · milni list · shopping & outfits · printable family handout · import & export to Excel · activity log & restore · search everything (Ctrl+K) & undo · switch off the pages you don’t need</div></div></section><section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2><p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks"><li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li><li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li><li>Blessings from guests are saved, with a thank-you message ready to send</li><li>Change a function’s date or venue in the planner, and the invite updates too</li></ul><div class="lp-bundle" data-lp-bundle hidden></div><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="invite">Plan & invite, free</a><a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div><div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family</em></div><div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg></i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div></div></section><section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2><p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks"><li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. The gallery has its own <span data-photo-free-days>30</span> free days, separate from the planner trial, and they start when you add your <b>first photo</b></li><li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li><li>Guests can add their own photos (you approve them), with an optional PIN</li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="photos">Start planning, free</a><a class="lp-link" href="/photos" target="_blank" rel="noopener">See the photo gallery →</a></div></div><div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div></div></section><section class="lp-sec lp-fam"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Plan together</p><h2>Mummy, Papa, Didi… <em>everyone on one plan.</em></h2><p>Invite your family with their email. Each person signs in on their own phone and sees the same planner, live.</p><ul class="lp-ticks"><li><b>Can edit</b> or <b>view only</b>: you decide for each person</li><li>Changes show on everyone’s phone within seconds</li><li>Activity log shows who changed what, and you can restore an earlier version</li><li data-fam-count></li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="family">Start planning together</a></div></div><div class="lp-famcard" aria-hidden="true"><div class="lp-act"><i style="background:#F2A93B">M</i><div><b>Mummy</b> marked 4 guests as confirmed<small>Sangeet · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">P</i><div><b>Papa</b> added a payment of ₹50,000<small>Caterer advance · 3 min ago</small></div></div><div class="lp-act"><i style="background:#E0675A">D</i><div><b>Didi</b> finished “Book mehndi artist”<small>Tasks · 10 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">A</i><div><b>You</b> invited Chacha ji as view only<small>Sharing · 1 hr ago</small></div></div></div></div></section><section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-bundles" hidden><h3 class="c">Everything for the wedding, one payment</h3><div class="lp-plans two"></div><h3 class="c lp-or">Or start with the planner on its own</h3></div><div class="lp-plans lp-main"><div class="lp-empty">Loading plans…</div></div><p class="c lp-paynote"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section><section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div></div></section><section class="lp-final"><div class="lp-w lp-narrow c"><h2>When is the shaadi?</h2><p>Pick the date and see how much time you have.</p><div class="lp-date"><input type="date" class="inp" data-lp-date aria-label="Wedding date"><div class="lp-left" data-lp-left></div></div><a class="lp-btn big" href="/planner/signup" data-cta="final">Start your free trial →</a><p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section><footer class="lp-foot"><div class="lp-w">© <span data-lp-year></span> Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding-planner-spreadsheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer><div class="lp-sticky"><a class="lp-btn " href="/planner/signup" data-cta="sticky">Start free trial</a></div><a class="lp-wa" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.5-.4z"/></svg></a></div>
 <div id="gate"></div>
 <datalist id="dl-groups"></datalist><datalist id="dl-vendors"></datalist>
 <script>
@@ -1239,7 +1246,8 @@ const MSG_KINDS = [
   ['stay', 'Stay & pickup details', 'Guest List and Hotels: guests with a room or a pickup.'],
   ['thanks', 'Thank-you', 'Shagun Register: shagun received.'],
   ['pay', 'Vendor payment note', 'Payments: to the vendor being paid.'],
-  ['task', 'Task for someone', 'Tasks: the 💬 WhatsApp button, to the person the task is assigned to.']
+  ['task', 'Task for someone', 'Tasks: the 💬 WhatsApp button, to the person the task is assigned to.'],
+  ['tasklist', 'Someone’s task list', 'Tasks (pick a person) and Family & team: all of one person’s open tasks in one message.']
 ];
 function defaultMsgs() {
   return {
@@ -1247,10 +1255,11 @@ function defaultMsgs() {
     stay: 'Namaste {name} 🙏\n\nYour stay for {bride} & {groom}’s wedding is arranged:\n🏨 {hotel}{room}\n📅 Check-in {checkin}, check-out {checkout}\n🚗 {pickup}\n\nCall us if you need anything. See you soon!',
     thanks: 'Dear {name} 🙏\n\nThank you so much for your blessings and your lovely gift. It meant a lot to us to have you with us.\n\nWith love,\n{bride} & {groom}',
     pay: 'Namaste {vendor} 🙏\n\nAbout {bride} & {groom}’s wedding on {date}: {payment}.\n\nPlease confirm. Thank you!',
-    task: 'Namaste {name} 🙏\n\nA task for {bride} & {groom}’s wedding:\n✅ {task}\n📅 Deadline: {deadline} ({daysleft})\n⭐ Priority: {priority}\n🎉 Function: {function}\n📝 {notes}\n\nPlease let me know once it’s done. Thank you!'
+    task: 'Namaste {name} 🙏\n\nA task for {bride} & {groom}’s wedding:\n✅ {task}\n📅 Deadline: {deadline} ({daysleft})\n⭐ Priority: {priority}\n🎉 Function: {function}\n📝 {notes}\n\nPlease let me know once it’s done. Thank you!',
+    tasklist: 'Namaste {name} 🙏\n\nYour {count} open tasks for {bride} & {groom}’s wedding:\n{tasks}\n\nPlease tell me if anything is stuck. Thank you!'
   };
 }
-const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}', task: '{name} {task} {deadline} {daysleft} {priority} {function} {category} {notes} {bride} {groom} {date} {city}' };
+const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}', task: '{name} {task} {deadline} {daysleft} {priority} {function} {category} {notes} {bride} {groom} {date} {city}', tasklist: '{name} {count} {tasks} {bride} {groom} {date} {city}' };
 /** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link}. */
 function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
 const msgText = k => k === 'invite' ? inviteText() : ((S.msgs || {})[k] || defaultMsgs()[k] || '');
@@ -2805,11 +2814,11 @@ function lpPhone(src, alt, eager) {
 }
 
 const LP_FEATURES = [
-  ['guests', 'Guests & RSVP', 'Every family and every function, in one list.', ['Bring your list in at once: paste it from Excel, or import your phone contacts', 'Families grouped by bride’s side and groom’s side', 'RSVP per function: who’s coming to Haldi, who’s only at the Reception', 'Send your invite on WhatsApp in one tap, with each family’s own invite link, and see who still hasn’t got it', 'Ready WhatsApp messages for invites, reminders and thank-yous', 'Duplicate and wrong phone numbers found and fixed for you']],
+  ['guests', 'Guests & RSVP', 'Every family and every function, in one list.', ['Bring your list in at once: paste it from Excel, or import your phone contacts', 'Families grouped by bride’s side and groom’s side', 'RSVP per function: who’s coming to Haldi, who’s only at the Reception', 'Send your invite on WhatsApp in one tap, with each family’s own invite link, and see who still hasn’t got it', 'Ready WhatsApp messages for invites, reminders and thank-yous, sent one family after another: tap, send, next', 'Duplicate and wrong phone numbers found and fixed for you']],
   ['functions', 'Every function', 'From Roka to Vidaai, all set up.', ['Roka, Haldi, Mehndi, Sangeet, Baraat & Milni, Pheras, Reception…', 'Rename, switch off, or add your own functions', 'Date, time and countdown for each', 'Day-of run sheet: who does what, when']],
   ['budget', 'Budget', 'Planned, committed and paid, side by side.', ['Your total budget split into categories, ready to adjust', 'Planned vs committed vs paid, for every line', 'Warns you before a category goes over']],
   ['vendors', 'Vendors & quotes', 'Three caterers, three quotes? Compare them side by side.', ['Log every quote with contact, rating and notes', 'Compare quotes for the same job and pick one', 'The chosen vendor flows straight into your budget']],
-  ['payments', 'Payments', 'Who got an advance, and when the rest is due.', ['Every advance and instalment with its due date', 'Overdue and due-soon alerts on the dashboard', 'Paid amounts update the budget automatically']],
+  ['payments', 'Payments', 'Who got an advance, and when the rest is due.', ['Every advance and instalment with its due date', 'Overdue and due-soon alerts on the dashboard', 'Pay a vendor by UPI from the planner: GPay, PhonePe or Paytm opens with the amount filled in', 'Paid amounts update the budget automatically']],
   ['stay', 'Stay, travel & food', 'Rooms, cars and plates, all counted.', ['Allocate families to hotel rooms; see who still needs one', 'Cars and pickups, with who travels in which', 'Plates to order per function, worked out from your guest list']],
   ['shagun', 'Shagun & len-den', 'Who gave what, remembered for you.', ['Shagun and gifts received and given, per function', 'Thank-yous still to send', 'Returns pending, so nothing gets missed']],
   ['tasks', 'Tasks & timeline', '90+ tasks, already in order.', ['A ready checklist with deadlines worked out from your wedding date', 'Only a few weeks left? Express and emergency timelines squeeze it to fit', 'Assign a task and that person gets a notification on their phone, or a 1-tap WhatsApp with the task and deadline filled in', 'Reminders before deadlines and payments are due, and when they’re overdue']],
@@ -2878,7 +2887,7 @@ function lpMarkup(brand, variant, year) {
     '<section class="lp-sec lp-featsec" id="lp-features"><div class="lp-w"><p class="lp-eyebrow c">Everything inside</p><h2 class="c">Built for Indian weddings, <em>not adapted to them.</em></h2>' +
       '<div class="lp-tabs" role="tablist">' + F.map((f, i) => '<button role="tab" data-ft="' + i + '"' + (i ? '' : ' aria-selected="true"') + '>' + esc(f[1]) + '</button>').join('') + '</div>' +
       '<div class="lp-feat"><div class="lp-feat-vis">' + lpPhone(F[0][0], F[0][1]) + '</div><div class="lp-feat-txt" aria-live="polite"></div></div>' +
-      '<div class="lp-also"><b>Also inside:</b> works offline at the venue · wedding-day mode with arrivals check-in · ready WhatsApp messages · phone notifications for tasks, deadlines & payments · import guests from Excel or phone contacts · milni list · shopping & outfits · printable family handout · import & export to Excel · activity log & restore · search everything (Ctrl+K) & undo · switch off the pages you don’t need</div>' +
+      '<div class="lp-also"><b>Also inside:</b> works offline at the venue · wedding-day mode with arrivals check-in · ready WhatsApp messages · phone notifications for tasks, deadlines & payments · functions and deadlines in Google Calendar or on your iPhone · import guests from Excel or phone contacts · milni list · shopping & outfits · printable family handout · import & export to Excel · activity log & restore · search everything (Ctrl+K) & undo · switch off the pages you don’t need</div>' +
     '</div></section>' +
 
     // WEDDING INVITE (connected to the invite maker)
@@ -3154,10 +3163,13 @@ VIEWS.tasks = function () {
   const f = UI.f.t, kp = el('<div class="grid g4" style="margin-bottom:12px"></div>');
   const upd = () => {
     const o = d(); kp.innerHTML = kpi('Tasks', S.tasks.length, o.tDone + ' done') + kpi('Progress', pct(o.tDone, S.tasks.length) + '%', 'complete', 't') + kpi('Overdue', o.tOver, 'need action now', 'c') + kpi('Due in 7 days', o.tSoon, 'coming up soon', 'm');
-    work.innerHTML = '<b style="font-size:12px;color:#7A6F80">OPEN TASKS BY PERSON &nbsp;</b>' + TEAM().map(p => { const n = S.tasks.filter(t => t.who === p && t.status !== 'Done').length; return n ? '<button class="chip' + (f.who === p ? ' on' : '') + '" data-who="' + esc(p) + '">' + esc(p) + ' · ' + n + '</button>' : ''; }).join(' ');
+    const me = myName();
+    work.innerHTML = '<button class="chip' + (me && f.who === me ? ' on' : '') + '" data-mytasks>👤 My tasks' + (me ? ' · ' + openTasksOf(me).length : '') + '</button> <b style="font-size:12px;color:#7A6F80">OPEN TASKS BY PERSON &nbsp;</b>' + TEAM().map(p => { const n = S.tasks.filter(t => t.who === p && t.status !== 'Done').length; return n ? '<button class="chip' + (f.who === p ? ' on' : '') + '" data-who="' + esc(p) + '">' + esc(p) + ' · ' + n + '</button>' : ''; }).join(' ') + (f.who && !RO() ? ' <span class="sp"></span>' + taskListBtn(f.who) : '');
   };
   const work = el('<div class="bar"></div>');
-  work.onclick = e => { const b = e.target.closest('[data-who]'); if (!b) return; f.who = f.who === b.dataset.who ? '' : b.dataset.who; whoSel.value = f.who; g.build(); upd(); };
+  work.onclick = e => {
+    if (e.target.closest('[data-mytasks]')) { const me = myName(); const pick = n => { f.who = f.who === n ? '' : n; f.st = 'Open'; renderAll(); }; if (me) pick(me); else pickMe(pick); return; }
+    const b = e.target.closest('[data-who]'); if (!b) return; f.who = f.who === b.dataset.who ? '' : b.dataset.who; whoSel.value = f.who; g.build(); upd(); };
   let whoSel;
   const g = grid({
     coll: 'tasks', after: upd, empty: 'No tasks match these filters.', limit: 300,
@@ -3298,7 +3310,8 @@ VIEWS.guests = function () {
   const msgBtn = el('<button class="btn">✎ ' + (on('templates') ? 'Messages' : 'Invite message') + '</button>');
   msgBtn.onclick = () => { UI.tab.msg = 'invite'; go('setup'); setTimeout(() => { const t = $('#msgbox'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } }, 50); };
   const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '</div>');
-  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) head.querySelector('.page-h').appendChild(imp); head.querySelector('.page-h').appendChild(add);
+  const qBtn = el('<button class="btn" title="Send invitations, reminders or thank-yous on WhatsApp, one person after another">📨 Send one by one</button>'); qBtn.onclick = () => sendQueue(() => { g.build(); upd(); });
+  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add);
   upd();
   return [head.firstChild, kp, chk, bar, g.root];
 };
@@ -3559,7 +3572,7 @@ VIEWS.contacts = function () {
     if (tab === 'team') {
       const g = grid({ coll: 'people', limit: 300, empty: 'Add family members, friends helping out, your planner and the pandit.', blank: () => ({ name: '', role: '', phone: '', side: '', star: 'No' }), full: ['name'], quick: r => r.phone,
         title: r => r.name || 'New person', sub: r => [r.role, r.phone].filter(Boolean).join(' · '),
-        cols: [T('name', 'Name', { w: 170, sticky: true }), T('role', 'Role / relation', { w: 170, ph: 'e.g. Bride’s mama, Pandit ji' }), TEL('phone', 'Phone'), T('email', 'Email', { w: 190, ph: 'Their sign-in email', tip: 'If this person is on the planner (Share), the email they sign in with links them to tasks assigned to this name, so they get notified' }), SEL('side', 'Side', () => L('Side'), { w: 110 }), SEL('star', '⭐ Wedding day', YN, { w: 100, tip: 'Starred people show first, in Wedding-day mode and on the shared run sheet' }), T('notes', 'Notes', { w: 200 })] });
+        cols: [T('name', 'Name', { w: 170, sticky: true }), T('role', 'Role / relation', { w: 170, ph: 'e.g. Bride’s mama, Pandit ji' }), TEL('phone', 'Phone'), T('email', 'Email', { w: 190, ph: 'Their sign-in email', tip: 'If this person is on the planner (Share), the email they sign in with links them to tasks assigned to this name, so they get notified' }), SEL('side', 'Side', () => L('Side'), { w: 110 }), SEL('star', '⭐ Wedding day', YN, { w: 100, tip: 'Starred people show first, in Wedding-day mode and on the shared run sheet' }), { k: 'tl', label: 'Open tasks', t: 'html', th: 'a', html: r => { const n = r.name ? openTasksOf(r.name).length : 0; return !n ? '' : RO() ? String(n) : taskListBtn(r.name, 1) || '<span class="note" title="Add their phone number to send the list on WhatsApp">' + n + ' open</span>'; } }, T('notes', 'Notes', { w: 200 })] });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add person</button>'); add.onclick = () => g.add();
       const imp = el('<button class="btn" style="margin:12px 0 12px 8px">⬆ Import contacts</button>'); imp.onclick = () => bulkImport('people');
       const btns = el('<div></div>'); btns.appendChild(add); if (!RO()) btns.appendChild(imp);
@@ -5036,7 +5049,7 @@ VIEWS.vendors = function () {
       draw(); return [box];
     }
     const g = grid({ coll: 'vendors', limit: 300, quick: r => r.phone, prof: 'vendor', title: r => r.vendor || 'New quote', sub: r => [r.line, d().vCalc[r.id] && d().vCalc[r.id].eff ? inr(d().vCalc[r.id].eff) : '', r.decision].filter(Boolean).join(' · '), empty: 'No quotes yet. Add your first vendor quote.', blank: () => ({ line: '', vendor: '', decision: 'Considering', contract: 'No' }),
-      cols: [SEL('line', 'Budget line', LINES, { w: 190 }), T('vendor', 'Vendor / company', { w: 190, prof: 'vendor' }), T('contact', 'Contact', { w: 110 }), TEL('phone', 'Phone'), NUM('quoted', 'Quoted (₹)', { w: 100 }), NUM('negotiated', 'Negotiated (₹)', { w: 100 }), { k: 'rating', label: 'Rating', t: 'rating', w: 60 }, SEL('decision', 'Decision', () => L('Vendor Decision'), { w: 110 }), SEL('contract', 'Contract?', YN, { w: 80 }), T('notes', 'What is included / notes', { w: 220 }),
+      cols: [SEL('line', 'Budget line', LINES, { w: 190 }), T('vendor', 'Vendor / company', { w: 190, prof: 'vendor' }), T('contact', 'Contact', { w: 110 }), TEL('phone', 'Phone'), T('upi', 'UPI ID', { w: 150, ph: 'name@okbank', tip: 'To pay this vendor from Payments with any UPI app' }), NUM('quoted', 'Quoted (₹)', { w: 100 }), NUM('negotiated', 'Negotiated (₹)', { w: 100 }), { k: 'rating', label: 'Rating', t: 'rating', w: 60 }, SEL('decision', 'Decision', () => L('Vendor Decision'), { w: 110 }), SEL('contract', 'Contract?', YN, { w: 80 }), T('notes', 'What is included / notes', { w: 220 }),
         CALC('eff', 'Effective price', r => d().vCalc[r.id].eff, { fmt: moneyCell, num: 1 }), CALC('rk', 'Rank', r => d().vCalc[r.id].rank, { num: 1 }), CALC('va', 'vs line avg', r => d().vCalc[r.id].vsAvg, { fmt: pctCell, num: 1 }), CALC('vp', 'vs plan', r => d().vCalc[r.id].vsPlan, { fmt: pctCell, num: 1 }), CALC('pd', 'Paid', r => d().vCalc[r.id].decision === 'x' ? '' : (r.decision === 'Selected' ? d().vCalc[r.id].paid : ''), { fmt: moneyCell, num: 1 }), CALC('bl', 'Balance', r => d().vCalc[r.id].bal, { fmt: moneyCell, num: 1 }), CALC('ps', 'Payment', r => d().vCalc[r.id].st, { fmt: statusPill })] });
     const add = el('<button class="btn pri" style="margin:12px 0">+ Add vendor quote</button>'); add.onclick = () => g.add();
     return [g.root, add];
@@ -5055,9 +5068,9 @@ VIEWS.payments = function () {
     onChange: (r, k) => { if (k === 'status') { if (r.status === 'Paid' && !r.paid) r.paid = fd(today()); if (r.status !== 'Paid') r.paid = ''; } if (k === 'paid' && r.paid && r.status !== 'Paid') r.status = 'Paid'; }, full: ['status', 'paid'],
     sort: (a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1,
     filter: p => { const c = d().payCalc[p.id]; return (!f.st || f.st === 'All' || (f.st === 'Pending' && !c.paid) || (f.st === 'Paid' && c.paid) || (f.st === 'Overdue' && c.st === 'Overdue') || (f.st === 'Due soon' && !c.paid && c.dd != null && c.dd >= 0 && c.dd <= 14)) && (!f.line || p.line === f.line) && matchQ(p, ['payee', 'desc', 'notes', 'line'], f.q); },
-    act: { paid: r => { r.status = 'Paid'; r.paid = fd(today()); }, note: r => { const h = phoneOf(r.payee); msgPicker({ phone: h && h.phone, title: 'Message ' + (r.payee || 'vendor'), choices: [['pay', 'Payment note', payVals(r)], ['', 'Blank', '']] }); return false; } },
+    act: { upi: r => { payUpi(r); return false; }, paid: r => { r.status = 'Paid'; r.paid = fd(today()); }, note: r => { const h = phoneOf(r.payee); msgPicker({ phone: h && h.phone, title: 'Message ' + (r.payee || 'vendor'), choices: [['pay', 'Payment note', payVals(r)], ['', 'Blank', '']] }); return false; } },
     quick: r => (phoneOf(r.payee) || {}).phone,
-    cols: [SEL('line', 'Budget line', LINES, { w: 190 }), T('payee', 'Payee', { w: 180, list: 'dl-vendors', prof: r => { const v = vendorByName(r.payee); return v ? 'vendor:' + v.id : null; } }), SEL('desc', 'Type', () => L('Payment Type'), { w: 120 }), DT('due', 'Due date'), NUM('amount', 'Amount (₹)', { w: 110 }), DT('paid', 'Paid on'), SEL('status', 'Status', () => L('Payment Status'), { w: 100 }), SEL('mode', 'Mode', () => L('Payment Mode'), { w: 130 }), SEL('by', 'Paid by', () => L('Paid By'), { w: 120 }), T('notes', 'Notes', { w: 160 }),
+    cols: [SEL('line', 'Budget line', LINES, { w: 190 }), T('payee', 'Payee', { w: 180, list: 'dl-vendors', prof: r => { const v = vendorByName(r.payee); return v ? 'vendor:' + v.id : null; } }), SEL('desc', 'Type', () => L('Payment Type'), { w: 120 }), DT('due', 'Due date'), NUM('amount', 'Amount (₹)', { w: 110 }), DT('paid', 'Paid on'), SEL('status', 'Status', () => L('Payment Status'), { w: 100 }), { k: 'pay', label: 'Pay', t: 'html', th: 'a', html: r => RO() ? '' : payUpiCell(r) }, SEL('mode', 'Mode', () => L('Payment Mode'), { w: 130 }), SEL('by', 'Paid by', () => L('Paid By'), { w: 120 }), T('upi', 'UPI ID', { w: 150, tip: 'Only if different from the vendor’s UPI ID' }), T('notes', 'Notes', { w: 160 }),
       CALC('ds', 'Due status', r => d().payCalc[r.id].st, { fmt: statusPill }), CALC('dd', 'Days to due', r => { const c = d().payCalc[r.id]; return c.paid || c.dd == null ? '' : c.dd; }, { num: 1 }),
       { k: 'mp', label: '', t: 'html', th: 'a', html: r => r.status === 'Paid' ? '' : '<button class="btn sm" data-act="paid">Mark paid</button>' },
       { k: 'ct', label: 'Contact', t: 'html', th: 'a', html: r => { const h = phoneOf(r.payee); return (h ? telBtns(h.phone, { name: h.name, wa: !on('templates') }) : '') + (on('templates') && r.payee ? ' <button class="btn sm" data-act="note" title="Send a payment note on WhatsApp">💬 Note</button>' : '') || '<span class="note" title="Add the vendor’s phone in Vendors">–</span>'; } }]
@@ -5318,6 +5331,7 @@ function bellModal(tab) {
       '<h3 class="nt-h">Notify me about</h3>' + NOTE_TYPES.map(t => '<label class="feat"><span class="ic">' + t[1] + '</span><span class="ft"><b>' + esc(t[2]) + '</b><small>' + esc(t[3]) + '</small></span><span class="sw"><input type="checkbox" data-on="' + t[0] + '"' + (p.on[t[0]] ? ' checked' : '') + '><i></i></span></label>').join('') +
       '<h3 class="nt-h">Where</h3>' +
       '<div class="feat"><span class="ic">📱</span><span class="ft"><b>Phone notifications on this device</b><small data-ps>Checking…</small></span><span><button class="btn sm" data-push hidden></button></span></div>' +
+      calHtml(NT.data.cal) +
       '<p class="note" style="margin-top:14px">💡 To notify someone of a task, pick them in Tasks → Assigned to. They’re notified if they’re on this planner (Share) and picked their name here or have their sign-in email in Family &amp; team. For anyone else, use the 💬 WhatsApp button on the task.</p>';
     pushState();
   };
@@ -5331,13 +5345,18 @@ function bellModal(tab) {
     b.hidden = false; b.textContent = onHere ? 'Turn off' : 'Turn on'; b.className = 'btn sm' + (onHere ? '' : ' pri'); b.dataset.push = onHere ? 'off' : 'on';
   };
   const save = async body => {
-    try { NT.data = await api('/planners/' + CLOUD.id + '/notify', { method: 'POST', body }); toast('Saved ✔'); } catch (e) { toast(e.message); }
+    try {
+      NT.data = await api('/planners/' + CLOUD.id + '/notify', { method: 'POST', body }); toast(body.cal === 'off' ? 'Calendar link turned off' : body.cal === 'reset' ? 'New link made. Add it again in your calendar: the old one stopped working.' : 'Saved ✔');
+      if ('me' in body) { if (CLOUD.meta) CLOUD.meta.me = NT.data.prefs.me; store.set('pp_me_' + CLOUD.id, NT.data.prefs.me); }
+    } catch (e) { toast(e.message); }
     draw();
   };
   m.addEventListener('click', async e => {
     const t = e.target.closest('[data-nt]'); if (t) { NT.tab = t.dataset.nt; draw(); return; }
     if (e.target.closest('[data-x]')) { m.remove(); return; }
     const j = e.target.closest('[data-j]'); if (j) { const h = jumps[+j.dataset.j]; if (h && h.route) { m.remove(); jumpTo(h); } return; }
+    const cb = e.target.closest('[data-cal]'); if (cb) { save({ cal: cb.dataset.cal }); return; }
+    const cc = e.target.closest('[data-calcopy]'); if (cc) { (navigator.clipboard ? navigator.clipboard.writeText(cc.dataset.calcopy) : Promise.reject()).then(() => toast('Link copied'), () => prompt('Copy this link', cc.dataset.calcopy)); return; }
     const pb = e.target.closest('[data-push]');
     if (pb) {
       pb.disabled = true;
@@ -5389,6 +5408,202 @@ function taskAssigned(t) {
   const w = taskWa(t);
   if (w) toast('Assigned to ' + t.who, '💬 WhatsApp', () => window.open(w.href, '_blank', 'noopener'));
   else toast('Assigned to ' + t.who + '. Add their number in Family & team to send it on WhatsApp.');
+}
+
+/* ===== qol.js ===== */
+/* ---------- quality of life: "me", my tasks, task lists on WhatsApp, the send queue, UPI, calendar ---------- */
+
+/* ----- who am I (the Family & team name tasks are assigned to) ----- */
+function myName() {
+  const m = CLOUD.on && CLOUD.meta && CLOUD.meta.me;
+  return m || store.get(CLOUD.on ? 'pp_me_' + CLOUD.id : 'pp_me') || '';
+}
+function setMyName(n) {
+  n = String(n || '').trim();
+  store.set(CLOUD.on ? 'pp_me_' + CLOUD.id : 'pp_me', n);
+  if (CLOUD.on) {
+    if (CLOUD.meta) CLOUD.meta.me = n;
+    api('/planners/' + CLOUD.id + '/notify', { method: 'POST', body: { me: n } }).then(r => { if (NT) NT.data = r; }).catch(e => toast(e.message));
+  }
+}
+/** Asks once which Family & team person you are, then calls back with the name. */
+function pickMe(cb) {
+  const names = TEAM();
+  if (!names.length) { toast('Add the family & team first (Contacts → Family & team)'); return; }
+  const m = modal('<h2>Which person are you?</h2><p class="note">Pick your name in Family &amp; team. Tasks “Assigned to” you will show as yours, here and in 🔔 notifications.</p>' +
+    '<select class="sel" data-n style="width:100%;margin:6px 0 14px"><option value="">Choose…</option>' + names.map(n => '<option' + (n === myName() ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>' +
+    '<div class="bar" style="justify-content:flex-end"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Save</button></div>');
+  $('[data-x]', m).onclick = () => m.remove();
+  $('[data-ok]', m).onclick = () => { const v = $('[data-n]', m).value; if (!v) return; setMyName(v); m.remove(); if (cb) cb(v); };
+}
+
+/* ----- one person's open tasks ----- */
+const leftWords = n => n == null ? '' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 0 ? 'in ' + n + ' days' : (-n) + ' day' + (n === -1 ? '' : 's') + ' overdue';
+function openTasksOf(name) {
+  const o = d(), k = String(name || '').trim().toLowerCase();
+  return S.tasks.filter(t => t.status !== 'Done' && String(t.task || '').trim() && String(t.who || '').trim().toLowerCase() === k)
+    .sort((a, b) => ((o.tCalc[a.id] || {}).dl || Infinity) - ((o.tCalc[b.id] || {}).dl || Infinity));
+}
+function taskListVals(name) {
+  const o = d(), ts = openTasksOf(name);
+  const lines = ts.slice(0, 25).map((t, i) => { const c = o.tCalc[t.id] || {}; return (c.left != null && c.left < 0 ? '⚠️ ' : (i + 1) + '. ') + t.task + (c.dl ? ' (' + dshow(fd(c.dl)) + ', ' + leftWords(c.left) + ')' : ''); });
+  if (ts.length > 25) lines.push('…and ' + (ts.length - 25) + ' more');
+  return { name, count: String(ts.length), tasks: lines.join('\n') };
+}
+/** WhatsApp link for someone's open-task list, or null when they have no number or no open tasks. */
+function taskListWa(name) {
+  const p = phoneOf(name), v = taskListVals(name);
+  return p && +v.count ? { phone: p.phone, href: waHref(p.phone, fillMsg(msgText('tasklist'), v)), n: +v.count } : null;
+}
+const taskListBtn = (name, short) => { const w = taskListWa(name); return w ? '<a class="btn sm wa-b" href="' + esc(w.href) + '" target="_blank" rel="noopener" title="WhatsApp ' + esc(name) + ' all their open tasks">💬 ' + (short ? '' : 'Send ' + esc(name) + ' their ') + w.n + ' task' + (w.n > 1 ? 's' : '') + '</a>' : ''; };
+
+/* ----- dashboard: your next tasks ----- */
+const _dashView = VIEWS.dash;
+VIEWS.dash = function () {
+  const out = _dashView.apply(this, arguments);
+  if (!on('tasks') || !Array.isArray(out)) return out;
+  const me = myName(), o = d();
+  let h;
+  if (!me) h = '<p class="note" style="margin:0 0 10px">See the tasks assigned to you here.</p><button class="btn sm" data-pickme>👤 Pick your name</button>';
+  else {
+    const ts = openTasksOf(me);
+    h = ts.length ? '<ul class="todo">' + ts.slice(0, 5).map(t => { const c = o.tCalc[t.id] || {}; return '<li data-jt="' + esc(t.id) + '"><span class="dot' + (c.alert === 'Overdue' ? ' r' : '') + '"></span><div><b>' + esc(t.task) + '</b><small>' + (c.dl ? 'Due ' + dshow(fd(c.dl)) + ' · ' + leftWords(c.left) : 'No deadline') + (t.priority === 'High' ? ' · High priority' : '') + '</small></div></li>'; }).join('') + '</ul>' +
+      (ts.length > 5 ? '<button class="btn sm" data-mine>All ' + ts.length + ' of my tasks →</button>' : '') : '<p class="note" style="margin:0">Nothing assigned to you right now. 🎉</p>';
+  }
+  const card = el('<div class="card mytasks" style="margin-top:14px"><h3>Your next tasks' + (me ? ' <small class="note">(' + esc(me) + ' · <a href="#" data-pickme>change</a>)</small>' : '') + '</h3>' + h + '</div>');
+  card.addEventListener('click', e => {
+    if (e.target.closest('[data-pickme]')) { e.preventDefault(); pickMe(() => renderAll()); return; }
+    if (e.target.closest('[data-mine]')) { UI.f.t = { st: 'Open', who: me, cat: '', q: '' }; go('tasks'); return; }
+    const li = e.target.closest('[data-jt]'); if (li) jumpTo({ route: 'tasks', coll: 'tasks', id: li.dataset.jt });
+  });
+  out.splice(2, 0, card);
+  return out;
+};
+
+/* ----- send queue: invitations, reminders, stay details and thank-yous, one after another ----- */
+const pkey = p => phoneDigits(p).slice(-10);
+function queueKinds() {
+  const t3 = fd(new Date(Date.now() - 3 * 864e5)), ok = g => !!phoneDigits(g.phone) && phoneOk(g.phone);
+  const ks = [
+    { k: 'invite', label: 'Invitations', sub: 'Guests not invited yet', rows: S.guests.filter(g => g.invited !== 'Yes' && ok(g)), mark: g => { g.invited = 'Yes'; } },
+    on('templates') && { k: 'remind', label: 'RSVP reminders', sub: 'Invited, no reply yet (skips anyone reminded in the last 3 days)', rows: S.guests.filter(g => g.invited === 'Yes' && g.rsvp !== 'Confirmed' && g.rsvp !== 'Declined' && ok(g) && !(g.remAt && g.remAt > t3)), mark: g => { g.remAt = fd(today()); } },
+    on('templates') && { k: 'stay', label: 'Stay & pickup details', sub: 'Guests with a room or a pickup, not sent yet', rows: S.guests.filter(g => ok(g) && !g.staySent && (S.roomAlloc.some(a => a.group === gk(g)) || S.transAlloc.some(a => a.group === gk(g)))), mark: g => { g.staySent = fd(today()); } }
+  ].filter(Boolean);
+  if (on('shagun') && on('templates')) {
+    const rows = S.shagun.filter(r => r.dir === 'Received' && r.thanks !== 'Yes').map(r => { const h = phoneOf(r.name) || (r.group && phoneOf(r.group)); return h && phoneDigits(h.phone) && phoneOk(h.phone) ? Object.assign({}, r, { phone: h.phone, _src: r }) : null; }).filter(Boolean);
+    ks.push({ k: 'thanks', label: 'Thank-yous', sub: 'Shagun & gifts received, not thanked yet', coll: 'shagun', rows, mark: r => { r.thanks = 'Yes'; } });
+  }
+  return ks;
+}
+/** One message per phone number: a family sharing a number gets one. */
+function queueItems(kind, side) {
+  const rows = kind.rows.filter(r => !side || r.side === side), by = new Map();
+  rows.forEach(r => { const k = pkey(r.phone); if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  return Array.from(by.values()).map(rs => {
+    const r = rs[0], fam = rs.length > 1 && r.group ? r.group : '';
+    const vals = kind.coll === 'shagun' ? { name: r.name || '', gift: r.gift || '' } : Object.assign(guestVals(r), fam ? { name: fam } : {});
+    return { rows: rs, phone: r.phone, who: fam ? fam + ' (' + rs.map(x => x.name).filter(Boolean).join(', ') + ')' : (r.name || r.group || r.phone), text: fillMsg(msgText(kind.k), vals) };
+  });
+}
+function sendQueue(after) {
+  if (RO()) return;
+  const m = modal('<h2>📨 Send one by one</h2><div data-q></div>');
+  m.querySelector('.modal').classList.add('sendq');
+  const box = $('[data-q]', m);
+  let kind = null, items = [], i = 0, sent = 0, skipped = 0, opened = false;
+  const sides = L('Side');
+  const start = () => {
+    const ks = queueKinds();
+    box.innerHTML = '<p class="note" style="margin-top:0">WhatsApp opens with the message ready for each person in turn. Send it, come back here, and the next one is ready. Families sharing a number get one message.</p>' +
+      ks.map((k, n) => '<label class="feat"><span class="ic"><input type="radio" name="qk" value="' + n + '"' + (n === 0 ? ' checked' : '') + '></span><span class="ft"><b>' + esc(k.label) + ' · ' + queueItems(k, '').length + '</b><small>' + esc(k.sub) + '</small></span></label>').join('') +
+      '<label class="nt-l">Side<select class="sel" data-side><option value="">Both sides</option>' + sides.map(s => '<option>' + esc(s) + '</option>').join('') + '</select></label>' +
+      '<div class="bar" style="justify-content:space-between;margin-top:14px"><a class="btn ghost" data-ed>✎ Edit messages</a><span><button class="btn" data-x>Close</button> <button class="btn pri" data-qgo>Start</button></span></div>';
+  };
+  const card = () => {
+    if (i >= items.length) {
+      box.innerHTML = '<p style="font-size:18px">✔ Done. ' + sent + ' sent' + (skipped ? ', ' + skipped + ' skipped' : '') + '.</p><div class="bar" style="justify-content:flex-end"><button class="btn" data-again>Send something else</button> <button class="btn pri" data-x>Close</button></div>';
+      return;
+    }
+    const it = items[i];
+    opened = false;
+    box.innerHTML = '<div class="sq-prog"><i style="width:' + Math.round(i / items.length * 100) + '%"></i></div><p class="note">' + esc(kind.label) + ' · ' + (i + 1) + ' of ' + items.length + '</p>' +
+      '<h3 style="margin:4px 0">' + esc(it.who) + '</h3><p class="note" style="margin:0 0 8px">' + esc(phoneFmt(it.phone)) + '</p>' +
+      '<textarea class="inp" data-t style="width:100%;min-height:170px">' + esc(it.text) + '</textarea>' +
+      '<div class="bar" style="justify-content:space-between;margin-top:12px"><span><button class="btn" data-stop>Stop</button> <button class="btn" data-skip>Skip</button></span><span><button class="btn" data-next hidden>Next →</button> <a class="btn pri" data-wa target="_blank" rel="noopener">💬 Open WhatsApp</a></span></div>';
+    const t = $('[data-t]', box), a = $('[data-wa]', box);
+    const upd = () => { a.href = waHref(it.phone, t.value); };
+    t.oninput = upd; upd();
+  };
+  const markSent = () => {
+    const it = items[i];
+    it.rows.forEach(r => { const src = r._src || r; undoRow(kind.coll || 'guests', src, kind.label + ': ' + (src.name || 'a guest')); kind.mark(src); });
+    dirty(); sent++;
+  };
+  const next = () => { i++; card(); };
+  const back = () => { if (opened && document.visibilityState === 'visible' && document.body.contains(m)) setTimeout(() => { if (opened) next(); }, 500); };
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('focus', back);
+  const close = () => { document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back); m.remove(); if (sent && after) after(); };
+  m.addEventListener('click', e => {
+    if (e.target === m || e.target.closest('[data-x]')) { close(); return; }
+    if (e.target.closest('[data-ed]')) { close(); UI.tab.msg = 'invite'; go('setup'); return; }
+    if (e.target.closest('[data-qgo]')) {
+      const n = +($('input[name=qk]:checked', box) || {}).value || 0;
+      kind = queueKinds()[n]; items = queueItems(kind, $('[data-side]', box).value); i = 0; sent = 0; skipped = 0;
+      if (!items.length) { toast('Nobody to send that to right now'); return; }
+      card(); return;
+    }
+    if (e.target.closest('[data-again]')) { start(); return; }
+    if (e.target.closest('[data-stop]')) { i = items.length; card(); return; }
+    if (e.target.closest('[data-skip]')) { skipped++; next(); return; }
+    if (e.target.closest('[data-next]')) { opened = false; next(); return; }
+    if (e.target.closest('[data-wa]')) { if (!opened) markSent(); opened = true; const nb = $('[data-next]', box); if (nb) nb.hidden = false; }
+  });
+  start();
+}
+
+/* ----- UPI: pay a vendor from Payments ----- */
+const upiOk = v => /^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,63}$/.test(String(v || '').trim());
+function upiOf(p) { const v = vendorByName(p.payee); return [p.upi, v && v.upi].map(x => String(x || '').trim()).find(upiOk) || ''; }
+function upiHref(p) {
+  const s = S.settings, amt = num(p.amount), note = ((p.desc || 'Payment') + ' · ' + [s.bride, s.groom].filter(Boolean).join(' & ') + ' wedding').slice(0, 60);
+  return 'upi://pay?' + ['pa=' + encodeURIComponent(upiOf(p)), 'pn=' + encodeURIComponent(String(p.payee || 'Vendor').slice(0, 40)), amt ? 'am=' + amt.toFixed(2) : '', 'cu=INR', 'tn=' + encodeURIComponent(note)].filter(Boolean).join('&');
+}
+const payUpiCell = p => p.status === 'Paid' ? '' : upiOf(p) ? '<button class="btn sm" data-act="upi" title="Pay with GPay, PhonePe, Paytm or any UPI app">₹ Pay' + (num(p.amount) ? ' ' + inr(p.amount) : '') + '</button>' : '<span class="note" title="Add the vendor’s UPI ID (on Vendors or here) to pay from the planner">–</span>';
+function markPaid(p) {
+  undoRow('payments', p, 'Marked paid: ' + (p.payee || 'a payment'));
+  p.status = 'Paid'; p.paid = fd(today()); if (L('Payment Mode').indexOf('UPI') >= 0) p.mode = 'UPI';
+  dirty(); renderAll(); toast('Marked as paid ✔', 'Undo', () => undo());
+}
+const isPhone = () => /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+function payUpi(p) {
+  const href = upiHref(p), what = (num(p.amount) ? inr(p.amount) + ' ' : '') + 'to ' + (p.payee || 'the vendor');
+  if (isPhone()) {
+    let left = false;
+    const back = () => { if (document.visibilityState === 'hidden') { left = true; return; } if (!left) return; document.removeEventListener('visibilitychange', back); toast('Paid ' + what + '?', 'Mark as paid', () => markPaid(p)); };
+    document.addEventListener('visibilitychange', back);
+    location.href = href;
+    setTimeout(() => { if (!left) { document.removeEventListener('visibilitychange', back); toast('No UPI app opened. Scan the code from a computer, or pay in your UPI app: ' + upiOf(p)); } }, 2500);
+    return;
+  }
+  const m = modal('<h2>Pay ' + esc(what) + '</h2><p class="note">Scan with GPay, PhonePe, Paytm or any UPI app. The amount and note are filled in.</p><div class="upi-qr" data-qr>Loading…</div><p class="note" style="text-align:center">UPI ID: <b>' + esc(upiOf(p)) + '</b></p>' +
+    '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>Close</button> <button class="btn pri" data-paid' + dis() + '>✔ Mark as paid</button></div>');
+  $('[data-x]', m).onclick = () => m.remove();
+  $('[data-paid]', m).onclick = () => { m.remove(); markPaid(p); };
+  loadQr().then(() => { const q = qrcode(0, 'M'); q.addData(href); q.make(); $('[data-qr]', m).innerHTML = q.createSvgTag(5, 8); }).catch(() => { $('[data-qr]', m).textContent = 'Couldn’t draw the code. Pay to the UPI ID below.'; });
+}
+let qrP = null;
+function loadQr() {
+  if (window.qrcode) return Promise.resolve();
+  return qrP = qrP || new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/vendor/qrcode-generator-1.4.4.min.js'; s.onload = res; s.onerror = () => { qrP = null; rej(); }; document.head.appendChild(s); });
+}
+
+/* ----- calendar link (in 🔔 Settings) ----- */
+function calHtml(cal) {
+  if (!cal) return '<div class="feat"><span class="ic">📅</span><span class="ft"><b>Add to your calendar</b><small>Functions, run sheet, task deadlines and payments in Google Calendar or on your iPhone. It updates by itself.</small></span><span><button class="btn sm pri" data-cal="on">Get link</button></span></div>';
+  const web = cal.replace(/^https?:/, 'webcal:'), g = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(web);
+  return '<div class="feat"><span class="ic">📅</span><span class="ft"><b>Your wedding calendar</b><small>Functions, run sheet, ' + (myName() ? 'your task deadlines' : 'task deadlines') + ' and payments. Calendars refresh it every few hours. Keep the link private: anyone with it can see these dates.</small>' +
+    '<span class="bar" style="margin-top:8px;flex-wrap:wrap;gap:6px"><a class="btn sm pri" href="' + esc(g) + '" target="_blank" rel="noopener">Google Calendar</a><a class="btn sm" href="' + esc(web) + '">iPhone / Outlook</a><button class="btn sm" data-calcopy="' + esc(cal) + '">Copy link</button><button class="btn sm ghost" data-cal="reset">New link</button><button class="btn sm ghost" data-cal="off">Turn off</button></span></span></div>';
 }
 
 });

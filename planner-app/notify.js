@@ -111,6 +111,7 @@ function bellModal(tab) {
       '<h3 class="nt-h">Notify me about</h3>' + NOTE_TYPES.map(t => '<label class="feat"><span class="ic">' + t[1] + '</span><span class="ft"><b>' + esc(t[2]) + '</b><small>' + esc(t[3]) + '</small></span><span class="sw"><input type="checkbox" data-on="' + t[0] + '"' + (p.on[t[0]] ? ' checked' : '') + '><i></i></span></label>').join('') +
       '<h3 class="nt-h">Where</h3>' +
       '<div class="feat"><span class="ic">📱</span><span class="ft"><b>Phone notifications on this device</b><small data-ps>Checking…</small></span><span><button class="btn sm" data-push hidden></button></span></div>' +
+      calHtml(NT.data.cal) +
       '<p class="note" style="margin-top:14px">💡 To notify someone of a task, pick them in Tasks → Assigned to. They’re notified if they’re on this planner (Share) and picked their name here or have their sign-in email in Family &amp; team. For anyone else, use the 💬 WhatsApp button on the task.</p>';
     pushState();
   };
@@ -124,13 +125,18 @@ function bellModal(tab) {
     b.hidden = false; b.textContent = onHere ? 'Turn off' : 'Turn on'; b.className = 'btn sm' + (onHere ? '' : ' pri'); b.dataset.push = onHere ? 'off' : 'on';
   };
   const save = async body => {
-    try { NT.data = await api('/planners/' + CLOUD.id + '/notify', { method: 'POST', body }); toast('Saved ✔'); } catch (e) { toast(e.message); }
+    try {
+      NT.data = await api('/planners/' + CLOUD.id + '/notify', { method: 'POST', body }); toast(body.cal === 'off' ? 'Calendar link turned off' : body.cal === 'reset' ? 'New link made. Add it again in your calendar: the old one stopped working.' : 'Saved ✔');
+      if ('me' in body) { if (CLOUD.meta) CLOUD.meta.me = NT.data.prefs.me; store.set('pp_me_' + CLOUD.id, NT.data.prefs.me); }
+    } catch (e) { toast(e.message); }
     draw();
   };
   m.addEventListener('click', async e => {
     const t = e.target.closest('[data-nt]'); if (t) { NT.tab = t.dataset.nt; draw(); return; }
     if (e.target.closest('[data-x]')) { m.remove(); return; }
     const j = e.target.closest('[data-j]'); if (j) { const h = jumps[+j.dataset.j]; if (h && h.route) { m.remove(); jumpTo(h); } return; }
+    const cb = e.target.closest('[data-cal]'); if (cb) { save({ cal: cb.dataset.cal }); return; }
+    const cc = e.target.closest('[data-calcopy]'); if (cc) { (navigator.clipboard ? navigator.clipboard.writeText(cc.dataset.calcopy) : Promise.reject()).then(() => toast('Link copied'), () => prompt('Copy this link', cc.dataset.calcopy)); return; }
     const pb = e.target.closest('[data-push]');
     if (pb) {
       pb.disabled = true;
