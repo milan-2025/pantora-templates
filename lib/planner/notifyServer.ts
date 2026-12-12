@@ -5,7 +5,7 @@ import { sendWithBrevo } from "@/lib/brevo";
 import { makeVapidKeys, sendPush, validSub, type VapidKeys } from "@/lib/workout/push";
 import { PlannerError, effectiveStatus, normEmail, type Row, type State } from "./core";
 import {
-  NOTIFY_TYPES, assignItem, dailyItems, isOn, istToday, members, newAssignments, summary, emailsFor,
+  NOTIFY_TYPES, assignItem, dailyItems, isOn, newTaskUpdates, updateItem, updateRecipients, istToday, members, newAssignments, summary, emailsFor,
   type InboxItem, type MemberRole, type NotifyPrefs, type PushSub,
 } from "./notify";
 import { button, emailShell, siteUrl } from "./server";
@@ -167,10 +167,13 @@ async function deliver(payload: Payload, doc: Doc, perEmail: Map<string, InboxIt
   return sent;
 }
 
-/** After a save: tell people about tasks someone else just assigned to them. Restores and imports are left out. */
+/**
+ * After a save: tell people about tasks someone else just assigned to them, and about updates posted on tasks
+ * they're assigned or gave out. Restores and imports are left out.
+ */
 export async function notifyAssigned(payload: Payload, doc: Doc, before: State, after: State, by: string) {
-  const tasks = newAssignments(before, after);
-  if (!tasks.length) return 0;
+  const tasks = newAssignments(before, after), updates = newTaskUpdates(before, after);
+  if (!tasks.length && !updates.length) return 0;
   const rows = await rowsOf(payload, String(doc.id)), prefsBy = Object.fromEntries(rows.map((r) => [r.email, prefsOf(r)]));
   const mem = members(doc), today = istToday(), byEmail = normEmail(by), byName = prefsBy[byEmail]?.me || byEmail.split("@")[0];
   const per = new Map<string, InboxItem[]>();
@@ -184,7 +187,17 @@ export async function notifyAssigned(payload: Payload, doc: Doc, before: State, 
       per.set(email, list);
     }
   }
-  return deliver(payload, doc, per, rows, { heading: "A task was assigned to you" });
+  for (const { task, updates: us } of updates) {
+    for (const u of us) {
+      for (const email of updateRecipients(task, after, u.byEmail || byEmail, prefsBy, mem.map((m) => m.email))) {
+        if (email === byEmail) continue;
+        const role = mem.find((m) => m.email === email)!.role;
+        if (!isOn(prefsBy[email], role, "updates")) continue;
+        per.set(email, [...(per.get(email) ?? []), updateItem(task, u)]);
+      }
+    }
+  }
+  return deliver(payload, doc, per, rows, { heading: tasks.length ? "A task was assigned to you" : "An update on a wedding task" });
 }
 
 /** Once a day (from the daily cron job): due-soon and overdue tasks and payments, for every active planner. */

@@ -178,6 +178,8 @@ function fnState(g, fn) {
 }
 
 function taskDeadline(t, o) {
+  const fixed = pd(t.due); // a fixed date (or a postponed task) wins over "days before the wedding"
+  if (fixed) return fixed;
   if (!o.wd) return null;
   const db = t.daysBefore === '' || t.daysBefore == null ? 0 : num(t.daysBefore);
   const comp = o.avail >= 365 ? 1 : Math.max(0, (o.avail - 14) / (365 - 14));

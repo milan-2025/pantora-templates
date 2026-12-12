@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignItem, dailyItems, emailsFor, isOn, istToday, members, newAssignments, reminderDay, summary, taskDeadline, whenText } from "@/lib/planner/notify";
+import { applyNotifyAction, assignItem, dailyItems, emailsFor, newTaskUpdates, updateItem, updateRecipients, isOn, istToday, members, newAssignments, reminderDay, summary, taskDeadline, whenText } from "@/lib/planner/notify";
 import type { State } from "@/lib/planner/core";
 
 const settings = { date: "2027-02-20", start: "2026-02-20", bride: "Asha", groom: "Ravi" };
@@ -125,5 +125,35 @@ describe("daily reminders", () => {
     const p = { "priya@example.com": { me: "Priya" } };
     const items = dailyItems(s, today, "priya@example.com", "editor", p["priya@example.com"], p, memberEmails);
     expect(items.filter((i) => i.type === "myTasks").map((i) => i.ref)).toEqual(["c", "d"]);
+  });
+});
+
+describe("fixed dates, updates and notification buttons", () => {
+  const day = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5;
+
+  it("a fixed date wins over days before the wedding", () => {
+    expect(taskDeadline({ id: "t", daysBefore: 30, due: "2026-12-25" }, settings, "2026-12-12")).toBe(day("2026-12-25"));
+    expect(taskDeadline({ id: "t", due: "2026-12-25" }, {}, "2026-12-12")).toBe(day("2026-12-25")); // even without a wedding date
+  });
+
+  it("finds new updates and who hears about them", () => {
+    const before = state({ tasks: [{ id: "t1", task: "DJ", who: "Mama ji", asgBy: "owner@example.com", log: [{ id: "u1", at: "x", t: "old" }] }] });
+    const after = state({ tasks: [{ id: "t1", task: "DJ", who: "Mama ji", asgBy: "owner@example.com", log: [{ id: "u1", at: "x", t: "old" }, { id: "u2", at: "y", by: "Mama ji", byEmail: "mama@example.com", t: "Called him" }, { id: "u3", at: "z", t: "  " }] }] });
+    const ups = newTaskUpdates(before, after);
+    expect(ups).toHaveLength(1);
+    expect(ups[0].updates.map((u) => u.id)).toEqual(["u2"]);
+    expect(updateRecipients(ups[0].task, after, "mama@example.com", {}, memberEmails)).toEqual(["owner@example.com"]);
+    expect(updateRecipients(ups[0].task, after, "owner@example.com", {}, memberEmails)).toEqual(["mama@example.com"]);
+    expect(updateItem(ups[0].task, ups[0].updates[0])).toMatchObject({ type: "updates", title: "Update on “DJ”", body: "Mama ji: Called him", ref: "t1" });
+  });
+
+  it("marks done, snoozes and marks paid from a notification", () => {
+    const s = state({ tasks: [{ id: "t1", task: "DJ", daysBefore: 30 }, { id: "t2", task: "Late", due: "2026-12-01" }], payments: [{ id: "p1", payee: "Caterer", due: "2026-12-10" }] });
+    expect(applyNotifyAction(s, { kind: "task", ref: "t1", act: "done" }, "2026-12-12").r.status).toBe("Done");
+    expect(applyNotifyAction(s, { kind: "task", ref: "t1", act: "snooze" }, "2026-12-12").r.due).toBe("2027-01-23"); // deadline 21 Jan + 2
+    expect(applyNotifyAction(s, { kind: "task", ref: "t2", act: "snooze" }, "2026-12-12").r.due).toBe("2026-12-14"); // overdue: today + 2
+    expect(applyNotifyAction(s, { kind: "payment", ref: "p1", act: "paid" }, "2026-12-12").r).toMatchObject({ status: "Paid", paid: "2026-12-12" });
+    expect(() => applyNotifyAction(s, { kind: "task", ref: "gone", act: "done" }, "2026-12-12")).toThrow(/no longer/);
+    expect(() => applyNotifyAction(s, { kind: "payment", ref: "p1", act: "done" }, "2026-12-12")).toThrow();
   });
 });

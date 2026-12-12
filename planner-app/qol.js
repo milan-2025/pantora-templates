@@ -192,3 +192,54 @@ function calHtml(cal) {
   return '<div class="feat"><span class="ic">📅</span><span class="ft"><b>Your wedding calendar</b><small>Functions, run sheet, ' + (myName() ? 'your task deadlines' : 'task deadlines') + ' and payments. Calendars refresh it every few hours. Keep the link private: anyone with it can see these dates.</small>' +
     '<span class="bar" style="margin-top:8px;flex-wrap:wrap;gap:6px"><a class="btn sm pri" href="' + esc(g) + '" target="_blank" rel="noopener">Google Calendar</a><a class="btn sm" href="' + esc(web) + '">iPhone / Outlook</a><button class="btn sm" data-calcopy="' + esc(cal) + '">Copy link</button><button class="btn sm ghost" data-cal="reset">New link</button><button class="btn sm ghost" data-cal="off">Turn off</button></span></span></div>';
 }
+
+/* ----- task details: postpone or fix the date, steps, updates ----- */
+const STEPS_MAX = 20, LOG_MAX = 25;
+function taskDetBtn(t) {
+  const st = Array.isArray(t.steps) ? t.steps : [], lg = Array.isArray(t.log) ? t.log : [];
+  const bits = [st.length ? '☑ ' + st.filter(s => s.d).length + '/' + st.length : '', lg.length ? '💬 ' + lg.length : ''].filter(Boolean);
+  return '<button class="btn sm" data-act="det" title="Steps, updates and postponing">' + (bits.length ? bits.join(' · ') : 'Details') + '</button>';
+}
+const posterName = () => myName() || (CLOUD.on && CLOUD.email ? CLOUD.email.split('@')[0] : '') || 'Me';
+function taskModal(t, after) {
+  const ro = RO();
+  const m = modal('<h2 data-tt></h2><p class="note" data-tm style="margin-top:-6px"></p><div data-tb></div><div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>Close</button></div>');
+  m.querySelector('.modal').classList.add('taskm');
+  const box = $('[data-tb]', m);
+  const change = (label, fn) => { undoRow('tasks', t, label + ': ' + String(t.task || 'a task').slice(0, 30)); fn(); dirty(); draw(); if (after) after(); };
+  const draw = () => {
+    const c = d().tCalc[t.id] || {}, st = Array.isArray(t.steps) ? t.steps : [], lg = Array.isArray(t.log) ? t.log : [];
+    $('[data-tt]', m).textContent = t.task || 'Task';
+    $('[data-tm]', m).textContent = [t.who ? 'Assigned to ' + t.who : 'Not assigned', t.priority ? t.priority + ' priority' : '', t.status || ''].filter(Boolean).join(' · ');
+    box.innerHTML =
+      '<h3 class="nt-h">Deadline</h3><p style="margin:0 0 8px"><b>' + (c.dl ? dlong(fd(c.dl)) : 'No deadline yet') + '</b>' + (c.dl && t.status !== 'Done' ? ' · ' + leftWords(c.left) : '') +
+      '<br><small class="note">' + (t.due ? '📌 Fixed date. ' : 'Follows the wedding date (' + (num(t.daysBefore) || 0) + ' days before). ') + '</small></p>' +
+      (ro ? '' : '<div class="bar" style="gap:6px;flex-wrap:wrap"><span class="note">Push by</span><button class="btn sm" data-push="1">1 day</button><button class="btn sm" data-push="3">3 days</button><button class="btn sm" data-push="7">1 week</button>' +
+        '<span class="sp"></span><label class="note">Fixed date <input type="date" class="inp" data-due value="' + esc(t.due || '') + '" style="width:auto"></label>' + (t.due ? '<button class="btn sm ghost" data-unfix>Follow wedding date</button>' : '') + '</div>') +
+      '<h3 class="nt-h">Steps' + (st.length ? ' · ' + st.filter(s => s.d).length + ' of ' + st.length + ' done' : '') + '</h3>' +
+      (st.length ? '<ul class="steps">' + st.map((s, i) => '<li><label><input type="checkbox" data-sd="' + i + '"' + (s.d ? ' checked' : '') + (ro ? ' disabled' : '') + '> <span' + (s.d ? ' class="done"' : '') + '>' + esc(s.t) + '</span></label>' + (ro ? '' : '<button class="x" data-sx="' + i + '" title="Remove this step">✕</button>') + '</li>').join('') + '</ul>' : '<p class="note" style="margin:0 0 6px">Break it into small steps, e.g. tasting, final menu, advance paid.</p>') +
+      (ro || st.length >= STEPS_MAX ? '' : '<form data-sadd class="bar" style="gap:6px"><input class="inp" name="s" maxlength="120" placeholder="Add a step" style="flex:1"><button class="btn sm">Add</button></form>') +
+      '<h3 class="nt-h">Updates</h3>' +
+      (lg.length ? '<ul class="tlog">' + lg.map(u => '<li><b>' + esc(u.by || 'Someone') + '</b> <small class="note">' + esc(ago(u.at)) + '</small><div>' + esc(u.t) + '</div></li>').join('') + '</ul>' : '<p class="note" style="margin:0 0 6px">No updates yet. Post one so everyone knows where this stands' + (CLOUD.on ? ': ' + (t.who ? esc(t.who) + ' and whoever gave out the task get a notification.' : 'the person it’s assigned to gets a notification.') : '.') + '</p>') +
+      (ro ? '' : '<form data-ladd><textarea class="inp" name="u" maxlength="280" rows="2" placeholder="e.g. Called the DJ, waiting for the quote" style="width:100%"></textarea><div class="bar" style="justify-content:flex-end;margin-top:6px"><button class="btn sm pri">Post update</button></div></form>');
+  };
+  m.addEventListener('click', e => {
+    if (e.target === m || e.target.closest('[data-x]')) { m.remove(); return; }
+    const p = e.target.closest('[data-push]');
+    if (p) { const n = +p.dataset.push, c = d().tCalc[t.id] || {}, base = c.dl && c.dl >= today() ? c.dl : today(); change('Postponed', () => { t.due = fd(new Date(base.getFullYear(), base.getMonth(), base.getDate() + n)); }); toast('Moved to ' + dshow(t.due)); return; }
+    if (e.target.closest('[data-unfix]')) { change('Deadline follows the wedding date', () => { delete t.due; }); return; }
+    const sx = e.target.closest('[data-sx]'); if (sx) { change('Removed a step', () => { t.steps = t.steps.filter((_, i) => i !== +sx.dataset.sx); }); }
+  });
+  m.addEventListener('change', e => {
+    const sd = e.target.closest('[data-sd]'); if (sd) { change('Ticked a step', () => { t.steps = t.steps.map((s, i) => i === +sd.dataset.sd ? Object.assign({}, s, { d: sd.checked }) : s); }); return; }
+    if (e.target.closest('[data-due]')) { const v = e.target.value; change(v ? 'Fixed the date' : 'Deadline follows the wedding date', () => { if (v) t.due = v; else delete t.due; }); }
+  });
+  m.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    if ('sadd' in f.dataset) { const v = f.s.value.trim(); if (!v) return; change('Added a step', () => { t.steps = (Array.isArray(t.steps) ? t.steps : []).concat([{ t: v.slice(0, 120), d: false }]).slice(0, STEPS_MAX); }); const i = $('[data-sadd] input', m); if (i) i.focus(); return; }
+    if ('ladd' in f.dataset) { const v = f.u.value.trim(); if (!v) return; change('Posted an update', () => { t.log = (Array.isArray(t.log) ? t.log : []).concat([Object.assign({ id: uid(), at: new Date().toISOString(), by: posterName(), t: v.slice(0, 280) }, CLOUD.on && CLOUD.email ? { byEmail: CLOUD.email } : {})]).slice(-LOG_MAX); }); }
+  });
+  draw();
+  return m;
+}

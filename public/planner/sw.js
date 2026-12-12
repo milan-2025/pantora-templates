@@ -2,7 +2,7 @@
  * - The planner page: network first (so updates arrive), the saved copy when there is no connection.
  * - Its own files, icons and fonts: served from the cache, refreshed in the background.
  * - /api/*: never cached here. The app keeps its own copy of the planner and syncs when back online. */
-const VERSION = '2716d27f1c5f';
+const VERSION = '7acbb9af455e';
 const CACHE = 'pp-' + VERSION;
 const PAGE = '/planner';
 const PAGES = ['/planner', '/planner/', '/planner/signup', '/planner/login'];
@@ -77,13 +77,29 @@ async function showLatest() {
   if (!fresh.length) return self.registration.showNotification('Wedding planner', { body: 'You have a new update. Tap to open.', icon, tag: 'pp', data: { route: '' } });
   if (fresh.length === 1) {
     const i = fresh[0];
-    return self.registration.showNotification(i.title, { body: i.body || '', icon, tag: 'pp-' + i.id, data: { route: i.route } });
+    // Buttons to act without opening the app (where the phone shows them).
+    const kind = i.type === 'payments' ? 'payment' : 'task';
+    const actions = !i.ref || !i.planner || i.type === 'updates' ? [] : kind === 'payment' ? [{ action: 'paid', title: '✔ Mark paid' }] : [{ action: 'done', title: '✔ Mark done' }, { action: 'snooze', title: '⏰ Snooze 2 days' }];
+    return self.registration.showNotification(i.title, { body: i.body || '', icon, tag: 'pp-' + i.id, actions, data: { route: i.route, planner: i.planner, ref: i.ref, kind, title: i.title } });
   }
   return self.registration.showNotification(fresh.length + ' new notifications', { body: fresh.slice(0, 4).map((i) => '• ' + i.title).join('\n'), icon, tag: 'pp', data: { route: '#notifications' } });
 }
 self.addEventListener('push', (e) => { e.waitUntil(showLatest()); });
+const DONE_TEXT = { done: '✔ Marked done', snooze: '⏰ Snoozed 2 days', paid: '✔ Marked paid' };
+async function act(d, a) {
+  const icon = '/planner/icon-192.png', tok = await authGet('/__pp_token').catch(() => '');
+  let msg = '';
+  try {
+    const r = await fetch('/api/planner/notify/act', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ planner: d.planner, kind: d.kind, ref: d.ref, act: a }) });
+    const j = await r.json().catch(() => ({}));
+    msg = r.ok ? DONE_TEXT[a] + (j.due ? ' (now due ' + j.due.split('-').reverse().join('-') + ')' : '') : (j.error || 'That didn’t work. Open the planner to do it.');
+  } catch (er) { msg = 'You seem to be offline. Open the planner to do it.'; }
+  return self.registration.showNotification(msg, { body: d.title || '', icon, tag: 'pp-act', silent: true, data: { route: d.kind === 'payment' ? 'payments' : 'tasks' } });
+}
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  const d = e.notification.data || {};
+  if (e.action && DONE_TEXT[e.action] && d.planner && d.ref) { e.waitUntil(act(d, e.action)); return; }
   const r = (e.notification.data && e.notification.data.route) || '';
   const url = '/planner' + (r ? (r.charAt(0) === '#' ? r : '#' + r) : '');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
