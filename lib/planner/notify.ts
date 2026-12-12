@@ -16,7 +16,7 @@ export type MemberRole = "owner" | "editor" | "viewer";
 
 export type PushSub = { endpoint: string; at?: string };
 /** What one person chose. Anything left out falls back to the defaults for their role. */
-export type NotifyPrefs = { mute?: Partial<Record<NotifyType, boolean>>; email?: boolean; me?: string };
+export type NotifyPrefs = { mute?: Partial<Record<NotifyType, boolean>>; me?: string };
 export type InboxItem = { id: string; at: string; type: NotifyType; title: string; body: string; route: string; ref?: string };
 
 /** Off unless the person turns it on. */
@@ -30,7 +30,6 @@ export const isOn = (prefs: NotifyPrefs | null | undefined, role: MemberRole, ty
   const m = prefs?.mute?.[type];
   return !(m ?? DEFAULT_MUTED[role][type] ?? false);
 };
-export const emailOn = (prefs: NotifyPrefs | null | undefined) => prefs?.email !== false;
 
 /** Today's date in India ("YYYY-MM-DD"): reminders follow the couple's calendar, not the server's. */
 export const istToday = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);

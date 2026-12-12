@@ -88,6 +88,10 @@ export const Planners: CollectionConfig = {
         },
         { name: "source", type: "text", label: "Came from", admin: { readOnly: true, description: "The ad or link that brought them (utm_source / campaign / content), when known." } },
         { name: "adminNote", type: "textarea", label: "Admin note", admin: { description: "Only you see this. E.g. “Paid ₹1,499 by UPI”." } },
+        {
+          name: "notifyEmail", type: "checkbox", defaultValue: false, label: "Also send notifications by email",
+          admin: { description: "Off by default. When ticked, people on this planner also get their task and payment notifications (the ones they haven't muted in 🔔) by email. The app never mentions email notifications, so only you can switch this on." },
+        },
       ],
     },
     {

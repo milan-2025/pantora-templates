@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignItem, dailyItems, emailOn, emailsFor, isOn, istToday, members, newAssignments, reminderDay, summary, taskDeadline, whenText } from "@/lib/planner/notify";
+import { assignItem, dailyItems, emailsFor, isOn, istToday, members, newAssignments, reminderDay, summary, taskDeadline, whenText } from "@/lib/planner/notify";
 import type { State } from "@/lib/planner/core";
 
 const settings = { date: "2027-02-20", start: "2026-02-20", bride: "Asha", groom: "Ravi" };
@@ -21,8 +21,6 @@ describe("notification settings", () => {
     expect(isOn(undefined, "viewer", "assign")).toBe(true);
     expect(isOn({ mute: { assign: true } }, "owner", "assign")).toBe(false);
     expect(isOn({ mute: { payments: false } }, "viewer", "payments")).toBe(true);
-    expect(emailOn(undefined)).toBe(true);
-    expect(emailOn({ email: false })).toBe(false);
   });
 
   it("lists the owner and collaborators once each", () => {

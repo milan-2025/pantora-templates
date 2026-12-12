@@ -1128,6 +1128,10 @@ export interface Planner {
    */
   adminNote?: string | null;
   /**
+   * Off by default. When ticked, people on this planner also get their task and payment notifications (the ones they haven't muted in 🔔) by email. The app never mentions email notifications, so only you can switch this on.
+   */
+  notifyEmail?: boolean | null;
+  /**
    * Family members who can open this planner with their own email. The plan decides how many the owner may add themselves; you can add more here.
    */
   collaborators?:
@@ -2898,6 +2902,7 @@ export interface PlannersSelect<T extends boolean = true> {
   promoCode?: T;
   source?: T;
   adminNote?: T;
+  notifyEmail?: T;
   collaborators?:
     | T
     | {

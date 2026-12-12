@@ -98,20 +98,20 @@ function bellModal(tab) {
         if (!NT.data) h += '<p class="note">Loading…</p>';
         else if (!NT.data.inbox.length) h += '<p class="note">No notifications yet. You’ll see them here when a task is given to you, and as deadlines and payments come close.</p>';
         else h += NT.data.inbox.slice(0, 25).map(i => { jumps.push({ route: i.route, coll: i.route, id: i.ref }); return ntRow({ ic: TYPE_IC[i.type] || '🔔', title: i.title, sub: i.body, when: ago(i.at) }, jumps.length - 1, i.at > (NT.seenBefore || '')); }).join('');
-      } else h += '<p class="note" style="margin-top:12px">Sign in to the online planner to get phone and email notifications when tasks are given to you or deadlines come close.</p>';
+      } else h += '<p class="note" style="margin-top:12px">Sign in to the online planner to get notifications on your phone when tasks are given to you or deadlines come close.</p>';
       box.innerHTML = h;
       return;
     }
-    if (!CLOUD.on) { box.innerHTML = '<p>Notifications by phone and email come with the online planner, where your family and team work on the same plan.</p><p class="note">You’re using the planner on this device only. Sign in from the sidebar to share it and get notifications.</p>'; return; }
+    if (!CLOUD.on) { box.innerHTML = '<p>Phone notifications come with the online planner, where your family and team work on the same plan.</p><p class="note">You’re using the planner on this device only. Sign in from the sidebar to share it and get notifications.</p>'; return; }
     if (!NT.data) { box.innerHTML = '<p class="note">' + (NT.err ? esc(NT.err) : 'Loading…') + '</p>'; return; }
     const p = NT.data.prefs, names = TEAM();
     box.innerHTML = '<p class="note" style="margin-top:0">These settings are yours alone: everyone on the planner picks their own.</p>' +
       '<label class="nt-l">Which person are you in Family &amp; team?<select class="sel" data-me><option value="">Not picked</option>' + names.map(n => '<option' + (n === p.me ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + (p.me && names.indexOf(p.me) < 0 ? '<option selected>' + esc(p.me) + '</option>' : '') + '</select></label>' +
-      '<p class="note">Tasks “Assigned to” this name count as yours. A person whose email is saved in Family &amp; team is matched too.</p>' +
+      '<p class="note">Tasks “Assigned to” this name count as yours. A person whose sign-in email is saved in Family &amp; team is matched too.</p>' +
       '<h3 class="nt-h">Notify me about</h3>' + NOTE_TYPES.map(t => '<label class="feat"><span class="ic">' + t[1] + '</span><span class="ft"><b>' + esc(t[2]) + '</b><small>' + esc(t[3]) + '</small></span><span class="sw"><input type="checkbox" data-on="' + t[0] + '"' + (p.on[t[0]] ? ' checked' : '') + '><i></i></span></label>').join('') +
-      '<h3 class="nt-h">How</h3><label class="feat"><span class="ic">✉️</span><span class="ft"><b>Email</b><small>To ' + esc(NT.data.email) + '. One email at a time, never more than one a day for reminders.</small></span><span class="sw"><input type="checkbox" data-em' + (p.email ? ' checked' : '') + '><i></i></span></label>' +
+      '<h3 class="nt-h">Where</h3>' +
       '<div class="feat"><span class="ic">📱</span><span class="ft"><b>Phone notifications on this device</b><small data-ps>Checking…</small></span><span><button class="btn sm" data-push hidden></button></span></div>' +
-      '<p class="note" style="margin-top:14px">💡 To notify someone of a task, pick them in Tasks → Assigned to. They’re notified if they’re on this planner (Share) and picked their name here or have their email in Family &amp; team. For anyone else, use the 💬 WhatsApp button on the task.</p>';
+      '<p class="note" style="margin-top:14px">💡 To notify someone of a task, pick them in Tasks → Assigned to. They’re notified if they’re on this planner (Share) and picked their name here or have their sign-in email in Family &amp; team. For anyone else, use the 💬 WhatsApp button on the task.</p>';
     pushState();
   };
   const pushState = async () => {
@@ -141,7 +141,6 @@ function bellModal(tab) {
   m.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.on) save({ on: { [t.dataset.on]: t.checked } });
-    else if ('em' in t.dataset) save({ email: t.checked });
     else if ('me' in t.dataset) save({ me: t.value });
   });
   draw();

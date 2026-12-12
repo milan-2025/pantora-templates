@@ -54,8 +54,8 @@ describe("settings for the 🔔 window", () => {
 
   it("saves each person's own choices, and phones", async () => {
     const { payload, rows } = fakePayload();
-    let r = await updateMyNotify(payload, plan(), "mama@example.com", { on: { payments: false }, email: false, me: " Mama ji " });
-    expect(r.prefs).toMatchObject({ me: "Mama ji", email: false, on: { payments: false, assign: true } });
+    let r = await updateMyNotify(payload, plan(), "mama@example.com", { on: { payments: false }, me: " Mama ji " });
+    expect(r.prefs).toEqual({ me: "Mama ji", on: { payments: false, assign: true, myTasks: true, allTasks: false } });
     r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "https://push.example/1", keys: {} } });
     expect(r.push).toBe(1);
     r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: null, endpoint: "https://push.example/1" });
@@ -68,20 +68,22 @@ describe("settings for the 🔔 window", () => {
 });
 
 describe("when a task is assigned", () => {
-  it("notifies the person on the planner by email and phone, and marks it unread", async () => {
+  it("notifies the person on the planner on their phone, with no email unless the admin turned it on", async () => {
     const { payload } = fakePayload();
     await updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "https://push.example/m", keys: {} } });
     const before = plan().state as State, after = plan({ tasks: [{ id: "t1", task: "Book the DJ", who: "Mama ji", daysBefore: 30, priority: "High" }] }).state as State;
     expect(await notifyAssigned(payload, plan(), before, after, "owner@example.com")).toBe(1);
     expect(pushes.sent).toEqual([{ endpoint: "https://push.example/m", urgency: "high" }]);
+    expect(mail.sent).toHaveLength(0);
+    expect(await notifyAssigned(payload, { ...plan(), notifyEmail: true }, before, after, "owner@example.com")).toBe(1);
     expect(mail.sent[0].to).toEqual([{ email: "mama@example.com" }]);
     expect(mail.sent[0].subject).toContain("New task for you: Book the DJ");
-    expect(await unreadFor(payload, "pl1", "mama@example.com")).toBe(1);
+    expect(await unreadFor(payload, "pl1", "mama@example.com")).toBe(2);
     await updateMyNotify(payload, plan(), "mama@example.com", { seen: true });
     expect(await unreadFor(payload, "pl1", "mama@example.com")).toBe(0);
   });
 
-  it("skips your own tasks, muted people, people not on the planner, and no-email choices", async () => {
+  it("skips your own tasks, muted people and people not on the planner", async () => {
     const { payload } = fakePayload();
     const after = (who: string) => plan({ tasks: [{ id: "t1", task: "Cards", who }], people: [{ id: "p1", name: "Mama ji", email: "mama@example.com" }, { id: "p3", name: "Chacha", email: "chacha@example.com" }] }).state as State;
     const before = plan().state as State;
@@ -89,9 +91,8 @@ describe("when a task is assigned", () => {
     expect(await notifyAssigned(payload, plan(), before, after("Chacha"), "owner@example.com")).toBe(0);
     await updateMyNotify(payload, plan(), "mama@example.com", { on: { assign: false } });
     expect(await notifyAssigned(payload, plan(), before, after("Mama ji"), "owner@example.com")).toBe(0);
-    await updateMyNotify(payload, plan(), "mama@example.com", { on: { assign: true }, email: false });
+    await updateMyNotify(payload, plan(), "mama@example.com", { on: { assign: true } });
     expect(await notifyAssigned(payload, plan(), before, after("Mama ji"), "owner@example.com")).toBe(1);
-    expect(mail.sent).toHaveLength(0);
   });
 
   it("drops a phone that no longer takes notifications", async () => {
@@ -106,7 +107,7 @@ describe("when a task is assigned", () => {
 describe("daily reminders", () => {
   it("sends once a day, to active planners only", async () => {
     const tasks = [{ id: "t1", task: "Overdue one", who: "Mama ji", daysBefore: 40 }];
-    const active = plan({ tasks }), ended = { ...plan({ tasks }), id: "pl2", status: "trial", expiresAt: "2027-01-05T00:00:00Z" };
+    const active = { ...plan({ tasks }), notifyEmail: true }, ended = { ...plan({ tasks }), id: "pl2", status: "trial", expiresAt: "2027-01-05T00:00:00Z" };
     const { payload } = fakePayload([active, ended]);
     // wedding 20 Feb 2027, daysBefore 40 → due 11 Jan 2027; on 12 Jan it is 1 day overdue
     const now = new Date("2027-01-12T03:00:00Z");

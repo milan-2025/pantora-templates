@@ -4,7 +4,7 @@ import { sendWithBrevo } from "@/lib/brevo";
 import { makeVapidKeys, sendPush, validSub, type VapidKeys } from "@/lib/workout/push";
 import { PlannerError, effectiveStatus, normEmail, type Row, type State } from "./core";
 import {
-  NOTIFY_TYPES, assignItem, dailyItems, emailOn, isOn, istToday, members, newAssignments, summary, emailsFor,
+  NOTIFY_TYPES, assignItem, dailyItems, isOn, istToday, members, newAssignments, summary, emailsFor,
   type InboxItem, type MemberRole, type NotifyPrefs, type PushSub,
 } from "./notify";
 import { button, emailShell, siteUrl } from "./server";
@@ -54,7 +54,7 @@ export async function myNotify(payload: Payload, doc: Doc, subject: string) {
   const row = await rowOf(payload, String(doc.id), email), p = prefsOf(row);
   return {
     email, role,
-    prefs: { me: p.me ?? "", email: emailOn(p), on: Object.fromEntries(NOTIFY_TYPES.map((t) => [t, isOn(p, role, t)])) },
+    prefs: { me: p.me ?? "", on: Object.fromEntries(NOTIFY_TYPES.map((t) => [t, isOn(p, role, t)])) },
     inbox: inboxOf(row), seen: p.seen ?? "", unread: unreadOf(row), push: subsOf(row).length, vapid: (await plannerVapid(payload)).publicKey,
   };
 }
@@ -67,7 +67,7 @@ export async function unreadFor(payload: Payload, plannerId: string, subject: st
 }
 
 /**
- * POST body: { on: {assign: true, …}, email: true, me: "Mama ji" } to change settings; { sub } or { sub: null, endpoint }
+ * POST body: { on: {assign: true, …}, me: "Mama ji" } to change settings; { sub } or { sub: null, endpoint }
  * to turn this phone's notifications on or off; { seen: true } after opening the list.
  */
 export async function updateMyNotify(payload: Payload, doc: Doc, subject: string, b: Doc) {
@@ -79,7 +79,6 @@ export async function updateMyNotify(payload: Payload, doc: Doc, subject: string
     for (const t of NOTIFY_TYPES) if (typeof b.on[t] === "boolean") p.mute[t] = !b.on[t];
     data.prefs = p;
   }
-  if (typeof b.email === "boolean") { p.email = b.email; data.prefs = p; }
   if (typeof b.me === "string") { p.me = b.me.trim().slice(0, 80); data.prefs = p; }
   if (b.seen === true) { p.seen = new Date().toISOString(); data.prefs = p; }
   if ("sub" in b) {
@@ -106,8 +105,9 @@ export async function latestForPush(payload: Payload, subject: string) {
 /* ---------- sending ---------- */
 
 /**
- * Adds the notifications to each person's list, then sends a phone push (if they turned it on on a phone)
- * and an email (unless they switched email off). One push and one email per person, however many items.
+ * Adds the notifications to each person's list, then sends a phone push (if they turned it on on a phone).
+ * Email goes out only for planners where the admin ticked "Also send notifications by email" (off by default).
+ * One push and at most one email per person, however many items.
  */
 async function deliver(payload: Payload, doc: Doc, perEmail: Map<string, InboxItem[]>, rows: Doc[], opts: { daily?: string; heading: string }) {
   if (!perEmail.size) return 0;
@@ -115,7 +115,7 @@ async function deliver(payload: Payload, doc: Doc, perEmail: Map<string, InboxIt
   let keys: VapidKeys | null = null, sent = 0;
   for (const [email, items] of perEmail) {
     if (!items.length) continue;
-    const row = rows.find((r) => r.email === email) ?? null, prefs = prefsOf(row);
+    const row = rows.find((r) => r.email === email) ?? null;
     const data: Doc = { inbox: [...items, ...inboxOf(row)].slice(0, KEEP) };
     if (opts.daily) data.lastDaily = opts.daily;
     const subs = subsOf(row);
@@ -126,7 +126,7 @@ async function deliver(payload: Payload, doc: Doc, perEmail: Map<string, InboxIt
       if (alive.length !== subs.length) data.subs = alive;
     }
     await saveRow(payload, id, email, row, data).catch((e) => console.error("[planner-notify] save", e));
-    if (emailOn(prefs)) {
+    if (doc.notifyEmail === true) {
       const list = items.map((i) => `<li style="margin:0 0 10px"><b>${esc(i.title)}</b>${i.body ? `<br><span style="color:#666;font-size:13px">${esc(i.body)}</span>` : ""}</li>`).join("");
       await sendWithBrevo({
         to: [{ email }],
@@ -169,7 +169,7 @@ export async function runDailyNotifications(payload: Payload, now = new Date()) 
   for (;;) {
     const res = await payload.find({
       collection: "planners", where: { status: { not_equals: "suspended" } }, limit: 100, page, depth: 0, overrideAccess: true,
-      select: { names: true, ownerEmail: true, collaborators: true, status: true, expiresAt: true, state: true },
+      select: { names: true, ownerEmail: true, collaborators: true, status: true, expiresAt: true, notifyEmail: true, state: true },
     });
     for (const doc of res.docs as Doc[]) {
       const st = effectiveStatus(doc, now.getTime());
