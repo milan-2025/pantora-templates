@@ -104,7 +104,7 @@ function undo(entry) {
   dirty(); const y = window.scrollY; renderAll(); window.scrollTo(0, y); toast('Undone: ' + e.label.charAt(0).toLowerCase() + e.label.slice(1));
 }
 /** Undo for a change to several rows at once: fn puts them back. */
-function undoFn(label, fn) { if (RO()) return; UNDO.push({ label, fn }); if (UNDO.length > 40) UNDO.shift(); undoBtn(); }
+function undoFn(label, fn) { if (RO()) return null; const e = { label, fn }; UNDO.push(e); if (UNDO.length > 40) UNDO.shift(); undoBtn(); return e; }
 function undoClear() { UNDO.length = 0; undoBtn(); }
 function undoBtn() {
   const last = UNDO[UNDO.length - 1];

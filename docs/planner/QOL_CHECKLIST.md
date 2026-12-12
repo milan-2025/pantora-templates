@@ -18,17 +18,17 @@ Rules for every item:
 - [x] **4. Pay by UPI.** A UPI ID on vendors (and payments). "Pay ₹X" opens GPay, PhonePe or Paytm with the amount and a note filled in. Afterwards it asks "Mark as paid?" and fills in the paid date.
 - [x] **5. "My tasks".** A "Me" chip in Tasks and a "Your next tasks" card on the dashboard, using the name picked in 🔔 Settings.
 
-## Batch 2: tasks (built, in review)
+## Batch 2: tasks (live, #93)
 
 - [x] **6. Act from the phone notification.** "Mark done" and "Snooze 2 days" on task notifications, and "Mark paid" on payment notifications. They work without opening the app.
 - [x] **7. Fixed date or postpone.** A task can have a fixed date instead of "days before the wedding". There's also a "Push by 1 day / 3 days / 1 week" option.
 - [x] **8. Checklist inside a task.** Sub-steps with ticks, shown as "2/4" in the grid.
 - [x] **9. Updates on a task.** A short thread of updates on a task. The person who assigned it is notified when the assignee posts, and the other way round.
 
-## Batch 3: grids
+## Batch 3: grids (built, in review)
 
-- [ ] **10. Select many rows, act once.** Tick boxes on any page, then: set a field, assign, mark invited, mark done or delete. One Undo reverses it.
-- [ ] **11. One-click merge of duplicate guests.** It merges the guests the Guest List flags as possible duplicates, keeping every filled-in field.
+- [x] **10. Select many rows, act once.** Tick boxes on any page, then: set a field, assign, mark invited, mark done or delete. One Undo reverses it.
+- [x] **11. One-click merge of duplicate guests.** It merges the guests the Guest List flags as possible duplicates into the one entered first, keeping every filled-in field (other names and numbers go into Notes).
 
 ## Batch 4: money
 
