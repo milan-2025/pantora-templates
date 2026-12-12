@@ -42,7 +42,7 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
     }
     const buf = await localGet(key);
     if (!buf) return new Response("Not found", { status: 404 });
-    const type = key.endsWith(".jpg") ? "image/jpeg" : key.endsWith(".webm") ? "video/webm" : key.endsWith(".mov") ? "video/quicktime" : "video/mp4";
+    const type = key.endsWith(".jpg") ? "image/jpeg" : key.endsWith(".pdf") ? "application/pdf" : key.endsWith(".webm") ? "video/webm" : key.endsWith(".mov") ? "video/quicktime" : "video/mp4";
     return new Response(new Uint8Array(buf), { headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" } });
   }
 

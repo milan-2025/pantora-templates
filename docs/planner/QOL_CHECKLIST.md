@@ -25,16 +25,16 @@ Rules for every item:
 - [x] **8. Checklist inside a task.** Sub-steps with ticks, shown as "2/4" in the grid.
 - [x] **9. Updates on a task.** A short thread of updates on a task. The person who assigned it is notified when the assignee posts, and the other way round.
 
-## Batch 3: grids (built, in review)
+## Batch 3: grids (live, #94)
 
 - [x] **10. Select many rows, act once.** Tick boxes on any page, then: set a field, assign, mark invited, mark done or delete. One Undo reverses it.
 - [x] **11. One-click merge of duplicate guests.** It merges the guests the Guest List flags as possible duplicates into the one entered first, keeping every filled-in field (other names and numbers go into Notes).
 
-## Batch 4: money
+## Batch 4: money (built, in review)
 
-- [ ] **12. Receipt and contract photos.** Attach photos or PDFs to payments and vendors, using the photo storage the gallery already has.
-- [ ] **13. What's due when.** A 60-day view of payments due by week, with weekly totals.
-- [ ] **14. Bride side / groom side totals.** What each side has spent and committed, using "Paid by".
+- [x] **12. Receipt and contract photos.** Attach photos or PDFs to payments and vendors, using the photo storage the gallery already has.
+- [x] **13. What's due when.** A 60-day view of payments due by week, with weekly totals.
+- [x] **14. Bride side / groom side totals.** What each side has spent and committed, using "Paid by".
 
 ## Batch 5: family and permissions
 
