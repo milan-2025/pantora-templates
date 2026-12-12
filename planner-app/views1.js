@@ -183,7 +183,7 @@ VIEWS.guests = function () {
   const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nGuests - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
   const fcols = S.functions.filter(x => x.name && x.active !== 'No').map(x => ({ id: 'fn:' + x.name, k: x.name, label: x.name.slice(0, 4), tip: x.name, t: 'fn', th: 'f', w: 34 }));
   const g = grid({
-    coll: 'guests', after: upd, limit: 300, empty: 'No guests yet. Add your first guest, or import your list from Excel in Setup & Data.',
+    coll: 'guests', after: upd, limit: 300, empty: 'No guests yet. Add your first guest, or tap ⬆ Import contacts to paste your list from Excel or bring in your phone contacts.',
     blank: () => ({ name: '', group: '', side: f.side || '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {} }),
     full: ['group'],
     filter: r => (!f.chk || ISS[f.chk].has(r.id)) && matchQ(r, ['name', 'group', 'city', 'phone', 'notes'], f.q) && (!f.side || r.side === f.side) && (!f.rsvp || r.rsvp === f.rsvp) && (!f.inv || (f.inv === 'Not sent' ? r.invited !== 'Yes' : r.invited === 'Yes')) && (!f.fn || (r.fn || {})[f.fn]) && (!f.stay || (f.stay === 'Needs stay' ? r.stay === 'Yes' : r.transport === 'Yes')),
@@ -203,10 +203,11 @@ VIEWS.guests = function () {
     { type: 'sel', label: 'Stay / travel', opts: ['Needs stay', 'Needs transport'], get: () => f.stay, set: v => { f.stay = v; g.build(); } }
   ]);
   const add = el('<button class="btn pri">+ Add guest</button>'); add.onclick = () => g.add();
+  const imp = el('<button class="btn" title="Paste names and numbers from Excel, upload a .vcf contacts file, or pick from your phone">⬆ Import contacts</button>'); imp.onclick = () => bulkImport('guests');
   const msgBtn = el('<button class="btn">✎ ' + (on('templates') ? 'Messages' : 'Invite message') + '</button>');
   msgBtn.onclick = () => { UI.tab.msg = 'invite'; go('setup'); setTimeout(() => { const t = $('#msgbox'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } }, 50); };
   const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '</div>');
-  head.querySelector('.page-h').appendChild(msgBtn); head.querySelector('.page-h').appendChild(add);
+  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) head.querySelector('.page-h').appendChild(imp); head.querySelector('.page-h').appendChild(add);
   upd();
   return [head.firstChild, kp, chk, bar, g.root];
 };
