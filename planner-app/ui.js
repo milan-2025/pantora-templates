@@ -140,6 +140,7 @@ function renderAll() {
     m.appendChild(el('<div class="banner noprint"><span>⏳ Your free trial ends in <b>' + cm.daysLeft + ' day' + (cm.daysLeft === 1 ? '' : 's') + '</b>. Upgrade to keep planning without limits.</span><span class="sp"></span><button class="btn pri sm keep" data-upgrade>See plans</button></div>'));
   }
   if (PARENTS()) m.appendChild(parentsBar());
+  if (route === 'dash' || route === 'runsheet') { const nn = nowNextCard(); if (nn) m.appendChild(nn); }
   const v = VIEWS[route](); (Array.isArray(v) ? v : [v]).forEach(x => m.appendChild(typeof x === 'string' ? el('<div>' + x + '</div>') : x));
   const fab = fabHtml(); if (fab) m.appendChild(fab);
   if (RO()) $$('input:not([data-free]),select:not([data-free]),textarea:not([data-free])', m).forEach(e => { if (!e.closest('.bar') && e.type !== 'search') e.disabled = true; });

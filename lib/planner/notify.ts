@@ -11,7 +11,7 @@
  */
 import type { Row, State } from "./core";
 
-export const NOTIFY_TYPES = ["assign", "myTasks", "allTasks", "payments", "updates"] as const;
+export const NOTIFY_TYPES = ["assign", "myTasks", "allTasks", "payments", "updates", "runsheet", "morning"] as const;
 export type NotifyType = (typeof NOTIFY_TYPES)[number];
 export type MemberRole = "owner" | "editor" | "viewer";
 
@@ -24,13 +24,23 @@ export type InboxItem = { id: string; at: string; type: NotifyType; title: strin
 const DEFAULT_MUTED: Record<MemberRole, Partial<Record<NotifyType, boolean>>> = {
   owner: {},
   editor: { allTasks: true },
-  viewer: { allTasks: true, payments: true },
+  viewer: { allTasks: true, payments: true, morning: true },
 };
 
 export const isOn = (prefs: NotifyPrefs | null | undefined, role: MemberRole, type: NotifyType) => {
   const m = prefs?.mute?.[type];
   return !(m ?? DEFAULT_MUTED[role][type] ?? false);
 };
+
+/** Minutes since midnight in India. */
+export const istMinutes = (now = new Date()) => {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  const v = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
+  return v("hour") * 60 + v("minute");
+};
+/** "HH:MM" → minutes since midnight, or null. */
+export const hmMin = (t: unknown) => { const m = /^(\d{1,2}):(\d\d)/.exec(String(t ?? "")); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
+const hm12 = (min: number) => { const h = Math.floor(min / 60), m = min % 60; return (h % 12 || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? " am" : " pm"); };
 
 /** Today's date in India ("YYYY-MM-DD"): reminders follow the couple's calendar, not the server's. */
 export const istToday = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
@@ -146,8 +156,8 @@ export function summary(items: InboxItem[]): string {
   if (items.length === 1) return items[0].title;
   const n = (t: NotifyType[]) => items.filter((i) => t.includes(i.type)).length;
   const a = n(["assign"]), tk = n(["myTasks", "allTasks"]), p = n(["payments"]);
-  const u = n(["updates"]);
-  return [a && `${a} new task${a > 1 ? "s" : ""} for you`, u && `${u} task update${u > 1 ? "s" : ""}`, tk && `${tk} task${tk > 1 ? "s" : ""} due or overdue`, p && `${p} payment${p > 1 ? "s" : ""} due or overdue`].filter(Boolean).join(", ");
+  const u = n(["updates"]), rs = n(["runsheet"]);
+  return [rs && `${rs} run sheet item${rs > 1 ? "s" : ""} starting soon`, a && `${a} new task${a > 1 ? "s" : ""} for you`, u && `${u} task update${u > 1 ? "s" : ""}`, tk && `${tk} task${tk > 1 ? "s" : ""} due or overdue`, p && `${p} payment${p > 1 ? "s" : ""} due or overdue`].filter(Boolean).join(", ");
 }
 
 
@@ -209,4 +219,79 @@ export function applyNotifyAction(state: State, a: NotifyAct, today: string): { 
     return { c, id: row.id, r: { ...row, due }, summary: `Snoozed from a notification to ${due}: ${row.task || "a task"}` };
   }
   throw new Error("Unknown action");
+}
+
+
+/* ---------- wedding days: run sheet alerts and the morning summary ---------- */
+
+/** How long before a run sheet item its person is told. The job runs every 5 minutes, so it lands 10 to 15 minutes before. */
+export const SOON_MIN = 15;
+
+/** Run sheet items of today's functions that start in the next SOON_MIN minutes (not done, with a person and a time). */
+export function runsheetSoon(state: State, today: string, nowMin: number): { r: Row; start: number; fn: string }[] {
+  const dates = new Map<string, string>();
+  for (const f of (state.functions ?? []) as Row[]) if (f.name) dates.set(String(f.name), String(f.date ?? ""));
+  const out: { r: Row; start: number; fn: string }[] = [];
+  for (const r of (state.runsheet ?? []) as Row[]) {
+    if (r.status === "Done" || !String(r.who ?? "").trim() || !String(r.activity ?? "").trim()) continue;
+    if ((dates.get(String(r.fn ?? "")) ?? "").slice(0, 10) !== today) continue;
+    const start = hmMin(r.time);
+    if (start == null) continue;
+    const left = start - nowMin;
+    if (left >= 0 && left <= SOON_MIN) out.push({ r, start, fn: String(r.fn ?? "") });
+  }
+  return out;
+}
+/** The key that marks a run sheet alert as sent (kept on the inbox item), so it goes out once. */
+export const runsheetRef = (r: Row, today: string) => `rs:${r.id}:${today}:${r.time}`;
+export function runsheetItem(x: { r: Row; start: number; fn: string }, today: string, nowMin: number): InboxItem {
+  const left = x.start - nowMin, r = x.r;
+  return {
+    id: itemId(), at: new Date().toISOString(), type: "runsheet",
+    title: `${left <= 1 ? "Now" : "In " + left + " min"}: ${String(r.activity)}`,
+    body: [hm12(x.start), x.fn, r.loc, r.vendor ? "with " + r.vendor : ""].filter(Boolean).join(" · "),
+    route: "runsheet", ref: runsheetRef(r, today),
+  };
+}
+
+/** Days before the wedding on which the morning summary goes out (30 down to the day itself). */
+export const MORNING_DAYS = 30;
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/**
+ * The morning summary, as the wedding gets close: "12 days to go: 3 tasks today, ₹40,000 due Friday".
+ * Tasks are the person's own (everyone's for the owner); payments only for people who get payment reminders.
+ */
+export function morningItem(state: State, today: string, email: string, role: MemberRole, prefs: NotifyPrefs | undefined, prefsByEmail: Record<string, NotifyPrefs | undefined>, memberEmails: string[]): InboxItem | null {
+  if (!isOn(prefs, role, "morning")) return null;
+  const set = (state.settings ?? {}) as Record<string, unknown>, wd = dayNum(set.date), tn = dayNum(today)!;
+  if (wd == null || wd - tn < 0 || wd - tn > MORNING_DAYS) return null;
+  const togo = wd - tn, bits: string[] = [];
+  const mine = (t: Row) => emailsFor(t.who, state, prefsByEmail, memberEmails).includes(email);
+  let due = 0, late = 0;
+  for (const t of (state.tasks ?? []) as Row[]) {
+    if (t.status === "Done" || !String(t.task ?? "").trim() || (role !== "owner" && !mine(t))) continue;
+    const dl = taskDeadline(t, set, today);
+    if (dl == null) continue;
+    if (dl === tn) due++; else if (dl < tn) late++;
+  }
+  if (due) bits.push(`${due} task${due > 1 ? "s" : ""} today`);
+  if (late) bits.push(`${late} overdue`);
+  if (isOn(prefs, role, "payments")) {
+    const open = ((state.payments ?? []) as Row[]).filter((p) => p.status !== "Paid" && num(p.amount) > 0 && dayNum(p.due) != null);
+    const over = open.filter((p) => dayNum(p.due)! < tn).reduce((a, p) => a + num(p.amount), 0);
+    const next = open.map((p) => dayNum(p.due)!).filter((d) => d >= tn && d - tn <= 7).sort((a, b) => a - b)[0];
+    if (next != null) {
+      const amt = open.filter((p) => dayNum(p.due) === next).reduce((a, p) => a + num(p.amount), 0);
+      bits.push(`${inr(amt)} due ${next === tn ? "today" : next === tn + 1 ? "tomorrow" : WEEKDAY[new Date(next * 864e5).getUTCDay()]}`);
+    }
+    if (over) bits.push(`${inr(over)} overdue`);
+  }
+  const fns = ((state.functions ?? []) as Row[]).filter((f) => String(f.date ?? "").slice(0, 10) === today && f.name).map((f) => String(f.name) + (hmMin(f.time) != null ? " at " + hm12(hmMin(f.time)!) : ""));
+  const head = togo === 0 ? "Today is the day! 🎉" : togo === 1 ? "Tomorrow is the day" : `${togo} days to go`;
+  return {
+    id: itemId(), at: new Date().toISOString(), type: "morning",
+    title: bits.length ? `${head}: ${bits.join(", ")}` : head,
+    body: fns.length ? "Today: " + fns.join(", ") : bits.length ? "Open the planner for the list" : "Nothing due today",
+    route: togo <= 1 && fns.length ? "runsheet" : "tasks", ref: "am:" + today,
+  };
 }
