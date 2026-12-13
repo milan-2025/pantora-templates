@@ -1731,5 +1731,18 @@ window.PP_HI = {
 "Run sheet: starting soon": "कार्यक्रम: जल्द शुरू",
 "On wedding days, about 15 minutes before an item you’re responsible for.": "शादी के दिनों में, आपकी ज़िम्मेदारी वाले काम से लगभग 15 मिनट पहले।",
 "Morning summary": "सुबह का सार",
-"Each morning of the last 30 days: days to go, your tasks for the day and payments due soon.": "आख़िरी 30 दिनों में हर सुबह: कितने दिन बाक़ी, आज के आपके काम और जल्द देय भुगतान।"
+"Each morning of the last 30 days: days to go, your tasks for the day and payments due soon.": "आख़िरी 30 दिनों में हर सुबह: कितने दिन बाक़ी, आज के आपके काम और जल्द देय भुगतान।",
+"Which wedding traditions?": "आपकी शादी किस परंपरा से है?",
+"Each starts with its own functions, ritual checklist and tasks. Two traditions? Pick one now and add the other in Functions.": "हर परंपरा अपनी रस्मों, पूजा-सामग्री की सूची और कामों के साथ शुरू होती है। दो परंपराएँ? अभी एक चुनें, दूसरी बाद में रस्मों वाले पन्ने से जोड़ें।",
+"Each starts with its own functions, ritual checklist and tasks. You can change everything later.": "हर परंपरा अपनी रस्मों, पूजा-सामग्री की सूची और कामों के साथ शुरू होती है। बाद में सब बदल सकते हैं।",
+"North Indian": "उत्तर भारतीय",
+"Punjabi": "पंजाबी",
+"Marwari": "मारवाड़ी",
+"Gujarati": "गुजराती",
+"Bengali": "बंगाली",
+"South Indian": "दक्षिण भारतीय",
+"Add a tradition": "एक परंपरा जोड़ें",
+"Two traditions in one wedding? Add the other side’s functions, rituals and tasks": "एक शादी में दो परंपराएँ? दूसरी तरफ़ की रस्में, पूजा-सामग्री और काम जोड़ें",
+"Adds its functions, ritual checklist and tasks to your plan. Functions and tasks you already have are skipped; nothing is taken out.": "इसकी रस्में, पूजा-सामग्री की सूची और काम आपके प्लान में जुड़ जाएँगे। जो पहले से हैं वे दोबारा नहीं जुड़ेंगे; कुछ हटेगा नहीं।",
+"Your plan already has everything from {}": "आपके प्लान में {} का सब कुछ पहले से है"
 };

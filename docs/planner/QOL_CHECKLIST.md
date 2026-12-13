@@ -43,12 +43,12 @@ Rules for every item:
 - [x] **17. Hindi interface.** A Hindi option for the app's menus, buttons and help text, starting with the screens parents mode uses. (The whole-app switch came with #98; parents mode, quick add and voice follow it.)
 - [x] **18. Quick add with voice.** A floating "+" to add a guest, task or payment, with a microphone (the browser's built-in speech recognition, Hindi and English).
 
-## Batch 6: wedding days (built, in review)
+## Batch 6: wedding days (live, #101)
 
 - [x] **19. Run sheet "Now / Next".** A live card on wedding days. The person responsible gets a notification 15 minutes before their item.
 - [x] **20. Each vendor's slice.** One tap sends a vendor only their timings, place and contact person on WhatsApp.
 - [x] **21. Morning summary.** As the wedding gets close, one daily notification, for example: "12 days to go: 3 tasks today, ₹40,000 due Friday". Each person can mute it in 🔔 Settings.
 
-## Batch 7: getting started
+## Batch 7: getting started (built, in review)
 
-- [ ] **22. Starter plans by tradition.** Punjabi, Marwari, Gujarati, Bengali and South Indian. Each has its own functions, rituals and tasks, and you pick one when setting up.
+- [x] **22. Starter plans by tradition.** Punjabi, Marwari, Gujarati, Bengali and South Indian. Each has its own functions, rituals and tasks, and you pick one when setting up.

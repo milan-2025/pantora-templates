@@ -605,3 +605,10 @@ body:has(.pickbar.on) .qa-fab{display:none}
 .nn-r.now .nn-b b{font-size:1.1em}
 @media(max-width:760px){.nn-r{flex-wrap:wrap}.nn-a{width:100%;padding-left:64px}}
 .slices li{display:flex;align-items:center;gap:10px}.slices li>span{flex:1}
+
+/* starter plans by tradition */
+.trads{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.trad{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.trad:hover,.trad:focus-visible{border-color:var(--marigold);box-shadow:0 0 0 3px rgba(242,169,59,.2)}
+.mask.trad-m{z-index:80}
+.trad .ti{font-size:24px}.trad small{color:var(--muted);line-height:1.35}

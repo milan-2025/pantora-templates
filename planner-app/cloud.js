@@ -242,7 +242,7 @@ function trialScreen() {
   let local = null; try { local = JSON.parse(store.get(KEY) || 'null'); } catch (e) { local = null; }
   const hasLocal = local && !local.demo && (local.guests || []).length;
   const g = gate('<h1>Start your free trial</h1><p class="note">Signed in as <b>' + esc(CLOUD.email) + '</b>. Your planner is saved to your account, so it works on every device.</p><div class="plist">' +
-    '<button class="pitem" data-s="fresh"><b>✨ Start a fresh plan</b><small>Ready-made task timeline, budget split and ritual checklist</small></button>' +
+    '<button class="pitem" data-s="fresh"><b>✨ Start a fresh plan</b><small>Ready-made functions, task timeline, budget split and ritual checklist for your tradition: Punjabi, Marwari, Gujarati, Bengali, South Indian or North Indian</small></button>' +
     (hasLocal ? '<button class="pitem" data-s="local"><b>💾 Bring my plan from this device</b><small>' + local.guests.length + ' guests, ' + (local.vendors || []).length + ' vendors already entered here</small></button>' : '') +
     '<label class="pitem" style="cursor:pointer"><b>⬆ Import my Pandora Excel</b><small>Your filled-in Indian Wedding Planner workbook (.xlsx)</small><input type="file" accept=".xlsx,.json" hidden data-file></label>' +
     '<button class="pitem" data-s="demo"><b>🎁 Start with the sample data</b><small>Ananya &amp; Arjun’s example, to edit into your own</small></button></div><button class="btn ghost wide" data-out>Sign out</button>');
@@ -251,9 +251,11 @@ function trialScreen() {
     try { const r = await api('/planners', { method: 'POST', body: { state: stripLocal(st), source: lpSource() } }); track('CompleteRegistration', { currency: 'INR' }); track('StartTrial', { value: 0, currency: 'INR' }); await openPlanner(r.meta.id, r); }
     catch (err) { toast(err.message); $$('.pitem', g).forEach(b => { b.style.opacity = ''; b.style.pointerEvents = ''; }); if (err.data && err.data.reason === 'limit') toast(err.message); }
   };
-  $$('[data-s]', g).forEach(b => b.onclick = () => { const s = b.dataset.s; const st = s === 'fresh' ? freshState() : s === 'demo' ? demoState() : normalize(local); st.demo = false;
+  const start = (s, trad) => { const st = s === 'fresh' ? traditionState(trad) : s === 'demo' ? demoState() : normalize(local); st.demo = false;
     const lpDate = store.get('pp_lp_date'); if (s === 'fresh' && lpDate && st.settings && !st.settings.date) st.settings.date = lpDate; // date picked on the landing page
-    create(st); });
+    create(st); };
+  // A fresh plan starts from the family's tradition: its functions, rituals and tasks (traditions.js).
+  $$('[data-s]', g).forEach(b => b.onclick = () => { const s = b.dataset.s; if (s === 'fresh') traditionPicker('Which wedding traditions?', 'Each starts with its own functions, ritual checklist and tasks. Two traditions? Pick one now and add the other in Functions.', k => start(s, k), 'Back'); else start(s); });
   $('[data-file]', g).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const st = /\.json$/i.test(f.name) ? normalize(JSON.parse(await f.text())) : await importWorkbook(await f.arrayBuffer()); create(st); } catch (err) { toast('Could not read that file: ' + err.message); } };
   $('[data-out]', g).onclick = () => signOut();
 }
