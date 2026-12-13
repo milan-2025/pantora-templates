@@ -255,8 +255,8 @@ describe("planner ↔ photo gallery and invite, through the API", () => {
     const out = await patch("e@x.in", "o@x.in", { invite: false, photos: true });
     expect(out.json.collaborators).toEqual([
       // login: whether a password login was made for them from this planner's Sharing page (shown to the couple)
-      { email: "e@x.in", role: "editor", photos: true, invite: false, login: false },
-      { email: "v@x.in", role: "viewer", photos: false, invite: true, login: false },
+      { email: "e@x.in", role: "editor", photos: true, invite: false, login: false, hide: [] },
+      { email: "v@x.in", role: "viewer", photos: false, invite: true, login: false, hide: [] },
     ]);
     expect((await inviteApi(p.id, "e@x.in", { op: "open" })).status).toBe(403);
     expect((await inviteApi(p.id, "e@x.in")).json).toMatchObject({ canEdit: false, embed: null });

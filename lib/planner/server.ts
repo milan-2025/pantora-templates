@@ -6,8 +6,8 @@ import { emailLogin } from "@/lib/auth/emailLogin";
 import { PasswordError, checkNewPassword, hasPassword, passwordSetBy, passwordsSetBy, removePassword, setPassword, signOutEverywhere } from "@/lib/auth/passwords";
 import { quoteWithCode } from "@/lib/pricing";
 import {
-  LIMIT_KEYS, PlannerError, applyOps, canEditSection, counts, daysLeft, describeOps, effectiveStatus,
-  newExpiry, normEmail, overLimit, runSheetView, sectionAccess, validEmail,
+  LIMIT_KEYS, PlannerError, applyOps, canEditSection, counts, daysLeft, describeOps, effectiveStatus, guardOps, hiddenFor, hiddenParts, hideList,
+  newExpiry, normEmail, overLimit, runSheetView, sectionAccess, stripHidden, stripOps, validEmail,
   type Limits, type Op, type State,
 } from "./core";
 
@@ -155,7 +155,7 @@ const subjectFor = (doc: Doc, role: Role, subject = "") => subject || (role === 
 
 /** How a family member is shown to the owner in Sharing, with what they may edit on the Photos and Invite pages. */
 export const collabOut = (c: Doc, madeHere?: Set<string>) => ({
-  email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite"),
+  email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite"), hide: hideList(c.hide),
   /** Their password was made on this planner (Sharing), so the owner or admin may change it. */
   ...(madeHere ? { login: madeHere.has(normEmail(c.email)) } : {}),
 });
@@ -166,7 +166,7 @@ async function collabList(payload: Payload, doc: Doc, list: Doc[] = (doc.collabo
 }
 const madeBy = (doc: Doc) => `planner:${doc.id}`;
 /** What a family member keeps when the list is saved again. */
-const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null });
+const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null, hide: c.hide ?? null });
 
 export async function meta(payload: Payload, doc: Doc, role: Role, subject = "") {
   const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
@@ -183,7 +183,9 @@ export async function meta(payload: Payload, doc: Doc, role: Role, subject = "")
     daysLeft: daysLeft(doc.expiresAt),
     plan: { id: plan.id, planId: plan.planId, name: plan.name, isTrial: plan.isTrial, price: plan.price, collaborators: plan.collaborators },
     limits: plan.limits,
-    counts: counts(doc.state),
+    counts: counts(viewState(doc, subjectFor(doc, role, subject))),
+    /** Pages the couple hid from the signed-in person (the server leaves their data out too). */
+    hidden: hiddenFor(doc, subjectFor(doc, role, subject)),
     collaborators: role === "owner" || role === "support" ? await collabList(payload, doc) : [],
     /** May the signed-in person edit the photo gallery / the invite (Photos and Invite pages)? */
     sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite") },
@@ -245,7 +247,8 @@ export async function savePlanner(payload: Payload, id: string, by: string, role
       throw new PlannerError(status === "expired" ? "Your plan has ended, so the planner is read-only. Upgrade to keep editing." : "This planner is paused. Please contact us.", 402, { reason: status });
     }
     const before = (doc.state ?? {}) as State;
-    const after = applyOps(before, ops);
+    const okOps = guardOps(ops, hiddenParts(hiddenFor(doc, by)), before);
+    const after = applyOps(before, okOps);
     const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
     const over = overLimit(before, after, plan.limits);
     if (over) {
@@ -261,29 +264,29 @@ export async function savePlanner(payload: Payload, id: string, by: string, role
     });
     if (!res.docs.length) continue; // someone saved first: try again on top of their version
 
-    const replace = ops.some((o) => "replace" in o);
+    const replace = okOps.some((o) => "replace" in o);
     let snapshot: State | null = null;
     if (Object.keys(before).length) {
       const last = await payload.find({ collection: "planner-history", where: { planner: { equals: doc.id }, hasSnapshot: { equals: true } }, sort: "-createdAt", limit: 1, depth: 0, overrideAccess: true, select: { createdAt: true } });
       const lastAt = last.docs[0] ? new Date((last.docs[0] as Doc).createdAt).getTime() : 0;
-      const bulkDelete = ops.filter((o) => "c" in o && o.r === null).length >= 5;
+      const bulkDelete = okOps.filter((o) => "c" in o && o.r === null).length >= 5;
       if (replace || bulkDelete || Date.now() - lastAt > SNAPSHOT_EVERY_MS) snapshot = before;
     }
-    const opsJson = JSON.stringify(ops);
+    const opsJson = JSON.stringify(okOps);
     await payload.create({
       collection: "planner-history",
       data: {
-        planner: doc.id, rev, by, summary: (summary || describeOps(ops) || "Changes").slice(0, 300),
-        ops: opsJson.length <= MAX_SYNC_OPS_BYTES ? ops : null, snapshot, hasSnapshot: Boolean(snapshot),
+        planner: doc.id, rev, by, summary: (summary || describeOps(okOps) || "Changes").slice(0, 300),
+        ops: opsJson.length <= MAX_SYNC_OPS_BYTES ? okOps : null, snapshot, hasSnapshot: Boolean(snapshot),
       } as never,
       overrideAccess: true,
     });
     if (rev % 25 === 0) void prune(payload, doc.id, rev).catch((e) => console.error("[planner-prune]", e));
-    if (!replace && ops.some((o) => "c" in o && o.c === "tasks")) {
+    if (!replace && okOps.some((o) => "c" in o && o.c === "tasks")) {
       // Tell people about tasks someone else just assigned to them (in the background: the save is already done).
       void import("./notifyServer").then((m) => m.notifyAssigned(payload, doc, before, after, by)).catch((e) => console.error("[planner-notify] assign", e));
     }
-    if (doc.invite && ops.some((o) => "replace" in o || ("c" in o && (o.c === "guests" || o.c === "functions")) || ("k" in o && o.k === "settings"))) {
+    if (doc.invite && okOps.some((o) => "replace" in o || ("c" in o && (o.c === "guests" || o.c === "functions")) || ("k" in o && o.k === "settings"))) {
       // Keep the connected wedding invite in step (guest list, functions, names, date). Loaded on demand: it imports this file.
       try {
         const { syncInvite } = await import("@/lib/invitePlanner");
@@ -305,15 +308,19 @@ async function prune(payload: Payload, plannerId: string, rev: number) {
 }
 
 /** What another device needs to catch up from save number `since`: the changes, or the whole planner if that's simpler. */
-export async function changesSince(payload: Payload, doc: Doc, since: number) {
+/** The planner as this person may see it: pages the couple hid from them are left out. */
+export const viewState = (doc: Doc, subject: string) => stripHidden((doc.state ?? null) as State | null, hiddenParts(hiddenFor(doc, subject)));
+
+export async function changesSince(payload: Payload, doc: Doc, since: number, subject = "") {
+  const h = hiddenParts(hiddenFor(doc, subject));
   const rev = doc.rev ?? 0;
   if (since === rev) return { rev, changes: [] as { rev: number; by: string; ops: Op[] }[] };
   if (since >= 0 && since < rev && rev - since <= 200) {
     const res = await payload.find({ collection: "planner-history", where: { planner: { equals: doc.id }, rev: { greater_than: since } }, sort: "rev", limit: 200, depth: 0, overrideAccess: true, select: { rev: true, by: true, ops: true } });
     const rows = res.docs as Doc[];
-    if (rows.length === rev - since && rows.every((r) => Array.isArray(r.ops))) return { rev, changes: rows.map((r) => ({ rev: r.rev, by: r.by, ops: r.ops })) };
+    if (rows.length === rev - since && rows.every((r) => Array.isArray(r.ops))) return { rev, changes: rows.map((r) => ({ rev: r.rev, by: r.by, ops: stripOps(r.ops, h) })) };
   }
-  return { rev, state: doc.state ?? null };
+  return { rev, state: viewState(doc, subject) };
 }
 
 export async function listHistory(payload: Payload, plannerId: string) {
@@ -360,7 +367,7 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
   }
   const loginMade = wantsLogin && !(await usesPlanner(payload, email, doc.id));
   const role = rawRole === "viewer" ? "viewer" : "editor";
-  const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null }];
+  const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null, hide: null }];
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
   if (loginMade) await setPassword(payload, "planner", email, opts.password, madeBy(doc));
   const who = doc.names || "a wedding";
@@ -424,14 +431,15 @@ export async function removeCollaborator(payload: Payload, doc: Doc, rawEmail: u
 }
 
 /** The owner chooses who may edit the photo gallery and the invite (Sharing). Passes already handed out run out within hours. */
-export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail: unknown, b: { photos?: unknown; invite?: unknown }) {
+export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail: unknown, b: { photos?: unknown; invite?: unknown; hide?: unknown }) {
   const email = normEmail(rawEmail);
   const list = (doc.collaborators ?? []) as Doc[];
   if (!list.some((c) => normEmail(c.email) === email)) throw new PlannerError("That person isn't on this planner", 404);
   const yn = (v: unknown, cur: unknown) => (typeof v === "boolean" ? (v ? "yes" : "no") : (cur ?? null));
   const collaborators = list.map((c) => {
     const k = collabKeep(c);
-    return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite) } : k;
+    const hide = Array.isArray(b.hide) ? hideList(b.hide.join(",")).join(",") || null : k.hide;
+    return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite), hide } : k;
   });
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
   return collabList(payload, doc, collaborators);

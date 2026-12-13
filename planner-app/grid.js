@@ -1,5 +1,5 @@
 /* ---------- editable grid: a table on computers, tap-to-open cards on phones ---------- */
-const MOBILE = () => window.innerWidth < 760;
+const MOBILE = () => window.innerWidth < 760 || PARENTS();
 const colId = c => c.id || c.k;
 const RO = () => !!(typeof CLOUD !== 'undefined' && CLOUD.readOnly);
 const dis = () => RO() ? ' disabled' : '';

@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { makeVapidKeys, sendPush, validSub, type VapidKeys } from "@/lib/workout/push";
-import { PlannerError, effectiveStatus, normEmail, type Row, type State } from "./core";
+import { PlannerError, effectiveStatus, hiddenFor, hiddenParts, normEmail, stripHidden, type Row, type State } from "./core";
 import {
   NOTIFY_TYPES, assignItem, dailyItems, isOn, newTaskUpdates, updateItem, updateRecipients, istToday, members, newAssignments, summary, emailsFor,
   type InboxItem, type MemberRole, type NotifyPrefs, type PushSub,
@@ -61,7 +61,8 @@ export async function calendarFor(payload: Payload, token: string) {
   const role = memberRole(doc, row.email);
   if (!role || effectiveStatus(doc) === "suspended") return null;
   const p = prefsOf(row);
-  return { doc, me: p.me ?? "", payments: isOn(p, role, "payments") };
+  const hidden = hiddenFor(doc, row.email);
+  return { doc: { ...doc, state: stripHidden((doc.state ?? null) as State | null, hiddenParts(hidden)) } as Doc, me: p.me ?? "", payments: isOn(p, role, "payments") && !hidden.includes("payments") };
 }
 
 /** Settings, recent notifications and the push key for the signed-in person. */
@@ -217,7 +218,8 @@ export async function runDailyNotifications(payload: Payload, now = new Date()) 
         const mem = members(doc), emails = mem.map((m) => m.email), per = new Map<string, InboxItem[]>();
         for (const m of mem) {
           if (rows.find((r) => r.email === m.email)?.lastDaily === today) continue; // already sent today
-          const items = dailyItems((doc.state ?? {}) as State, today, m.email, m.role, prefsBy[m.email], prefsBy, emails);
+          const mine = stripHidden((doc.state ?? {}) as State, hiddenParts(hiddenFor(doc, m.email))) ?? {}; // nothing from pages hidden from them
+          const items = dailyItems(mine, today, m.email, m.role, prefsBy[m.email], prefsBy, emails);
           if (items.length) per.set(m.email, items);
         }
         const n = await deliver(payload, doc, per, rows, { daily: today, heading: "Today's wedding reminders" });

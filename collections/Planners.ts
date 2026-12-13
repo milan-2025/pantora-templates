@@ -127,6 +127,12 @@ export const Planners: CollectionConfig = {
             },
           ],
         },
+        {
+          name: "hide",
+          type: "text",
+          label: "Pages hidden from them",
+          admin: { description: "The couple sets this in Sharing. Comma-separated: budget, vendors, payments, shagun. The server leaves those pages' data out for this person." },
+        },
       ],
     },
     {

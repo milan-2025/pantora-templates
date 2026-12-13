@@ -11,7 +11,7 @@ VIEWS.features = function () {
   const draw = () => {
     const n = FEATURES.filter(f => on(f.k)).length;
     wrap.innerHTML = '<div class="card" style="margin-bottom:14px"><h3>Keep it simple</h3><p style="margin-top:0">Switch off what your wedding doesn’t need and the menu gets shorter. Switching a page off only hides it: nothing is deleted, and switching it back on brings everything back. ' + (CLOUD.on ? 'Changes apply for everyone on this planner.' : '') + '</p><div class="bar"><button class="btn" data-pre="simple">✨ Just the essentials</button><button class="btn" data-pre="std">↺ Standard</button><button class="btn" data-pre="all">Everything</button><span class="note">' + n + ' of ' + FEATURES.length + ' on</span></div></div>' +
-      '<div class="grid g2 feats">' + groups.map(g => '<div class="card"><h3>' + esc(g) + '</h3>' + FEATURES.filter(f => f.g === g).map(f =>
+      '<div class="grid g2 feats">' + groups.map(g => '<div class="card"><h3>' + esc(g) + '</h3>' + FEATURES.filter(f => f.g === g && !hiddenForMe(f.k)).map(f =>
         '<label class="feat"><span class="ic">' + f.icon + '</span><span class="ft"><b>' + esc(f.label) + (f.def ? '' : ' <span class="pill info">Off by default</span>') + '</b><small>' + esc(f.desc) + '</small></span><span class="sw"><input type="checkbox" data-f="' + f.k + '"' + (on(f.k) ? ' checked' : '') + dis() + '><i></i></span></label>').join('') + '</div>').join('') + '</div>';
     wrap.appendChild(installCard());
     const sl = shareCard(); if (sl) wrap.insertBefore(sl, $('.feats', wrap).nextSibling);

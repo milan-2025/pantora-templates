@@ -21,7 +21,8 @@ export const POST = route(async (req, { id }) => {
 });
 
 /**
- * PATCH { email, photos?: boolean, invite?: boolean }: who may edit the photo gallery and the invite.
+ * PATCH { email, photos?: boolean, invite?: boolean, hide?: string[] }: who may edit the photo gallery and the invite,
+ * and which pages (budget, vendors, payments, shagun) are hidden from that person.
  * PATCH { email, password }: a new password for a family member whose login was made on this planner.
  */
 export const PATCH = route(async (req, { id }) => {
@@ -33,7 +34,7 @@ export const PATCH = route(async (req, { id }) => {
     if (!rateLimit(`planner-collab-pw:${clientIp(req)}`, 20, 3600_000)) throw new PlannerError("Too many changes. Please try later.", 429);
     return { collaborators: await resetCollaboratorPassword(payload, doc, b.email, b.password) };
   }
-  return { collaborators: await setCollaboratorAccess(payload, doc, b.email, { photos: b.photos, invite: b.invite }) };
+  return { collaborators: await setCollaboratorAccess(payload, doc, b.email, { photos: b.photos, invite: b.invite, hide: b.hide }) };
 });
 
 /** DELETE { email }: the owner (or support) removes someone, or a family member leaves. */

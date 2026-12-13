@@ -115,11 +115,11 @@ function badges() {
   $$('.nav a').forEach(a => { const n = bd[a.dataset.r]; let b = a.querySelector('.bd'); if (n) { if (!b) { b = el('<span class="bd"></span>'); a.appendChild(b); } b.textContent = n; } else if (b) b.remove(); });
 }
 function renderNav() {
-  $('#nav').innerHTML = NAV.map(g => [g[0], g[1].filter(i => routeOn(i[0]))]).filter(g => g[1].length).map(g => '<div class="nav-h">' + g[0] + '</div>' + g[1].map(i => '<a data-r="' + i[0] + '" class="' + (i[0] === route ? 'on' : '') + '"><span class="ic">' + i[1] + '</span>' + i[2] + '</a>').join('')).join('');
+  $('#nav').innerHTML = NAV.map(g => [g[0], g[1].filter(i => routeOn(i[0]))]).filter(g => g[1].length).map(g => '<div class="nav-h">' + g[0] + '</div>' + g[1].map(i => '<a data-r="' + i[0] + '" class="' + (i[0] === route ? 'on' : '') + '"><span class="ic">' + i[1] + '</span>' + i[2] + '</a>').join('')).join('') + navExtras();
   badges();
 }
 function renderAll() {
-  if (!routeOn(route)) { route = 'dash'; try { history.replaceState(null, '', '#dash'); } catch (e) { /* ignore */ } }
+  if (!routeOn(route)) { route = PARENTS() ? 'tasks' : 'dash'; try { history.replaceState(null, '', '#' + route); } catch (e) { /* ignore */ } }
   renderNav(); planChip(); undoBtn();
   $$('#srch,#srch-m').forEach(b => { b.hidden = !on('search'); });
   const m = $('#main'); m.innerHTML = '';
@@ -139,7 +139,9 @@ function renderAll() {
   } else if (cm && cm.plan.isTrial && cm.daysLeft != null && cm.daysLeft <= 5 && cm.role === 'owner') {
     m.appendChild(el('<div class="banner noprint"><span>⏳ Your free trial ends in <b>' + cm.daysLeft + ' day' + (cm.daysLeft === 1 ? '' : 's') + '</b>. Upgrade to keep planning without limits.</span><span class="sp"></span><button class="btn pri sm keep" data-upgrade>See plans</button></div>'));
   }
+  if (PARENTS()) m.appendChild(parentsBar());
   const v = VIEWS[route](); (Array.isArray(v) ? v : [v]).forEach(x => m.appendChild(typeof x === 'string' ? el('<div>' + x + '</div>') : x));
+  const fab = fabHtml(); if (fab) m.appendChild(fab);
   if (RO()) $$('input:not([data-free]),select:not([data-free]),textarea:not([data-free])', m).forEach(e => { if (!e.closest('.bar') && e.type !== 'search') e.disabled = true; });
 }
 let LAST_MOBILE = MOBILE();
