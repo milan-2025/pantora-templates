@@ -130,6 +130,7 @@ VIEWS.functions = function () {
   upd();
   const add = el('<button class="btn pri">+ Add function</button>'); add.onclick = () => g.add();
   const head = el('<div>' + ph('Functions', 'Roka to Vidaai: rename, switch off or schedule each function. Guest counts update from the Guest List.') + '</div>'); head.querySelector('.page-h').appendChild(add);
+  if (!RO()) { const tr = el('<button class="btn" data-addtrad title="Two traditions in one wedding? Add the other side’s functions, rituals and tasks">🪔 Add a tradition</button>'); head.querySelector('.page-h').insertBefore(tr, add); }
   return [head.firstChild, strip, g.root];
 };
 
