@@ -27,6 +27,8 @@ const pill = (t, k) => '<span class="pill ' + (k || '') + '">' + esc(t) + '</spa
 const gk = g => g.group || g.name || '(no name)';
 /* Days a stay or a trip uses. Nights run from check-in up to the night before check-out (capped at 60). null = no dates yet. */
 const stayNights = a => { const i = pd(a.in), o = pd(a.out); if (!i || !o) return null; const n = Math.min(60, Math.max(0, diff(o, i))), r = []; for (let k = 0; k < n; k++) r.push(fd(addDays(i, k))); return r; };
+/* Rooms a hotel row has on one night: its own count for that night if one is set, else its usual count. */
+const roomsOn = (h, n) => { const v = h && h.byNight && n ? h.byNight[n] : null; return v != null && v !== '' ? num(v) : num(h && h.rooms); };
 const tripDays = a => { const r = [a.arrDate, a.depDate].filter(Boolean); return r.length ? Array.from(new Set(r)) : null; };
 /* All of a family's stay rows together: hotels, first check-in, last check-out, rooms. */
 function stayOfGroup(grp) {
@@ -279,17 +281,31 @@ function compute() {
   o.roomUse = ru;
   o.hotelBooked = {}; o.hotelPeakDay = {};
   Object.keys(ru.byKey).forEach(k => { o.hotelBooked[k] = ru.byKey[k].peak; o.hotelPeakDay[k] = ru.byKey[k].day; });
-  o.roomsTotal = S.hotels.reduce((s, h) => s + num(h.rooms), 0);
+  /* a hotel can have a different number of rooms on different nights (byNight); the usual count fills the rest */
+  const invOn = (k, n) => S.hotels.reduce((t, h) => t + (hk(h) === k ? roomsOn(h, n) : 0), 0);
+  o.roomsOn = invOn;
+  o.roomsTotal = S.hotels.reduce((s, h) => s + roomsOn(h, ru.day), 0);
   o.roomsBooked = ru.peak; o.roomsPeakDay = ru.day;
-  /* night by night: rooms, guests and any room type over its inventory */
-  const inv = {}; S.hotels.forEach(h => { inv[hk(h)] = (inv[hk(h)] || 0) + num(h.rooms); });
+  /* rows with no dates hold their rooms on every night */
+  const fixedUse = {}; S.roomAlloc.forEach(a => { if (a.hotelType && !stayNights(a)) fixedUse[a.hotelType] = (fixedUse[a.hotelType] || 0) + num(a.rooms); });
+  /* per room type: fewest rooms left on any night, and that night */
+  o.hotelLeft = {}; o.hotelTight = {};
+  S.hotels.forEach(h => {
+    const k = hk(h); if (k in o.hotelLeft) return;
+    const ns = new Set(Object.keys(ru.perDay)); S.hotels.forEach(x => { if (hk(x) === k && x.byNight) Object.keys(x.byNight).forEach(n => { if (x.byNight[n] !== '' && x.byNight[n] != null) ns.add(n); }); });
+    let left = null, tight = '';
+    Array.from(ns).sort().forEach(n => { const l = invOn(k, n) - ((ru.perDay[n] || {})[k] || 0) - (fixedUse[k] || 0); if (left == null || l < left) { left = l; tight = n; } });
+    if (left == null) left = invOn(k, '') - (fixedUse[k] || 0);
+    o.hotelLeft[k] = left; o.hotelTight[k] = tight;
+  });
+  /* night by night: rooms, guests and any room type over what the hotel has that night */
   o.nights = Object.keys(ru.perDay).sort().map(n => {
     const use = Object.assign({}, ru.perDay[n]);
-    S.roomAlloc.forEach(a => { if (a.hotelType && !stayNights(a)) use[a.hotelType] = (use[a.hotelType] || 0) + num(a.rooms); });
+    Object.keys(fixedUse).forEach(k => { use[k] = (use[k] || 0) + fixedUse[k]; });
     const groups = new Set(S.roomAlloc.filter(a => { const ns = stayNights(a); return !ns || ns.indexOf(n) >= 0; }).map(a => a.group).filter(Boolean));
     const guests = Array.from(groups).reduce((t, g) => t + (o.stayNeed.get(g) || 0), 0);
-    const over = Object.keys(use).filter(k => inv[k] != null && use[k] > inv[k]);
-    return { n, rooms: Object.keys(use).reduce((t, k) => t + use[k], 0), guests, over, fns: fns.filter(f => f.date === n).map(f => f.name) };
+    const over = Object.keys(use).filter(k => S.hotels.some(h => hk(h) === k) && use[k] > invOn(k, n));
+    return { n, rooms: Object.keys(use).reduce((t, k) => t + use[k], 0), avail: S.hotels.reduce((t, h) => t + roomsOn(h, n), 0), guests, over, fns: fns.filter(f => f.date === n).map(f => f.name) };
   });
   /* transport */
   const vk = v => v.operator + ' - ' + v.type;
