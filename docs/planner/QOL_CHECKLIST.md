@@ -36,18 +36,18 @@ Rules for every item:
 - [x] **13. What's due when.** A 60-day view of payments due by week, with weekly totals.
 - [x] **14. Bride side / groom side totals.** What each side has spent and committed, using "Paid by".
 
-## Batch 5: family and permissions (built, in review)
+## Batch 5: family and permissions (live, #100)
 
 - [x] **15. Hide pages for one person.** For each collaborator, choose pages they can't see, such as Budget, Payments or Shagun. The server enforces it too.
 - [x] **16. Parents mode.** Large text, only Guests, Tasks and Contacts, and big buttons. Switched on per device.
 - [x] **17. Hindi interface.** A Hindi option for the app's menus, buttons and help text, starting with the screens parents mode uses. (The whole-app switch came with #98; parents mode, quick add and voice follow it.)
 - [x] **18. Quick add with voice.** A floating "+" to add a guest, task or payment, with a microphone (the browser's built-in speech recognition, Hindi and English).
 
-## Batch 6: wedding days
+## Batch 6: wedding days (built, in review)
 
-- [ ] **19. Run sheet "Now / Next".** A live card on wedding days. The person responsible gets a notification 15 minutes before their item.
-- [ ] **20. Each vendor's slice.** One tap sends a vendor only their timings, place and contact person on WhatsApp.
-- [ ] **21. Morning summary.** As the wedding gets close, one daily notification, for example: "12 days to go: 3 tasks today, ₹40,000 due Friday". Each person can mute it in 🔔 Settings.
+- [x] **19. Run sheet "Now / Next".** A live card on wedding days. The person responsible gets a notification 15 minutes before their item.
+- [x] **20. Each vendor's slice.** One tap sends a vendor only their timings, place and contact person on WhatsApp.
+- [x] **21. Morning summary.** As the wedding gets close, one daily notification, for example: "12 days to go: 3 tasks today, ₹40,000 due Friday". Each person can mute it in 🔔 Settings.
 
 ## Batch 7: getting started
 

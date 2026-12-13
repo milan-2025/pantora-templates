@@ -153,6 +153,7 @@ VIEWS.runsheet = () => byFnView({
   cols: [SEL('fn', 'Function', FNS, { w: 140 }), TM('time', 'Start'), T('activity', 'Activity', { w: 320 }), SEL('who', 'Responsible', TEAM, { w: 150, full: 1 }), T('vendor', 'Vendor / contact', { w: 150, list: 'dl-vendors', full: 1, prof: r => { const v = vendorByName(r.vendor) || (phoneOf(r.vendor) || {}).kind === 'vendor' && phoneOf(r.vendor).row; return v ? 'vendor:' + v.id : null; } }), T('loc', 'Location', { w: 140 }), SEL('status', 'Status', () => L('Run Sheet Status'), { w: 100 }), T('notes', 'Notes', { w: 180 }),
     { k: 'calls', label: 'Call', t: 'html', th: 'a', html: r => (whoBtns(r.who) + whoBtns(r.vendor)) || '<span class="note" title="Add phone numbers in Contacts, Vendors, Hotels or Transport">–</span>' }]
 }, v => {
+  v[0].insertBefore(el('<button class="btn" data-slices title="Send each vendor only their own timings, place and contact person on WhatsApp">💬 Vendors’ timings</button>'), v[0].lastChild);
   if (!on('sharelink')) return;
   const b = el('<button class="btn">🔗 Share link</button>');
   b.onclick = () => { const c = shareCard(); if (!c) return; const m = modal(''); const box = $('.modal', m); box.appendChild(c); c.style.margin = '0'; c.style.border = '0'; c.style.padding = '0'; box.appendChild(el('<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>Close</button></div>')); $('[data-x]', m).onclick = () => m.remove(); };

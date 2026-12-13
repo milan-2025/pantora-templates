@@ -590,3 +590,18 @@ body:has(.pickbar.on) .qa-fab{display:none}
 .qa-mic.rec{background:#E0675A;color:#fff;animation:qarec 1s ease-in-out infinite}
 @keyframes qarec{50%{box-shadow:0 0 0 8px rgba(224,103,90,.25)}}
 .qa-x{margin-top:8px}.qa-x select,.qa-x input{width:auto;display:inline-block;margin-left:6px}
+
+/* wedding days: Now / Next, vendors' timings */
+.nownext{border:2px solid var(--marigold);background:#FFFBF2;margin-bottom:14px}
+.nn-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nn-h .sp{flex:1}
+.nn-live{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:#E0675A;border-radius:99px;padding:2px 8px;animation:nnlive 2s ease-in-out infinite}
+@keyframes nnlive{50%{opacity:.55}}
+.nn-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.nn-h+.nn-r{margin-top:8px}
+.nn-l{flex:0 0 52px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.nn-r.now .nn-l{color:#E0675A}
+.nn-b{flex:1;min-width:0}.nn-b b{display:block}.nn-b small{color:var(--muted)}
+.nn-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nn-r.now .nn-b b{font-size:1.1em}
+@media(max-width:760px){.nn-r{flex-wrap:wrap}.nn-a{width:100%;padding-left:64px}}
+.slices li{display:flex;align-items:center;gap:10px}.slices li>span{flex:1}

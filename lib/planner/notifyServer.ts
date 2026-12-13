@@ -6,6 +6,7 @@ import { makeVapidKeys, sendPush, validSub, type VapidKeys } from "@/lib/workout
 import { PlannerError, effectiveStatus, hiddenFor, hiddenParts, normEmail, stripHidden, type Row, type State } from "./core";
 import {
   NOTIFY_TYPES, assignItem, dailyItems, isOn, newTaskUpdates, updateItem, updateRecipients, istToday, members, newAssignments, summary, emailsFor,
+  dayNum, istMinutes, runsheetSoon, runsheetRef, runsheetItem, morningItem, MORNING_DAYS,
   type InboxItem, type MemberRole, type NotifyPrefs, type PushSub,
 } from "./notify";
 import { button, emailShell, siteUrl } from "./server";
@@ -148,7 +149,7 @@ async function deliver(payload: Payload, doc: Doc, perEmail: Map<string, InboxIt
     if (subs.length) {
       keys = keys ?? (await plannerVapid(payload));
       const alive: PushSub[] = [];
-      for (const s of subs) if (await sendPush(keys, s, items.some((i) => i.type === "assign") ? "high" : "normal")) alive.push(s);
+      for (const s of subs) if (await sendPush(keys, s, items.some((i) => i.type === "assign" || i.type === "runsheet") ? "high" : "normal")) alive.push(s);
       if (alive.length !== subs.length) data.subs = alive;
     }
     await saveRow(payload, id, email, row, data).catch((e) => console.error("[planner-notify] save", e));
@@ -232,4 +233,57 @@ export async function runDailyNotifications(payload: Payload, now = new Date()) 
     page++;
   }
   return { planners, people, day: today };
+}
+
+/**
+ * Every 5 minutes (from the HostBook cron job, /api/hostbook/cron): on wedding days, the person responsible for a run
+ * sheet item is told about 15 minutes before; and in the morning (8 am to noon, India time) of the last 30 days, each
+ * person gets one summary. Each goes out once: the inbox item's ref marks it as sent.
+ */
+let soonRun: Promise<{ planners: number; people: number }> | null = null;
+export async function runPlannerSoon(payload: Payload, now = new Date()) {
+  if (soonRun) return { busy: true };
+  soonRun = soonOnce(payload, now);
+  try { return await soonRun; } finally { soonRun = null; }
+}
+async function soonOnce(payload: Payload, now: Date) {
+  const today = istToday(now), nowMin = istMinutes(now), tn = dayNum(today)!, morning = nowMin >= 8 * 60 && nowMin < 12 * 60;
+  let page = 1, planners = 0, people = 0;
+  for (;;) {
+    const res = await payload.find({
+      collection: "planners", where: { status: { not_equals: "suspended" } }, limit: 100, page, depth: 0, overrideAccess: true,
+      select: { names: true, ownerEmail: true, collaborators: true, status: true, expiresAt: true, notifyEmail: true, state: true },
+    });
+    for (const doc of res.docs as Doc[]) {
+      const st = effectiveStatus(doc, now.getTime());
+      if (st !== "trial" && st !== "active") continue;
+      const state = (doc.state ?? {}) as State, wd = dayNum((state.settings as Doc | undefined)?.date);
+      const soon = runsheetSoon(state, today, nowMin), am = morning && wd != null && wd - tn >= 0 && wd - tn <= MORNING_DAYS;
+      if (!soon.length && !am) continue; // most planners, most of the time: nothing to read
+      try {
+        const rows = await rowsOf(payload, String(doc.id)), prefsBy = Object.fromEntries(rows.map((r) => [r.email, prefsOf(r)]));
+        const mem = members(doc), emails = mem.map((m) => m.email), per = new Map<string, InboxItem[]>();
+        for (const m of mem) {
+          const sent = new Set(inboxOf(rows.find((r) => r.email === m.email) ?? null).map((i) => i.ref));
+          const hide = hiddenParts(hiddenFor(doc, m.email)), mine = (stripHidden(state, hide) ?? {}) as State;
+          const items: InboxItem[] = [];
+          if (isOn(prefsBy[m.email], m.role, "runsheet")) {
+            for (const x of runsheetSoon(mine, today, nowMin)) {
+              if (sent.has(runsheetRef(x.r, today)) || !emailsFor(x.r.who, mine, prefsBy, emails).includes(m.email)) continue;
+              items.push(runsheetItem(x, today, nowMin));
+            }
+          }
+          if (am && !sent.has("am:" + today)) { const a = morningItem(mine, today, m.email, m.role, prefsBy[m.email], prefsBy, emails); if (a) items.push(a); }
+          if (items.length) per.set(m.email, items);
+        }
+        const n = await deliver(payload, doc, per, rows, { heading: per.size && [...per.values()].flat().every((i) => i.type === "morning") ? "Your wedding morning summary" : "Starting soon on the run sheet" });
+        if (n) { planners++; people += n; }
+      } catch (e) {
+        console.error("[planner-notify] soon", doc.id, e);
+      }
+    }
+    if (!res.hasNextPage) break;
+    page++;
+  }
+  return { planners, people };
 }

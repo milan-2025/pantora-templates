@@ -47,7 +47,7 @@ describe("settings for the 🔔 window", () => {
   it("only for people on the planner, with defaults by role", async () => {
     const { payload } = fakePayload();
     const mine = await myNotify(payload, plan(), "view@example.com");
-    expect(mine.prefs.on).toEqual({ assign: true, myTasks: true, allTasks: false, payments: false, updates: true });
+    expect(mine.prefs.on).toEqual({ assign: true, myTasks: true, allTasks: false, payments: false, updates: true, runsheet: true, morning: false });
     expect(mine.vapid).toBe("pub");
     await expect(myNotify(payload, plan(), "stranger@example.com")).rejects.toThrow(/people on this planner/);
   });
@@ -55,7 +55,7 @@ describe("settings for the 🔔 window", () => {
   it("saves each person's own choices, and phones", async () => {
     const { payload, rows } = fakePayload();
     let r = await updateMyNotify(payload, plan(), "mama@example.com", { on: { payments: false }, me: " Mama ji " });
-    expect(r.prefs).toEqual({ me: "Mama ji", on: { payments: false, assign: true, myTasks: true, allTasks: false, updates: true } });
+    expect(r.prefs).toEqual({ me: "Mama ji", on: { payments: false, assign: true, myTasks: true, allTasks: false, updates: true, runsheet: true, morning: true } });
     r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: { endpoint: "https://push.example/1", keys: {} } });
     expect(r.push).toBe(1);
     r = await updateMyNotify(payload, plan(), "mama@example.com", { sub: null, endpoint: "https://push.example/1" });
