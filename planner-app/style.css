@@ -565,3 +565,9 @@ body:has(.pickbar.on) .toast{bottom:92px}
 .fthumb{width:56px;height:56px;flex:none;border:0;border-radius:8px;background:#f6f1f8;overflow:hidden;cursor:pointer;padding:0;font-size:26px;display:flex;align-items:center;justify-content:center}
 .fthumb img{width:100%;height:100%;object-fit:cover}
 .fmeta{flex:1;min-width:0}.fmeta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmeta small{color:var(--muted);font-size:12px}
+/* language switch (English / हिंदी) */
+.lang-wait .app,.lang-wait .top{visibility:hidden}
+.stools .lang{flex:0 0 auto;text-align:center;font-weight:600}
+.top .tb.lang-m{font-size:13px!important;font-weight:600;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 9px}
+.btn.langpick.on{background:var(--plum);color:var(--cream);border-color:var(--plum)}
+html.lang-hi body{line-height:1.6}

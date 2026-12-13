@@ -28,7 +28,7 @@ const DT = (k, label, o) => Object.assign({ k, label, t: 'date', w: 130 }, o);
 const TM = (k, label, o) => Object.assign({ k, label, t: 'time', w: 100 }, o);
 const CALC = (id, label, calc, o) => Object.assign({ k: id, label, t: 'calc', calc, th: 'a' }, o);
 const YN = ['Yes', 'No'];
-const statusPill = s => { const k = { OK: 'ok', Done: 'ok', Paid: 'ok', 'On track': 'ok', Available: 'ok', 'Fully paid': 'ok', Overdue: 'bad', 'Over budget': 'bad', Full: 'bad', 'Over-booked': 'bad', 'Needs more beds': 'bad', 'Needs more seats': 'bad', 'Due soon': 'warn', 'Due this week': 'warn', 'Near limit': 'warn', 'Few left': 'warn', 'Part-paid': 'warn', 'Add dates': 'warn', 'Pick a group': 'warn', 'Pick a room type': 'warn', 'Pick a vehicle': 'warn', 'Unpaid': 'info', 'Upcoming': 'info', 'Not started': '', 'Due this month': 'info' }[s]; return s ? pill(s, k) : ''; };
+const statusPill = s => { const k = { OK: 'ok', Done: 'ok', Paid: 'ok', 'On track': 'ok', Available: 'ok', 'Fully paid': 'ok', Overdue: 'bad', 'Over budget': 'bad', Full: 'bad', 'Over-booked': 'bad', 'Needs more beds': 'bad', 'Needs more seats': 'bad', 'Due soon': 'warn', 'Due this week': 'warn', 'Near limit': 'warn', 'Few left': 'warn', 'Part-paid': 'warn', 'Add dates': 'warn', 'Pick a group': 'warn', 'Pick a room type': 'warn', 'Pick a vehicle': 'warn', 'Check-out before check-in': 'warn', 'Unpaid': 'info', 'Upcoming': 'info', 'Not started': '', 'Due this month': 'info' }[s]; return s ? pill(s, k) : ''; };
 const moneyCell = v => v == null || v === '' ? '' : inr(v);
 const pctCell = v => v == null ? '' : (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
 
@@ -76,7 +76,7 @@ function filterBar(items) { // items: [{type:'search'|'sel'|'chips', ...}]
   items.forEach(it => {
     if (it.type === 'search') { const i = el('<input class="inp" type="search" data-free placeholder="' + esc(it.ph || 'Search…') + '" style="min-width:200px">'); i.value = it.get(); i.oninput = () => it.set(i.value); bar.appendChild(i); }
     else if (it.type === 'sel') { const s = el('<select class="sel" data-free><option value="">' + esc(it.label) + '</option>' + it.opts.map(o => '<option' + (o === it.get() ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'); s.onchange = () => { it.set(s.value); if (fold) fold._tg.textContent = 'Filters' + (fold._n() ? ' · ' + fold._n() : '') + ' ▾'; }; (fold || bar).appendChild(s); }
-    else if (it.type === 'chips') { it.opts.forEach(o => { const c = el('<button class="chip ' + (it.get() === o ? 'on' : '') + '">' + esc(o) + '</button>'); c.onclick = () => { it.set(o); $$('.chip', bar).forEach(x => { if (it.opts.indexOf(x.textContent) >= 0) x.classList.toggle('on', x.textContent === o); }); }; bar.appendChild(c); }); }
+    else if (it.type === 'chips') { it.opts.forEach(o => { const c = el('<button class="chip ' + (it.get() === o ? 'on' : '') + '" data-o="' + esc(o) + '">' + esc(o) + '</button>'); c.onclick = () => { it.set(o); $$('.chip', bar).forEach(x => { if (x.dataset.o != null && it.opts.indexOf(x.dataset.o) >= 0) x.classList.toggle('on', x.dataset.o === o); }); }; bar.appendChild(c); }); }
   });
   if (fold) { bar.appendChild(fold._tg); bar.appendChild(fold); }
   return bar;
@@ -135,7 +135,7 @@ function renderAll() {
   } else if (cm && cm.role === 'viewer') {
     m.appendChild(el('<div class="banner noprint"><span>👁 You have <b>view-only</b> access to this planner, shared by ' + esc(cm.owner) + '.</span></div>'));
   } else if (cm && cm.role === 'support') {
-    m.appendChild(el('<div class="banner noprint"><span>🛟 <b>Support view</b> of ' + esc(cm.owner) + '’s planner (read-only).</span></div>'));
+    m.appendChild(el('<div class="banner noprint"><span>🛟 <b>Support view</b> of ' + esc(cm.owner) + '’s planner (read-only; on Sharing you can manage family members).</span></div>'));
   } else if (cm && cm.plan.isTrial && cm.daysLeft != null && cm.daysLeft <= 5 && cm.role === 'owner') {
     m.appendChild(el('<div class="banner noprint"><span>⏳ Your free trial ends in <b>' + cm.daysLeft + ' day' + (cm.daysLeft === 1 ? '' : 's') + '</b>. Upgrade to keep planning without limits.</span><span class="sp"></span><button class="btn pri sm keep" data-upgrade>See plans</button></div>'));
   }

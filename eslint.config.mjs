@@ -44,6 +44,7 @@ export default defineConfig([
     "public/workout/index.html",
     "public/planner-sw.js",
     "public/planner/sw.js",
+    "public/planner/hi.js",
     "public/workout-sw.js",
   ]),
 ]);

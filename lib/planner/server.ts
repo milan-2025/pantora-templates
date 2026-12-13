@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import type { Payload, Where } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { emailLogin } from "@/lib/auth/emailLogin";
+import { PasswordError, checkNewPassword, hasPassword, passwordSetBy, passwordsSetBy, removePassword, setPassword, signOutEverywhere } from "@/lib/auth/passwords";
 import { quoteWithCode } from "@/lib/pricing";
 import {
   LIMIT_KEYS, PlannerError, applyOps, canEditSection, counts, daysLeft, describeOps, effectiveStatus,
@@ -153,7 +154,17 @@ export async function openPlanner(req: Request, payload: Payload, id: string) {
 const subjectFor = (doc: Doc, role: Role, subject = "") => subject || (role === "owner" ? String(doc.ownerEmail ?? "") : role === "support" ? `support:${doc.id}` : "");
 
 /** How a family member is shown to the owner in Sharing, with what they may edit on the Photos and Invite pages. */
-export const collabOut = (c: Doc) => ({ email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite") });
+export const collabOut = (c: Doc, madeHere?: Set<string>) => ({
+  email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite"),
+  /** Their password was made on this planner (Sharing), so the owner or admin may change it. */
+  ...(madeHere ? { login: madeHere.has(normEmail(c.email)) } : {}),
+});
+/** A planner's family list as the owner or admin sees it, marking whose login was made here. */
+async function collabList(payload: Payload, doc: Doc, list: Doc[] = (doc.collaborators ?? []) as Doc[]) {
+  const made = await passwordsSetBy(payload, "planner", list.map((c) => normEmail(c.email)), madeBy(doc)).catch(() => new Set<string>());
+  return list.map((c) => collabOut(c, made));
+}
+const madeBy = (doc: Doc) => `planner:${doc.id}`;
 /** What a family member keeps when the list is saved again. */
 const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null });
 
@@ -173,7 +184,7 @@ export async function meta(payload: Payload, doc: Doc, role: Role, subject = "")
     plan: { id: plan.id, planId: plan.planId, name: plan.name, isTrial: plan.isTrial, price: plan.price, collaborators: plan.collaborators },
     limits: plan.limits,
     counts: counts(doc.state),
-    collaborators: role === "owner" || role === "support" ? (doc.collaborators ?? []).map(collabOut) : [],
+    collaborators: role === "owner" || role === "support" ? await collabList(payload, doc) : [],
     /** May the signed-in person edit the photo gallery / the invite (Photos and Invite pages)? */
     sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite") },
     shareToken: role === "owner" || role === "editor" ? doc.shareToken || null : null,
@@ -198,6 +209,9 @@ export async function listMine(payload: Payload, email: string) {
 export async function createPlanner(payload: Payload, email: string, state: State, source = "") {
   const owned = await payload.count({ collection: "planners", where: { ownerEmail: { equals: email } }, overrideAccess: true });
   if (owned.totalDocs > 0) throw new PlannerError("You already have a planner. Open it from the list.", 409);
+  // A login someone else made for them (as family on another planner) isn't theirs to keep for their own planner:
+  // they sign in with codes, or set their own password in Account.
+  if ((await passwordSetBy(payload, "planner", email).catch(() => "")).startsWith("planner:")) await removePassword(payload, "planner", email);
   const plan = await trialPlan(payload);
   const doc = await payload.create({
     collection: "planners",
@@ -318,41 +332,95 @@ export async function restore(payload: Payload, plannerId: string, by: string, r
 
 /* ---------- collaborators ---------- */
 
-export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unknown, rawRole: unknown) {
+/**
+ * The owner (or Pandora support, from the admin) adds a family member. With a password, a login is made for
+ * them so they can sign in with email + password straight away, which helps elders who don't read email codes.
+ * A login is only made for an email that doesn't use the planner yet (no password, no planner of its own, not
+ * on another planner): nobody can take over an account someone already uses. Those people are added as usual
+ * and sign in with their own password or an emailed code. The password itself is never emailed.
+ */
+export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unknown, rawRole: unknown, opts: { password?: unknown; by?: Role } = {}) {
   const email = normEmail(rawEmail);
+  const support = opts.by === "support";
   if (!validEmail(email)) throw new PlannerError("Please enter a valid email");
   if (email === normEmail(doc.ownerEmail)) throw new PlannerError("That's the owner's own email");
+  const wantsLogin = typeof opts.password === "string" && opts.password !== "";
+  if (wantsLogin) { try { checkNewPassword(opts.password); } catch (e) { throw new PlannerError(e instanceof PasswordError ? e.message : "Please choose another password"); } }
   const status = effectiveStatus(doc);
-  if (status === "expired" || status === "suspended") throw new PlannerError("Renew your plan to invite family members", 402, { reason: status });
+  if (!support && (status === "expired" || status === "suspended")) throw new PlannerError("Renew your plan to invite family members", 402, { reason: status });
   const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
   const list = (doc.collaborators ?? []) as Doc[];
   if (list.some((c) => normEmail(c.email) === email)) throw new PlannerError("They already have access");
-  if (list.length >= plan.collaborators) {
+  // Pandora support may add more people than the plan allows (the admin can too, in the planner's record).
+  if (!support && list.length >= plan.collaborators) {
     throw new PlannerError(
       plan.collaborators === 0 ? `Inviting family members comes with a paid plan. Upgrade to plan together.` : `Your ${plan.name} plan allows ${plan.collaborators} family member${plan.collaborators === 1 ? "" : "s"}. Upgrade to invite more.`,
       402, { reason: "collaborators", limit: plan.collaborators },
     );
   }
+  const loginMade = wantsLogin && !(await usesPlanner(payload, email, doc.id));
   const role = rawRole === "viewer" ? "viewer" : "editor";
   const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null }];
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
+  if (loginMade) await setPassword(payload, "planner", email, opts.password, madeBy(doc));
   const who = doc.names || "a wedding";
+  const by = support ? "Pandora Templates" : String(doc.ownerEmail ?? "");
   await sendWithBrevo({
     to: [{ email }],
     subject: `You're invited to plan ${who} 💐`,
     html: emailShell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Join the wedding planner</h2>
-      <p>${esc(doc.ownerEmail)} added you to the planner for <b>${esc(who)}</b>, so you can ${role === "viewer" ? "see" : "help with"} guests, budget, vendors and more.</p>
+      <p>${esc(by)} added you to the planner for <b>${esc(who)}</b>, so you can ${role === "viewer" ? "see" : "help with"} guests, budget, vendors and more.</p>
       <p>${button(`${siteUrl()}/planner`, "Open the planner")}</p>
-      <p style="font-size:13px;color:#666">Sign in with this email address (${esc(email)}). We'll send you a code, no password needed.</p>`),
+      <p style="font-size:13px;color:#666">${
+        loginMade
+          ? `A login was made for you: sign in with this email address (${esc(email)}) and the password ${esc(by)} gave you. We never send passwords by email. You can also sign in with a code we email you, and change the password any time in Account.`
+          : `Sign in with this email address (${esc(email)}). We'll send you a code, no password needed.`
+      }</p>`),
   }).catch((e) => console.error("[planner-invite-email]", e));
-  return collaborators.map(collabOut);
+  return { collaborators: await collabList(payload, doc, collaborators), login: wantsLogin ? (loginMade ? "made" : "exists") : "none" };
+}
+
+/** Does this email already use the planner: its own password, a planner it owns, or a place on another planner? */
+async function usesPlanner(payload: Payload, email: string, exceptId: unknown) {
+  if (await hasPassword(payload, "planner", email)) return true;
+  const r = await payload.count({ collection: "planners", where: { and: [myPlannersWhere(email), { id: { not_equals: String(exceptId) } }] }, overrideAccess: true });
+  return r.totalDocs > 0;
+}
+
+/**
+ * The owner or support changes the password of a family member whose login was made on this planner (an elder
+ * who forgot it). Their other sign-ins end, and they get an email saying so.
+ */
+export async function resetCollaboratorPassword(payload: Payload, doc: Doc, rawEmail: unknown, raw: unknown) {
+  const email = normEmail(rawEmail);
+  const list = (doc.collaborators ?? []) as Doc[];
+  if (!list.some((c) => normEmail(c.email) === email)) throw new PlannerError("That person isn't on this planner", 404);
+  if ((await passwordSetBy(payload, "planner", email)) !== madeBy(doc)) {
+    throw new PlannerError("Their login wasn't made here, so only they can change their password (in Account), or sign in with an emailed code.", 403);
+  }
+  try { await setPassword(payload, "planner", email, raw, madeBy(doc)); } catch (e) { throw new PlannerError(e instanceof PasswordError ? e.message : "Please choose another password"); }
+  await signOutEverywhere(payload, "planner", email);
+  const who = doc.names || "a wedding";
+  await sendWithBrevo({
+    to: [{ email }],
+    subject: `Your wedding planner password was changed`,
+    html: emailShell(`<h2 style="margin:0 0 8px;color:#3B1F4A">New planner password</h2>
+      <p>The password for your login to the planner for <b>${esc(who)}</b> was changed by the planner's owner. Ask them for the new one, or sign in with a code we email you.</p>
+      <p>${button(`${siteUrl()}/planner`, "Open the planner")}</p>`),
+  }).catch((e) => console.error("[planner-reset-email]", e));
+  return collabList(payload, doc);
 }
 
 export async function removeCollaborator(payload: Payload, doc: Doc, rawEmail: unknown) {
   const email = normEmail(rawEmail);
   const collaborators = ((doc.collaborators ?? []) as Doc[]).filter((c) => normEmail(c.email) !== email).map(collabKeep);
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
-  return collaborators.map(collabOut);
+  // A login made here goes with the access: the password stops working and its sign-ins end.
+  if ((await passwordSetBy(payload, "planner", email).catch(() => "")) === madeBy(doc)) {
+    await removePassword(payload, "planner", email);
+    await signOutEverywhere(payload, "planner", email);
+  }
+  return collabList(payload, doc, collaborators);
 }
 
 /** The owner chooses who may edit the photo gallery and the invite (Sharing). Passes already handed out run out within hours. */
@@ -366,7 +434,7 @@ export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail
     return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite) } : k;
   });
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
-  return collaborators.map(collabOut);
+  return collabList(payload, doc, collaborators);
 }
 
 /* ---------- run sheet link ---------- */

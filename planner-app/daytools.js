@@ -31,20 +31,27 @@ VIEWS.features = function () {
 
 /* ---------- install as an app, and work offline ---------- */
 let INSTALL = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; const b = $('#install'); if (b) b.hidden = false; });
-window.addEventListener('appinstalled', () => { INSTALL = null; const b = $('#install'); if (b) b.hidden = true; toast('Installed. Open it from your home screen.'); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; $$('#install').forEach(b => { b.hidden = false; }); });
+window.addEventListener('appinstalled', () => { INSTALL = null; $$('#install').forEach(b => { b.hidden = true; }); toast('Installed. Open it from your home screen.'); });
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 const iOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function installApp() {
-  if (INSTALL) { INSTALL.prompt(); const r = await INSTALL.userChoice.catch(() => null); if (r && r.outcome === 'accepted') INSTALL = null; const b = $('#install'); if (b) b.hidden = !INSTALL; return; }
-  const m = modal('<h2>Add the planner to your home screen</h2>' + (iOS() ? '<ol style="line-height:1.9;padding-left:20px"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>' : '<ol style="line-height:1.9;padding-left:20px"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>') + '<p class="note">It opens like an app, and what you’ve already opened works without internet.</p><div class="bar" style="justify-content:flex-end"><button class="btn pri" data-ok>Got it</button></div>');
+  if (INSTALL) { INSTALL.prompt(); const r = await INSTALL.userChoice.catch(() => null); if (r && r.outcome === 'accepted') INSTALL = null; $$('#install').forEach(b => { b.hidden = !INSTALL; }); return; }
+  if (standalone()) { toast('You’re already using the installed app'); return; }
+  // No install prompt from the browser (iPhone, or a browser that doesn't offer one): show how to add it by hand.
+  const ua = navigator.userAgent, ios = iOS(), notSafari = ios && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  const steps = ios ? (notSafari ? ['Copy this page’s address and open it in <b>Safari</b> (on iPhone, only Safari can add it to the Home Screen).', 'Tap the <b>Share</b> button (square with an arrow) at the bottom.', 'Choose <b>Add to Home Screen</b>, then <b>Add</b>.'] : ['Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari.', 'Scroll down and choose <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. The planner icon appears on your Home Screen.'])
+    : /SamsungBrowser/.test(ua) ? ['Tap the <b>☰</b> menu at the bottom.', 'Choose <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.']
+    : /Android/i.test(ua) ? ['Tap the <b>⋮</b> menu at the top right of Chrome.', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.', 'Tap <b>Install</b>. The planner icon appears with your apps.']
+    : ['In Chrome or Edge, click the <b>install icon</b> at the right end of the address bar (a screen with a down arrow).', 'Or open the <b>⋮</b> menu and choose <b>Install Pandora Wedding Planner</b> (in Edge: <b>Apps → Install this site as an app</b>).', 'On your phone, open this page and tap <b>📲 Install the app</b> again.'];
+  const m = modal('<h2>📲 Add the planner to your ' + (ios || /Android/i.test(ua) ? 'phone' : 'computer') + '</h2><ol style="line-height:1.9;padding-left:20px">' + steps.map(x => '<li>' + x + '</li>').join('') + '</ol><p class="note">It opens like an app, full screen, and what you’ve already opened works without internet.</p><div class="bar" style="justify-content:flex-end">' + (notSafari ? '<button class="btn" data-cp>Copy the address</button>' : '') + '<button class="btn pri" data-ok>Got it</button></div>');
   $('[data-ok]', m).onclick = () => m.remove();
+  const cp = $('[data-cp]', m); if (cp) cp.onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(location.origin + '/planner') : Promise.reject()).then(() => toast('Address copied. Paste it in Safari.'), () => toast(location.origin + '/planner'));
 }
 function installCard() {
   const c = el('<div class="card" style="margin-top:14px"><h3>📲 On your phone, even offline</h3><p style="margin-top:0">' + (standalone() ? 'You’re using the installed app. ' : 'Add the planner to your home screen and it opens like an app. ') +
     'Once your planner has opened on a phone, it opens there without internet too: you can look things up and make changes, and they sync by themselves when the connection is back.</p>' + (standalone() ? '' : '<button class="btn pri" data-inst>📲 Install the app</button>') + '</div>');
-  const b = $('[data-inst]', c); if (b) b.onclick = installApp;
-  return c;
+  return c; // its button is handled by the click listener below ([data-inst])
 }
 function registerSW() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
@@ -53,7 +60,7 @@ function registerSW() {
   navigator.serviceWorker.register('/planner-sw.js', { scope: '/planner' }).catch(() => null);
 }
 document.addEventListener('click', e => {
-  if (e.target.closest('#install')) installApp();
+  if (e.target.closest('#install,[data-inst]')) installApp();
   if (e.target.closest('#srch,#srch-m')) searchModal();
   if (e.target.closest('#undo,#undo-m')) undo();
 });
@@ -141,7 +148,7 @@ VIEWS.checkin = function () {
     { type: 'chips', opts: ['To arrive', 'Arrived', 'All'], get: () => f.st, set: v => { f.st = v; draw(); } },
     { type: 'sel', label: 'Both sides', opts: L('Side'), get: () => f.side, set: v => { f.side = v; draw(); } }
   ]);
-  const stayOf = grp => { const a = S.roomAlloc.find(x => x.group === grp); if (!a) return ''; const h = S.hotels.find(x => d().hotelKey(x) === a.hotelType); return h ? '🏨 ' + h.hotel : ''; };
+  const stayOf = grp => { const a = stayOfGroup(grp); return a && a.hotelName ? '🏨 ' + a.hotelName : ''; };
   function draw() {
     const o = d(), exp = o.G.filter(g => g.rsvp !== 'Declined'), arrived = exp.filter(g => g.arr).length;
     kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp.length + ' expected', 't') + kpi('Still to come', exp.length - arrived, pct(arrived, exp.length) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');

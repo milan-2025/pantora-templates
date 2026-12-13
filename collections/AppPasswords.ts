@@ -14,5 +14,6 @@ export const AppPasswords: CollectionConfig = {
     { name: "signedOutAt", type: "date" }, // sign-ins made before this no longer work
     { name: "failed", type: "number", defaultValue: 0 },
     { name: "lockedUntil", type: "date" },
+    { name: "setBy", type: "text", index: true }, // "planner:<id>" when a planner's owner or admin made this login for a family member
   ],
 };

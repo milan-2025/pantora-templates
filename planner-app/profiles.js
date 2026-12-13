@@ -63,15 +63,15 @@ function guestProfile(g) {
   // stay
   let stay = '';
   if (on('stay')) {
-    const ra = S.roomAlloc.find(a => a.group === grp), h = ra && S.hotels.find(x => o.hotelKey(x) === ra.hotelType);
-    stay = sec('Stay', ra ? kv([['Hotel', h ? esc(h.hotel) + (h.phone ? ' ' + telBtns(h.phone, { name: h.hotel }) : '') : esc(ra.hotelType || 'Not picked')], ['Room', esc([h && h.type, g.room ? 'room ' + g.room : ''].filter(Boolean).join(', '))], ['Check-in', esc(dshow(ra.in))], ['Check-out', esc(dshow(ra.out))], ['Rooms for the family', esc(ra.rooms || '')]])
+    const ra = stayOfGroup(grp), h = ra && ra.h;
+    stay = sec('Stay', ra ? kv([['Hotel', h ? ra.hotels.filter((x, i, l) => l.findIndex(y => y.hotel === x.hotel) === i).map(x => esc(x.hotel) + (x.phone ? ' ' + telBtns(x.phone, { name: x.hotel }) : '')).join(' + ') : esc(ra.hotelType || 'Not picked')], ['Room', esc([h && ra.types, g.room ? 'room ' + g.room : ''].filter(Boolean).join(', '))], ['Check-in', esc(dshow(ra.in))], ['Check-out', esc(dshow(ra.out))], ['Rooms for the family', esc(ra.rooms || '')]])
       : g.stay === 'Yes' ? '<p class="note">Needs a stay, not given a room yet. <a data-pa="go-stay">Allocate a room</a></p>' : '<p class="note">No stay needed.</p>');
   }
   // transport
   let tr = '';
   if (on('transport')) {
-    const ta = S.transAlloc.find(a => a.group === grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle);
-    tr = sec('Transport', ta ? kv([['Vehicle', v ? esc(v.type + ' · ' + v.operator) + (v.phone ? ' ' + telBtns(v.phone, { name: v.operator }) : '') : esc(ta.vehicle || 'Not picked')], ['Arrival', esc([dshow(ta.arrDate), ta.arrTime, ta.arrFrom].filter(Boolean).join(' · '))], ['Departure', esc([dshow(ta.depDate), ta.depTime, ta.depTo].filter(Boolean).join(' · '))], ['Flight / train', esc(g.travel || '')]])
+    const ta = tripOfGroup(grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle), td = S.transAlloc.filter(a => a.group === grp && (a.depDate || a.depTime || a.depTo)).sort((x, y) => (y.depDate || '').localeCompare(x.depDate || ''))[0] || ta;
+    tr = sec('Transport', ta ? kv([['Vehicle', v ? esc(v.type + ' · ' + v.operator) + (v.phone ? ' ' + telBtns(v.phone, { name: v.operator }) : '') : esc(ta.vehicle || 'Not picked')], ['Arrival', esc([dshow(ta.arrDate), ta.arrTime, ta.arrFrom].filter(Boolean).join(' · '))], ['Departure', esc([dshow(td.depDate), td.depTime, td.depTo].filter(Boolean).join(' · '))], ['Flight / train', esc(g.travel || '')]])
       : g.transport === 'Yes' ? '<p class="note">Needs transport, not arranged yet. <a data-pa="go-tr">Arrange a pickup</a>' + (g.travel ? '<br>Travel: ' + esc(g.travel) : '') + '</p>' : '<p class="note">No pickup needed.' + (g.travel ? ' Travel: ' + esc(g.travel) : '') + '</p>');
   }
   const more = sec('Other details', kv([['Diet', esc(g.diet || '')], ['Notes', esc(g.notes || '')]].concat(customCols(colPrefs('guests')).map(c => [c.label, esc(g[c.k] == null ? '' : g[c.k])]))));

@@ -1331,6 +1331,7 @@ export interface AppPassword {
   signedOutAt?: string | null;
   failed?: number | null;
   lockedUntil?: string | null;
+  setBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3026,6 +3027,7 @@ export interface AppPasswordsSelect<T extends boolean = true> {
   signedOutAt?: T;
   failed?: T;
   lockedUntil?: T;
+  setBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

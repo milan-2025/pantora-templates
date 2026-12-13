@@ -591,6 +591,12 @@ body:has(.pickbar.on) .toast{bottom:92px}
 .fthumb{width:56px;height:56px;flex:none;border:0;border-radius:8px;background:#f6f1f8;overflow:hidden;cursor:pointer;padding:0;font-size:26px;display:flex;align-items:center;justify-content:center}
 .fthumb img{width:100%;height:100%;object-fit:cover}
 .fmeta{flex:1;min-width:0}.fmeta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmeta small{color:var(--muted);font-size:12px}
+/* language switch (English / हिंदी) */
+.lang-wait .app,.lang-wait .top{visibility:hidden}
+.stools .lang{flex:0 0 auto;text-align:center;font-weight:600}
+.top .tb.lang-m{font-size:13px!important;font-weight:600;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 9px}
+.btn.langpick.on{background:var(--plum);color:var(--cream);border-color:var(--plum)}
+html.lang-hi body{line-height:1.6}
 
 /* ===== landing page (/planner before sign-in) ===== */
 #lp{display:none}
@@ -1209,7 +1215,7 @@ a.lp-link{font-weight:600}
 <script src="/pt-review.js" data-product="planner" data-app="the wedding planner" defer></script>
 </head>
 <body>
-<div class="top"><button id="burger" aria-label="Menu">☰</button><b>Pandora Wedding Planner</b><span class="sp"></span><button id="undo-m" class="tb" hidden aria-label="Undo">↶</button><button id="bell-m" class="tb bell" type="button" aria-label="Notifications">🔔<i class="bellb" hidden></i></button><button id="srch-m" class="tb" aria-label="Search">🔍</button><span id="sync-m"></span></div>
+<div class="top"><button id="burger" aria-label="Menu">☰</button><b>Pandora Wedding Planner</b><span class="sp"></span><button id="lang-m" class="tb lang-m" type="button" data-lang-sw data-notr title="हिंदी में देखें" aria-label="हिंदी में देखें">हिंदी</button><button id="undo-m" class="tb" hidden aria-label="Undo">↶</button><button id="bell-m" class="tb bell" type="button" aria-label="Notifications">🔔<i class="bellb" hidden></i></button><button id="srch-m" class="tb" aria-label="Search">🔍</button><span id="sync-m"></span></div>
 <div class="app">
   <aside class="side" id="side">
     <button class="sidex" id="side-x" type="button" aria-label="Close menu">✕</button>
@@ -1218,7 +1224,7 @@ a.lp-link{font-weight:600}
       <div><b>Pandora</b><small>TEMPLATES</small></div>
     </div>
     <div id="planchip"></div>
-    <div class="stools"><button id="srch" type="button">🔍 Search <kbd>Ctrl K</kbd></button><button id="undo" type="button" hidden>↶ Undo</button><button id="bell" class="bell" type="button" title="Notifications" aria-label="Notifications">🔔<i class="bellb" hidden></i></button></div>
+    <div class="stools"><button id="srch" type="button">🔍 Search <kbd>Ctrl K</kbd></button><button id="undo" type="button" hidden>↶ Undo</button><button id="lang" class="lang" type="button" data-lang-sw data-notr title="हिंदी में देखें" aria-label="हिंदी में देखें">हिंदी</button><button id="bell" class="bell" type="button" title="Notifications" aria-label="Notifications">🔔<i class="bellb" hidden></i></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot"><button id="install" class="btn sm" type="button" hidden>📲 Install the app</button><div id="sync" class="sync"></div>Indian Wedding Planner<br>Open the box. Everything’s ready.<br><a href="/" style="color:#F2A93B">pandoratemplates.com</a></div>
   </aside>
@@ -1261,6 +1267,31 @@ const short = n => { n = n || 0; const a = Math.abs(n), s = n < 0 ? '-' : ''; if
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const pill = (t, k) => '<span class="pill ' + (k || '') + '">' + esc(t) + '</span>';
 const gk = g => g.group || g.name || '(no name)';
+/* Days a stay or a trip uses. Nights run from check-in up to the night before check-out (capped at 60). null = no dates yet. */
+const stayNights = a => { const i = pd(a.in), o = pd(a.out); if (!i || !o) return null; const n = Math.min(60, Math.max(0, diff(o, i))), r = []; for (let k = 0; k < n; k++) r.push(fd(addDays(i, k))); return r; };
+const tripDays = a => { const r = [a.arrDate, a.depDate].filter(Boolean); return r.length ? Array.from(new Set(r)) : null; };
+/* All of a family's stay rows together: hotels, first check-in, last check-out, rooms. */
+function stayOfGroup(grp) {
+  const rows = S.roomAlloc.filter(a => a.group === grp).sort((x, y) => (x.in || '').localeCompare(y.in || ''));
+  if (!rows.length) return null;
+  const hs = rows.map(a => S.hotels.find(h => h.hotel + ' - ' + h.type === a.hotelType)).filter(Boolean);
+  const ins = rows.map(a => a.in).filter(Boolean).sort(), outs = rows.map(a => a.out).filter(Boolean).sort();
+  return { rows, hotels: hs, h: hs[0] || null, hotelName: Array.from(new Set(hs.map(h => h.hotel))).join(' + '), types: Array.from(new Set(hs.map(h => h.type))).join(' + '), in: ins[0] || '', out: outs[outs.length - 1] || '', rooms: rows.reduce((t, a) => t + num(a.rooms), 0), hotelType: rows.map(a => a.hotelType).filter(Boolean).join(' + ') };
+}
+/* A family's first transport row with an arrival (else its first row). */
+const tripOfGroup = grp => { const rows = S.transAlloc.filter(a => a.group === grp).sort((x, y) => (x.arrDate || '9').localeCompare(y.arrDate || '9')); return rows.find(a => a.arrDate || a.arrTime || a.arrFrom) || rows[0] || null; };
+/* Peak use per key across days: rows with no dates count on every day. Returns { byKey: { k: { peak, day } }, peak, day, perDay: { day: { k: amt } } }. */
+function peakUse(rows, keyOf, amtOf, daysOf) {
+  const K = {}, perDay = {};
+  rows.forEach(r => { const k = keyOf(r); if (!k) return; const a = amtOf(r), ds = daysOf(r), e = K[k] = K[k] || { fixed: 0, days: {} };
+    if (!ds) e.fixed += a; else ds.forEach(x => { e.days[x] = (e.days[x] || 0) + a; (perDay[x] = perDay[x] || {})[k] = (perDay[x][k] || 0) + a; }); });
+  const out = { byKey: {}, peak: 0, day: '', perDay };
+  Object.keys(K).forEach(k => { let pk = 0, dy = ''; Object.keys(K[k].days).forEach(x => { if (K[k].days[x] > pk) { pk = K[k].days[x]; dy = x; } }); out.byKey[k] = { peak: K[k].fixed + pk, day: dy }; });
+  const fixed = Object.keys(K).reduce((t, k) => t + K[k].fixed, 0);
+  let pk = 0; Object.keys(perDay).sort().forEach(x => { const t = Object.keys(perDay[x]).reduce((u, k) => u + perDay[x][k], 0); if (t > pk) { pk = t; out.day = x; } });
+  out.peak = fixed + pk;
+  return out;
+}
 const L = k => (S && S.lists && S.lists[k]) || (SEED.lists[k] || []);
 const copy = o => JSON.parse(JSON.stringify(o));
 
@@ -1469,21 +1500,39 @@ function compute() {
   G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + 1); });
   o.stayNeedN = Array.from(o.stayNeed.values()).reduce((a, b) => a + b, 0);
   o.roomCalc = {};
+  /* beds per family per night, added up across all its rows (a family can be split across room types or hotels) */
+  const bedsByNight = {};
+  S.roomAlloc.forEach(a => { const h = S.hotels.find(x => hk(x) === a.hotelType), ns = stayNights(a); if (!h || !ns || !a.group) return; const cap = num(a.rooms) * num(h.pax), b = bedsByNight[a.group] = bedsByNight[a.group] || {}; ns.forEach(n => { b[n] = (b[n] || 0) + cap; }); });
   S.roomAlloc.forEach(a => {
     const h = S.hotels.find(x => hk(x) === a.hotelType);
     const nights = a.in && a.out ? Math.max(0, diff(pd(a.out), pd(a.in))) : 0;
     const rooms = num(a.rooms), cap = h ? rooms * num(h.pax) : 0, need = o.stayNeed.get(a.group) || 0;
     const cost = h ? rooms * num(h.rate) * nights : 0;
-    const status = !a.group ? 'Pick a group' : !h ? 'Pick a room type' : !a.in || !a.out ? 'Add dates' : need > cap ? 'Needs more beds' : 'OK';
+    const ns = stayNights(a) || [], b = bedsByNight[a.group] || {};
+    const lack = ns.some(n => (b[n] || 0) < need);
+    const status = !a.group ? 'Pick a group' : !h ? 'Pick a room type' : !a.in || !a.out ? 'Add dates' : !nights ? 'Check-out before check-in' : lack ? 'Needs more beds' : 'OK';
     o.roomCalc[a.id] = { need, cap, nights, cost, status };
   });
   o.roomCost = S.roomAlloc.reduce((s, a) => s + o.roomCalc[a.id].cost, 0);
   const allocG = new Set(S.roomAlloc.map(a => a.group));
   o.stayAwait = Array.from(o.stayNeed.entries()).filter(e => !allocG.has(e[0]));
-  o.hotelBooked = {};
-  S.roomAlloc.forEach(a => { o.hotelBooked[a.hotelType] = (o.hotelBooked[a.hotelType] || 0) + num(a.rooms); });
+  /* rooms in use on the busiest night, per room type and overall (multi-day events: a room used on 3 nights is still one room) */
+  const ru = peakUse(S.roomAlloc, a => a.hotelType, a => num(a.rooms), stayNights);
+  o.roomUse = ru;
+  o.hotelBooked = {}; o.hotelPeakDay = {};
+  Object.keys(ru.byKey).forEach(k => { o.hotelBooked[k] = ru.byKey[k].peak; o.hotelPeakDay[k] = ru.byKey[k].day; });
   o.roomsTotal = S.hotels.reduce((s, h) => s + num(h.rooms), 0);
-  o.roomsBooked = S.roomAlloc.reduce((s, a) => s + num(a.rooms), 0);
+  o.roomsBooked = ru.peak; o.roomsPeakDay = ru.day;
+  /* night by night: rooms, guests and any room type over its inventory */
+  const inv = {}; S.hotels.forEach(h => { inv[hk(h)] = (inv[hk(h)] || 0) + num(h.rooms); });
+  o.nights = Object.keys(ru.perDay).sort().map(n => {
+    const use = Object.assign({}, ru.perDay[n]);
+    S.roomAlloc.forEach(a => { if (a.hotelType && !stayNights(a)) use[a.hotelType] = (use[a.hotelType] || 0) + num(a.rooms); });
+    const groups = new Set(S.roomAlloc.filter(a => { const ns = stayNights(a); return !ns || ns.indexOf(n) >= 0; }).map(a => a.group).filter(Boolean));
+    const guests = Array.from(groups).reduce((t, g) => t + (o.stayNeed.get(g) || 0), 0);
+    const over = Object.keys(use).filter(k => inv[k] != null && use[k] > inv[k]);
+    return { n, rooms: Object.keys(use).reduce((t, k) => t + use[k], 0), guests, over, fns: fns.filter(f => f.date === n).map(f => f.name) };
+  });
   /* transport */
   const vk = v => v.operator + ' - ' + v.type;
   o.vehKey = vk;
@@ -1491,19 +1540,26 @@ function compute() {
   G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + 1); });
   o.trNeedN = Array.from(o.trNeed.values()).reduce((a, b) => a + b, 0);
   o.trCalc = {};
+  /* seats per family per day, added up across its rows */
+  const seatsByDay = {};
+  S.transAlloc.forEach(a => { const v = S.vehicles.find(x => vk(x) === a.vehicle); if (!v || !a.group) return; const cap = num(a.count) * num(v.seats), b = seatsByDay[a.group] = seatsByDay[a.group] || {}; (tripDays(a) || ['*']).forEach(x => { b[x] = (b[x] || 0) + cap; }); });
   S.transAlloc.forEach(a => {
     const v = S.vehicles.find(x => vk(x) === a.vehicle);
     const trips = Math.max(1, (a.arrDate ? 1 : 0) + (a.depDate ? 1 : 0));
     const n = num(a.count), cap = v ? n * num(v.seats) : 0, need = o.trNeed.get(a.group) || 0;
     const cost = v ? n * num(v.rate) * trips : 0;
-    const status = !a.group ? 'Pick a group' : !v ? 'Pick a vehicle' : need > cap ? 'Needs more seats' : 'OK';
+    const b = seatsByDay[a.group] || {}, lack = (tripDays(a) || ['*']).some(x => (b[x] || 0) + (x === '*' ? 0 : b['*'] || 0) < need);
+    const status = !a.group ? 'Pick a group' : !v ? 'Pick a vehicle' : lack ? 'Needs more seats' : 'OK';
     o.trCalc[a.id] = { need, cap, trips, cost, status };
   });
   o.trCost = S.transAlloc.reduce((s, a) => s + o.trCalc[a.id].cost, 0);
   const trG = new Set(S.transAlloc.map(a => a.group));
   o.trAwait = Array.from(o.trNeed.entries()).filter(e => !trG.has(e[0]));
-  o.vehBooked = {};
-  S.transAlloc.forEach(a => { o.vehBooked[a.vehicle] = (o.vehBooked[a.vehicle] || 0) + num(a.count); });
+  /* vehicles in use on the busiest day (a cab booked for day 1 pickups is free again for day 3 drops) */
+  const vu = peakUse(S.transAlloc, a => a.vehicle, a => num(a.count), tripDays);
+  o.vehBooked = {}; o.vehPeakDay = {};
+  Object.keys(vu.byKey).forEach(k => { o.vehBooked[k] = vu.byKey[k].peak; o.vehPeakDay[k] = vu.byKey[k].day; });
+  o.vehPeak = vu.peak; o.vehPeakAll = vu.day;
   /* payments */
   o.payCalc = {};
   S.payments.forEach(p => {
@@ -2021,7 +2077,7 @@ const DT = (k, label, o) => Object.assign({ k, label, t: 'date', w: 130 }, o);
 const TM = (k, label, o) => Object.assign({ k, label, t: 'time', w: 100 }, o);
 const CALC = (id, label, calc, o) => Object.assign({ k: id, label, t: 'calc', calc, th: 'a' }, o);
 const YN = ['Yes', 'No'];
-const statusPill = s => { const k = { OK: 'ok', Done: 'ok', Paid: 'ok', 'On track': 'ok', Available: 'ok', 'Fully paid': 'ok', Overdue: 'bad', 'Over budget': 'bad', Full: 'bad', 'Over-booked': 'bad', 'Needs more beds': 'bad', 'Needs more seats': 'bad', 'Due soon': 'warn', 'Due this week': 'warn', 'Near limit': 'warn', 'Few left': 'warn', 'Part-paid': 'warn', 'Add dates': 'warn', 'Pick a group': 'warn', 'Pick a room type': 'warn', 'Pick a vehicle': 'warn', 'Unpaid': 'info', 'Upcoming': 'info', 'Not started': '', 'Due this month': 'info' }[s]; return s ? pill(s, k) : ''; };
+const statusPill = s => { const k = { OK: 'ok', Done: 'ok', Paid: 'ok', 'On track': 'ok', Available: 'ok', 'Fully paid': 'ok', Overdue: 'bad', 'Over budget': 'bad', Full: 'bad', 'Over-booked': 'bad', 'Needs more beds': 'bad', 'Needs more seats': 'bad', 'Due soon': 'warn', 'Due this week': 'warn', 'Near limit': 'warn', 'Few left': 'warn', 'Part-paid': 'warn', 'Add dates': 'warn', 'Pick a group': 'warn', 'Pick a room type': 'warn', 'Pick a vehicle': 'warn', 'Check-out before check-in': 'warn', 'Unpaid': 'info', 'Upcoming': 'info', 'Not started': '', 'Due this month': 'info' }[s]; return s ? pill(s, k) : ''; };
 const moneyCell = v => v == null || v === '' ? '' : inr(v);
 const pctCell = v => v == null ? '' : (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
 
@@ -2069,7 +2125,7 @@ function filterBar(items) { // items: [{type:'search'|'sel'|'chips', ...}]
   items.forEach(it => {
     if (it.type === 'search') { const i = el('<input class="inp" type="search" data-free placeholder="' + esc(it.ph || 'Search…') + '" style="min-width:200px">'); i.value = it.get(); i.oninput = () => it.set(i.value); bar.appendChild(i); }
     else if (it.type === 'sel') { const s = el('<select class="sel" data-free><option value="">' + esc(it.label) + '</option>' + it.opts.map(o => '<option' + (o === it.get() ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'); s.onchange = () => { it.set(s.value); if (fold) fold._tg.textContent = 'Filters' + (fold._n() ? ' · ' + fold._n() : '') + ' ▾'; }; (fold || bar).appendChild(s); }
-    else if (it.type === 'chips') { it.opts.forEach(o => { const c = el('<button class="chip ' + (it.get() === o ? 'on' : '') + '">' + esc(o) + '</button>'); c.onclick = () => { it.set(o); $$('.chip', bar).forEach(x => { if (it.opts.indexOf(x.textContent) >= 0) x.classList.toggle('on', x.textContent === o); }); }; bar.appendChild(c); }); }
+    else if (it.type === 'chips') { it.opts.forEach(o => { const c = el('<button class="chip ' + (it.get() === o ? 'on' : '') + '" data-o="' + esc(o) + '">' + esc(o) + '</button>'); c.onclick = () => { it.set(o); $$('.chip', bar).forEach(x => { if (x.dataset.o != null && it.opts.indexOf(x.dataset.o) >= 0) x.classList.toggle('on', x.dataset.o === o); }); }; bar.appendChild(c); }); }
   });
   if (fold) { bar.appendChild(fold._tg); bar.appendChild(fold); }
   return bar;
@@ -2128,7 +2184,7 @@ function renderAll() {
   } else if (cm && cm.role === 'viewer') {
     m.appendChild(el('<div class="banner noprint"><span>👁 You have <b>view-only</b> access to this planner, shared by ' + esc(cm.owner) + '.</span></div>'));
   } else if (cm && cm.role === 'support') {
-    m.appendChild(el('<div class="banner noprint"><span>🛟 <b>Support view</b> of ' + esc(cm.owner) + '’s planner (read-only).</span></div>'));
+    m.appendChild(el('<div class="banner noprint"><span>🛟 <b>Support view</b> of ' + esc(cm.owner) + '’s planner (read-only; on Sharing you can manage family members).</span></div>'));
   } else if (cm && cm.plan.isTrial && cm.daysLeft != null && cm.daysLeft <= 5 && cm.role === 'owner') {
     m.appendChild(el('<div class="banner noprint"><span>⏳ Your free trial ends in <b>' + cm.daysLeft + ' day' + (cm.daysLeft === 1 ? '' : 's') + '</b>. Upgrade to keep planning without limits.</span><span class="sp"></span><button class="btn pri sm keep" data-upgrade>See plans</button></div>'));
   }
@@ -2137,6 +2193,191 @@ function renderAll() {
 }
 let LAST_MOBILE = MOBILE();
 window.addEventListener('resize', () => { const mb = MOBILE(); if (mb !== LAST_MOBILE) { LAST_MOBILE = mb; requestRender(); } });
+
+/* ===== i18n.js ===== */
+/* ---------- language: English or Hindi (हिंदी) ---------- */
+// The planner is written in English. In Hindi, whatever appears on screen is translated as it appears, from the
+// dictionary in hindi.js (window.PP_HI, built into /planner/hi.js and loaded only for people who pick Hindi). What people type
+// (names, notes, amounts) and the values the planner stores stay exactly as they are, so switching language never
+// changes the plan, and family members can each pick their own language on their own phone.
+const LANG_KEY = 'pp_lang';
+let LANG = (() => { try { return localStorage.getItem(LANG_KEY) === 'hi' ? 'hi' : 'en'; } catch (e) { return 'en'; } })();
+const HI = {}; // English → Hindi, filled by hi.js
+let HI_READY = false;
+const TR_TEXT = new WeakMap(); // text node → { en, hi }
+const TR_ATTR = new WeakMap(); // element → { attr: { en, hi } }
+const TR_ATTRS = ['placeholder', 'title', 'aria-label', 'data-l'];
+// Not translated: what people type, code, the signed-out landing page, and anything marked data-notr.
+const TR_SKIP = 'script,style,textarea,input,code,pre,datalist,[contenteditable="true"],[data-notr],#lp';
+const TR_MEMO = new Map();
+const TR_NUM = /\d+(?:[.,:]\d+)*/g;
+const HI_MON = { Jan: 'जन॰', Feb: 'फ़र॰', Mar: 'मार्च', Apr: 'अप्रैल', May: 'मई', Jun: 'जून', Jul: 'जुलाई', Aug: 'अग॰', Sep: 'सित॰', Oct: 'अक्टू॰', Nov: 'नव॰', Dec: 'दिस॰' };
+const HI_DAY = { Sunday: 'रविवार', Monday: 'सोमवार', Tuesday: 'मंगलवार', Wednesday: 'बुधवार', Thursday: 'गुरुवार', Friday: 'शुक्रवार', Saturday: 'शनिवार' };
+
+/** Fills the numbers of the English text back into a Hindi template: # in order, or #1, #2… by position. */
+function trFill(tpl, nums) {
+  if (/#\d/.test(tpl)) return tpl.replace(/#(\d)/g, (m, i) => (nums[+i - 1] != null ? nums[+i - 1] : m));
+  let i = 0; return tpl.replace(/#/g, () => (i < nums.length ? nums[i++] : '#'));
+}
+// Entries with {} hold a name or other text that stays as it is: "Call {}" → "{} को कॉल करें".
+let TR_PATS = null;
+function trPats() {
+  if (TR_PATS) return TR_PATS;
+  const rx = s => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+  TR_PATS = Object.keys(HI).filter(k => k.indexOf('{}') >= 0).sort((a, b) => b.length - a.length)
+    .map(k => ({ re: new RegExp('^' + rx(k).replace(/\\\{\\\}|\{\}/g, '(.+?)').replace(/#/g, '(\\d+(?:[.,:]\\d+)*)') + '$'), v: HI[k] }));
+  return TR_PATS;
+}
+function trLook(t) {
+  if (Object.prototype.hasOwnProperty.call(HI, t)) return HI[t];
+  const nums = t.match(TR_NUM);
+  if (nums) { const k = t.replace(TR_NUM, '#'); if (Object.prototype.hasOwnProperty.call(HI, k)) return trFill(HI[k], nums); }
+  for (const p of trPats()) {
+    const m = p.re.exec(t); if (!m) continue;
+    const got = m.slice(1).map(x => { const r = /[A-Za-z]/.test(x) ? trCore(x) : null; return r != null ? r : x; });
+    if (/\{\d\}/.test(p.v)) return p.v.replace(/\{(\d)\}/g, (z, i) => (got[+i - 1] != null ? got[+i - 1] : ''));
+    let i = 0; return p.v.replace(/\{\}|#/g, () => (i < got.length ? got[i++] : ''));
+  }
+  return null;
+}
+/** Hindi for one piece of English text, or null when the dictionary doesn't have it. */
+function trCore(t) {
+  let r = trLook(t); if (r != null) return r;
+  // Icons, arrows and punctuation around the words: "📲 Install the app", "Rooms:", "+ Add guest", "Status ▾".
+  const m = /^([^A-Za-z#\d₹(“"']*)([\s\S]*?)([\s:.…!?▾▸→↗✔＋+*·,;)]*)$/.exec(t);
+  if (m && (m[1] || m[3]) && m[2]) {
+    // Try the words alone, then with more and more of the trailing marks kept: "₹5 (₹2 paid) ·" needs its ")".
+    for (let k = 0; k <= m[3].length; k++) {
+      r = trLook(m[2] + m[3].slice(0, k));
+      if (r != null) return m[1] + r + m[3].slice(k);
+    }
+  }
+  // "Confirmed · 3 guests": each piece on its own.
+  for (const sep of [' · ', ' | ', ' / ', ' – ', ' — ', ', ']) {
+    if (t.indexOf(sep) < 0) continue;
+    const parts = t.split(sep), out = parts.map(p => trCore(p.trim()));
+    if (out.some(x => x != null)) return parts.map((p, i) => (out[i] != null ? p.replace(p.trim(), out[i]) : p)).join(sep);
+  }
+  // Dates: "12 Dec 2026", "Saturday, 12 Dec 2026", "Dec 2026".
+  if (/^(?:(?:Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day,?\s)?(?:\d{1,2}\s)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s\d{4})?$/.test(t)) {
+    return t.replace(/[A-Z][a-z]+day/, d => HI_DAY[d] || d).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/, mm => HI_MON[mm]);
+  }
+  return null;
+}
+function trText(s) {
+  if (!s || !/[A-Za-z]/.test(s)) return null;
+  if (TR_MEMO.has(s)) return TR_MEMO.get(s);
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+  const core = m[2].replace(/\s+/g, ' ');
+  let r = trCore(core);
+  if (r != null) r = m[1] + r + m[3];
+  if (TR_MEMO.size > 20000) TR_MEMO.clear();
+  TR_MEMO.set(s, r);
+  return r;
+}
+/** Translates in place what is shown in this node and everything inside it. */
+function trNode(node) {
+  if (LANG !== 'hi' || !HI_READY || !node) return;
+  if (node.nodeType === 3) { trTextNode(node); return; }
+  if (node.nodeType !== 1 && node.nodeType !== 11) return;
+  if (node.nodeType === 1 && node.closest(TR_SKIP)) return;
+  if (node.nodeType === 1) trEl(node);
+  const w = document.createTreeWalker(node, 5 /* elements and text */, { acceptNode: n => (n.nodeType === 1 && n.matches(TR_SKIP) ? 2 /* reject */ : 1) });
+  let n = w.nextNode();
+  while (n) { if (n.nodeType === 3) trTextNode(n); else trEl(n); n = w.nextNode(); }
+}
+function trTextNode(n) {
+  const p = n.parentElement; if (!p || p.closest(TR_SKIP)) return;
+  const cur = n.nodeValue, was = TR_TEXT.get(n);
+  if (was && was.hi === cur) return; // already ours
+  const t = trText(cur);
+  if (t != null && t !== cur) { TR_TEXT.set(n, { en: cur, hi: t }); n.nodeValue = t; }
+}
+function trEl(e) {
+  // An option without a value is chosen by its text: keep the English as its value before showing Hindi.
+  if (e.tagName === 'OPTION' && !e.hasAttribute('value')) e.setAttribute('value', e.textContent);
+  for (const a of TR_ATTRS) {
+    if (!e.hasAttribute(a)) continue;
+    const cur = e.getAttribute(a), map = TR_ATTR.get(e) || {}, was = map[a];
+    if (was && was.hi === cur) continue;
+    const t = trText(cur);
+    if (t != null && t !== cur) { map[a] = { en: cur, hi: t }; TR_ATTR.set(e, map); e.setAttribute(a, t); }
+  }
+}
+/** Puts the English back everywhere (switching to English without reloading). */
+function trUndo(root) {
+  const w = document.createTreeWalker(root, 5);
+  let n = w.nextNode();
+  while (n) {
+    if (n.nodeType === 3) { const was = TR_TEXT.get(n); if (was && was.hi === n.nodeValue) n.nodeValue = was.en; TR_TEXT.delete(n); }
+    else { const map = TR_ATTR.get(n); if (map) { for (const a in map) if (n.getAttribute(a) === map[a].hi) n.setAttribute(a, map[a].en); TR_ATTR.delete(n); } }
+    n = w.nextNode();
+  }
+}
+let TR_OBS = null;
+function trWatch(onOff) {
+  if (TR_OBS) { TR_OBS.disconnect(); TR_OBS = null; }
+  if (!onOff || typeof MutationObserver === 'undefined') return;
+  TR_OBS = new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === 'childList') m.addedNodes.forEach(trNode);
+      else if (m.type === 'characterData') trTextNode(m.target);
+      else if (m.type === 'attributes') trEl(m.target);
+    }
+  });
+  TR_OBS.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
+}
+/** Loads the Hindi dictionary once (a separate file, so English users don't download it). */
+let HI_LOADING = null;
+function loadHindi() {
+  if (HI_READY) return Promise.resolve();
+  if (HI_LOADING) return HI_LOADING;
+  HI_LOADING = new Promise((ok, bad) => {
+    const s = document.createElement('script');
+    s.src = '/planner/hi.js?v=a96a195ec10e';
+    s.onload = () => { Object.assign(HI, window.PP_HI || {}); TR_PATS = null; TR_MEMO.clear(); HI_READY = Object.keys(HI).length > 0; if (HI_READY) ok(); else { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); } };
+    s.onerror = () => { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); };
+    document.head.appendChild(s);
+  });
+  return HI_LOADING;
+}
+function langApply() {
+  document.documentElement.lang = LANG;
+  document.documentElement.classList.toggle('lang-hi', LANG === 'hi');
+  $$('[data-lang-sw]').forEach(b => { b.textContent = LANG === 'hi' ? 'English' : 'हिंदी'; b.title = LANG === 'hi' ? 'Switch to English' : 'हिंदी में देखें'; b.setAttribute('aria-label', b.title); });
+  $$('[data-lang-pick]').forEach(b => b.classList.toggle('on', b.dataset.langPick === LANG));
+  if (LANG === 'hi') { trWatch(true); trNode(document.body); }
+  else { trWatch(false); trUndo(document.body); }
+}
+/** Switches the whole planner to 'hi' or 'en', and remembers the choice on this device. */
+async function setLang(l) {
+  l = l === 'hi' ? 'hi' : 'en';
+  if (l === 'hi') {
+    try { await loadHindi(); } catch (e) { toast(e.message); return; }
+  }
+  LANG = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* private mode: for this visit only */ }
+  langApply();
+  if (typeof renderAll === 'function' && S) renderAll();
+  toast(l === 'hi' ? 'Hindi is on' : 'English is on');
+}
+document.addEventListener('click', e => {
+  const sw = e.target.closest('[data-lang-sw]'); if (sw) { setLang(LANG === 'hi' ? 'en' : 'hi'); return; }
+  const pk = e.target.closest('[data-lang-pick]'); if (pk) setLang(pk.dataset.langPick);
+});
+// Someone who picked Hindi before: load it straight away. The page waits a moment for it (see .lang-wait in
+// style.css) so they don't see English first, but never more than 3 seconds.
+if (LANG === 'hi') {
+  document.documentElement.classList.add('lang-wait');
+  const done = () => { document.documentElement.classList.remove('lang-wait'); langApply(); };
+  setTimeout(() => document.documentElement.classList.remove('lang-wait'), 3000);
+  loadHindi().then(done, () => { LANG = 'en'; document.documentElement.classList.remove('lang-wait'); });
+}
+/** The language card (Setup & Data and Account). */
+function langCard() {
+  return el('<div class="card" style="margin-top:14px"><h3>🌐 Language / भाषा</h3><p class="note" style="margin-top:0">Show the planner in English or Hindi. It changes only what you see on this device: names and notes stay as typed, and everyone on the planner picks their own language.</p>' +
+    '<div class="bar"><button class="btn langpick' + (LANG === 'en' ? ' on' : '') + '" data-lang-pick="en" data-notr type="button">English</button><button class="btn langpick' + (LANG === 'hi' ? ' on' : '') + '" data-lang-pick="hi" data-notr type="button">हिंदी (Hindi)</button></div></div>');
+}
 
 /* ===== cloud.js ===== */
 /* ---------- accounts, cloud sync, plans, sharing and activity ---------- */
@@ -2531,25 +2772,55 @@ VIEWS.plan = function () {
 
 VIEWS.sharing = function () {
   if (!CLOUD.on) return needCloud('Sharing', 'sharing');
-  const m = CLOUD.meta, owner = m.role === 'owner', list = m.collaborators || [], max = m.plan.collaborators;
+  const m = CLOUD.meta, owner = m.role === 'owner', support = m.role === 'support', manage = owner || support, max = m.plan.collaborators;
   const wrap = el('<div></div>');
+  const pwField = (name, label) => '<label class="field" style="flex:2;min-width:200px">' + label + '<span class="pwrow"><input class="inp" type="password" name="' + name + '" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" data-free><button type="button" class="pweye keep" data-eye aria-label="Show password">Show</button></span></label>';
+  const eyes = box => $$('[data-eye]', box).forEach(b => b.onclick = () => { const i = b.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; });
   const draw = () => {
     const ls = CLOUD.meta.collaborators || [];
-    wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? ls.length + ' of ' + max + ' invites used' : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
-      ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + ' the planner</small>' +
-        (owner ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label></div>' : '') +
-        '</div>' + (owner ? '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button>' : '') + '</li>').join('') + '</ul>' +
-      (owner && ls.length ? '<p class="note">Tick who may edit the <b>photo gallery</b> and the <b>wedding invite</b>. Everyone else can still see them.</p>' : '') +
-      (!owner ? '<p class="note">' + (m.role === 'support' ? 'Support view.' : 'You were invited by ' + esc(m.owner) + '.') + '</p>' + (m.role !== 'support' ? '<button class="btn danger keep" data-leave>Leave this planner</button>' : '') : '') + '</div>' +
-      (owner ? '<div class="card" style="margin-top:14px"><h3>Invite a family member</h3>' + (max === 0 ? '<p>Planning together comes with a paid plan. Family members sign in with their own email and see changes live.</p><button class="btn pri keep" data-upgrade>See plans</button>' :
-        '<p class="note" style="margin-top:0">They get an email and sign in with their own address. “View only” is good for elders who just want to look.</p><form class="row2" style="align-items:flex-end" data-inv><label class="field" style="flex:2;min-width:200px">Email<input class="inp" type="email" name="email" required data-free></label><label class="field">Access<select class="sel" name="role" data-free><option value="editor">Can edit</option><option value="viewer">View only</option></select></label><button class="btn pri keep">Send invite</button></form>') + '</div>' : '');
+    wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? ls.length + ' of ' + max + ' invites used' : support ? 'plan allows ' + max : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
+      ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + ' the planner' + (c.login ? ' · 🔑 Login made here' : '') + '</small>' +
+        (manage ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label></div>' : '') +
+        '</div>' + (manage ? '<div class="bar" style="gap:6px">' + (c.login ? '<button class="btn sm keep" data-cpw="' + esc(c.email) + '">Change password</button>' : '') + '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button></div>' : '') + '</li>').join('') + '</ul>' +
+      (manage && ls.length ? '<p class="note">Tick who may edit the <b>photo gallery</b> and the <b>wedding invite</b>. Everyone else can still see them.</p>' : '') +
+      (!manage ? '<p class="note">You were invited by ' + esc(m.owner) + '.</p><button class="btn danger keep" data-leave>Leave this planner</button>' : support ? '<p class="note">Support view: you can add or remove family members and make them a login.</p>' : '') + '</div>' +
+      (manage ? '<div class="card" style="margin-top:14px"><h3>Add a family member</h3>' + (max === 0 && !support ? '<p>Planning together comes with a paid plan. Family members sign in with their own email and see changes live.</p><button class="btn pri keep" data-upgrade>See plans</button>' :
+        '<p class="note" style="margin-top:0">They get an email and sign in with their address. “View only” is good for elders who just want to look.</p><form class="row2" style="align-items:flex-end;flex-wrap:wrap" data-inv><label class="field" style="flex:2;min-width:200px">Email<input class="inp" type="email" name="email" required data-free></label><label class="field">Access<select class="sel" name="role" data-free><option value="editor">Can edit</option><option value="viewer">View only</option></select></label>' + pwField('password', 'Password (optional)') + '<button class="btn pri keep">Add</button></form>' +
+        '<p class="note">With a password, they can sign in straight away with their email and that password. Leave it empty and they sign in with a code sent to their email. The password is never emailed, so give it to them yourself; they can change it later in Account. If they already use Pandora Planner, they keep their own password.</p>') + '</div>' : '');
+    eyes(wrap);
     const f = $('[data-inv]', wrap);
-    if (f) f.onsubmit = async e => { e.preventDefault(); try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'POST', body: { email: f.email.value, role: f.role.value } }); CLOUD.meta.collaborators = r.collaborators; toast('Invite sent to ' + f.email.value); draw(); } catch (err) { if (err.status === 402) upgradeModal(err.message); else toast(err.message); } };
+    if (f) f.onsubmit = async e => {
+      e.preventDefault();
+      const em = f.email.value.trim(), pw = f.password.value;
+      if (pw && pw.length < 8) return toast('The password needs at least 8 characters');
+      const b = $('.pri', f); b.disabled = true;
+      try {
+        const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'POST', body: pw ? { email: em, role: $('[name=role]', f).value, password: pw } : { email: em, role: f.role.value } });
+        CLOUD.meta.collaborators = r.collaborators;
+        toast(r.login === 'made' ? 'Login made for ' + em + '. They can sign in with this email and password.' : r.login === 'exists' ? em + ' already has a login, so they keep their own password or use a code.' : 'Invite sent to ' + em);
+        draw();
+      } catch (err) { b.disabled = false; if (err.status === 402) upgradeModal(err.message); else toast(err.message); }
+    };
     $$('[data-sec]', wrap).forEach(b => b.onchange = async () => {
       try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'PATCH', body: { email: b.dataset.em, [b.dataset.sec]: b.checked } }); CLOUD.meta.collaborators = r.collaborators; toast(b.dataset.em + (b.checked ? ' can now edit the ' : ' can no longer edit the ') + (b.dataset.sec === 'photos' ? 'photo gallery' : 'invite')); draw(); }
       catch (err) { b.checked = !b.checked; toast(err.message); }
     });
-    $$('[data-rm]', wrap).forEach(b => b.onclick = async () => { if (!(await ask('Remove ' + b.dataset.rm + '?', 'They will lose access to this planner straight away.', 'Remove'))) return; try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: b.dataset.rm } }); CLOUD.meta.collaborators = r.collaborators; draw(); } catch (err) { toast(err.message); } });
+    $$('[data-cpw]', wrap).forEach(b => b.onclick = () => {
+      const em = b.dataset.cpw;
+      const md = modal('<h2>New password for ' + esc(em) + '</h2><p class="note">They are signed out on every device and use the new password next time. It is not emailed, so give it to them yourself.</p><form data-np>' + pwField('p1', 'New password') + '<label class="field">Type it again<input class="inp" type="password" name="p2" autocomplete="new-password" minlength="8" required data-free></label><div class="bar" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn keep" data-n>Cancel</button><button class="btn pri keep">Save password</button></div></form>');
+      eyes(md);
+      const nf = $('[data-np]', md);
+      nf.p1.required = true;
+      $('[data-n]', md).onclick = () => md.remove();
+      nf.onsubmit = async e => {
+        e.preventDefault();
+        if (nf.p1.value.length < 8) return toast('The password needs at least 8 characters');
+        if (nf.p1.value !== nf.p2.value) return toast('The two passwords don’t match');
+        try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'PATCH', body: { email: em, password: nf.p1.value } }); if (r && r.collaborators) CLOUD.meta.collaborators = r.collaborators; md.remove(); toast('Password changed for ' + em); draw(); }
+        catch (err) { toast(err.message); }
+      };
+    });
+    $$('[data-rm]', wrap).forEach(b => b.onclick = async () => { const c = (CLOUD.meta.collaborators || []).find(x => x.email === b.dataset.rm); if (!(await ask('Remove ' + b.dataset.rm + '?', 'They will lose access to this planner straight away.' + (c && c.login ? ' The login made here is deleted too.' : ''), 'Remove'))) return; try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: b.dataset.rm } }); CLOUD.meta.collaborators = r.collaborators; draw(); } catch (err) { toast(err.message); } });
     const lv = $('[data-leave]', wrap); if (lv) lv.onclick = async () => { if (!(await ask('Leave this planner?', 'You will need a new invite from the owner to come back.', 'Leave'))) return; try { await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: CLOUD.email } }); store.del('pp_last'); startCloud(true); } catch (err) { toast(err.message); } };
   };
   draw();
@@ -2575,7 +2846,7 @@ VIEWS.account = function () {
   const c = el('<div class="card"><h3>Signed in</h3><p><b>' + esc(CLOUD.email || 'Support view') + '</b></p><div class="bar"><button class="btn keep" data-tour>▶ Take the tour</button>' + (CLOUD.list.length > 1 ? '<button class="btn keep" data-switch>Switch planner</button>' : '') + '<button class="btn keep" data-out>Sign out</button></div></div>');
   const sw = $('[data-switch]', c); if (sw) sw.onclick = () => { clearInterval(CLOUD.pollT); CLOUD.on = false; pickScreen(CLOUD.list); };
   $('[data-out]', c).onclick = () => signOut();
-  return [el('<div>' + ph('Account', '') + '</div>').firstChild, c].concat(CLOUD.email ? [passwordCard()] : []);
+  return [el('<div>' + ph('Account', '') + '</div>').firstChild, c].concat(CLOUD.email ? [passwordCard()] : [], [langCard(), installCard()]);
 };
 
 /* Optional password: sign in with it or with an emailed code, whichever is handier. */
@@ -3490,10 +3761,10 @@ const whoBtns = (name, o) => { const h = phoneOf(name); return h ? telBtns(h.pho
 /* ---------- WhatsApp messages ---------- */
 function guestVals(g) {
   const o = d(), grp = gk(g);
-  const ra = S.roomAlloc.find(a => a.group === grp), h = ra && S.hotels.find(x => o.hotelKey(x) === ra.hotelType);
-  const ta = S.transAlloc.find(a => a.group === grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle);
+  const ra = stayOfGroup(grp), h = ra && ra.h;
+  const ta = tripOfGroup(grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle);
   const pick = ta ? ['Pickup' + (ta.arrDate ? ' on ' + dshow(ta.arrDate) : ''), ta.arrTime ? 'at ' + ta.arrTime : '', ta.arrFrom ? 'from ' + ta.arrFrom : '', v ? '(' + v.type + (v.operator ? ', ' + v.operator : '') + (v.phone ? ', ' + v.phone : '') + ')' : ''].filter(Boolean).join(' ') : '';
-  return { name: g.name || '', hotel: h ? h.hotel : '', room: h ? (g.room ? ', room ' + g.room : ', ' + h.type) : '', checkin: ra && ra.in ? dshow(ra.in) : '', checkout: ra && ra.out ? dshow(ra.out) : '', pickup: pick };
+  return { name: g.name || '', hotel: h ? ra.hotelName : '', room: h ? (g.room ? ', room ' + g.room : ', ' + ra.types) : '', checkin: ra && ra.in ? dshow(ra.in) : '', checkout: ra && ra.out ? dshow(ra.out) : '', pickup: pick };
 }
 function payVals(p) {
   const paid = p.status === 'Paid', what = (p.desc || 'payment').toLowerCase();
@@ -4222,20 +4493,27 @@ VIEWS.features = function () {
 
 /* ---------- install as an app, and work offline ---------- */
 let INSTALL = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; const b = $('#install'); if (b) b.hidden = false; });
-window.addEventListener('appinstalled', () => { INSTALL = null; const b = $('#install'); if (b) b.hidden = true; toast('Installed. Open it from your home screen.'); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; $$('#install').forEach(b => { b.hidden = false; }); });
+window.addEventListener('appinstalled', () => { INSTALL = null; $$('#install').forEach(b => { b.hidden = true; }); toast('Installed. Open it from your home screen.'); });
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 const iOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function installApp() {
-  if (INSTALL) { INSTALL.prompt(); const r = await INSTALL.userChoice.catch(() => null); if (r && r.outcome === 'accepted') INSTALL = null; const b = $('#install'); if (b) b.hidden = !INSTALL; return; }
-  const m = modal('<h2>Add the planner to your home screen</h2>' + (iOS() ? '<ol style="line-height:1.9;padding-left:20px"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>' : '<ol style="line-height:1.9;padding-left:20px"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>') + '<p class="note">It opens like an app, and what you’ve already opened works without internet.</p><div class="bar" style="justify-content:flex-end"><button class="btn pri" data-ok>Got it</button></div>');
+  if (INSTALL) { INSTALL.prompt(); const r = await INSTALL.userChoice.catch(() => null); if (r && r.outcome === 'accepted') INSTALL = null; $$('#install').forEach(b => { b.hidden = !INSTALL; }); return; }
+  if (standalone()) { toast('You’re already using the installed app'); return; }
+  // No install prompt from the browser (iPhone, or a browser that doesn't offer one): show how to add it by hand.
+  const ua = navigator.userAgent, ios = iOS(), notSafari = ios && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  const steps = ios ? (notSafari ? ['Copy this page’s address and open it in <b>Safari</b> (on iPhone, only Safari can add it to the Home Screen).', 'Tap the <b>Share</b> button (square with an arrow) at the bottom.', 'Choose <b>Add to Home Screen</b>, then <b>Add</b>.'] : ['Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari.', 'Scroll down and choose <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. The planner icon appears on your Home Screen.'])
+    : /SamsungBrowser/.test(ua) ? ['Tap the <b>☰</b> menu at the bottom.', 'Choose <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.']
+    : /Android/i.test(ua) ? ['Tap the <b>⋮</b> menu at the top right of Chrome.', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.', 'Tap <b>Install</b>. The planner icon appears with your apps.']
+    : ['In Chrome or Edge, click the <b>install icon</b> at the right end of the address bar (a screen with a down arrow).', 'Or open the <b>⋮</b> menu and choose <b>Install Pandora Wedding Planner</b> (in Edge: <b>Apps → Install this site as an app</b>).', 'On your phone, open this page and tap <b>📲 Install the app</b> again.'];
+  const m = modal('<h2>📲 Add the planner to your ' + (ios || /Android/i.test(ua) ? 'phone' : 'computer') + '</h2><ol style="line-height:1.9;padding-left:20px">' + steps.map(x => '<li>' + x + '</li>').join('') + '</ol><p class="note">It opens like an app, full screen, and what you’ve already opened works without internet.</p><div class="bar" style="justify-content:flex-end">' + (notSafari ? '<button class="btn" data-cp>Copy the address</button>' : '') + '<button class="btn pri" data-ok>Got it</button></div>');
   $('[data-ok]', m).onclick = () => m.remove();
+  const cp = $('[data-cp]', m); if (cp) cp.onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(location.origin + '/planner') : Promise.reject()).then(() => toast('Address copied. Paste it in Safari.'), () => toast(location.origin + '/planner'));
 }
 function installCard() {
   const c = el('<div class="card" style="margin-top:14px"><h3>📲 On your phone, even offline</h3><p style="margin-top:0">' + (standalone() ? 'You’re using the installed app. ' : 'Add the planner to your home screen and it opens like an app. ') +
     'Once your planner has opened on a phone, it opens there without internet too: you can look things up and make changes, and they sync by themselves when the connection is back.</p>' + (standalone() ? '' : '<button class="btn pri" data-inst>📲 Install the app</button>') + '</div>');
-  const b = $('[data-inst]', c); if (b) b.onclick = installApp;
-  return c;
+  return c; // its button is handled by the click listener below ([data-inst])
 }
 function registerSW() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
@@ -4244,7 +4522,7 @@ function registerSW() {
   navigator.serviceWorker.register('/planner-sw.js', { scope: '/planner' }).catch(() => null);
 }
 document.addEventListener('click', e => {
-  if (e.target.closest('#install')) installApp();
+  if (e.target.closest('#install,[data-inst]')) installApp();
   if (e.target.closest('#srch,#srch-m')) searchModal();
   if (e.target.closest('#undo,#undo-m')) undo();
 });
@@ -4332,7 +4610,7 @@ VIEWS.checkin = function () {
     { type: 'chips', opts: ['To arrive', 'Arrived', 'All'], get: () => f.st, set: v => { f.st = v; draw(); } },
     { type: 'sel', label: 'Both sides', opts: L('Side'), get: () => f.side, set: v => { f.side = v; draw(); } }
   ]);
-  const stayOf = grp => { const a = S.roomAlloc.find(x => x.group === grp); if (!a) return ''; const h = S.hotels.find(x => d().hotelKey(x) === a.hotelType); return h ? '🏨 ' + h.hotel : ''; };
+  const stayOf = grp => { const a = stayOfGroup(grp); return a && a.hotelName ? '🏨 ' + a.hotelName : ''; };
   function draw() {
     const o = d(), exp = o.G.filter(g => g.rsvp !== 'Declined'), arrived = exp.filter(g => g.arr).length;
     kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp.length + ' expected', 't') + kpi('Still to come', exp.length - arrived, pct(arrived, exp.length) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');
@@ -4425,15 +4703,15 @@ function guestProfile(g) {
   // stay
   let stay = '';
   if (on('stay')) {
-    const ra = S.roomAlloc.find(a => a.group === grp), h = ra && S.hotels.find(x => o.hotelKey(x) === ra.hotelType);
-    stay = sec('Stay', ra ? kv([['Hotel', h ? esc(h.hotel) + (h.phone ? ' ' + telBtns(h.phone, { name: h.hotel }) : '') : esc(ra.hotelType || 'Not picked')], ['Room', esc([h && h.type, g.room ? 'room ' + g.room : ''].filter(Boolean).join(', '))], ['Check-in', esc(dshow(ra.in))], ['Check-out', esc(dshow(ra.out))], ['Rooms for the family', esc(ra.rooms || '')]])
+    const ra = stayOfGroup(grp), h = ra && ra.h;
+    stay = sec('Stay', ra ? kv([['Hotel', h ? ra.hotels.filter((x, i, l) => l.findIndex(y => y.hotel === x.hotel) === i).map(x => esc(x.hotel) + (x.phone ? ' ' + telBtns(x.phone, { name: x.hotel }) : '')).join(' + ') : esc(ra.hotelType || 'Not picked')], ['Room', esc([h && ra.types, g.room ? 'room ' + g.room : ''].filter(Boolean).join(', '))], ['Check-in', esc(dshow(ra.in))], ['Check-out', esc(dshow(ra.out))], ['Rooms for the family', esc(ra.rooms || '')]])
       : g.stay === 'Yes' ? '<p class="note">Needs a stay, not given a room yet. <a data-pa="go-stay">Allocate a room</a></p>' : '<p class="note">No stay needed.</p>');
   }
   // transport
   let tr = '';
   if (on('transport')) {
-    const ta = S.transAlloc.find(a => a.group === grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle);
-    tr = sec('Transport', ta ? kv([['Vehicle', v ? esc(v.type + ' · ' + v.operator) + (v.phone ? ' ' + telBtns(v.phone, { name: v.operator }) : '') : esc(ta.vehicle || 'Not picked')], ['Arrival', esc([dshow(ta.arrDate), ta.arrTime, ta.arrFrom].filter(Boolean).join(' · '))], ['Departure', esc([dshow(ta.depDate), ta.depTime, ta.depTo].filter(Boolean).join(' · '))], ['Flight / train', esc(g.travel || '')]])
+    const ta = tripOfGroup(grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle), td = S.transAlloc.filter(a => a.group === grp && (a.depDate || a.depTime || a.depTo)).sort((x, y) => (y.depDate || '').localeCompare(x.depDate || ''))[0] || ta;
+    tr = sec('Transport', ta ? kv([['Vehicle', v ? esc(v.type + ' · ' + v.operator) + (v.phone ? ' ' + telBtns(v.phone, { name: v.operator }) : '') : esc(ta.vehicle || 'Not picked')], ['Arrival', esc([dshow(ta.arrDate), ta.arrTime, ta.arrFrom].filter(Boolean).join(' · '))], ['Departure', esc([dshow(td.depDate), td.depTime, td.depTo].filter(Boolean).join(' · '))], ['Flight / train', esc(g.travel || '')]])
       : g.transport === 'Yes' ? '<p class="note">Needs transport, not arranged yet. <a data-pa="go-tr">Arrange a pickup</a>' + (g.travel ? '<br>Travel: ' + esc(g.travel) : '') + '</p>' : '<p class="note">No pickup needed.' + (g.travel ? ' Travel: ' + esc(g.travel) : '') + '</p>');
   }
   const more = sec('Other details', kv([['Diet', esc(g.diet || '')], ['Notes', esc(g.notes || '')]].concat(customCols(colPrefs('guests')).map(c => [c.label, esc(g[c.k] == null ? '' : g[c.k])]))));
@@ -4986,8 +5264,14 @@ document.addEventListener('click', e => { if (e.target.closest('[data-tour]')) s
 
 /* ===== views2.js ===== */
 /* ---------- Stay (hotels) ---------- */
-function stayDates() {
-  const ds = S.functions.filter(f => f.date && f.active !== 'No').map(f => f.date).sort();
+/* Default check-in / check-out: the day before the first function to the day after the last. For a family, only the
+   functions they are invited to (so the Haldi-only cousins are not booked for the whole week). */
+function stayDates(group) {
+  /* only the wedding's own run of functions: within 10 days of the wedding date (a Roka months earlier is a separate trip) */
+  const all = S.functions.filter(f => f.date && f.active !== 'No'), wd = pd((S.settings || {}).date) || pd(all.map(f => f.date).sort().pop());
+  const near = all.filter(f => !wd || Math.abs(diff(pd(f.date), wd)) <= 10), fs = near.length ? near : all, mem = group ? S.guests.filter(g => gk(g) === group) : [];
+  const mine = mem.length ? fs.filter(f => mem.some(g => { const st = fnState(g, f.name); return st && st !== 'Declined'; })) : [];
+  const ds = (mine.length ? mine : fs).map(f => f.date).sort();
   if (!ds.length) return { in: '', out: '' };
   return { in: fd(addDays(pd(ds[0]), -1)), out: fd(addDays(pd(ds[ds.length - 1]), 1)) };
 }
@@ -5004,29 +5288,36 @@ VIEWS.stay = function () {
         quick: r => r.phone,
         cols: [T('hotel', 'Hotel / venue', { w: 200, list: 'dl-vendors' }), SEL('type', 'Room type', () => L('Room Type'), { w: 130 }), NUM('rooms', 'Rooms available'), NUM('pax', 'Persons / room'), NUM('rate', 'Rate / night (₹)', { w: 110 }), T('contact', 'Contact person', { w: 130 }), TEL('phone', 'Phone'),
           CALC('bk', 'Rooms booked', r => d().hotelBooked[d().hotelKey(r)] || 0, { num: 1 }), CALC('rem', 'Remaining', r => num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0), { num: 1 }),
-          CALC('st', 'Status', r => { const m = num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 2 ? 'Few left' : 'Available'; }, { fmt: statusPill })] });
+          CALC('st', 'Status', r => { const m = num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 2 ? 'Few left' : 'Available'; }, { fmt: statusPill }), CALC('pk', 'Busiest night', r => dshow(d().hotelPeakDay[d().hotelKey(r)] || ''))] });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add hotel / room type</button>'); add.onclick = () => g.add();
-      return [g.root, add];
+      return [el('<p class="note" style="margin-top:0">“Rooms available” is per night. “Rooms booked” counts the busiest night, so a room used by one family on the 20th and another on the 22nd counts once.</p>'), g.root, add];
     }
     if (tab === 'list') {
-      const al = r => S.roomAlloc.find(a => a.group === gk(r));
-      const hh = r => { const a = al(r); return a && S.hotels.find(h => d().hotelKey(h) === a.hotelType); };
+      const als = r => S.roomAlloc.filter(a => a.group === gk(r)).sort((x, y) => (x.in || '').localeCompare(y.in || ''));
+      const al = r => { const l = als(r); if (!l.length) return null; const ins = l.map(a => a.in).filter(Boolean).sort(), outs = l.map(a => a.out).filter(Boolean).sort(); return { in: ins[0] || '', out: outs[outs.length - 1] || '' }; };
+      const hs = r => als(r).map(a => S.hotels.find(h => d().hotelKey(h) === a.hotelType)).filter(Boolean);
+      const uniq = l => Array.from(new Set(l)).join(' + ');
       const g = grid({ coll: 'guests', key: 'rooming', noDel: true, filter: r => r.stay === 'Yes', empty: 'No guest needs a stay yet. Mark “Stay?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => (hh(r) || {}).hotel || ''), CALC('rt', 'Room type', r => (hh(r) || {}).type || ''), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => uniq(hs(r).map(h => h.hotel))), CALC('rt', 'Room type', r => uniq(hs(r).map(h => h.type))), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic from the Guest List and Room Allocation. Type the room number once the hotel confirms. To add or remove guests, use the Guest List.</p>'), g.root];
     }
-    const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>');
+    const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>'), nt = el('<div class="card" style="margin-top:12px"></div>');
     const upd = () => {
-      const o = d(); kp.innerHTML = kpi('Guests needing a stay', o.stayNeedN, o.stayNeed.size + ' families / groups') + kpi('Groups allocated', S.roomAlloc.length, o.stayAwait.length + ' awaiting', 't') + kpi('Rooms booked', o.roomsBooked + ' / ' + o.roomsTotal, 'across ' + S.hotels.length + ' room types', 'm') + kpi('Est. stay cost', short(o.roomCost), 'rooms × rate × nights', 'c');
+      const o = d();
+      nt.style.display = o.nights.length ? '' : 'none';
+      nt.innerHTML = '<h3>Night by night <small>rooms in use each night, across all hotels</small></h3><div class="tw"><table class="g"><thead><tr><th>Night of</th><th>Functions that day</th><th>Rooms</th><th>Guests staying</th><th>Check</th></tr></thead><tbody>' + o.nights.map(x => '<tr><td class="c">' + esc(dshow(x.n)) + '</td><td class="c">' + esc(x.fns.join(', ')) + '</td><td class="c num">' + x.rooms + '</td><td class="c num">' + x.guests + '</td><td class="c">' + (x.over.length ? pill('Over-booked', 'bad') + ' <small>' + esc(x.over.join(', ')) + '</small>' : pill('OK', 'ok')) + '</td></tr>').join('') + '</tbody></table></div>';
+      stackify(nt);
+      kp.innerHTML = kpi('Guests needing a stay', o.stayNeedN, o.stayNeed.size + ' families / groups') + kpi('Groups allocated', S.roomAlloc.length, o.stayAwait.length + ' awaiting', 't') + kpi('Rooms booked', o.roomsBooked + ' / ' + o.roomsTotal, o.roomsPeakDay ? 'busiest night ' + dshow(o.roomsPeakDay) : 'across ' + S.hotels.length + ' room types', 'm') + kpi('Est. stay cost', short(o.roomCost), 'rooms × rate × nights', 'c');
       aw.innerHTML = '<h3>To do: allocate these groups <small>' + o.stayAwait.length + ' waiting</small></h3>' + (o.stayAwait.length ? o.stayAwait.map(x => '<button class="chip" data-alloc="' + esc(x[0]) + '">' + esc(x[0]) + ' · ' + x[1] + ' guest' + (x[1] > 1 ? 's' : '') + ' ＋</button>').join(' ') : '<span class="ok-note">Everyone who needs a stay has a room. ✔</span>');
     };
-    const g = grid({ coll: 'roomAlloc', after: () => { upd(); }, empty: 'No allocations yet. Pick a group from the to-do panel above.', blank: () => { const dd = stayDates(); return { group: '', hotelType: '', rooms: 1, in: dd.in, out: dd.out }; },
+    const g = grid({ coll: 'roomAlloc', full: ['group'], after: () => { upd(); }, empty: 'No allocations yet. Pick a group from the to-do panel above.', blank: () => { const dd = stayDates(); return { group: '', hotelType: '', rooms: 1, in: dd.in, out: dd.out }; },
+      onChange: (r, k) => { if (k === 'group' && r.group) { const all = stayDates(), dd = stayDates(r.group); if ((!r.in || r.in === all.in) && (!r.out || r.out === all.out)) { r.in = dd.in; r.out = dd.out; } } },
       cols: [SEL('group', 'Family / group', () => Array.from(new Set(Array.from(d().stayNeed.keys()).concat(S.roomAlloc.map(a => a.group)))).sort(), { w: 160 }),
         SEL('hotelType', 'Hotel & room type', () => S.hotels.map(h => d().hotelKey(h)), { w: 240 }), NUM('rooms', 'Rooms'), DT('in', 'Check-in'), DT('out', 'Check-out'),
         CALC('need', 'Guests', r => d().roomCalc[r.id].need, { num: 1 }), CALC('cap', 'Beds', r => d().roomCalc[r.id].cap, { num: 1 }), CALC('n', 'Nights', r => d().roomCalc[r.id].nights, { num: 1 }), CALC('c', 'Est. cost', r => d().roomCalc[r.id].cost, { fmt: moneyCell, num: 1 }), CALC('s', 'Status', r => d().roomCalc[r.id].status, { fmt: statusPill })] });
-    aw.addEventListener('click', e => { const b = e.target.closest('[data-alloc]'); if (!b) return; const dd = stayDates(); g.add({ group: b.dataset.alloc, hotelType: '', rooms: 1, in: dd.in, out: dd.out }); });
+    aw.addEventListener('click', e => { const b = e.target.closest('[data-alloc]'); if (!b) return; const dd = stayDates(b.dataset.alloc); g.add({ group: b.dataset.alloc, hotelType: '', rooms: 1, in: dd.in, out: dd.out }); });
     upd();
-    return [kp, aw, g.root, el('<p class="note">Cost = rooms × nightly rate × nights. It flows into <b>Budget</b> automatically for lines whose cost source is “Hotels”.</p>')];
+    return [kp, aw, g.root, el('<p class="note">Cost = rooms × nightly rate × nights. It flows into <b>Budget</b> automatically for lines whose cost source is “Hotels”. New rows start with the dates of the functions that family is invited to. A family can have several rows (two room types, or a different hotel for later nights); beds are added up night by night.</p>'), nt];
   });
   return [head, host];
 };
@@ -5040,19 +5331,21 @@ VIEWS.transport = function () {
         quick: r => r.phone,
         cols: [T('operator', 'Operator / vendor', { w: 200, list: 'dl-vendors' }), SEL('type', 'Vehicle type', () => L('Vehicle Type'), { w: 140 }), NUM('count', 'Vehicles available'), NUM('seats', 'Seats each'), NUM('rate', 'Rate / trip (₹)', { w: 110 }), T('contact', 'Contact / driver', { w: 130 }), TEL('phone', 'Phone'),
           CALC('bk', 'Booked', r => d().vehBooked[d().vehKey(r)] || 0, { num: 1 }), CALC('rem', 'Remaining', r => num(r.count) - (d().vehBooked[d().vehKey(r)] || 0), { num: 1 }),
-          CALC('st', 'Status', r => { const m = num(r.count) - (d().vehBooked[d().vehKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 1 ? 'Few left' : 'Available'; }, { fmt: statusPill })] });
+          CALC('st', 'Status', r => { const m = num(r.count) - (d().vehBooked[d().vehKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 1 ? 'Few left' : 'Available'; }, { fmt: statusPill }), CALC('pk', 'Busiest day', r => dshow(d().vehPeakDay[d().vehKey(r)] || ''))] });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add vehicle</button>'); add.onclick = () => g.add();
-      return [g.root, add];
+      return [el('<p class="note" style="margin-top:0">“Vehicles available” is per day. “Booked” counts the busiest day: a cab used for pickups on the 19th is free again for drops on the 23rd.</p>'), g.root, add];
     }
     if (tab === 'list') {
-      const al = r => S.transAlloc.find(a => a.group === gk(r));
+      const als = r => S.transAlloc.filter(a => a.group === gk(r)).sort((x, y) => (x.arrDate || x.depDate || '').localeCompare(y.arrDate || y.depDate || ''));
+      const al = r => { const l = als(r); return l.length ? { vehicle: Array.from(new Set(l.map(a => a.vehicle).filter(Boolean))).join(' + '), l } : null; };
+      const legs = (r, dk, tk, pk) => (al(r) || { l: [] }).l.filter(a => a[dk] || a[tk] || a[pk]).map(a => [a[dk] ? dshow(a[dk]) : '', a[tk] || '', a[pk] || ''].filter(Boolean).join(' · ')).join(' + ');
       const g = grid({ coll: 'guests', key: 'pickups', noDel: true, filter: r => r.transport === 'Yes', empty: 'No guest needs transport yet. Mark “Transport?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => al(r) ? [al(r).arrDate ? dshow(al(r).arrDate) : '', al(r).arrTime || '', al(r).arrFrom || ''].filter(Boolean).join(' · ') : ''), CALC('dp', 'Departure', r => al(r) ? [al(r).depDate ? dshow(al(r).depDate) : '', al(r).depTime || '', al(r).depTo || ''].filter(Boolean).join(' · ') : ''), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => legs(r, 'arrDate', 'arrTime', 'arrFrom')), CALC('dp', 'Departure', r => legs(r, 'depDate', 'depTime', 'depTo')), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic. Share this list with your cab operator.</p>'), g.root];
     }
     const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>');
     const upd = () => {
-      const o = d(); kp.innerHTML = kpi('Guests needing transport', o.trNeedN, o.trNeed.size + ' families / groups') + kpi('Groups allocated', S.transAlloc.length, o.trAwait.length + ' awaiting', 't') + kpi('Vehicles booked', S.transAlloc.reduce((a, x) => a + num(x.count), 0), 'of ' + S.vehicles.reduce((a, x) => a + num(x.count), 0) + ' listed', 'm') + kpi('Est. cost', short(o.trCost), 'vehicles × rate × trips', 'c');
+      const o = d(); kp.innerHTML = kpi('Guests needing transport', o.trNeedN, o.trNeed.size + ' families / groups') + kpi('Groups allocated', S.transAlloc.length, o.trAwait.length + ' awaiting', 't') + kpi('Vehicles booked', o.vehPeak, 'of ' + S.vehicles.reduce((a, x) => a + num(x.count), 0) + ' listed' + (o.vehPeakAll ? ' · busiest day ' + dshow(o.vehPeakAll) : ''), 'm') + kpi('Est. cost', short(o.trCost), 'vehicles × rate × trips', 'c');
       aw.innerHTML = '<h3>To do: allocate these groups <small>' + o.trAwait.length + ' waiting</small></h3>' + (o.trAwait.length ? o.trAwait.map(x => '<button class="chip" data-alloc="' + esc(x[0]) + '">' + esc(x[0]) + ' · ' + x[1] + ' ＋</button>').join(' ') : '<span class="ok-note">All pickups are arranged. ✔</span>');
     };
     const g = grid({ coll: 'transAlloc', after: upd, empty: 'No transport allocated yet.', blank: () => ({ group: '', vehicle: '', count: 1 }),
@@ -5277,9 +5570,10 @@ VIEWS.setup = function () {
   ln.setAttribute('data-free', ''); const fill = () => { lv.value = (S.lists[ln.value] || []).join('\n'); }; fill();
   ln.onchange = fill;
   lv.onchange = () => { const v = lv.value.split('\n').map(x => x.trim()).filter(Boolean); if (!v.length) { toast('Keep at least one option'); fill(); return; } S.lists = Object.assign({}, S.lists, { [ln.value]: v }); dirty(); toast('Options saved'); };
-  const head = el('<div>' + ph('Setup & Data', 'Your wedding details, family list, WhatsApp messages, dropdown options and your data.') + '</div>').firstChild;
+  const head = el('<div>' + ph('Setup & Data', 'Your wedding details, family list, language, the app on your phone, WhatsApp messages, dropdown options and your data.') + '</div>').firstChild;
   if (CLOUD.on) $('.note', data).innerHTML = 'Everything is saved to your account automatically and syncs to every device you sign in on. Export a copy to keep offline, or to use in Excel.';
-  return [head, box, msg, lists, data, tips];
+  const look = el('<div class="grid g2" style="margin-top:14px"></div>'); const lc = langCard(), ic = installCard(); lc.style.marginTop = ic.style.marginTop = '0'; look.appendChild(lc); look.appendChild(ic);
+  return [head, box, look, msg, lists, data, tips];
 };
 
 /* ---------- boot ---------- */
