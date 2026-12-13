@@ -1677,11 +1677,20 @@ window.PP_HI = {
 "Busiest day": "सबसे व्यस्त दिन",
 "of # listed · busiest day {}": "# में से · सबसे व्यस्त दिन {}",
 "Check-out before check-in": "चेक-आउट चेक-इन से पहले है",
-"“Rooms available” is per night. “Rooms booked” counts the busiest night, so a room used by one family on the 20th and another on the 22nd counts once.": "“उपलब्ध कमरे” हर रात के हिसाब से हैं। “बुक कमरे” सबसे भरी रात गिनता है, इसलिए जो कमरा 20 तारीख़ को एक परिवार और 22 को दूसरे परिवार के पास है, वह एक ही बार गिना जाता है।",
 "“Vehicles available” is per day. “Booked” counts the busiest day: a cab used for pickups on the 19th is free again for drops on the 23rd.": "“उपलब्ध गाड़ियाँ” हर दिन के हिसाब से हैं। “बुक” सबसे व्यस्त दिन गिनता है: 19 को पिकअप वाली कैब 23 को छोड़ने के लिए फिर ख़ाली है।",
 "# planning days from {}": "{2} से {1} दिन की तैयारी",
 "Due {}": "अंतिम तारीख़ {}",
 "Advance due {}": "एडवांस {} तक",
 "Final Payment due {}": "आख़िरी भुगतान {} तक",
-"Installment due {}": "किस्त {} तक"
+"Installment due {}": "किस्त {} तक",
+"Rooms by night": "रात के हिसाब से कमरे",
+"# night differs": "# रात अलग",
+"# nights differ": "# रातें अलग",
+"Same every night": "हर रात एक जैसे",
+"Rooms in use": "इस्तेमाल में कमरे",
+"Booked that night": "उस रात बुक",
+"Leave a night blank to use the usual # room.": "जिस रात को ख़ाली छोड़ें, उसमें आम तौर के # कमरे गिने जाएँगे।",
+"Leave a night blank to use the usual # rooms.": "जिस रात को ख़ाली छोड़ें, उसमें आम तौर के # कमरे गिने जाएँगे।",
+"Add the function dates first, then you can set rooms for each night.": "पहले रस्मों की तारीख़ें जोड़ें, फिर हर रात के कमरे तय कर सकते हैं।",
+"“Rooms available” is how many rooms the hotel gives you each night. If the hotel gives a different number on some nights, tap “Rooms by night” and type those nights. “Remaining” is the fewest rooms left on any night. “Rooms booked” counts the busiest night, so a room used by one family on the 20th and another on the 22nd counts once.": "“उपलब्ध कमरे” यानी होटल हर रात आपको कितने कमरे देता है। अगर कुछ रातों में होटल अलग संख्या देता है, तो “रात के हिसाब से कमरे” दबाएँ और उन रातों की संख्या लिखें। “बाक़ी” यानी किसी भी रात में सबसे कम बचे कमरे। “कमरे बुक” सबसे भरी रात गिनता है, इसलिए जो कमरा 20 तारीख़ को एक परिवार और 22 को दूसरे परिवार के पास है, वह एक ही बार गिना जाता है।"
 };

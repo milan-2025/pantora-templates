@@ -15,6 +15,26 @@ function tabHost(key, list, def, draw) {
   const paint = () => { root.innerHTML = ''; root.appendChild(tabs(list, UI.tab[key] || def, t => { UI.tab[key] = t; paint(); })); const c = draw(UI.tab[key] || def); (Array.isArray(c) ? c : [c]).forEach(x => root.appendChild(x)); };
   paint(); return root;
 }
+/* Fewest rooms left on any night for this row's hotel and room type (rows with the same hotel and type share the count). */
+function left(r) { const o = d(), k = o.hotelKey(r); return k in o.hotelLeft ? o.hotelLeft[k] : num(r.rooms); }
+/* Edit how many rooms a hotel row has on each night. Blank = the usual count in “Rooms available”. */
+function roomNights(r) {
+  const o = d(), sd = stayDates(), ns = new Set(stayNights(sd) || []);
+  Object.keys(o.roomUse.perDay).forEach(n => ns.add(n)); Object.keys(r.byNight || {}).forEach(n => ns.add(n));
+  const list = Array.from(ns).filter(Boolean).sort(), k = o.hotelKey(r);
+  const m = modal('<h2>Rooms by night</h2><p class="note" style="margin-top:0"><b>' + esc([r.hotel, r.type].filter(Boolean).join(' · ')) + '</b><br><span>Leave a night blank to use the usual ' + num(r.rooms) + ' room' + (num(r.rooms) === 1 ? '' : 's') + '.</span></p>' +
+    (list.length ? '<div class="tw"><table class="g"><thead><tr><th>Night of</th><th>Rooms available</th><th>Booked that night</th></tr></thead><tbody>' + list.map(n => '<tr><td class="c">' + esc(dshow(n)) + '</td><td class="c"><input type="number" min="0" inputmode="numeric" data-n="' + esc(n) + '" placeholder="' + num(r.rooms) + '" value="' + esc(r.byNight && r.byNight[n] != null ? String(r.byNight[n]) : '') + '" style="width:90px"></td><td class="c num">' + (((o.roomUse.perDay[n] || {})[k]) || 0) + '</td></tr>').join('') + '</tbody></table></div>' : '<p>Add the function dates first, then you can set rooms for each night.</p>') +
+    '<div class="bar" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-clear>Same every night</button><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Save</button></div>');
+  $('[data-x]', m).onclick = () => m.remove();
+  const save = vals => {
+    undoRow('hotels', r, 'Changed rooms by night of “' + String(rowName(r) || r.hotel || '').slice(0, 30) + '”');
+    const bn = {}; Object.keys(vals).forEach(n => { if (vals[n] !== '') bn[n] = Math.max(0, num(vals[n])); });
+    if (Object.keys(bn).length) r.byNight = bn; else delete r.byNight;
+    dirty(); m.remove(); const y = window.scrollY; renderAll(); window.scrollTo(0, y);
+  };
+  $('[data-clear]', m).onclick = () => save({});
+  $('[data-ok]', m).onclick = () => { const v = {}; m.querySelectorAll('[data-n]').forEach(i => { v[i.dataset.n] = String(i.value).trim(); }); save(v); };
+}
 VIEWS.stay = function () {
   const head = el('<div>' + ph('Hotels & Rooms', 'List your hotels and room types, then give each family a room. Guests who need a stay appear automatically.') + '</div>').firstChild;
   const host = tabHost('stay', [['alloc', 'Room allocation'], ['hotels', 'Hotels & inventory'], ['list', 'Rooming list']], 'alloc', tab => {
@@ -22,10 +42,12 @@ VIEWS.stay = function () {
       const g = grid({ coll: 'hotels', empty: 'Add the hotels you are considering and their room types.', full: ['hotel', 'type'], blank: () => ({ hotel: '', type: 'Standard Room', rooms: 1, pax: 2, rate: 0 }),
         quick: r => r.phone,
         cols: [T('hotel', 'Hotel / venue', { w: 200, list: 'dl-vendors' }), SEL('type', 'Room type', () => L('Room Type'), { w: 130 }), NUM('rooms', 'Rooms available'), NUM('pax', 'Persons / room'), NUM('rate', 'Rate / night (₹)', { w: 110 }), T('contact', 'Contact person', { w: 130 }), TEL('phone', 'Phone'),
-          CALC('bk', 'Rooms booked', r => d().hotelBooked[d().hotelKey(r)] || 0, { num: 1 }), CALC('rem', 'Remaining', r => num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0), { num: 1 }),
-          CALC('st', 'Status', r => { const m = num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 2 ? 'Few left' : 'Available'; }, { fmt: statusPill }), CALC('pk', 'Busiest night', r => dshow(d().hotelPeakDay[d().hotelKey(r)] || ''))] });
+          { k: 'bn', label: 'Rooms by night', t: 'html', th: 'a', html: r => { const c = r.byNight ? Object.keys(r.byNight).filter(n => r.byNight[n] !== '' && r.byNight[n] != null).length : 0; return '<button class="btn sm" data-act="nights">' + (c ? '🗓 ' + c + (c === 1 ? ' night differs' : ' nights differ') : '🗓 Same every night') + '</button>'; } },
+          CALC('bk', 'Rooms booked', r => d().hotelBooked[d().hotelKey(r)] || 0, { num: 1 }), CALC('rem', 'Remaining', r => left(r), { num: 1 }),
+          CALC('st', 'Status', r => { const m = left(r); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 2 ? 'Few left' : 'Available'; }, { fmt: statusPill }), CALC('pk', 'Busiest night', r => dshow(d().hotelPeakDay[d().hotelKey(r)] || ''))],
+        act: { nights: r => { roomNights(r); return false; } } });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add hotel / room type</button>'); add.onclick = () => g.add();
-      return [el('<p class="note" style="margin-top:0">“Rooms available” is per night. “Rooms booked” counts the busiest night, so a room used by one family on the 20th and another on the 22nd counts once.</p>'), g.root, add];
+      return [el('<p class="note" style="margin-top:0">“Rooms available” is how many rooms the hotel gives you each night. If the hotel gives a different number on some nights, tap “Rooms by night” and type those nights. “Remaining” is the fewest rooms left on any night. “Rooms booked” counts the busiest night, so a room used by one family on the 20th and another on the 22nd counts once.</p>'), g.root, add];
     }
     if (tab === 'list') {
       const als = r => S.roomAlloc.filter(a => a.group === gk(r)).sort((x, y) => (x.in || '').localeCompare(y.in || ''));
@@ -40,7 +62,7 @@ VIEWS.stay = function () {
     const upd = () => {
       const o = d();
       nt.style.display = o.nights.length ? '' : 'none';
-      nt.innerHTML = '<h3>Night by night <small>rooms in use each night, across all hotels</small></h3><div class="tw"><table class="g"><thead><tr><th>Night of</th><th>Functions that day</th><th>Rooms</th><th>Guests staying</th><th>Check</th></tr></thead><tbody>' + o.nights.map(x => '<tr><td class="c">' + esc(dshow(x.n)) + '</td><td class="c">' + esc(x.fns.join(', ')) + '</td><td class="c num">' + x.rooms + '</td><td class="c num">' + x.guests + '</td><td class="c">' + (x.over.length ? pill('Over-booked', 'bad') + ' <small>' + esc(x.over.join(', ')) + '</small>' : pill('OK', 'ok')) + '</td></tr>').join('') + '</tbody></table></div>';
+      nt.innerHTML = '<h3>Night by night <small>rooms in use each night, across all hotels</small></h3><div class="tw"><table class="g"><thead><tr><th>Night of</th><th>Functions that day</th><th>Rooms in use</th><th>Rooms available</th><th>Guests staying</th><th>Check</th></tr></thead><tbody>' + o.nights.map(x => '<tr><td class="c">' + esc(dshow(x.n)) + '</td><td class="c">' + esc(x.fns.join(', ')) + '</td><td class="c num">' + x.rooms + '</td><td class="c num">' + x.avail + '</td><td class="c num">' + x.guests + '</td><td class="c">' + (x.over.length ? pill('Over-booked', 'bad') + ' <small>' + esc(x.over.join(', ')) + '</small>' : pill('OK', 'ok')) + '</td></tr>').join('') + '</tbody></table></div>';
       stackify(nt);
       kp.innerHTML = kpi('Guests needing a stay', o.stayNeedN, o.stayNeed.size + ' families / groups') + kpi('Groups allocated', S.roomAlloc.length, o.stayAwait.length + ' awaiting', 't') + kpi('Rooms booked', o.roomsBooked + ' / ' + o.roomsTotal, o.roomsPeakDay ? 'busiest night ' + dshow(o.roomsPeakDay) : 'across ' + S.hotels.length + ' room types', 'm') + kpi('Est. stay cost', short(o.roomCost), 'rooms × rate × nights', 'c');
       aw.innerHTML = '<h3>To do: allocate these groups <small>' + o.stayAwait.length + ' waiting</small></h3>' + (o.stayAwait.length ? o.stayAwait.map(x => '<button class="chip" data-alloc="' + esc(x[0]) + '">' + esc(x[0]) + ' · ' + x[1] + ' guest' + (x[1] > 1 ? 's' : '') + ' ＋</button>').join(' ') : '<span class="ok-note">Everyone who needs a stay has a room. ✔</span>');
