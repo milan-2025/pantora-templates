@@ -46,6 +46,9 @@ function vendorSliceText(vendor, rows, fns, names, phone) {
   return 'Namaste ' + vendor + ' 🙏\nYour timings for ' + (names || 'the wedding') + ':\n\n' + parts.join('\n\n') + '\n\nPlease reply to confirm. Thank you!';
 }
 
+// Run sheet items for every vendor ("All vendors: reach the venue by 4 pm") go into each vendor's message.
+const ALL_VENDORS = /^(all|all vendors|every vendor|everyone|sab|sabhi)$/i;
+const forAll = r => ALL_VENDORS.test(String(r.vendor || '').trim()) && String(r.activity || '').trim();
 /** The run sheet rows that belong to a vendor (by the Vendor column, or the vendor's name in the activity). */
 function vendorRows(name, extra) {
   const names = [name].concat(extra || []).map(x => String(x || '').trim().toLowerCase()).filter(Boolean);
@@ -54,7 +57,9 @@ function vendorRows(name, extra) {
 }
 const coupleNames = () => { const s = S.settings || {}; return [s.bride, s.groom].filter(Boolean).join(' & ') || (CLOUD.meta && CLOUD.meta.names) || ''; };
 function sendSlice(vendor, phone, rows) {
-  rows = rows || vendorRows(vendor); if (!rows.length) return toast('Nothing on the run sheet for ' + vendor + ' yet');
+  rows = rows || vendorRows(vendor);
+  if (rows.length) rows = rows.concat((S.runsheet || []).filter(r => forAll(r) && rows.indexOf(r) < 0));
+  if (!rows.length) return toast('Nothing on the run sheet for ' + vendor + ' yet');
   const ph = n => { const h = phoneOf(n); return h ? h.phone : ''; };
   msgPicker({ phone, title: 'Timings for ' + vendor, choices: [['', 'Their timings', vendorSliceText(vendor, rows, S.functions || [], coupleNames(), ph)]] });
 }
@@ -62,12 +67,12 @@ function sendSlice(vendor, phone, rows) {
 /** The vendors named on the run sheet, with a number and their item count, for "Send each vendor their timings". */
 function sliceVendors() {
   const seen = {};
-  (S.runsheet || []).forEach(r => { const v = String(r.vendor || '').trim(); if (v && String(r.activity || '').trim()) seen[v] = (seen[v] || 0) + 1; });
+  (S.runsheet || []).forEach(r => { const v = String(r.vendor || '').trim(); if (v && !ALL_VENDORS.test(v) && String(r.activity || '').trim()) seen[v] = (seen[v] || 0) + 1; });
   return Object.keys(seen).sort().map(v => { const h = phoneOf(v); return { v, n: seen[v], phone: h ? h.phone : '' }; });
 }
 function slicesModal() {
   const list = sliceVendors();
-  const m = modal('<h2>💬 Send each vendor their timings</h2><p class="note" style="margin-top:0">Each vendor gets only their own items: function, date, time, place and who to call. Names come from the Run Sheet’s “Vendor” column; numbers from Vendors and Contacts.</p>' +
+  const m = modal('<h2>💬 Send each vendor their timings</h2><p class="note" style="margin-top:0">Each vendor gets only their own items: function, date, time, place and who to call. Names come from the Run Sheet’s “Vendor” column (items for “All vendors” go to everyone); numbers from Vendors and Contacts.</p>' +
     (list.length ? '<ul class="plist2 slices">' + list.map((x, i) => '<li><span><b>' + esc(x.v) + '</b><small>' + x.n + ' item' + (x.n > 1 ? 's' : '') + (x.phone ? ' · ' + esc(x.phone) : ' · no number: WhatsApp will ask for the chat') + '</small></span><button class="btn sm" data-sl="' + i + '">💬 Send</button></li>').join('') + '</ul>'
       : '<p>No vendors on the run sheet yet. Fill in the “Vendor” column for their items.</p>') +
     '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>Close</button></div>');
