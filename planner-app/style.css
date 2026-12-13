@@ -529,6 +529,7 @@ table.g .idx .pk{display:none;margin:0;width:15px;height:15px;cursor:pointer;acc
 table.g tr.pkd td{background:#fff3df}
 .cr.pkd{outline:2px solid var(--marigold);outline-offset:-2px}
 .cr .ch .pk{width:20px;height:20px;flex:none;margin:0;accent-color:var(--marigold)}
+.gw.picking .cr .ch .q,.gw.picking .cr .ch .chev{display:none}
 .gw.picking{padding-bottom:110px}
 .pickbar{display:none}
 .pickbar.on{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:45;background:var(--plum);color:var(--cream);padding:8px 10px 8px 14px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 20px)}
@@ -571,3 +572,21 @@ body:has(.pickbar.on) .toast{bottom:92px}
 .top .tb.lang-m{font-size:13px!important;font-weight:600;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 9px}
 .btn.langpick.on{background:var(--plum);color:var(--cream);border-color:var(--plum)}
 html.lang-hi body{line-height:1.6}
+.hidep span{color:var(--muted)}
+/* parents mode, quick add */
+html.parents body{zoom:1.18}
+html.parents .colbtn,html.parents [data-pickon],html.parents .nav-x [data-parents]{display:none!important}
+.pmode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#FFF3DF;border:1px solid var(--marigold);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.pmode .sp{flex:1}
+.nav-x{display:flex;gap:6px;flex-wrap:wrap;margin:14px 4px 0}
+.nav-x button{background:rgba(255,255,255,.08);color:var(--cream);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.nav-x button:hover{background:rgba(255,255,255,.16)}
+.qa-fab{position:fixed;right:18px;bottom:18px;z-index:44;width:56px;height:56px;border-radius:50%;border:0;background:var(--marigold);color:var(--plum);font-size:32px;line-height:1;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.qa-fab:hover{transform:scale(1.05)}
+body:has(.pickbar.on) .qa-fab{display:none}
+.qa .qa-k{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.qa-in{display:flex;gap:8px}.qa-in .inp{flex:1;font-size:16px}
+.qa-mic{font-size:20px;width:48px;padding:0}
+.qa-mic.rec{background:#E0675A;color:#fff;animation:qarec 1s ease-in-out infinite}
+@keyframes qarec{50%{box-shadow:0 0 0 8px rgba(224,103,90,.25)}}
+.qa-x{margin-top:8px}.qa-x select,.qa-x input{width:auto;display:inline-block;margin-left:6px}

@@ -192,7 +192,7 @@ export const normEmail = (e: unknown) => String(e ?? "").trim().toLowerCase();
 export const SECTIONS = ["photos", "invite"] as const;
 export type Section = (typeof SECTIONS)[number];
 /** photos / invite: "yes" or "no" once the couple has chosen (stored as text, so an untouched person stays "not chosen"). */
-export type Collaborator = { email?: string | null; role?: string | null; photos?: string | boolean | null; invite?: string | boolean | null };
+export type Collaborator = { email?: string | null; role?: string | null; photos?: string | boolean | null; invite?: string | boolean | null; hide?: string | null };
 
 /**
  * May this family member edit the photos / the invite? The couple chooses per person in Sharing. Until they do,
@@ -213,6 +213,51 @@ export function canEditSection(p: { ownerEmail?: string | null; collaborators?: 
   if (normEmail(p.ownerEmail) === email) return true;
   return sectionAccess((p.collaborators ?? []).find((c) => normEmail(c.email) === email), section);
 }
+/* ---------- pages the couple hides from one family member ---------- */
+
+/** Pages that can be hidden from one person, and the saved data behind each. The server leaves that data out for them. */
+export const HIDE_PAGES = { budget: ["budgetCats", "budgetLines"], vendors: ["vendors"], payments: ["payments"], shagun: ["shagun"] } as const;
+export type HidePage = keyof typeof HIDE_PAGES;
+const HIDE_KEYS = Object.keys(HIDE_PAGES) as HidePage[];
+/** Stored on the collaborator as text, e.g. "budget,payments". */
+export const hideList = (v: unknown): HidePage[] => String(v ?? "").split(",").map((x) => x.trim()).filter((x): x is HidePage => (HIDE_KEYS as string[]).includes(x));
+/** The pages hidden from whoever is signed in. Never for the owner or support. */
+export function hiddenFor(p: { ownerEmail?: string | null; collaborators?: Collaborator[] | null }, subject: string): HidePage[] {
+  const email = normEmail(subject);
+  if (!email || email.startsWith("support:") || normEmail(p.ownerEmail) === email) return [];
+  return hideList((p.collaborators ?? []).find((c) => normEmail(c.email) === email)?.hide);
+}
+type Hidden = { colls: Set<string>; keys: Set<string> };
+export function hiddenParts(pages: HidePage[]): Hidden {
+  const colls = new Set<string>(pages.flatMap((pg) => HIDE_PAGES[pg] as readonly string[]));
+  return { colls, keys: new Set(pages.includes("budget") ? ["totalBudget"] : []) };
+}
+/** The planner as this person may see it. */
+export function stripHidden(state: State | null | undefined, h: Hidden): State | null {
+  if (!state || (!h.colls.size && !h.keys.size)) return state ?? null;
+  const out = { ...state } as Record<string, unknown>;
+  for (const k of [...h.colls, ...h.keys]) delete out[k];
+  return out as State;
+}
+/** Their changes as others see them, minus anything on a hidden page. */
+export function stripOps(ops: Op[], h: Hidden): Op[] {
+  if (!h.colls.size && !h.keys.size) return ops;
+  return ops.flatMap((o): Op[] => ("replace" in o ? [{ replace: stripHidden(o.replace, h) as State }] : "c" in o ? (h.colls.has(o.c) ? [] : [o]) : h.keys.has(o.k) ? [] : [o]));
+}
+/** Refuses changes to a hidden page; a whole-planner replace (import, restore) keeps the hidden pages as they are. */
+export function guardOps(ops: Op[], h: Hidden, before: State): Op[] {
+  if (!h.colls.size && !h.keys.size) return ops;
+  return ops.map((o) => {
+    if ("replace" in o) {
+      const r = { ...o.replace } as Record<string, unknown>;
+      for (const k of [...h.colls, ...h.keys]) { if ((before as Record<string, unknown>)[k] === undefined) delete r[k]; else r[k] = (before as Record<string, unknown>)[k]; }
+      return { replace: r as State };
+    }
+    if (("c" in o && h.colls.has(o.c)) || ("k" in o && h.keys.has(o.k))) throw new PlannerError("That page is hidden for you", 403);
+    return o;
+  });
+}
+
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 160;
 
 const b64 = (s: string) => Buffer.from(s).toString("base64url");

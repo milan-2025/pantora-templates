@@ -1147,6 +1147,10 @@ export interface Planner {
          * The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'.
          */
         invite?: ('yes' | 'no') | null;
+        /**
+         * The couple sets this in Sharing. Comma-separated: budget, vendors, payments, shagun. The server leaves those pages' data out for this person.
+         */
+        hide?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -2913,6 +2917,7 @@ export interface PlannersSelect<T extends boolean = true> {
         addedAt?: T;
         photos?: T;
         invite?: T;
+        hide?: T;
         id?: T;
       };
   guestCount?: T;
@@ -4080,7 +4085,7 @@ export interface PhotoPlan {
    */
   banner?: string | null;
   /**
-   * What a couple pays to keep a paid gallery online one more year.
+   * What a couple pays to keep a paid gallery online one more year, unless the plan below has its own renewal price.
    */
   renewalPrice?: number | null;
   reminderDays?: number | null;

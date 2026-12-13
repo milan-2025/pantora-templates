@@ -142,10 +142,13 @@ const FEATURES = [
 ];
 const FEAT = {}; FEATURES.forEach(f => { FEAT[f.k] = f; });
 /** Is this feature switched on for this planner? */
-const on = k => { const f = FEAT[k]; if (!f) return true; const v = S && S.features && S.features[k]; return v == null ? !!f.def : !!v; };
+/** Pages the couple can hide from one family member (Sharing). The server leaves their data out for that person too. */
+const HIDE_PAGE_LIST = [['budget', 'Budget'], ['vendors', 'Vendors'], ['payments', 'Payments'], ['shagun', 'Shagun']];
+const hiddenForMe = k => typeof CLOUD !== 'undefined' && CLOUD.meta && Array.isArray(CLOUD.meta.hidden) && CLOUD.meta.hidden.indexOf(k) >= 0;
+const on = k => { if (hiddenForMe(k)) return false; const f = FEAT[k]; if (!f) return true; const v = S && S.features && S.features[k]; return v == null ? !!f.def : !!v; };
 // Pages that belong to a feature (pages not listed are always on).
 const ROUTE_FEAT = { tasks: 'tasks', functions: 'functions', runsheet: 'runsheet', rituals: 'rituals', catering: 'catering', stay: 'stay', transport: 'transport', budget: 'budget', vendors: 'vendors', payments: 'payments', shagun: 'shagun', milni: 'milni', shopping: 'shopping', print: 'print', contacts: 'contacts', today: 'daymode', checkin: 'checkin' };
-const routeOn = r => !ROUTE_FEAT[r] || on(ROUTE_FEAT[r]);
+const routeOn = r => (!PARENTS() || parentRoute(r)) && (!ROUTE_FEAT[r] || on(ROUTE_FEAT[r]));
 
 function freshState() {
   const st = demoState();

@@ -1,7 +1,7 @@
 import { getPayloadClient } from "@/lib/cms/queries";
 import { PlannerError } from "@/lib/planner/core";
 import { body, route } from "@/lib/planner/http";
-import { changesSince, meta, openPlanner, savePlanner } from "@/lib/planner/server";
+import { changesSince, meta, openPlanner, savePlanner, viewState } from "@/lib/planner/server";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
 /**
@@ -13,8 +13,8 @@ export const GET = route(async (req, { id }) => {
   const { doc, role, subject } = await openPlanner(req, payload, id);
   const sinceRaw = new URL(req.url).searchParams.get("since");
   const m = await meta(payload, doc, role, subject);
-  if (sinceRaw === null) return { meta: m, rev: doc.rev ?? 0, state: doc.state ?? null };
-  return { meta: m, ...(await changesSince(payload, doc, Number(sinceRaw))) };
+  if (sinceRaw === null) return { meta: m, rev: doc.rev ?? 0, state: viewState(doc, subject) };
+  return { meta: m, ...(await changesSince(payload, doc, Number(sinceRaw), subject)) };
 });
 
 /** PUT { ops: [...], summary }: saves a batch of changes. */

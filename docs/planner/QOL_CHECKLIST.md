@@ -30,18 +30,18 @@ Rules for every item:
 - [x] **10. Select many rows, act once.** Tick boxes on any page, then: set a field, assign, mark invited, mark done or delete. One Undo reverses it.
 - [x] **11. One-click merge of duplicate guests.** It merges the guests the Guest List flags as possible duplicates into the one entered first, keeping every filled-in field (other names and numbers go into Notes).
 
-## Batch 4: money (built, in review)
+## Batch 4: money (live, #96)
 
 - [x] **12. Receipt and contract photos.** Attach photos or PDFs to payments and vendors, using the photo storage the gallery already has.
 - [x] **13. What's due when.** A 60-day view of payments due by week, with weekly totals.
 - [x] **14. Bride side / groom side totals.** What each side has spent and committed, using "Paid by".
 
-## Batch 5: family and permissions
+## Batch 5: family and permissions (built, in review)
 
-- [ ] **15. Hide pages for one person.** For each collaborator, choose pages they can't see, such as Budget, Payments or Shagun. The server enforces it too.
-- [ ] **16. Parents mode.** Large text, only Guests, Tasks and Contacts, and big buttons. Switched on per device.
-- [ ] **17. Hindi interface.** A Hindi option for the app's menus, buttons and help text, starting with the screens parents mode uses.
-- [ ] **18. Quick add with voice.** A floating "+" to add a guest, task or payment, with a microphone (the browser's built-in speech recognition, Hindi and English).
+- [x] **15. Hide pages for one person.** For each collaborator, choose pages they can't see, such as Budget, Payments or Shagun. The server enforces it too.
+- [x] **16. Parents mode.** Large text, only Guests, Tasks and Contacts, and big buttons. Switched on per device.
+- [x] **17. Hindi interface.** A Hindi option for the app's menus, buttons and help text, starting with the screens parents mode uses. (The whole-app switch came with #98; parents mode, quick add and voice follow it.)
+- [x] **18. Quick add with voice.** A floating "+" to add a guest, task or payment, with a microphone (the browser's built-in speech recognition, Hindi and English).
 
 ## Batch 6: wedding days
 
