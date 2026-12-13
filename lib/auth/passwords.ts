@@ -55,19 +55,40 @@ export async function hasPassword(payload: Payload, app: PasswordApp, email: str
   return Boolean((await rowOf(payload, app, email))?.hash);
 }
 
-/** Sets or replaces the password. The caller has already checked the person is signed in as `email`. */
-export async function setPassword(payload: Payload, app: PasswordApp, email: string, raw: unknown) {
+/**
+ * Sets or replaces the password. Either the caller has checked the person is signed in as `email` (setBy left
+ * empty: the password is their own), or someone else made the login for them, such as a planner's owner adding
+ * a family member: setBy then says who ("planner:<id>"), so that only they can reset it and it goes when the
+ * person's access does.
+ */
+export async function setPassword(payload: Payload, app: PasswordApp, email: string, raw: unknown, setBy: string | null = null) {
   const hash = await hashPassword(checkNewPassword(raw));
   const row = await rowOf(payload, app, email);
-  if (row) await payload.update({ collection: COLL, id: row.id, data: { hash, failed: 0 } as never, overrideAccess: true });
-  else await payload.create({ collection: COLL, data: { app, email, hash, failed: 0 } as never, overrideAccess: true });
+  if (row) await payload.update({ collection: COLL, id: row.id, data: { hash, failed: 0, lockedUntil: null, setBy } as never, overrideAccess: true });
+  else await payload.create({ collection: COLL, data: { app, email, hash, failed: 0, setBy } as never, overrideAccess: true });
   return { changed: Boolean(row?.hash) };
 }
 
 /** Takes the password away. The row stays (without a hash) so it can still record when the person last signed out everywhere. */
 export async function removePassword(payload: Payload, app: PasswordApp, email: string) {
   const row = await rowOf(payload, app, email);
-  if (row) await payload.update({ collection: COLL, id: row.id, data: { hash: null, failed: 0, lockedUntil: null } as never, overrideAccess: true });
+  if (row) await payload.update({ collection: COLL, id: row.id, data: { hash: null, failed: 0, lockedUntil: null, setBy: null } as never, overrideAccess: true });
+}
+
+/** Who made this person's current password, when it wasn't the person ("planner:<id>"); "" for their own or none. */
+export async function passwordSetBy(payload: Payload, app: PasswordApp, email: string) {
+  const row = await rowOf(payload, app, email);
+  return row?.hash ? String(row.setBy ?? "") : "";
+}
+
+/** Of these emails, the ones whose password was made by `setBy` (one query, for listing a planner's family). */
+export async function passwordsSetBy(payload: Payload, app: PasswordApp, emails: string[], setBy: string) {
+  if (!emails.length) return new Set<string>();
+  const r = await payload.find({
+    collection: COLL, overrideAccess: true, depth: 0, limit: emails.length,
+    where: { and: [{ app: { equals: app } }, { email: { in: emails } }, { setBy: { equals: setBy } }] },
+  });
+  return new Set((r.docs as Doc[]).filter((d) => d.hash).map((d) => String(d.email)));
 }
 
 /* ---------- signing out other devices ---------- */

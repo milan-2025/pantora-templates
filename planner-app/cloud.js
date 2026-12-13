@@ -390,25 +390,55 @@ VIEWS.plan = function () {
 
 VIEWS.sharing = function () {
   if (!CLOUD.on) return needCloud('Sharing', 'sharing');
-  const m = CLOUD.meta, owner = m.role === 'owner', list = m.collaborators || [], max = m.plan.collaborators;
+  const m = CLOUD.meta, owner = m.role === 'owner', support = m.role === 'support', manage = owner || support, max = m.plan.collaborators;
   const wrap = el('<div></div>');
+  const pwField = (name, label) => '<label class="field" style="flex:2;min-width:200px">' + label + '<span class="pwrow"><input class="inp" type="password" name="' + name + '" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" data-free><button type="button" class="pweye keep" data-eye aria-label="Show password">Show</button></span></label>';
+  const eyes = box => $$('[data-eye]', box).forEach(b => b.onclick = () => { const i = b.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; });
   const draw = () => {
     const ls = CLOUD.meta.collaborators || [];
-    wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? ls.length + ' of ' + max + ' invites used' : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
-      ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + ' the planner</small>' +
-        (owner ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label></div>' : '') +
-        '</div>' + (owner ? '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button>' : '') + '</li>').join('') + '</ul>' +
-      (owner && ls.length ? '<p class="note">Tick who may edit the <b>photo gallery</b> and the <b>wedding invite</b>. Everyone else can still see them.</p>' : '') +
-      (!owner ? '<p class="note">' + (m.role === 'support' ? 'Support view.' : 'You were invited by ' + esc(m.owner) + '.') + '</p>' + (m.role !== 'support' ? '<button class="btn danger keep" data-leave>Leave this planner</button>' : '') : '') + '</div>' +
-      (owner ? '<div class="card" style="margin-top:14px"><h3>Invite a family member</h3>' + (max === 0 ? '<p>Planning together comes with a paid plan. Family members sign in with their own email and see changes live.</p><button class="btn pri keep" data-upgrade>See plans</button>' :
-        '<p class="note" style="margin-top:0">They get an email and sign in with their own address. “View only” is good for elders who just want to look.</p><form class="row2" style="align-items:flex-end" data-inv><label class="field" style="flex:2;min-width:200px">Email<input class="inp" type="email" name="email" required data-free></label><label class="field">Access<select class="sel" name="role" data-free><option value="editor">Can edit</option><option value="viewer">View only</option></select></label><button class="btn pri keep">Send invite</button></form>') + '</div>' : '');
+    wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? ls.length + ' of ' + max + ' invites used' : support ? 'plan allows ' + max : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
+      ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + ' the planner' + (c.login ? ' · 🔑 Login made here' : '') + '</small>' +
+        (manage ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label></div>' : '') +
+        '</div>' + (manage ? '<div class="bar" style="gap:6px">' + (c.login ? '<button class="btn sm keep" data-cpw="' + esc(c.email) + '">Change password</button>' : '') + '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button></div>' : '') + '</li>').join('') + '</ul>' +
+      (manage && ls.length ? '<p class="note">Tick who may edit the <b>photo gallery</b> and the <b>wedding invite</b>. Everyone else can still see them.</p>' : '') +
+      (!manage ? '<p class="note">You were invited by ' + esc(m.owner) + '.</p><button class="btn danger keep" data-leave>Leave this planner</button>' : support ? '<p class="note">Support view: you can add or remove family members and make them a login.</p>' : '') + '</div>' +
+      (manage ? '<div class="card" style="margin-top:14px"><h3>Add a family member</h3>' + (max === 0 && !support ? '<p>Planning together comes with a paid plan. Family members sign in with their own email and see changes live.</p><button class="btn pri keep" data-upgrade>See plans</button>' :
+        '<p class="note" style="margin-top:0">They get an email and sign in with their address. “View only” is good for elders who just want to look.</p><form class="row2" style="align-items:flex-end;flex-wrap:wrap" data-inv><label class="field" style="flex:2;min-width:200px">Email<input class="inp" type="email" name="email" required data-free></label><label class="field">Access<select class="sel" name="role" data-free><option value="editor">Can edit</option><option value="viewer">View only</option></select></label>' + pwField('password', 'Password (optional)') + '<button class="btn pri keep">Add</button></form>' +
+        '<p class="note">With a password, they can sign in straight away with their email and that password. Leave it empty and they sign in with a code sent to their email. The password is never emailed, so give it to them yourself; they can change it later in Account. If they already use Pandora Planner, they keep their own password.</p>') + '</div>' : '');
+    eyes(wrap);
     const f = $('[data-inv]', wrap);
-    if (f) f.onsubmit = async e => { e.preventDefault(); try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'POST', body: { email: f.email.value, role: f.role.value } }); CLOUD.meta.collaborators = r.collaborators; toast('Invite sent to ' + f.email.value); draw(); } catch (err) { if (err.status === 402) upgradeModal(err.message); else toast(err.message); } };
+    if (f) f.onsubmit = async e => {
+      e.preventDefault();
+      const em = f.email.value.trim(), pw = f.password.value;
+      if (pw && pw.length < 8) return toast('The password needs at least 8 characters');
+      const b = $('.pri', f); b.disabled = true;
+      try {
+        const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'POST', body: pw ? { email: em, role: $('[name=role]', f).value, password: pw } : { email: em, role: f.role.value } });
+        CLOUD.meta.collaborators = r.collaborators;
+        toast(r.login === 'made' ? 'Login made for ' + em + '. They can sign in with this email and password.' : r.login === 'exists' ? em + ' already has a login, so they keep their own password or use a code.' : 'Invite sent to ' + em);
+        draw();
+      } catch (err) { b.disabled = false; if (err.status === 402) upgradeModal(err.message); else toast(err.message); }
+    };
     $$('[data-sec]', wrap).forEach(b => b.onchange = async () => {
       try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'PATCH', body: { email: b.dataset.em, [b.dataset.sec]: b.checked } }); CLOUD.meta.collaborators = r.collaborators; toast(b.dataset.em + (b.checked ? ' can now edit the ' : ' can no longer edit the ') + (b.dataset.sec === 'photos' ? 'photo gallery' : 'invite')); draw(); }
       catch (err) { b.checked = !b.checked; toast(err.message); }
     });
-    $$('[data-rm]', wrap).forEach(b => b.onclick = async () => { if (!(await ask('Remove ' + b.dataset.rm + '?', 'They will lose access to this planner straight away.', 'Remove'))) return; try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: b.dataset.rm } }); CLOUD.meta.collaborators = r.collaborators; draw(); } catch (err) { toast(err.message); } });
+    $$('[data-cpw]', wrap).forEach(b => b.onclick = () => {
+      const em = b.dataset.cpw;
+      const md = modal('<h2>New password for ' + esc(em) + '</h2><p class="note">They are signed out on every device and use the new password next time. It is not emailed, so give it to them yourself.</p><form data-np>' + pwField('p1', 'New password') + '<label class="field">Type it again<input class="inp" type="password" name="p2" autocomplete="new-password" minlength="8" required data-free></label><div class="bar" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn keep" data-n>Cancel</button><button class="btn pri keep">Save password</button></div></form>');
+      eyes(md);
+      const nf = $('[data-np]', md);
+      nf.p1.required = true;
+      $('[data-n]', md).onclick = () => md.remove();
+      nf.onsubmit = async e => {
+        e.preventDefault();
+        if (nf.p1.value.length < 8) return toast('The password needs at least 8 characters');
+        if (nf.p1.value !== nf.p2.value) return toast('The two passwords don’t match');
+        try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'PATCH', body: { email: em, password: nf.p1.value } }); if (r && r.collaborators) CLOUD.meta.collaborators = r.collaborators; md.remove(); toast('Password changed for ' + em); draw(); }
+        catch (err) { toast(err.message); }
+      };
+    });
+    $$('[data-rm]', wrap).forEach(b => b.onclick = async () => { const c = (CLOUD.meta.collaborators || []).find(x => x.email === b.dataset.rm); if (!(await ask('Remove ' + b.dataset.rm + '?', 'They will lose access to this planner straight away.' + (c && c.login ? ' The login made here is deleted too.' : ''), 'Remove'))) return; try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: b.dataset.rm } }); CLOUD.meta.collaborators = r.collaborators; draw(); } catch (err) { toast(err.message); } });
     const lv = $('[data-leave]', wrap); if (lv) lv.onclick = async () => { if (!(await ask('Leave this planner?', 'You will need a new invite from the owner to come back.', 'Leave'))) return; try { await api('/planners/' + CLOUD.id + '/collaborators', { method: 'DELETE', body: { email: CLOUD.email } }); store.del('pp_last'); startCloud(true); } catch (err) { toast(err.message); } };
   };
   draw();
@@ -434,7 +464,7 @@ VIEWS.account = function () {
   const c = el('<div class="card"><h3>Signed in</h3><p><b>' + esc(CLOUD.email || 'Support view') + '</b></p><div class="bar"><button class="btn keep" data-tour>▶ Take the tour</button>' + (CLOUD.list.length > 1 ? '<button class="btn keep" data-switch>Switch planner</button>' : '') + '<button class="btn keep" data-out>Sign out</button></div></div>');
   const sw = $('[data-switch]', c); if (sw) sw.onclick = () => { clearInterval(CLOUD.pollT); CLOUD.on = false; pickScreen(CLOUD.list); };
   $('[data-out]', c).onclick = () => signOut();
-  return [el('<div>' + ph('Account', '') + '</div>').firstChild, c].concat(CLOUD.email ? [passwordCard()] : []);
+  return [el('<div>' + ph('Account', '') + '</div>').firstChild, c].concat(CLOUD.email ? [passwordCard()] : [], [langCard(), installCard()]);
 };
 
 /* Optional password: sign in with it or with an emailed code, whichever is handier. */

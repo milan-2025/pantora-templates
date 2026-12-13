@@ -25,6 +25,31 @@ const short = n => { n = n || 0; const a = Math.abs(n), s = n < 0 ? '-' : ''; if
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const pill = (t, k) => '<span class="pill ' + (k || '') + '">' + esc(t) + '</span>';
 const gk = g => g.group || g.name || '(no name)';
+/* Days a stay or a trip uses. Nights run from check-in up to the night before check-out (capped at 60). null = no dates yet. */
+const stayNights = a => { const i = pd(a.in), o = pd(a.out); if (!i || !o) return null; const n = Math.min(60, Math.max(0, diff(o, i))), r = []; for (let k = 0; k < n; k++) r.push(fd(addDays(i, k))); return r; };
+const tripDays = a => { const r = [a.arrDate, a.depDate].filter(Boolean); return r.length ? Array.from(new Set(r)) : null; };
+/* All of a family's stay rows together: hotels, first check-in, last check-out, rooms. */
+function stayOfGroup(grp) {
+  const rows = S.roomAlloc.filter(a => a.group === grp).sort((x, y) => (x.in || '').localeCompare(y.in || ''));
+  if (!rows.length) return null;
+  const hs = rows.map(a => S.hotels.find(h => h.hotel + ' - ' + h.type === a.hotelType)).filter(Boolean);
+  const ins = rows.map(a => a.in).filter(Boolean).sort(), outs = rows.map(a => a.out).filter(Boolean).sort();
+  return { rows, hotels: hs, h: hs[0] || null, hotelName: Array.from(new Set(hs.map(h => h.hotel))).join(' + '), types: Array.from(new Set(hs.map(h => h.type))).join(' + '), in: ins[0] || '', out: outs[outs.length - 1] || '', rooms: rows.reduce((t, a) => t + num(a.rooms), 0), hotelType: rows.map(a => a.hotelType).filter(Boolean).join(' + ') };
+}
+/* A family's first transport row with an arrival (else its first row). */
+const tripOfGroup = grp => { const rows = S.transAlloc.filter(a => a.group === grp).sort((x, y) => (x.arrDate || '9').localeCompare(y.arrDate || '9')); return rows.find(a => a.arrDate || a.arrTime || a.arrFrom) || rows[0] || null; };
+/* Peak use per key across days: rows with no dates count on every day. Returns { byKey: { k: { peak, day } }, peak, day, perDay: { day: { k: amt } } }. */
+function peakUse(rows, keyOf, amtOf, daysOf) {
+  const K = {}, perDay = {};
+  rows.forEach(r => { const k = keyOf(r); if (!k) return; const a = amtOf(r), ds = daysOf(r), e = K[k] = K[k] || { fixed: 0, days: {} };
+    if (!ds) e.fixed += a; else ds.forEach(x => { e.days[x] = (e.days[x] || 0) + a; (perDay[x] = perDay[x] || {})[k] = (perDay[x][k] || 0) + a; }); });
+  const out = { byKey: {}, peak: 0, day: '', perDay };
+  Object.keys(K).forEach(k => { let pk = 0, dy = ''; Object.keys(K[k].days).forEach(x => { if (K[k].days[x] > pk) { pk = K[k].days[x]; dy = x; } }); out.byKey[k] = { peak: K[k].fixed + pk, day: dy }; });
+  const fixed = Object.keys(K).reduce((t, k) => t + K[k].fixed, 0);
+  let pk = 0; Object.keys(perDay).sort().forEach(x => { const t = Object.keys(perDay[x]).reduce((u, k) => u + perDay[x][k], 0); if (t > pk) { pk = t; out.day = x; } });
+  out.peak = fixed + pk;
+  return out;
+}
 const L = k => (S && S.lists && S.lists[k]) || (SEED.lists[k] || []);
 const copy = o => JSON.parse(JSON.stringify(o));
 
@@ -233,21 +258,39 @@ function compute() {
   G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + 1); });
   o.stayNeedN = Array.from(o.stayNeed.values()).reduce((a, b) => a + b, 0);
   o.roomCalc = {};
+  /* beds per family per night, added up across all its rows (a family can be split across room types or hotels) */
+  const bedsByNight = {};
+  S.roomAlloc.forEach(a => { const h = S.hotels.find(x => hk(x) === a.hotelType), ns = stayNights(a); if (!h || !ns || !a.group) return; const cap = num(a.rooms) * num(h.pax), b = bedsByNight[a.group] = bedsByNight[a.group] || {}; ns.forEach(n => { b[n] = (b[n] || 0) + cap; }); });
   S.roomAlloc.forEach(a => {
     const h = S.hotels.find(x => hk(x) === a.hotelType);
     const nights = a.in && a.out ? Math.max(0, diff(pd(a.out), pd(a.in))) : 0;
     const rooms = num(a.rooms), cap = h ? rooms * num(h.pax) : 0, need = o.stayNeed.get(a.group) || 0;
     const cost = h ? rooms * num(h.rate) * nights : 0;
-    const status = !a.group ? 'Pick a group' : !h ? 'Pick a room type' : !a.in || !a.out ? 'Add dates' : need > cap ? 'Needs more beds' : 'OK';
+    const ns = stayNights(a) || [], b = bedsByNight[a.group] || {};
+    const lack = ns.some(n => (b[n] || 0) < need);
+    const status = !a.group ? 'Pick a group' : !h ? 'Pick a room type' : !a.in || !a.out ? 'Add dates' : !nights ? 'Check-out before check-in' : lack ? 'Needs more beds' : 'OK';
     o.roomCalc[a.id] = { need, cap, nights, cost, status };
   });
   o.roomCost = S.roomAlloc.reduce((s, a) => s + o.roomCalc[a.id].cost, 0);
   const allocG = new Set(S.roomAlloc.map(a => a.group));
   o.stayAwait = Array.from(o.stayNeed.entries()).filter(e => !allocG.has(e[0]));
-  o.hotelBooked = {};
-  S.roomAlloc.forEach(a => { o.hotelBooked[a.hotelType] = (o.hotelBooked[a.hotelType] || 0) + num(a.rooms); });
+  /* rooms in use on the busiest night, per room type and overall (multi-day events: a room used on 3 nights is still one room) */
+  const ru = peakUse(S.roomAlloc, a => a.hotelType, a => num(a.rooms), stayNights);
+  o.roomUse = ru;
+  o.hotelBooked = {}; o.hotelPeakDay = {};
+  Object.keys(ru.byKey).forEach(k => { o.hotelBooked[k] = ru.byKey[k].peak; o.hotelPeakDay[k] = ru.byKey[k].day; });
   o.roomsTotal = S.hotels.reduce((s, h) => s + num(h.rooms), 0);
-  o.roomsBooked = S.roomAlloc.reduce((s, a) => s + num(a.rooms), 0);
+  o.roomsBooked = ru.peak; o.roomsPeakDay = ru.day;
+  /* night by night: rooms, guests and any room type over its inventory */
+  const inv = {}; S.hotels.forEach(h => { inv[hk(h)] = (inv[hk(h)] || 0) + num(h.rooms); });
+  o.nights = Object.keys(ru.perDay).sort().map(n => {
+    const use = Object.assign({}, ru.perDay[n]);
+    S.roomAlloc.forEach(a => { if (a.hotelType && !stayNights(a)) use[a.hotelType] = (use[a.hotelType] || 0) + num(a.rooms); });
+    const groups = new Set(S.roomAlloc.filter(a => { const ns = stayNights(a); return !ns || ns.indexOf(n) >= 0; }).map(a => a.group).filter(Boolean));
+    const guests = Array.from(groups).reduce((t, g) => t + (o.stayNeed.get(g) || 0), 0);
+    const over = Object.keys(use).filter(k => inv[k] != null && use[k] > inv[k]);
+    return { n, rooms: Object.keys(use).reduce((t, k) => t + use[k], 0), guests, over, fns: fns.filter(f => f.date === n).map(f => f.name) };
+  });
   /* transport */
   const vk = v => v.operator + ' - ' + v.type;
   o.vehKey = vk;
@@ -255,19 +298,26 @@ function compute() {
   G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + 1); });
   o.trNeedN = Array.from(o.trNeed.values()).reduce((a, b) => a + b, 0);
   o.trCalc = {};
+  /* seats per family per day, added up across its rows */
+  const seatsByDay = {};
+  S.transAlloc.forEach(a => { const v = S.vehicles.find(x => vk(x) === a.vehicle); if (!v || !a.group) return; const cap = num(a.count) * num(v.seats), b = seatsByDay[a.group] = seatsByDay[a.group] || {}; (tripDays(a) || ['*']).forEach(x => { b[x] = (b[x] || 0) + cap; }); });
   S.transAlloc.forEach(a => {
     const v = S.vehicles.find(x => vk(x) === a.vehicle);
     const trips = Math.max(1, (a.arrDate ? 1 : 0) + (a.depDate ? 1 : 0));
     const n = num(a.count), cap = v ? n * num(v.seats) : 0, need = o.trNeed.get(a.group) || 0;
     const cost = v ? n * num(v.rate) * trips : 0;
-    const status = !a.group ? 'Pick a group' : !v ? 'Pick a vehicle' : need > cap ? 'Needs more seats' : 'OK';
+    const b = seatsByDay[a.group] || {}, lack = (tripDays(a) || ['*']).some(x => (b[x] || 0) + (x === '*' ? 0 : b['*'] || 0) < need);
+    const status = !a.group ? 'Pick a group' : !v ? 'Pick a vehicle' : lack ? 'Needs more seats' : 'OK';
     o.trCalc[a.id] = { need, cap, trips, cost, status };
   });
   o.trCost = S.transAlloc.reduce((s, a) => s + o.trCalc[a.id].cost, 0);
   const trG = new Set(S.transAlloc.map(a => a.group));
   o.trAwait = Array.from(o.trNeed.entries()).filter(e => !trG.has(e[0]));
-  o.vehBooked = {};
-  S.transAlloc.forEach(a => { o.vehBooked[a.vehicle] = (o.vehBooked[a.vehicle] || 0) + num(a.count); });
+  /* vehicles in use on the busiest day (a cab booked for day 1 pickups is free again for day 3 drops) */
+  const vu = peakUse(S.transAlloc, a => a.vehicle, a => num(a.count), tripDays);
+  o.vehBooked = {}; o.vehPeakDay = {};
+  Object.keys(vu.byKey).forEach(k => { o.vehBooked[k] = vu.byKey[k].peak; o.vehPeakDay[k] = vu.byKey[k].day; });
+  o.vehPeak = vu.peak; o.vehPeakAll = vu.day;
   /* payments */
   o.payCalc = {};
   S.payments.forEach(p => {

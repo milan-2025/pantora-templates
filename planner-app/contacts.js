@@ -55,10 +55,10 @@ const whoBtns = (name, o) => { const h = phoneOf(name); return h ? telBtns(h.pho
 /* ---------- WhatsApp messages ---------- */
 function guestVals(g) {
   const o = d(), grp = gk(g);
-  const ra = S.roomAlloc.find(a => a.group === grp), h = ra && S.hotels.find(x => o.hotelKey(x) === ra.hotelType);
-  const ta = S.transAlloc.find(a => a.group === grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle);
+  const ra = stayOfGroup(grp), h = ra && ra.h;
+  const ta = tripOfGroup(grp), v = ta && S.vehicles.find(x => o.vehKey(x) === ta.vehicle);
   const pick = ta ? ['Pickup' + (ta.arrDate ? ' on ' + dshow(ta.arrDate) : ''), ta.arrTime ? 'at ' + ta.arrTime : '', ta.arrFrom ? 'from ' + ta.arrFrom : '', v ? '(' + v.type + (v.operator ? ', ' + v.operator : '') + (v.phone ? ', ' + v.phone : '') + ')' : ''].filter(Boolean).join(' ') : '';
-  return { name: g.name || '', hotel: h ? h.hotel : '', room: h ? (g.room ? ', room ' + g.room : ', ' + h.type) : '', checkin: ra && ra.in ? dshow(ra.in) : '', checkout: ra && ra.out ? dshow(ra.out) : '', pickup: pick };
+  return { name: g.name || '', hotel: h ? ra.hotelName : '', room: h ? (g.room ? ', room ' + g.room : ', ' + ra.types) : '', checkin: ra && ra.in ? dshow(ra.in) : '', checkout: ra && ra.out ? dshow(ra.out) : '', pickup: pick };
 }
 function payVals(p) {
   const paid = p.status === 'Paid', what = (p.desc || 'payment').toLowerCase();

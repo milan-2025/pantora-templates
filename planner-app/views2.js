@@ -1,6 +1,12 @@
 /* ---------- Stay (hotels) ---------- */
-function stayDates() {
-  const ds = S.functions.filter(f => f.date && f.active !== 'No').map(f => f.date).sort();
+/* Default check-in / check-out: the day before the first function to the day after the last. For a family, only the
+   functions they are invited to (so the Haldi-only cousins are not booked for the whole week). */
+function stayDates(group) {
+  /* only the wedding's own run of functions: within 10 days of the wedding date (a Roka months earlier is a separate trip) */
+  const all = S.functions.filter(f => f.date && f.active !== 'No'), wd = pd((S.settings || {}).date) || pd(all.map(f => f.date).sort().pop());
+  const near = all.filter(f => !wd || Math.abs(diff(pd(f.date), wd)) <= 10), fs = near.length ? near : all, mem = group ? S.guests.filter(g => gk(g) === group) : [];
+  const mine = mem.length ? fs.filter(f => mem.some(g => { const st = fnState(g, f.name); return st && st !== 'Declined'; })) : [];
+  const ds = (mine.length ? mine : fs).map(f => f.date).sort();
   if (!ds.length) return { in: '', out: '' };
   return { in: fd(addDays(pd(ds[0]), -1)), out: fd(addDays(pd(ds[ds.length - 1]), 1)) };
 }
@@ -17,29 +23,36 @@ VIEWS.stay = function () {
         quick: r => r.phone,
         cols: [T('hotel', 'Hotel / venue', { w: 200, list: 'dl-vendors' }), SEL('type', 'Room type', () => L('Room Type'), { w: 130 }), NUM('rooms', 'Rooms available'), NUM('pax', 'Persons / room'), NUM('rate', 'Rate / night (₹)', { w: 110 }), T('contact', 'Contact person', { w: 130 }), TEL('phone', 'Phone'),
           CALC('bk', 'Rooms booked', r => d().hotelBooked[d().hotelKey(r)] || 0, { num: 1 }), CALC('rem', 'Remaining', r => num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0), { num: 1 }),
-          CALC('st', 'Status', r => { const m = num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 2 ? 'Few left' : 'Available'; }, { fmt: statusPill })] });
+          CALC('st', 'Status', r => { const m = num(r.rooms) - (d().hotelBooked[d().hotelKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 2 ? 'Few left' : 'Available'; }, { fmt: statusPill }), CALC('pk', 'Busiest night', r => dshow(d().hotelPeakDay[d().hotelKey(r)] || ''))] });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add hotel / room type</button>'); add.onclick = () => g.add();
-      return [g.root, add];
+      return [el('<p class="note" style="margin-top:0">“Rooms available” is per night. “Rooms booked” counts the busiest night, so a room used by one family on the 20th and another on the 22nd counts once.</p>'), g.root, add];
     }
     if (tab === 'list') {
-      const al = r => S.roomAlloc.find(a => a.group === gk(r));
-      const hh = r => { const a = al(r); return a && S.hotels.find(h => d().hotelKey(h) === a.hotelType); };
+      const als = r => S.roomAlloc.filter(a => a.group === gk(r)).sort((x, y) => (x.in || '').localeCompare(y.in || ''));
+      const al = r => { const l = als(r); if (!l.length) return null; const ins = l.map(a => a.in).filter(Boolean).sort(), outs = l.map(a => a.out).filter(Boolean).sort(); return { in: ins[0] || '', out: outs[outs.length - 1] || '' }; };
+      const hs = r => als(r).map(a => S.hotels.find(h => d().hotelKey(h) === a.hotelType)).filter(Boolean);
+      const uniq = l => Array.from(new Set(l)).join(' + ');
       const g = grid({ coll: 'guests', key: 'rooming', noDel: true, filter: r => r.stay === 'Yes', empty: 'No guest needs a stay yet. Mark “Stay?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => (hh(r) || {}).hotel || ''), CALC('rt', 'Room type', r => (hh(r) || {}).type || ''), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => uniq(hs(r).map(h => h.hotel))), CALC('rt', 'Room type', r => uniq(hs(r).map(h => h.type))), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic from the Guest List and Room Allocation. Type the room number once the hotel confirms. To add or remove guests, use the Guest List.</p>'), g.root];
     }
-    const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>');
+    const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>'), nt = el('<div class="card" style="margin-top:12px"></div>');
     const upd = () => {
-      const o = d(); kp.innerHTML = kpi('Guests needing a stay', o.stayNeedN, o.stayNeed.size + ' families / groups') + kpi('Groups allocated', S.roomAlloc.length, o.stayAwait.length + ' awaiting', 't') + kpi('Rooms booked', o.roomsBooked + ' / ' + o.roomsTotal, 'across ' + S.hotels.length + ' room types', 'm') + kpi('Est. stay cost', short(o.roomCost), 'rooms × rate × nights', 'c');
+      const o = d();
+      nt.style.display = o.nights.length ? '' : 'none';
+      nt.innerHTML = '<h3>Night by night <small>rooms in use each night, across all hotels</small></h3><div class="tw"><table class="g"><thead><tr><th>Night of</th><th>Functions that day</th><th>Rooms</th><th>Guests staying</th><th>Check</th></tr></thead><tbody>' + o.nights.map(x => '<tr><td class="c">' + esc(dshow(x.n)) + '</td><td class="c">' + esc(x.fns.join(', ')) + '</td><td class="c num">' + x.rooms + '</td><td class="c num">' + x.guests + '</td><td class="c">' + (x.over.length ? pill('Over-booked', 'bad') + ' <small>' + esc(x.over.join(', ')) + '</small>' : pill('OK', 'ok')) + '</td></tr>').join('') + '</tbody></table></div>';
+      stackify(nt);
+      kp.innerHTML = kpi('Guests needing a stay', o.stayNeedN, o.stayNeed.size + ' families / groups') + kpi('Groups allocated', S.roomAlloc.length, o.stayAwait.length + ' awaiting', 't') + kpi('Rooms booked', o.roomsBooked + ' / ' + o.roomsTotal, o.roomsPeakDay ? 'busiest night ' + dshow(o.roomsPeakDay) : 'across ' + S.hotels.length + ' room types', 'm') + kpi('Est. stay cost', short(o.roomCost), 'rooms × rate × nights', 'c');
       aw.innerHTML = '<h3>To do: allocate these groups <small>' + o.stayAwait.length + ' waiting</small></h3>' + (o.stayAwait.length ? o.stayAwait.map(x => '<button class="chip" data-alloc="' + esc(x[0]) + '">' + esc(x[0]) + ' · ' + x[1] + ' guest' + (x[1] > 1 ? 's' : '') + ' ＋</button>').join(' ') : '<span class="ok-note">Everyone who needs a stay has a room. ✔</span>');
     };
-    const g = grid({ coll: 'roomAlloc', after: () => { upd(); }, empty: 'No allocations yet. Pick a group from the to-do panel above.', blank: () => { const dd = stayDates(); return { group: '', hotelType: '', rooms: 1, in: dd.in, out: dd.out }; },
+    const g = grid({ coll: 'roomAlloc', full: ['group'], after: () => { upd(); }, empty: 'No allocations yet. Pick a group from the to-do panel above.', blank: () => { const dd = stayDates(); return { group: '', hotelType: '', rooms: 1, in: dd.in, out: dd.out }; },
+      onChange: (r, k) => { if (k === 'group' && r.group) { const all = stayDates(), dd = stayDates(r.group); if ((!r.in || r.in === all.in) && (!r.out || r.out === all.out)) { r.in = dd.in; r.out = dd.out; } } },
       cols: [SEL('group', 'Family / group', () => Array.from(new Set(Array.from(d().stayNeed.keys()).concat(S.roomAlloc.map(a => a.group)))).sort(), { w: 160 }),
         SEL('hotelType', 'Hotel & room type', () => S.hotels.map(h => d().hotelKey(h)), { w: 240 }), NUM('rooms', 'Rooms'), DT('in', 'Check-in'), DT('out', 'Check-out'),
         CALC('need', 'Guests', r => d().roomCalc[r.id].need, { num: 1 }), CALC('cap', 'Beds', r => d().roomCalc[r.id].cap, { num: 1 }), CALC('n', 'Nights', r => d().roomCalc[r.id].nights, { num: 1 }), CALC('c', 'Est. cost', r => d().roomCalc[r.id].cost, { fmt: moneyCell, num: 1 }), CALC('s', 'Status', r => d().roomCalc[r.id].status, { fmt: statusPill })] });
-    aw.addEventListener('click', e => { const b = e.target.closest('[data-alloc]'); if (!b) return; const dd = stayDates(); g.add({ group: b.dataset.alloc, hotelType: '', rooms: 1, in: dd.in, out: dd.out }); });
+    aw.addEventListener('click', e => { const b = e.target.closest('[data-alloc]'); if (!b) return; const dd = stayDates(b.dataset.alloc); g.add({ group: b.dataset.alloc, hotelType: '', rooms: 1, in: dd.in, out: dd.out }); });
     upd();
-    return [kp, aw, g.root, el('<p class="note">Cost = rooms × nightly rate × nights. It flows into <b>Budget</b> automatically for lines whose cost source is “Hotels”.</p>')];
+    return [kp, aw, g.root, el('<p class="note">Cost = rooms × nightly rate × nights. It flows into <b>Budget</b> automatically for lines whose cost source is “Hotels”. New rows start with the dates of the functions that family is invited to. A family can have several rows (two room types, or a different hotel for later nights); beds are added up night by night.</p>'), nt];
   });
   return [head, host];
 };
@@ -53,19 +66,21 @@ VIEWS.transport = function () {
         quick: r => r.phone,
         cols: [T('operator', 'Operator / vendor', { w: 200, list: 'dl-vendors' }), SEL('type', 'Vehicle type', () => L('Vehicle Type'), { w: 140 }), NUM('count', 'Vehicles available'), NUM('seats', 'Seats each'), NUM('rate', 'Rate / trip (₹)', { w: 110 }), T('contact', 'Contact / driver', { w: 130 }), TEL('phone', 'Phone'),
           CALC('bk', 'Booked', r => d().vehBooked[d().vehKey(r)] || 0, { num: 1 }), CALC('rem', 'Remaining', r => num(r.count) - (d().vehBooked[d().vehKey(r)] || 0), { num: 1 }),
-          CALC('st', 'Status', r => { const m = num(r.count) - (d().vehBooked[d().vehKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 1 ? 'Few left' : 'Available'; }, { fmt: statusPill })] });
+          CALC('st', 'Status', r => { const m = num(r.count) - (d().vehBooked[d().vehKey(r)] || 0); return m < 0 ? 'Over-booked' : m === 0 ? 'Full' : m <= 1 ? 'Few left' : 'Available'; }, { fmt: statusPill }), CALC('pk', 'Busiest day', r => dshow(d().vehPeakDay[d().vehKey(r)] || ''))] });
       const add = el('<button class="btn pri" style="margin:12px 0">+ Add vehicle</button>'); add.onclick = () => g.add();
-      return [g.root, add];
+      return [el('<p class="note" style="margin-top:0">“Vehicles available” is per day. “Booked” counts the busiest day: a cab used for pickups on the 19th is free again for drops on the 23rd.</p>'), g.root, add];
     }
     if (tab === 'list') {
-      const al = r => S.transAlloc.find(a => a.group === gk(r));
+      const als = r => S.transAlloc.filter(a => a.group === gk(r)).sort((x, y) => (x.arrDate || x.depDate || '').localeCompare(y.arrDate || y.depDate || ''));
+      const al = r => { const l = als(r); return l.length ? { vehicle: Array.from(new Set(l.map(a => a.vehicle).filter(Boolean))).join(' + '), l } : null; };
+      const legs = (r, dk, tk, pk) => (al(r) || { l: [] }).l.filter(a => a[dk] || a[tk] || a[pk]).map(a => [a[dk] ? dshow(a[dk]) : '', a[tk] || '', a[pk] || ''].filter(Boolean).join(' · ')).join(' + ');
       const g = grid({ coll: 'guests', key: 'pickups', noDel: true, filter: r => r.transport === 'Yes', empty: 'No guest needs transport yet. Mark “Transport?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => al(r) ? [al(r).arrDate ? dshow(al(r).arrDate) : '', al(r).arrTime || '', al(r).arrFrom || ''].filter(Boolean).join(' · ') : ''), CALC('dp', 'Departure', r => al(r) ? [al(r).depDate ? dshow(al(r).depDate) : '', al(r).depTime || '', al(r).depTo || ''].filter(Boolean).join(' · ') : ''), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => legs(r, 'arrDate', 'arrTime', 'arrFrom')), CALC('dp', 'Departure', r => legs(r, 'depDate', 'depTime', 'depTo')), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic. Share this list with your cab operator.</p>'), g.root];
     }
     const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>');
     const upd = () => {
-      const o = d(); kp.innerHTML = kpi('Guests needing transport', o.trNeedN, o.trNeed.size + ' families / groups') + kpi('Groups allocated', S.transAlloc.length, o.trAwait.length + ' awaiting', 't') + kpi('Vehicles booked', S.transAlloc.reduce((a, x) => a + num(x.count), 0), 'of ' + S.vehicles.reduce((a, x) => a + num(x.count), 0) + ' listed', 'm') + kpi('Est. cost', short(o.trCost), 'vehicles × rate × trips', 'c');
+      const o = d(); kp.innerHTML = kpi('Guests needing transport', o.trNeedN, o.trNeed.size + ' families / groups') + kpi('Groups allocated', S.transAlloc.length, o.trAwait.length + ' awaiting', 't') + kpi('Vehicles booked', o.vehPeak, 'of ' + S.vehicles.reduce((a, x) => a + num(x.count), 0) + ' listed' + (o.vehPeakAll ? ' · busiest day ' + dshow(o.vehPeakAll) : ''), 'm') + kpi('Est. cost', short(o.trCost), 'vehicles × rate × trips', 'c');
       aw.innerHTML = '<h3>To do: allocate these groups <small>' + o.trAwait.length + ' waiting</small></h3>' + (o.trAwait.length ? o.trAwait.map(x => '<button class="chip" data-alloc="' + esc(x[0]) + '">' + esc(x[0]) + ' · ' + x[1] + ' ＋</button>').join(' ') : '<span class="ok-note">All pickups are arranged. ✔</span>');
     };
     const g = grid({ coll: 'transAlloc', after: upd, empty: 'No transport allocated yet.', blank: () => ({ group: '', vehicle: '', count: 1 }),
@@ -290,9 +305,10 @@ VIEWS.setup = function () {
   ln.setAttribute('data-free', ''); const fill = () => { lv.value = (S.lists[ln.value] || []).join('\n'); }; fill();
   ln.onchange = fill;
   lv.onchange = () => { const v = lv.value.split('\n').map(x => x.trim()).filter(Boolean); if (!v.length) { toast('Keep at least one option'); fill(); return; } S.lists = Object.assign({}, S.lists, { [ln.value]: v }); dirty(); toast('Options saved'); };
-  const head = el('<div>' + ph('Setup & Data', 'Your wedding details, family list, WhatsApp messages, dropdown options and your data.') + '</div>').firstChild;
+  const head = el('<div>' + ph('Setup & Data', 'Your wedding details, family list, language, the app on your phone, WhatsApp messages, dropdown options and your data.') + '</div>').firstChild;
   if (CLOUD.on) $('.note', data).innerHTML = 'Everything is saved to your account automatically and syncs to every device you sign in on. Export a copy to keep offline, or to use in Excel.';
-  return [head, box, msg, lists, data, tips];
+  const look = el('<div class="grid g2" style="margin-top:14px"></div>'); const lc = langCard(), ic = installCard(); lc.style.marginTop = ic.style.marginTop = '0'; look.appendChild(lc); look.appendChild(ic);
+  return [head, box, look, msg, lists, data, tips];
 };
 
 /* ---------- boot ---------- */

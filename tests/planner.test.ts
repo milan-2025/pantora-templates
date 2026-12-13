@@ -144,6 +144,45 @@ describe("saving through the server", () => {
     expect(server.roleFor(cur, "z@x.in")).toBeNull();
     expect(server.roleFor(cur, `support:${doc.id}`)).toBe("support");
   });
+  it("family logins: the owner or support can make a login with a password, never over an account in use", async () => {
+    const pw = await import("@/lib/auth/passwords");
+    const doc = await server.createPlanner(fakePayload, "o@x.in", {});
+    const reload = () => fakePayload.findByID({ collection: "planners", id: doc.id });
+    // a new email gets a login made here: it signs in with that password, and the owner sees it marked
+    const r1 = await server.addCollaborator(fakePayload, doc, "Mom@X.in", "viewer", { password: "rose garden 1", by: "owner" });
+    expect(r1.login).toBe("made");
+    expect(r1.collaborators).toEqual([expect.objectContaining({ email: "mom@x.in", role: "viewer", login: true })]);
+    await expect(pw.checkLogin(fakePayload, "planner", "mom@x.in", "rose garden 1")).resolves.toBe(true);
+    // too short a password is refused before anyone is added
+    await expect(server.addCollaborator(fakePayload, await reload(), "dad@x.in", "editor", { password: "short", by: "owner" })).rejects.toMatchObject({ status: 400 });
+    expect((await reload()).collaborators).toHaveLength(1);
+    // someone who already uses the planner (owns one) is added, but their account is left alone
+    await server.createPlanner(fakePayload, "aunt@x.in", {});
+    const r2 = await server.addCollaborator(fakePayload, await reload(), "aunt@x.in", "editor", { password: "takeover123", by: "owner" });
+    expect(r2.login).toBe("exists");
+    expect(await pw.hasPassword(fakePayload, "planner", "aunt@x.in")).toBe(false);
+    // the owner can reset a login made here, but not someone's own password
+    await pw.setPassword(fakePayload, "planner", "aunt@x.in", "her own pass 1");
+    await expect(server.resetCollaboratorPassword(fakePayload, await reload(), "aunt@x.in", "new pass 123")).rejects.toMatchObject({ status: 403 });
+    await expect(pw.checkLogin(fakePayload, "planner", "aunt@x.in", "her own pass 1")).resolves.toBe(true);
+    await server.resetCollaboratorPassword(fakePayload, await reload(), "mom@x.in", "new pass 123");
+    await expect(pw.checkLogin(fakePayload, "planner", "mom@x.in", "new pass 123")).resolves.toBe(true);
+    // removing her ends the login made here; removing the aunt keeps her own password
+    await server.removeCollaborator(fakePayload, await reload(), "mom@x.in");
+    expect(await pw.hasPassword(fakePayload, "planner", "mom@x.in")).toBe(false);
+    await server.removeCollaborator(fakePayload, await reload(), "aunt@x.in");
+    expect(await pw.hasPassword(fakePayload, "planner", "aunt@x.in")).toBe(true);
+    // support (the admin) may add beyond the trial's 3 family members; the owner may not
+    let cur = await reload();
+    for (const e of ["a@x.in", "b@x.in", "c@x.in"]) { await server.addCollaborator(fakePayload, cur, e, "editor"); cur = await reload(); }
+    await expect(server.addCollaborator(fakePayload, cur, "d@x.in", "editor", { by: "owner" })).rejects.toMatchObject({ status: 402 });
+    await expect(server.addCollaborator(fakePayload, cur, "d@x.in", "editor", { by: "support" })).resolves.toMatchObject({ login: "none" });
+    // a login made for someone stops when they start a planner of their own
+    await server.addCollaborator(fakePayload, await reload(), "cousin@x.in", "editor", { password: "cousin pass 1", by: "support" });
+    expect(await pw.hasPassword(fakePayload, "planner", "cousin@x.in")).toBe(true);
+    await server.createPlanner(fakePayload, "cousin@x.in", {});
+    expect(await pw.hasPassword(fakePayload, "planner", "cousin@x.in")).toBe(false);
+  });
   it("payment confirmation switches the plan once, even if confirmed twice", async () => {
     const doc = await server.createPlanner(fakePayload, "o@x.in", {});
     const fam = (await server.getPlans(fakePayload)).find((p) => p.planId === "family")!;

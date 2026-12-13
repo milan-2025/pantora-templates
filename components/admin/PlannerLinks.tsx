@@ -25,7 +25,7 @@ export function PlannerLinksField() {
     <div style={{ margin: "4px 0 24px", padding: 16, borderRadius: 12, border: "1px solid var(--theme-elevation-150)" }}>
       <a href={href(id)} target="_blank" rel="noopener noreferrer" style={btn}>👁 Open planner (view only)</a>
       <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--theme-elevation-500)" }}>
-        Opens the customer&apos;s planner exactly as they see it, read-only, for support. The link works for 2 hours.
+        Opens the customer&apos;s planner exactly as they see it, read-only, for support. In its Sharing page you can add or remove family members and make them a login with a password. The link works for 2 hours.
       </p>
     </div>
   );
