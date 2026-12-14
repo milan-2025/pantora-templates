@@ -153,6 +153,8 @@ async function boot(c: C) {
   await c.projects.createIndex({ pub: 1 }).catch(() => {});
   await c.projects.createIndex({ ws: 1, code: 1 }, { unique: true, partialFilterExpression: { code: { $type: "string" } } }).catch(() => {});
   await c.leads.createIndex({ ws: 1, "data.projectId": 1 }).catch(() => {});
+  // The lead list is read newest first on every screen load and every few seconds while open.
+  await c.leads.createIndex({ ws: 1, created: -1 }).catch(() => {});
   await c.units.createIndex({ pub: 1 }).catch(() => {});
   await c.ws.createIndex({ catPub: 1 }).catch(() => {});
   let w = await c.ws.findOne({ plan: "internal" });

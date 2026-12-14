@@ -57,7 +57,7 @@ const ST={New:"#2563eb",Contacted:"#7c3aed",Qualified:"#0d9488",Proposal:"#ea580
 const BASE=[["phone","Phone"],["email","Email"],["campaign","Campaign / event"],["adset","Ad set"],["ad","Ad"],["source","Source"],["owner","Owner"],["follow","Follow-up"],["created","Received"]];
 const DEF=[{t:"First message",m:"Hi {name}, thanks for your interest! When is a good time to talk?"},{t:"Follow-up",m:"Hi {name}, just following up on your enquiry. Any questions I can help with?"},{t:"Send details",m:"Hi {name}, here are the details we discussed. Let me know what you think!"}];
 const LS={g:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let imps=[],rules=null,vws=LS.g("views",[]),me={name:"",role:"agent"},labels={},showTeam=LS.g("showteam",false),fp="",pend=false,selMode=false,sel=new Set(),lastVis=[],showN=LS.g("shownotes",true),db,leads=[],team=[],tpls=null,tab="today",q="",fs="",fo="",fc=new Set(),fsr=new Set(),dd="",imp=null,cols=LS.g("cols",["phone","campaign","owner","follow","created"]);
+let imps=[],rules=null,vws=LS.g("views",[]),me={name:"",role:"agent"},labels={},showTeam=LS.g("showteam",false),fp="",pend=false,selMode=false,sel=new Set(),lastVis=[],showN=LS.g("shownotes",true),db,leads=[],leadsOk=0,team=[],tpls=null,tab="today",q="",fs="",fo="",fc=new Set(),fsr=new Set(),dd="",imp=null,cols=LS.g("cols",["phone","campaign","owner","follow","created"]);
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ld=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),td=()=>ld(new Date()),addD=n=>ld(new Date(Date.now()+n*864e5));
 const digits=p=>String(p||"").replace(/\D/g,"").slice(-10),fmt=t=>new Date(t).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
@@ -100,7 +100,7 @@ const dflt=k=>k.startsWith("x:")?k.slice(2):(BASE.find(b=>b[0]===k)||[,k])[1],lb
  try{const r=await fetch("api.php?r=me");if(r.status===401){location.href="login.html";return}me=await r.json();applyMode();db=makeDb()}catch(e){}
  {const pp=new URLSearchParams(location.search).get("plan");if(pp&&me.role==="admin"&&(pp==="starter"||pp==="growth"))setTimeout(()=>openPlans(pp),400)}
  if(!db){$("#app").innerHTML='<div class="msg">Could not reach the server.</div>';return}
- db.collection("leads").onSnapshot(s=>{leads=s.docs.map(d=>({id:d.id,...d.data()}));leads.sort((a,b)=>(b.created||0)-(a.created||0));render();checkAlerts();const dl=deep.get("lead");if(dl&&leads.some(x=>x.id===dl)){deep.delete("lead");history.replaceState(null,"",location.pathname+(deep.toString()?"?"+deep:""));openLead(dl)}},e=>{$("#app").innerHTML='<div class="msg">Could not load ('+esc(e.message)+')</div>'});
+ db.collection("leads").onSnapshot(s=>{leadsOk=1;leads=s.docs.map(d=>({id:d.id,...d.data()}));leads.sort((a,b)=>(b.created||0)-(a.created||0));render();checkAlerts();const dl=deep.get("lead");if(dl&&leads.some(x=>x.id===dl)){deep.delete("lead");history.replaceState(null,"",location.pathname+(deep.toString()?"?"+deep:""));openLead(dl)}},e=>{if(!leadsOk)$("#app").innerHTML='<div class="msg">Could not load ('+esc(e.message)+')</div>'});
  db.doc("settings/team").onSnapshot(s=>{team=(s.exists&&s.data().names)||[];render()},()=>{});
  db.doc("settings/templates").onSnapshot(s=>{tpls=s.exists?s.data():null},()=>{});
  db.doc("settings/rules").onSnapshot(s=>{rules=s.exists?s.data():null},()=>{});
