@@ -8,7 +8,7 @@ import { istMinutes, morningItem, runsheetItem, runsheetSoon, runsheetRef, type 
 const src = readFileSync("planner-app/wedday.js", "utf8").split("const coupleNames")[0];
 const ctx: Record<string, unknown> = { dlong: (s: string) => "Fri, 12 Dec 2026".replace("12", s.slice(8, 10)) };
 vm.createContext(ctx);
-vm.runInContext(src + ";this.dayRunsheet=dayRunsheet;this.nowNextOf=nowNextOf;this.vendorSliceText=vendorSliceText;this.inMin=inMin;", ctx);
+vm.runInContext(src + ";this.dayRunsheet=dayRunsheet;this.nowNextOf=nowNextOf;this.vendorSliceText=vendorSliceText;this.inMin=inMin;this.ALL_VENDORS=ALL_VENDORS;", ctx);
 type Row = Record<string, unknown>;
 const dayRunsheet = ctx.dayRunsheet as (st: unknown, d: string) => { fns: Row[]; rows: Row[] };
 const nowNextOf = ctx.nowNextOf as (rows: Row[], m: number) => { now: Row | null; next: Row | null; left: number | null };
@@ -68,6 +68,14 @@ describe("each vendor's timings on WhatsApp", () => {
     expect(t).toContain("*Sangeet* · Fri, 12 Dec 2026 · Ballroom\n• 6:30 pm Sound check\n   Contact: Riya 99999 00000");
     expect(t).toContain("• 6:00 pm Baraat (at Gate)\n   Contact: Papa");
     expect(t).not.toContain("Lunch");
+  });
+});
+
+describe("items for all vendors", () => {
+  it("“All vendors” and the like go to everyone, and aren't a vendor of their own", () => {
+    const re = ctx.ALL_VENDORS as RegExp;
+    for (const v of ["All vendors", "all", "Everyone", "Sabhi"]) expect(re.test(v)).toBe(true);
+    for (const v of ["DJ Max", "All Stars Band", "Caterer"]) expect(re.test(v)).toBe(false);
   });
 });
 

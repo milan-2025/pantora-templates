@@ -49,6 +49,6 @@ Rules for every item:
 - [x] **20. Each vendor's slice.** One tap sends a vendor only their timings, place and contact person on WhatsApp.
 - [x] **21. Morning summary.** As the wedding gets close, one daily notification, for example: "12 days to go: 3 tasks today, ₹40,000 due Friday". Each person can mute it in 🔔 Settings.
 
-## Batch 7: getting started (built, in review)
+## Batch 7: getting started (live, #102)
 
 - [x] **22. Starter plans by tradition.** Punjabi, Marwari, Gujarati, Bengali and South Indian. Each has its own functions, rituals and tasks, and you pick one when setting up.

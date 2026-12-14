@@ -1717,7 +1717,7 @@ window.PP_HI = {
 "Vendors’ timings": "वेंडरों का समय",
 "Send each vendor only their own timings, place and contact person on WhatsApp": "हर वेंडर को WhatsApp पर सिर्फ़ उनका समय, जगह और संपर्क व्यक्ति भेजें",
 "Send each vendor their timings": "हर वेंडर को उनका समय भेजें",
-"Each vendor gets only their own items: function, date, time, place and who to call. Names come from the Run Sheet’s “Vendor” column; numbers from Vendors and Contacts.": "हर वेंडर को सिर्फ़ उनका काम जाता है: रस्म, तारीख़, समय, जगह और किसे फ़ोन करें। नाम कार्यक्रम के “वेंडर” कॉलम से आते हैं; नंबर वेंडर और संपर्क से।",
+"Each vendor gets only their own items: function, date, time, place and who to call. Names come from the Run Sheet’s “Vendor” column (items for “All vendors” go to everyone); numbers from Vendors and Contacts.": "हर वेंडर को सिर्फ़ उनका काम जाता है: रस्म, तारीख़, समय, जगह और किसे फ़ोन करें। नाम कार्यक्रम के “वेंडर” कॉलम से आते हैं (“All vendors” वाले काम सबको जाते हैं); नंबर वेंडर और संपर्क से।",
 "# item": "# काम",
 "# items": "# काम",
 "no number: WhatsApp will ask for the chat": "नंबर नहीं है: WhatsApp चैट चुनने को कहेगा",
