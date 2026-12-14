@@ -8,9 +8,11 @@
  * - The open lead list asks every few seconds for only the leads that changed (api.php?r=leads&since=…). Those answers
  *   are not saved as they are: they are folded into the saved lead list, so it stays current for offline use.
  * - Signing out wipes the saved data and any unsent changes.
+ * - CRM screens and files are always asked for past every cache on the way (the browser's and the hosting CDN's),
+ *   so a new deploy shows up on the next visit instead of an old copy of the page.
  * Bump VERSION when CRM pages change so phones fetch the new ones.
  */
-const VERSION = "crm-v10";
+const VERSION = "crm-v11";
 const SHELL = VERSION + "-shell";
 const DATA = "crm-data";
 const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html", "meta-sheet-guide.html"];
@@ -20,8 +22,20 @@ const BASE = new URL("./", self.location).pathname; // "/CRM/"
 // Changes that can wait for the connection. Everything else (uploads, sign-in, user admin, imports) needs internet.
 const QUEUEABLE = new Set(["leads_add", "leads_update", "leads_delete", "settings_set", "visit_save", "visit_done", "visit_delete", "unit_status", "unit_hold", "unit_release", "commission_update"]);
 
+/** A CRM file straight from the server: a one-off address skips any cached copy (the hosting CDN can keep serving an
+ * old page for a while after a deploy). The answer is rebuilt so it keeps the address the page asked for. */
+async function fresh(path) {
+  const res = await fetch(path + (path.indexOf("?") < 0 ? "?" : "&") + "fresh=" + Date.now(), { cache: "no-store", credentials: "same-origin" });
+  if (!res.ok || res.redirected) return res;
+  return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map((f) => BASE + f))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then((c) => Promise.all(FILES.map(async (f) => {
+    const res = await fresh(BASE + f);
+    if (!res.ok) throw new Error("Could not save " + f);
+    await c.put(BASE + f, res);
+  }))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
@@ -249,9 +263,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith((async () => {
       const c = await caches.open(SHELL);
       let page = url.pathname.slice(BASE.length) || "index.html";
-      if (PAGES.indexOf(page) < 0) page = "index.html";
+      const known = PAGES.indexOf(page) >= 0;
+      if (!known) page = "index.html";
       try {
-        const res = await Promise.race([fetch(req), timeout(4000)]);
+        const res = await Promise.race([known ? fresh(BASE + page) : fetch(req), timeout(4000)]);
         if (res.ok && !res.redirected) c.put(BASE + page, res.clone());
         return res;
       } catch (err) {
@@ -264,8 +279,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith((async () => {
     const c = await caches.open(SHELL);
     const hit = await c.match(req, { ignoreSearch: true });
-    const fresh = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => null);
-    return hit || (await fresh) || Response.error();
+    const net = fresh(url.pathname).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => null);
+    return hit || (await net) || Response.error();
   })());
 });
 
