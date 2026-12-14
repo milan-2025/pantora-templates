@@ -71,9 +71,57 @@ const state = (w: any) => {
 // ---------- database (re-uses Payload's MongoDB connection) ----------
 async function dbs() {
   const db = (await getPayloadClient()).db.connection.db as any;
-  return { users: db.collection("crm_users"), leads: db.collection("crm_leads"), settings: db.collection("crm_settings"), ws: db.collection("crm_workspaces"), projects: db.collection("crm_projects"), units: db.collection("crm_units"), commissions: db.collection("crm_commissions") };
+  const gone = db.collection("crm_leads_gone");
+  return { users: db.collection("crm_users"), leads: tracked(db.collection("crm_leads"), gone), gone, settings: db.collection("crm_settings"), ws: db.collection("crm_workspaces"), projects: db.collection("crm_projects"), units: db.collection("crm_units"), commissions: db.collection("crm_commissions") };
 }
 type C = Awaited<ReturnType<typeof dbs>>;
+
+/**
+ * The open CRM asks every few seconds for only the leads that changed. So every write to a lead, from anywhere in this
+ * file, stamps it with `mod` (when it last changed), and every delete leaves a short-lived note in crm_leads_gone.
+ * Wrapping the collection means no write can forget to do this.
+ */
+function tracked(leads: any, gone: any) {
+  const now = () => Date.now();
+  const stamp = (u: any) => (Array.isArray(u) ? [...u, { $set: { mod: { $literal: now() } } }] : { ...u, $set: { ...(u?.$set || {}), mod: now() } });
+  const noteGone = async (docs: any[]) => {
+    if (!docs.length) return;
+    const t = now();
+    await gone.insertMany(docs.map((d) => ({ _id: rid(), ws: d.ws, id: d._id, at: t, exp: new Date(t) })));
+  };
+  return new Proxy(leads, {
+    get(t, k) {
+      switch (k) {
+        case "insertOne": return (d: any, o?: any) => t.insertOne({ ...d, mod: now() }, o);
+        case "insertMany": return (ds: any[], o?: any) => t.insertMany(ds.map((d) => ({ ...d, mod: now() })), o);
+        case "updateOne": case "updateMany": case "findOneAndUpdate":
+          return (q: any, u: any, o?: any) => t[k](q, stamp(u), o);
+        case "replaceOne": return (q: any, d: any, o?: any) => t.replaceOne(q, { ...d, mod: now() }, o);
+        case "deleteOne": return async (q: any, o?: any) => {
+          const d = await t.findOne(q, { projection: { _id: 1, ws: 1 } });
+          if (!d) return { deletedCount: 0 };
+          const r = await t.deleteOne({ _id: d._id }, o);
+          if (r?.deletedCount) await noteGone([d]);
+          return r;
+        };
+        case "deleteMany": return async (q: any, o?: any) => {
+          const ds = await t.find(q, { projection: { _id: 1, ws: 1 } }).toArray();
+          const r = await t.deleteMany(q, o);
+          await noteGone(ds);
+          return r;
+        };
+        case "bulkWrite": case "findOneAndReplace": case "findOneAndDelete":
+          throw new Error("crm_leads: use the tracked write methods so open screens see the change");
+      }
+      const v = t[k];
+      return typeof v === "function" ? v.bind(t) : v;
+    },
+  });
+}
+/** How far back the "only what changed" answer looks again, in case a write landed while the last answer was being made. */
+const DELTA_OVERLAP = 15_000;
+/** Older than this, a device gets the whole list again (deleted-lead notes are kept for 2 days). */
+const DELTA_MAX_AGE = 24 * 3600_000;
 /** Create (or cancel) the channel-partner commission when a unit is booked / released. */
 async function syncCommission(c: C, ws: string, unit: any, lead: any, to: string) {
   if (to === "available" || to === "hard_hold") {
@@ -155,6 +203,10 @@ async function boot(c: C) {
   await c.leads.createIndex({ ws: 1, "data.projectId": 1 }).catch(() => {});
   // The lead list is read newest first on every screen load and every few seconds while open.
   await c.leads.createIndex({ ws: 1, created: -1 }).catch(() => {});
+  // Only the leads that changed: read every few seconds while the CRM is open.
+  await c.leads.createIndex({ ws: 1, mod: 1 }).catch(() => {});
+  await c.gone.createIndex({ ws: 1, at: 1 }).catch(() => {});
+  await c.gone.createIndex({ exp: 1 }, { expireAfterSeconds: 2 * 86400 }).catch(() => {});
   await c.units.createIndex({ pub: 1 }).catch(() => {});
   await c.ws.createIndex({ catPub: 1 }).catch(() => {});
   let w = await c.ws.findOne({ plan: "internal" });
@@ -498,8 +550,23 @@ async function handle(req: NextRequest) {
     case "leads": {
       // Keeps the Google Sheet flowing in while anyone has the CRM open, even without the scheduled job.
       if (W.sheetSync?.id && !st.ro && !(W.sheetSync.lock > Date.now()) && Date.now() - (W.sheetSync.at || 0) > SHEET_EVERY) later(() => syncSheet(c, W));
-      const docs = await c.leads.find(admin ? { ws } : partner ? { ws, "data.partnerId": U._id } : { ws, "data.owner": U.name }).sort({ created: -1 }).limit(5000).toArray();
-      return json(docs.map(row));
+      const mine = admin ? { ws } : partner ? { ws, "data.partnerId": U._id } : { ws, "data.owner": U.name };
+      const at = Date.now();
+      const since = Number(url.searchParams.get("since"));
+      // Only what changed since the device last asked: changed leads in full, and the ids of leads it should drop.
+      if (since > 0 && at - since < DELTA_MAX_AGE) {
+        const from = since - DELTA_OVERLAP;
+        const sees = (d: any) => admin || (partner ? d.data?.partnerId === U._id : d.data?.owner === U.name);
+        const [changed, del] = await Promise.all([c.leads.find({ ws, mod: { $gt: from } }).limit(5000).toArray(), c.gone.find({ ws, at: { $gt: from } }).limit(5000).toArray()]);
+        // A lead handed to someone else changed too, but this person should no longer see it.
+        const rows = changed.filter(sees);
+        const drop = [...changed.filter((d: any) => !sees(d)).map((d: any) => d._id), ...del.map((g: any) => g.id)];
+        return json({ at, rows: rows.map(row), gone: [...new Set(drop)] });
+      }
+      const docs = await c.leads.find(mine).sort({ created: -1 }).limit(5000).toArray();
+      const res = json(docs.map(row));
+      res.headers.set("x-at", String(at));
+      return res;
     }
     case "leads_add": {
       if ((await c.leads.countDocuments({ ws })) >= PLANS[W.plan].leads) return json({ error: `Your plan allows ${PLANS[W.plan].leads} leads. Contact us to upgrade.` }, 403);
