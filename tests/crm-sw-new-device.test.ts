@@ -123,3 +123,15 @@ describe("LeadFlow's repeated checks while the server is slow", () => {
     expect(await (await second).json()).toEqual([{ id: "a" }]);
   });
 });
+
+describe("LeadFlow's lead screen while the list is on its way", () => {
+  const html = readFileSync("public/CRM/index.html", "utf8");
+  const render = html.slice(html.indexOf("function render(){"), html.indexOf("function render(){") + 400);
+  it("shows a loading message, not an empty list, until the leads arrive", () => {
+    expect(render).toMatch(/if\(!leadsOk\)\{\$\("#app"\)\.innerHTML=.*Loading your leads…/);
+  });
+  it("keeps a load error on screen when other data redraws the page", () => {
+    expect(html).toContain("e=>{if(!leadsOk){leadsErr=e.message;render()}}");
+    expect(render).toContain('"Could not load ("+esc(leadsErr)+")"');
+  });
+});

@@ -8,7 +8,7 @@
  * - Signing out wipes the saved data and any unsent changes.
  * Bump VERSION when CRM pages change so phones fetch the new ones.
  */
-const VERSION = "crm-v8";
+const VERSION = "crm-v9";
 const SHELL = VERSION + "-shell";
 const DATA = "crm-data";
 const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html", "meta-sheet-guide.html"];
