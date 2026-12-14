@@ -8,7 +8,7 @@
  * - Signing out wipes the saved data and any unsent changes.
  * Bump VERSION when CRM pages change so phones fetch the new ones.
  */
-const VERSION = "crm-v7";
+const VERSION = "crm-v8";
 const SHELL = VERSION + "-shell";
 const DATA = "crm-data";
 const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html", "meta-sheet-guide.html"];
@@ -72,19 +72,38 @@ async function status() {
 }
 
 /* ---------- reads ---------- */
+const OFFLINE_NEW = "You're offline and this hasn't been opened on this device yet.";
+const NO_SERVER = "Could not reach the LeadFlow server. Please check your internet and try again.";
+const waiting = new Map(); // data key -> the server answer still on its way, so repeated checks don't pile up
 async function read(req, url) {
   const c = await caches.open(DATA);
   const key = dataKey(url);
   await flush(); // send waiting changes first, so fresh data includes them
+  const hit = await c.match(key);
+  let net = waiting.get(key);
+  if (!net) {
+    net = fetch(req).then(async (res) => {
+      if (res.ok) await c.put(key, res.clone());
+      if (res.status === 401) await wipe();
+      return res;
+    }).finally(() => waiting.delete(key));
+    waiting.set(key, net);
+  }
+  const answer = net.then((res) => res.clone());
+  answer.catch(() => {});
+  // Nothing saved on this device yet (a new phone or laptop): wait much longer for the server instead of giving up
+  // after a few seconds and calling it "offline". A big lead list can take a while the first time.
+  if (!hit) {
+    try { return await Promise.race([answer, timeout(60000)]); }
+    catch (e) { return json({ error: self.navigator && self.navigator.onLine === false ? OFFLINE_NEW : NO_SERVER }, 503); }
+  }
+  // A saved copy exists: use the server if it answers quickly, otherwise show the saved copy (the slow answer still
+  // refreshes the saved copy in the background for next time).
   try {
-    const res = await Promise.race([fetch(req), timeout(6000)]);
-    if (res.ok) c.put(key, res.clone());
-    if (res.status === 401) await wipe();
-    return res;
+    return await Promise.race([answer, timeout(6000)]);
   } catch (e) {
-    const hit = await c.match(key);
-    if (hit) { const h = new Headers(hit.headers); h.set("x-offline", "1"); return new Response(await hit.blob(), { status: 200, headers: h }); }
-    return json({ error: "You're offline and this hasn't been opened on this device yet." }, 503);
+    const h = new Headers(hit.headers); h.set("x-offline", "1");
+    return new Response(await hit.blob(), { status: 200, headers: h });
   }
 }
 
