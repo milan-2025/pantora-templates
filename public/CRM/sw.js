@@ -5,10 +5,12 @@
  * - Changes made offline (leads, visits, unit status…) wait in an outbox here and are sent, in order, as soon as
  *   the connection is back. A lead added offline gets a temporary id, swapped for the real one when it syncs.
  *   The saved lead list is updated straight away, so the app shows offline changes at once.
+ * - The open lead list asks every few seconds for only the leads that changed (api.php?r=leads&since=…). Those answers
+ *   are not saved as they are: they are folded into the saved lead list, so it stays current for offline use.
  * - Signing out wipes the saved data and any unsent changes.
  * Bump VERSION when CRM pages change so phones fetch the new ones.
  */
-const VERSION = "crm-v9";
+const VERSION = "crm-v10";
 const SHELL = VERSION + "-shell";
 const DATA = "crm-data";
 const PAGES = ["index.html", "properties.html", "partners.html", "reports.html", "visits.html", "admin.html", "login.html", "signup.html", "meta-sheet-guide.html"];
@@ -75,7 +77,49 @@ async function status() {
 const OFFLINE_NEW = "You're offline and this hasn't been opened on this device yet.";
 const NO_SERVER = "Could not reach the LeadFlow server. Please check your internet and try again.";
 const waiting = new Map(); // data key -> the server answer still on its way, so repeated checks don't pile up
+const LEADS_KEY = () => dataKey(new URL(BASE + "api.php?r=leads", self.location));
+/** The lead list saved on this device, as a response the page can use while offline (or while the server is slow). */
+async function savedLeads() {
+  const hit = await (await caches.open(DATA)).match(LEADS_KEY());
+  if (!hit) return null;
+  const h = new Headers(hit.headers); h.set("x-offline", "1");
+  return new Response(await hit.blob(), { status: 200, headers: h });
+}
+/** Fold a "what changed" answer into the saved lead list, and note the time it is current to. */
+async function mergeSaved(d) {
+  const c = await caches.open(DATA);
+  const hit = await c.match(LEADS_KEY());
+  if (!hit) return;
+  let list = await hit.json().catch(() => null);
+  if (!Array.isArray(list)) return;
+  if (!(await outbox()).length) list = list.filter((l) => !String(l.id).startsWith("tmp_")); // sent now: the real lead comes with this answer
+  const byId = new Map(list.map((l) => [l.id, l]));
+  for (const l of d.rows || []) byId.set(l.id, l);
+  for (const id of d.gone || []) byId.delete(id);
+  list = [...byId.values()].sort((a, b) => (b.created || 0) - (a.created || 0));
+  const h = new Headers(hit.headers); h.set("x-at", String(d.at || 0));
+  await c.put(LEADS_KEY(), new Response(JSON.stringify(list), { status: 200, headers: h }));
+}
+/** Only the leads that changed. While changes are still waiting to be sent, or with no connection, the saved list
+ * (which already shows those changes) answers instead. */
+async function readDelta(req) {
+  await flush();
+  if ((await outbox()).length) return (await savedLeads()) || json({ error: NO_SERVER }, 503);
+  try {
+    const res = await Promise.race([fetch(req), timeout(20000)]);
+    if (res.status === 401) await wipe();
+    if (res.ok) {
+      const d = await res.clone().json().catch(() => null);
+      if (d && !Array.isArray(d)) await mergeSaved(d);
+      else if (Array.isArray(d)) await (await caches.open(DATA)).put(LEADS_KEY(), res.clone());
+    }
+    return res;
+  } catch (e) {
+    return (await savedLeads()) || json({ error: self.navigator && self.navigator.onLine === false ? OFFLINE_NEW : NO_SERVER }, 503);
+  }
+}
 async function read(req, url) {
+  if (route(url) === "leads" && url.searchParams.get("since")) return readDelta(req);
   const c = await caches.open(DATA);
   const key = dataKey(url);
   await flush(); // send waiting changes first, so fresh data includes them
@@ -138,7 +182,7 @@ async function write(req, url) {
 async function patchLeads(r, url, body, tmp) {
   if (!r.startsWith("leads_")) return;
   const c = await caches.open(DATA);
-  const key = dataKey(new URL(BASE + "api.php?r=leads", self.location));
+  const key = LEADS_KEY();
   const hit = await c.match(key);
   if (!hit) return;
   let list = await hit.json().catch(() => null);
@@ -149,7 +193,7 @@ async function patchLeads(r, url, body, tmp) {
   if (r === "leads_add") list = [Object.assign({ created: Date.now(), notes: [] }, d, { id: tmp })].concat(list);
   else if (r === "leads_update") list = list.map((l) => (l.id === id ? Object.assign({}, l, d) : l));
   else if (r === "leads_delete") list = list.filter((l) => l.id !== id);
-  await c.put(key, json(list));
+  await c.put(key, new Response(JSON.stringify(list), { status: 200, headers: hit.headers }));
 }
 
 let flushing = null;
