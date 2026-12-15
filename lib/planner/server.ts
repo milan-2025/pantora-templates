@@ -127,6 +127,12 @@ export const plannerHasPassword = auth.hasPassword;
 /** The signed-in email (or "support:<plannerId>") from the request's bearer token. */
 export const subjectOf = (req: Request, payload: Payload) => auth.subjectOf(req, payload);
 export const supportToken = (plannerId: string) => auth.tokenForSubject(`support:${plannerId}`, 2 * 3600_000);
+/**
+ * An admin's 2-hour edit pass for one customer planner ("admin:<plannerId>"): the owner's rights on that planner
+ * only (functions, guests, settings, the invite link), without signing in as the customer. It is never refreshed
+ * into a longer login and can't change the customer's own password; changes show as "Pandora admin".
+ */
+export const adminEditToken = (plannerId: string) => auth.tokenForSubject(`admin:${plannerId}`, 2 * 3600_000);
 
 /* ---------- access ---------- */
 
@@ -134,8 +140,9 @@ export type Role = "owner" | "editor" | "viewer" | "support";
 
 export function roleFor(p: Doc, subject: string): Role | null {
   if (subject === `support:${p.id}`) return "support";
+  if (subject === `admin:${p.id}`) return "owner";
   const email = normEmail(subject);
-  if (!email || email.startsWith("support:")) return null;
+  if (!email || email.startsWith("support:") || email.startsWith("admin:")) return null;
   if (normEmail(p.ownerEmail) === email) return "owner";
   const c = (p.collaborators ?? []).find((x: Doc) => normEmail(x.email) === email);
   return c ? (c.role === "viewer" ? "viewer" : "editor") : null;

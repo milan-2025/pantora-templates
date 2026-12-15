@@ -25,6 +25,27 @@ const changeLink: BeforeChange = async ({ data, originalDoc, req, operation }) =
 };
 
 /**
+ * "Disconnect from planner" in /admin: the invite and its planner stop being linked (both sides), so the planner can
+ * be connected to another invite. Nothing else changes: the invite keeps its guests and design, the planner its data,
+ * and replies already received stay where they are. Guest links sent from this invite no longer reach the planner.
+ */
+export const disconnectPlanner: BeforeChange = async ({ data, originalDoc, req, operation }) => {
+  if (operation !== "update" || !data?.disconnectPlanner) return data;
+  data.disconnectPlanner = false;
+  const plannerId = originalDoc?.planner && typeof originalDoc.planner === "object" ? (originalDoc.planner as { id?: unknown }).id : originalDoc?.planner;
+  if (!plannerId) return data;
+  const planner = (await req.payload.findByID({ collection: "planners" as never, id: String(plannerId), depth: 0, overrideAccess: true, req }).catch(() => null)) as { invite?: unknown } | null;
+  const linked = planner?.invite && typeof planner.invite === "object" ? (planner.invite as { id?: unknown }).id : planner?.invite;
+  if (planner && String(linked ?? "") === String(originalDoc?.id)) {
+    await req.payload.update({ collection: "planners" as never, id: String(plannerId), data: { invite: null } as never, depth: 0, overrideAccess: true, req });
+  }
+  data.planner = null;
+  data.plannerSyncAt = null;
+  data.plannerNote = null;
+  return data;
+};
+
+/**
  * Package set by hand in /admin (no Razorpay payment): when an invite is switched to Paid, fill in the
  * package, paid date and expiry if they were left empty. Razorpay-confirmed payments also pass through here;
  * they already carry these values, so nothing changes for them.
@@ -98,7 +119,7 @@ export const Invites: CollectionConfig = {
   },
   defaultSort: "-createdAt",
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
-  hooks: { beforeChange: [setPackageManually, emailCoupleNow, changeLink] },
+  hooks: { beforeChange: [setPackageManually, emailCoupleNow, changeLink, disconnectPlanner] },
   fields: [
     {
       name: "links",
@@ -205,6 +226,17 @@ export const Invites: CollectionConfig = {
         { name: "plannerSyncAt", type: "date", admin: { readOnly: true, description: "Last time the planner changed this invite's draft (names, date or functions)." } },
         { name: "plannerNote", type: "text", admin: { readOnly: true, description: "What the planner changed, shown to the couple in the editor until they publish." } },
         { name: "crossSellAt", type: "date", label: "Planner offer emailed", admin: { readOnly: true } },
+        {
+          name: "disconnectPlanner",
+          type: "checkbox",
+          defaultValue: false,
+          label: "Disconnect from planner",
+          admin: {
+            condition: (d) => Boolean(d?.planner),
+            description:
+              "Tick and save to unlink this invite from its planner, e.g. to connect the planner to a different invite. The invite keeps its guests and design; guest links sent from it stop sending RSVPs to the planner.",
+          },
+        },
       ],
     },
     // The couple's private edit key. Never returned by the API or shown in the admin.
