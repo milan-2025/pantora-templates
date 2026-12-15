@@ -182,8 +182,9 @@ export function publicView(state: InviteState, guestSlug?: string | null, plan?:
   const idx = guestSlug ? guestSlugs(gu).indexOf(guestSlug) : -1;
   const guest = idx >= 0 ? gu[idx] : null;
   const events = ((Array.isArray(state.ev) ? state.ev : []) as { a?: string[]; pk?: string; n?: string }[]).filter((e) => {
-    // A family from the wedding planner sees exactly the functions the planner invites it to.
-    if (guest?.e?.length) return e.pk ? guest.e.includes(String(e.pk)) : (guest.en ?? []).includes(String(e.n ?? "").trim().toLowerCase());
+    // A family from the wedding planner sees exactly the functions the planner invites it to: none when it is ticked
+    // only for functions that are switched off (e is then an empty list; no list at all means nothing was ticked).
+    if (guest && Array.isArray(guest.e)) return guest.e.length > 0 && (e.pk ? guest.e.includes(String(e.pk)) : (guest.en ?? []).includes(String(e.n ?? "").trim().toLowerCase()));
     const a = Array.isArray(e.a) ? e.a : [];
     return a.length === 0 || (guest !== null && a.includes(guest.g));
   });

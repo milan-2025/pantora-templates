@@ -2363,7 +2363,9 @@
 
       /* ------------------------------ invite extras ------------------------------ */
       (function () {
-        if (!CONFIG.rsvpOn) $("#rsvpForm").remove();
+        // No form for a guest invited to none of the functions on the invite (only ones switched off in the planner):
+        // a reply would read as "not coming". They still see the invitation, date, families and contacts.
+        if (!CONFIG.rsvpOn || (INV.guest && !CONFIG.events.length)) $("#rsvpForm").remove();
         // Families' lines ("Daughter of …"): hidden when the couple left Hosts empty.
         $$(".parents").forEach((p) => {
           if (!s($("b", p).textContent)) p.remove();
