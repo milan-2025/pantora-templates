@@ -79,10 +79,10 @@ export async function planChhatriInviteRelease(payload: Payload): Promise<Conten
   let slug = "";
   for (const s of CHHATRI_INVITE_SLUGS) {
     const taken = await payload.find({ collection: "invites", where: { or: [{ slug: { equals: s } }, { previousSlugs: { equals: s } }] }, limit: 1, depth: 0, overrideAccess: true });
-    if (!taken.docs.length) {
-      slug = s;
-      break;
-    }
+    const doc = taken.docs[0] as { slug?: string; state?: { th?: unknown; b?: unknown } } | undefined;
+    // Made by hand already (e.g. in the editor): leave it as it is.
+    if (doc?.state?.th === "chhatri" && doc.state.b === CHHATRI_INVITE_STATE.b) return nothing(`Akshita & Pranshu's Chhatri invite already exists at /i/${doc.slug}: left as it is.`);
+    if (!doc && !slug) slug = s;
   }
   if (!slug) return nothing(`Links ${CHHATRI_INVITE_SLUGS.join(", ")} are all taken: Akshita & Pranshu's Chhatri invite was not made.`);
 
