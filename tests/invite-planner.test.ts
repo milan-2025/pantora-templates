@@ -322,3 +322,27 @@ describe("Connect to planner from /admin", () => {
     expect(hist.docs.every((h: { by?: string }) => !h.by || h.by === `admin:${p.id}` || h.by === "Wedding invite")).toBe(true);
   });
 });
+
+describe("an RSVP from the Chhatri page reaches the connected planner", () => {
+  it("posts exactly what the page sends, through the RSVP route, into the family's rows", async () => {
+    const server = await import("@/lib/planner/server");
+    const ip = await import("@/lib/invitePlanner");
+    const p = await server.createPlanner(fakePayload, "chhatri-rsvp@x.in", PS);
+    const inv = await fakePayload.create({ collection: "invites", data: { slug: "chhatri-rsvp", editToken: "d".repeat(32), paymentStatus: "paid", plan: "premium", expiresAt: "2099-01-01T00:00:00.000Z", state: { b: "A", g: "R", th: "chhatri", ev: [], gu: [] } } });
+    await ip.linkInvite(fakePayload, fakePayload.db.planners.find((d: { id: string }) => d.id === p.id), "chhatri-rsvp@x.in", "owner", fakePayload.db.invites.find((d: { id: string }) => d.id === inv.id));
+    const { POST } = await import("@/app/api/shaadi/rsvp/[slug]/route");
+    const send = (body: object) => POST(new Request("http://x/api/shaadi/rsvp/chhatri-rsvp", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "10.9.8.7" }, body: JSON.stringify(body) }), { params: Promise.resolve({ slug: "chhatri-rsvp" }) });
+    const fam = (name: string) => fakePayload.db.planners.find((d: { id: string }) => d.id === p.id).state.guests.filter((g: { group?: string; name: string }) => (g.group || g.name) === name);
+
+    // The page's body: name, guests, the functions it shows (as the planner names them), message, guest slug.
+    expect((await send({ name: "Sharma family", guests: 3, events: "Mehendi, Wedding", message: "Blessings!", guest: "sharma-family" })).status).toBe(200);
+    expect(fam("Sharma family").map((g: { rsvp: string; fn: object }) => [g.rsvp, g.fn])).toEqual([["Confirmed", { Mehendi: "C", Wedding: "C" }], ["Confirmed", { Mehendi: "C", Wedding: "C" }]]); // the whole family
+    expect(fam("Sharma family")[0].ir).toMatchObject({ n: 3, ev: ["Mehendi", "Wedding"], msg: "Blessings!" });
+
+    // Declining sends no functions.
+    await send({ name: "Priya", guests: 1, events: "", message: "Declined with regret · Sorry!", guest: "priya" });
+    expect(fam("Priya")[0]).toMatchObject({ rsvp: "Declined", fn: { Sangeet: "N", Wedding: "N" } });
+    const rows = await fakePayload.find({ collection: "invite-rsvps", where: { invite: { equals: inv.id } } });
+    expect(rows.docs.map((r: { plannerStatus?: string }) => r.plannerStatus)).toEqual(["applied", "applied"]);
+  });
+});
