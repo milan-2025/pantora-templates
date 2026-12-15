@@ -127,6 +127,15 @@ export function parseEditLink(link: unknown, slug?: unknown, token?: unknown) {
 export async function connectInvite(payload: Payload, planner: Doc, by: string, role: Role, slug: string, token: string) {
   const invite = (await findInvite(payload, slug)) as Doc | null;
   if (!invite || !sameToken(String(invite.editToken ?? ""), token)) throw new PlannerError("That edit link doesn't match an invite. Copy it again from your email or the invite editor.", 404);
+  return linkInvite(payload, planner, by, role, invite);
+}
+
+/**
+ * Connects an invite to a planner (the Connect button above, or "Connect to planner" in /admin): the invite's guests
+ * that the planner doesn't have are added to it, replies already received are matched, and from then on the planner
+ * keeps the invite's names, date, functions and guests in step.
+ */
+export async function linkInvite(payload: Payload, planner: Doc, by: string, role: Role, invite: Doc) {
   const mine = idOf(planner.invite);
   if (mine && mine !== String(invite.id)) throw new PlannerError("This planner is already connected to another invite.", 409);
   const theirs = idOf(invite.planner);

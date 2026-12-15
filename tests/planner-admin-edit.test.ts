@@ -10,7 +10,7 @@ vi.mock("@/lib/cms/queries", () => ({
 }));
 import * as server from "@/lib/planner/server";
 import { canEditSection, hiddenFor } from "@/lib/planner/core";
-import { Invites } from "@/collections/Invites";
+import { disconnectPlanner } from "@/collections/Invites";
 
 const subjectOfToken = (t: string) => Buffer.from(t.split(".")[0], "base64url").toString();
 const bearer = (t: string) => new Request("http://x/api/planner/me", { headers: { authorization: `Bearer ${t}` } });
@@ -61,7 +61,7 @@ describe("admin edit pass for one customer planner", () => {
 });
 
 describe("Disconnect from planner (admin)", () => {
-  const hook = Invites.hooks!.beforeChange!.at(-1) as (a: unknown) => Promise<Record<string, unknown>>;
+  const hook = disconnectPlanner as unknown as (a: unknown) => Promise<Record<string, unknown>>;
   it("unlinks both sides and nothing else; a planner linked to another invite is left alone", async () => {
     const updates: { id: string; data: Record<string, unknown> }[] = [];
     const planner = { id: "pl1", invite: "inv1" };

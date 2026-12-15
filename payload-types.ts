@@ -1071,6 +1071,10 @@ export interface Invite {
   plannerNote?: string | null;
   crossSellAt?: string | null;
   /**
+   * Pick the customer's planner and save to connect them, the same as the planner's own Connect button: guests on this invite that the planner doesn't have are added to it, then the planner keeps the names, date, functions and guests in step and RSVPs flow into it. The planner must not be connected to another invite.
+   */
+  connectPlanner?: (string | null) | Planner;
+  /**
    * Tick and save to unlink this invite from its planner, e.g. to connect the planner to a different invite. The invite keeps its guests and design; guest links sent from it stop sending RSVPs to the planner.
    */
   disconnectPlanner?: boolean | null;
@@ -2871,6 +2875,7 @@ export interface InvitesSelect<T extends boolean = true> {
   plannerSyncAt?: T;
   plannerNote?: T;
   crossSellAt?: T;
+  connectPlanner?: T;
   disconnectPlanner?: T;
   editToken?: T;
   state?: T;

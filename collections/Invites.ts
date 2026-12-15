@@ -46,6 +46,32 @@ export const disconnectPlanner: BeforeChange = async ({ data, originalDoc, req, 
 };
 
 /**
+ * "Connect to planner" in /admin: pick a customer planner and save. Checked before saving (the planner must exist and
+ * not be connected to another invite); connected after saving with the planner's own Connect logic (see linkInvite).
+ */
+export const checkConnectPlanner: BeforeChange = async ({ data, originalDoc, req, operation }) => {
+  const pick = data?.connectPlanner && typeof data.connectPlanner === "object" ? (data.connectPlanner as { id?: unknown }).id : data?.connectPlanner;
+  if (operation !== "update" || !data || !pick) return data;
+  if (originalDoc?.planner || data.planner) throw new APIError("This invite is already connected to a planner. Disconnect it first.", 400);
+  const planner = (await req.payload.findByID({ collection: "planners" as never, id: String(pick), depth: 0, overrideAccess: true, req }).catch(() => null)) as { invite?: unknown } | null;
+  if (!planner) throw new APIError("That planner wasn't found.", 400);
+  const linked = planner.invite && typeof planner.invite === "object" ? (planner.invite as { id?: unknown }).id : planner.invite;
+  if (linked && String(linked) !== String(originalDoc?.id)) throw new APIError("That planner is already connected to another invite. Disconnect that invite first (its Wedding planner section).", 409);
+  return data;
+};
+
+type AfterChange = NonNullable<NonNullable<CollectionConfig["hooks"]>["afterChange"]>[number];
+export const connectPlannerNow: AfterChange = async ({ doc, req, operation, context }) => {
+  const pick = doc?.connectPlanner && typeof doc.connectPlanner === "object" ? (doc.connectPlanner as { id?: unknown }).id : doc?.connectPlanner;
+  if (operation !== "update" || !pick || context?.plannerConnect) return doc;
+  const planner = await req.payload.findByID({ collection: "planners" as never, id: String(pick), depth: 0, overrideAccess: true });
+  const { linkInvite } = await import("@/lib/invitePlanner");
+  await linkInvite(req.payload, planner as never, `admin:${String(pick)}`, "owner", doc as never);
+  // Clear the pick and give the admin form the invite as it is now (connected, with the planner's guests).
+  return req.payload.update({ collection: "invites", id: doc.id, data: { connectPlanner: null } as never, depth: 0, overrideAccess: true, context: { plannerConnect: true } });
+};
+
+/**
  * Package set by hand in /admin (no Razorpay payment): when an invite is switched to Paid, fill in the
  * package, paid date and expiry if they were left empty. Razorpay-confirmed payments also pass through here;
  * they already carry these values, so nothing changes for them.
@@ -119,7 +145,7 @@ export const Invites: CollectionConfig = {
   },
   defaultSort: "-createdAt",
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
-  hooks: { beforeChange: [setPackageManually, emailCoupleNow, changeLink, disconnectPlanner] },
+  hooks: { beforeChange: [setPackageManually, emailCoupleNow, changeLink, disconnectPlanner, checkConnectPlanner], afterChange: [connectPlannerNow] },
   fields: [
     {
       name: "links",
@@ -226,6 +252,17 @@ export const Invites: CollectionConfig = {
         { name: "plannerSyncAt", type: "date", admin: { readOnly: true, description: "Last time the planner changed this invite's draft (names, date or functions)." } },
         { name: "plannerNote", type: "text", admin: { readOnly: true, description: "What the planner changed, shown to the couple in the editor until they publish." } },
         { name: "crossSellAt", type: "date", label: "Planner offer emailed", admin: { readOnly: true } },
+        {
+          name: "connectPlanner",
+          type: "relationship",
+          relationTo: "planners",
+          label: "Connect to planner",
+          admin: {
+            condition: (d) => !d?.planner,
+            description:
+              "Pick the customer's planner and save to connect them, the same as the planner's own Connect button: guests on this invite that the planner doesn't have are added to it, then the planner keeps the names, date, functions and guests in step and RSVPs flow into it. The planner must not be connected to another invite.",
+          },
+        },
         {
           name: "disconnectPlanner",
           type: "checkbox",
