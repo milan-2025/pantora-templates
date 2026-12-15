@@ -162,6 +162,12 @@ describe("Akshita & Pranshu's invite (content release)", () => {
     expect(again.notes[0]).toContain("/i/akshita-and-pranshu");
     expect(docs).toHaveLength(3);
   });
+  it("makes nothing when the invite was already made by hand at one of its links", async () => {
+    docs = [{ id: "x", slug: "akshita-weds-pranshu", state: { th: "royal", b: "Akshita" } }, { id: "y", slug: "akshita-pranshu", state: { ...CHHATRI_INVITE_STATE } }];
+    const plan = await planChhatriInviteRelease(payload as never);
+    expect(plan.changes).toEqual([]);
+    expect(plan.notes[0]).toContain("/i/akshita-pranshu");
+  });
   it("makes nothing when every link is taken", async () => {
     docs = ["akshita-weds-pranshu", "akshita-pranshu", "pranshu-weds-akshita"].map((slug, i) => ({ id: String(i), slug }));
     const plan = await planChhatriInviteRelease(payload as never);
