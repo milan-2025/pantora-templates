@@ -856,7 +856,7 @@ function swUI(){$("sw").innerHTML=Object.keys(PAL).map(function(k){return'<butto
    After an edit a fresh copy loads hidden, gets the draft by postMessage and replaces the old one, at the same scroll place. */
 var BSP={chhatri:1},bspT=0,bspY=0,bspOpened=false,bspLast="";
 ["cl","cx"].forEach(function(k){var e=$(k);e.value=S[k]||"";e.addEventListener("input",function(){S[k]=e.value;render()})});
-function bspUI(){var on=!!BSP[S.th],fr=document.querySelectorAll("#phn iframe.bspf");$("bspf").hidden=!on;$("phn").classList.toggle("bsp",on);$("sw").hidden=on;if($("sw").previousElementSibling)$("sw").previousElementSibling.hidden=on;
+function bspUI(){var on=!!BSP[S.th],fr=document.querySelectorAll("#phn iframe.bspf");$("bspf").hidden=!on;$("phn").classList.toggle("bsp",on);$("sw").style.display=on?"none":"";if($("sw").previousElementSibling)$("sw").previousElementSibling.style.display=on?"none":"";
  ["cl","cx"].forEach(function(k){var e=$(k);if(document.activeElement!==e)e.value=S[k]||""});
  $("monox").hidden=!S.mono;if($("monos").textContent!="Uploading…")$("monos").textContent=S.mono?"Monogram added.":"No monogram: your initials are shown in script.";
  if(!on){[].forEach.call(fr,function(x){x.remove()});bspLast="";return}
