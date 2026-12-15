@@ -274,7 +274,7 @@ describe("Connect to planner from /admin", () => {
     const server = await import("@/lib/planner/server");
     const p = await server.createPlanner(fakePayload, "admin-connect@x.in", PS);
     const own = await fakePayload.create({ collection: "invites", data: { slug: "chhatri-x", editToken: "c".repeat(32), state: { b: "Anu", g: "Rohan", th: "chhatri", ev: [{ n: "Wedding", d: "2027-02-14T19:00", v: "Hall" }], gu: [{ n: "Kapoor family", p: "919800000000", g: "Family" }], grp: ["Family"] } } });
-    const req = { payload: fakePayload };
+    const req = { payload: fakePayload, user: { id: "admin" } };
 
     // A planner already connected to another invite is refused before anything is saved.
     const busy = await server.createPlanner(fakePayload, "busy-connect@x.in", PS);
@@ -284,6 +284,12 @@ describe("Connect to planner from /admin", () => {
     expect(await before({ data: { connectPlanner: p.id }, originalDoc: own, req, operation: "update" })).toEqual({ connectPlanner: p.id });
 
     await fakePayload.update({ collection: "invites", id: own.id, data: { connectPlanner: p.id } });
+    // Hooks see the whole invite: a stored pick never acts on saves that aren't an admin's own (the couple's editor,
+    // or the invite updates the connect itself makes), and never once the invite is connected.
+    const full = { ...invite(own.id), planner: p.id };
+    expect(await before({ data: full, originalDoc: invite(own.id), req: { payload: fakePayload }, operation: "update" })).toBe(full);
+    expect(await after({ doc: invite(own.id), req: { payload: fakePayload }, operation: "update", context: {} })).toBe(invite(own.id));
+    expect(planner(p.id).invite).toBeFalsy();
     const out = await after({ doc: invite(own.id), req, operation: "update", context: {} });
     expect(planner(p.id).invite).toBe(own.id);
     expect(invite(own.id).planner).toBe(p.id);
