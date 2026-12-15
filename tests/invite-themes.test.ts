@@ -74,6 +74,33 @@ describe("bespoke theme pages", () => {
   });
 });
 
+describe("every bespoke theme works with the wedding planner", () => {
+  // The rules a new theme page must keep, so guest links and RSVPs work for every invite and planner by default.
+  for (const name of Object.keys(BESPOKE_THEMES)) {
+    it(`${name}: draws events only from the invite it is given, and posts replies with the guest's link and functions`, () => {
+      const html = themeHtml(name, head);
+      expect(html).toContain("/api/shaadi/rsvp/"); // replies are saved (and reach a connected planner)
+      expect(html).toMatch(/guest:\s*s\(INV\.gs\)/); // the family behind a personal link
+      expect(html).toMatch(/events:\s*att === "yes" \? functions\(\) : ""/); // the functions shown, or none when declining
+      expect(html).toMatch(/INV\.live && INV\.slug/); // never from previews
+      expect(html).toContain("ST.ev"); // events come from the (already filtered) invite state
+      expect(html).toMatch(/INV\.guest && !CONFIG\.events\.length/); // no reply form for a guest invited to none
+    });
+  }
+  it("a guest's page gets only that guest's functions", async () => {
+    const { publicView } = await import("@/lib/invites");
+    const st = { ...CHHATRI_INVITE_STATE, ev: CHHATRI_INVITE_STATE.ev.map((e, i) => ({ ...e, pk: `f${i}` })), gu: [{ n: "Arun", p: "", g: "Friend", e: ["f5"] }, { n: "Amit", p: "", g: "Family", e: [] }] };
+    for (const name of Object.keys(BESPOKE_THEMES)) {
+      const arun = publicView(st as never, "arun");
+      const html = themeHtml(name, head, { slug: "x", live: true, state: arun.state, guest: arun.guest, gs: "arun" } as never);
+      expect(html).toContain("Wedding Ceremony");
+      expect(html).not.toContain("Gauri Pooja");
+      expect(html).not.toContain("Chaak Bhaat");
+      expect(publicView(st as never, "amit").state.ev).toEqual([]);
+    }
+  });
+});
+
 describe("guest pages", () => {
   beforeEach(() => {
     docs = [];
