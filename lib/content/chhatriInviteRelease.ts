@@ -14,7 +14,15 @@ import type { Payload } from "payload";
 import type { ApplyResult, ContentPlan } from "./publish";
 
 export const CHHATRI_INVITE_RELEASE_ID = "2026-12-chhatri-invite-akshita-pranshu";
-export const CHHATRI_INVITE_SLUG = "akshita-weds-pranshu";
+/**
+ * Second run of the same plan. On the live site the first one found /i/akshita-weds-pranshu already taken by
+ * another draft and made nothing; this one uses the first free link of CHHATRI_INVITE_SLUGS.
+ */
+export const CHHATRI_INVITE_RETRY_RELEASE_ID = "2026-12-chhatri-invite-akshita-pranshu-retry";
+/** The links to try, in order (current or old links of any invite count as taken). */
+export const CHHATRI_INVITE_SLUGS = ["akshita-weds-pranshu", "akshita-pranshu", "pranshu-weds-akshita"];
+export const CHHATRI_INVITE_SLUG = CHHATRI_INVITE_SLUGS[0];
+const MARK = "Made for the client from their own card design (Chhatri theme).";
 
 const RADISSON = "Distt, CK II, Sector 14, Kaushambi, Ghaziabad, Uttar Pradesh 201010";
 const RADISSON_MAP = "https://www.google.com/maps/search/?api=1&query=Radisson+Blu+Towers+Kaushambi+Ghaziabad+201010";
@@ -64,16 +72,21 @@ export const CHHATRI_INVITE_STATE = {
 };
 
 export async function planChhatriInviteRelease(payload: Payload): Promise<ContentPlan> {
-  const found = await payload.find({
-    collection: "invites",
-    where: { or: [{ slug: { equals: CHHATRI_INVITE_SLUG } }, { previousSlugs: { equals: CHHATRI_INVITE_SLUG } }] },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  });
-  if (found.docs.length) return { changes: [], notes: [`Invite /i/${CHHATRI_INVITE_SLUG} already exists: left as it is.`], apply: async () => ({ done: [], failed: [] }) };
+  const nothing = (note: string): ContentPlan => ({ changes: [], notes: [note], apply: async () => ({ done: [], failed: [] }) });
+  // Already made (by an earlier run): it carries our note, whatever its link is now.
+  const ours = await payload.find({ collection: "invites", where: { manualNote: { like: MARK } }, limit: 1, depth: 0, overrideAccess: true });
+  if (ours.docs.length) return nothing(`Akshita & Pranshu's Chhatri invite already exists at /i/${ours.docs[0].slug}: left as it is.`);
+  let slug = "";
+  for (const s of CHHATRI_INVITE_SLUGS) {
+    const taken = await payload.find({ collection: "invites", where: { or: [{ slug: { equals: s } }, { previousSlugs: { equals: s } }] }, limit: 1, depth: 0, overrideAccess: true });
+    if (!taken.docs.length) {
+      slug = s;
+      break;
+    }
+  }
+  if (!slug) return nothing(`Links ${CHHATRI_INVITE_SLUGS.join(", ")} are all taken: Akshita & Pranshu's Chhatri invite was not made.`);
 
-  const step = `Invite /i/${CHHATRI_INVITE_SLUG}`;
+  const step = `Invite /i/${slug}`;
   return {
     changes: [`${step}: Akshita & Pranshu, Chhatri theme (draft)`],
     notes: [],
@@ -83,12 +96,12 @@ export async function planChhatriInviteRelease(payload: Payload): Promise<Conten
         await payload.create({
           collection: "invites",
           data: {
-            slug: CHHATRI_INVITE_SLUG,
+            slug,
             names: "Akshita & Pranshu",
             editToken: randomBytes(16).toString("hex"),
             state: CHHATRI_INVITE_STATE,
             paymentStatus: "created",
-            manualNote: "Made for the client from their own card design (Chhatri theme). Planner + invite package.",
+            manualNote: `${MARK} Planner + invite package.`,
           } as never,
           overrideAccess: true,
         });

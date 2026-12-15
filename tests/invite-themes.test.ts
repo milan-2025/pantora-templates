@@ -7,9 +7,10 @@ process.env.NEXT_PUBLIC_SITE_URL = "https://pandoratemplates.com/";
 type Doc = Record<string, unknown> & { id: string; slug: string };
 let docs: Doc[] = [];
 const payload = {
-  find: async ({ where }: { where: Record<string, { equals: string }> & { or?: Record<string, { equals: string }>[] } }) => {
+  find: async ({ where }: { where: Record<string, { equals?: string; like?: string }> & { or?: Record<string, { equals?: string; like?: string }>[] } }) => {
     const ors = where.or ?? [where];
-    return { docs: docs.filter((d) => ors.some((w) => Object.entries(w).every(([k, c]) => (Array.isArray(d[k]) ? (d[k] as string[]).includes(c.equals) : d[k] === c.equals)))) };
+    const hit = (v: unknown, c: { equals?: string; like?: string }) => (c.like !== undefined ? String(v ?? "").includes(c.like) : Array.isArray(v) ? (v as string[]).includes(c.equals!) : v === c.equals);
+    return { docs: docs.filter((d) => ors.some((w) => Object.entries(w).every(([k, c]) => hit(d[k], c)))) };
   },
   create: async ({ data }: { data: Doc }) => {
     const doc = { ...data, id: String(docs.length + 1) };
@@ -148,6 +149,24 @@ describe("Akshita & Pranshu's invite (content release)", () => {
     expect(again.changes).toEqual([]);
     expect((await again.apply()).done).toEqual([]);
     expect(docs).toHaveLength(1);
+  });
+  it("takes the next free link when the first is someone else's, and is still made only once", async () => {
+    docs = [{ id: "x", slug: "akshita-weds-pranshu", state: { th: "royal", b: "Akshita" } }, { id: "y", slug: "other", previousSlugs: ["pranshu-weds-akshita"] }];
+    const plan = await planChhatriInviteRelease(payload as never);
+    expect(await plan.apply()).toEqual({ done: ["Invite /i/akshita-pranshu"], failed: [] });
+    expect(docs[2]).toMatchObject({ slug: "akshita-pranshu", state: { th: "chhatri" } });
+    expect(String(docs[2].manualNote)).toContain("Chhatri theme");
+    docs[2].slug = "akshita-and-pranshu"; // the client renamed it in the editor
+    const again = await planChhatriInviteRelease(payload as never);
+    expect(again.changes).toEqual([]);
+    expect(again.notes[0]).toContain("/i/akshita-and-pranshu");
+    expect(docs).toHaveLength(3);
+  });
+  it("makes nothing when every link is taken", async () => {
+    docs = ["akshita-weds-pranshu", "akshita-pranshu", "pranshu-weds-akshita"].map((slug, i) => ({ id: String(i), slug }));
+    const plan = await planChhatriInviteRelease(payload as never);
+    expect(plan.changes).toEqual([]);
+    expect(plan.notes[0]).toContain("all taken");
   });
   it("its monogram is shipped", () => {
     expect(() => readFileSync(`public${CHHATRI_INVITE_STATE.mono}`)).not.toThrow();
