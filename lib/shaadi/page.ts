@@ -16,7 +16,8 @@ export function studioResponse(
   guest = false,
   og: { image?: string | null; description?: string | null } = {},
   /** Only the public invite maker (/shaadi) is a landing page; guests' invites and edit links stay out of search. */
-  opts: { indexable?: boolean } = {},
+  /** inline: a live invite's public view (what /api/shaadi/public returns), so a guest page needs no first fetch. */
+  opts: { indexable?: boolean; inline?: unknown } = {},
 ) {
   const description = og.description || "You are invited. Tap to open your invitation.";
   const image = og.image || `${site()}/shaadi/og.jpg`;
@@ -30,7 +31,11 @@ export function studioResponse(
     `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Pandora Templates">` +
     `<meta name="twitter:card" content="summary_large_image">`;
   let html = STUDIO_HTML.replace(/<title>[^<]*<\/title>/, () => tags);
-  if (guest) html = html.replace('<body data-v="ed">', '<body data-v="ed" class="view boot">');
+  if (guest) {
+    html = html.replace('<body data-v="ed">', '<body data-v="ed" class="view boot">');
+    // JSON inside <script>: escape "<" so no value can close the tag, and the two line separators JS chokes on.
+    if (opts.inline) html = html.replace("</head>", () => `<script>var PUB0=${JSON.stringify(opts.inline).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029")}</script></head>`);
+  }
   // The couple's editor reports payments to the Pixel (guests opening an invite are not tracked).
   // The couple (never guests) also gets asked once for a short review after using the editor on a few days.
   else html = html.replace("</head>", () => `${trackingScript("invites", { view: false })}<script src="/pt-review.js" data-product="invites" data-app="your invite" data-auto defer></script></head>`);

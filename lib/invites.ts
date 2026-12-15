@@ -111,6 +111,22 @@ export function ogImage(st: InviteState): string | null {
   return pick ? pick.replace("/image/upload/", "/image/upload/c_fill,g_auto,w_1200,h_630,q_auto:good,f_jpg/") : null;
 }
 
+/**
+ * The link-preview line under the couple's names: the date and the main venue, e.g.
+ * "Sunday, 21 February 2027 · City Palace, Udaipur · Tap to open your invitation". Pass the guest's own view
+ * (publicView) so a personal link names a venue that guest is invited to. Null when there is neither.
+ */
+export function inviteBlurb(st: InviteState): string | null {
+  const ev = ((Array.isArray(st.ev) ? st.ev : []) as { n?: unknown; d?: unknown; v?: unknown }[]).filter((e) => e && typeof e === "object");
+  const when = (x: unknown) => { const d = new Date(String(x ?? "")); return isNaN(d.getTime()) ? null : d; };
+  const dated = ev.map((e) => when(e.d)).filter((d): d is Date => !!d).sort((a, b) => a.getTime() - b.getTime());
+  const date = when(st.date) ?? dated[0] ?? null;
+  const main = ev.find((e) => /wedding|shaadi|vivah|phera|lagan|nikah|anand karaj/i.test(String(e.n ?? "")) && String(e.v ?? "").trim()) ?? ev.find((e) => String(e.v ?? "").trim());
+  const venue = main ? String(main.v).trim().slice(0, 80) : "";
+  const parts = [date ? date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "", venue].filter(Boolean);
+  return parts.length ? `${parts.join(" · ")} · Tap to open your invitation` : null;
+}
+
 /** An uploaded song: only our own Cloudinary audio (stored under video/upload). */
 function audioOk(u: unknown) {
   if (typeof u !== "string" || u.length > 600) return false;

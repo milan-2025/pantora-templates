@@ -165,7 +165,9 @@ describe("planner ↔ invite through the server", () => {
     const r1 = await fakePayload.create({ collection: "invite-rsvps", data: { invite: inv.id, name: "Ramesh", guests: 2, events: "Mehendi, Wedding", guest: "sharma-family", message: "Blessings!" } });
     expect(await ip.routeReply(fakePayload, invite(inv.id), r1)).toBe("applied");
     const pg = planner(p.id).state.guests;
-    expect(pg.find((g: { id: string }) => g.id === "g2")).toMatchObject({ rsvp: "Confirmed", invited: "Yes", fn: { Wedding: "C" } });
+    expect(pg.find((g: { id: string }) => g.id === "g2")).toMatchObject({ rsvp: "Confirmed", fn: { Wedding: "C" } });
+    // A reply is not a sent invite: "Sent?" is left as the couple marked it.
+    expect(pg.find((g: { id: string }) => g.id === "g2").invited).toBeUndefined();
     expect(pg.find((g: { id: string }) => g.id === "g1").ir).toMatchObject({ n: 2, msg: "Blessings!" });
     expect(fakePayload.db["planner-history"].at(-1)).toMatchObject({ by: "Wedding invite", summary: "RSVP from your invite: Sharma family (2 coming)" });
     expect(fakePayload.db["invite-rsvps"][0]).toMatchObject({ plannerStatus: "applied", plannerFamily: "Sharma family" });
