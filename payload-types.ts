@@ -1070,6 +1070,10 @@ export interface Invite {
    */
   plannerNote?: string | null;
   crossSellAt?: string | null;
+  /**
+   * Tick and save to unlink this invite from its planner, e.g. to connect the planner to a different invite. The invite keeps its guests and design; guest links sent from it stop sending RSVPs to the planner.
+   */
+  disconnectPlanner?: boolean | null;
   editToken?: string | null;
   state:
     | {
@@ -2867,6 +2871,7 @@ export interface InvitesSelect<T extends boolean = true> {
   plannerSyncAt?: T;
   plannerNote?: T;
   crossSellAt?: T;
+  disconnectPlanner?: T;
   editToken?: T;
   state?: T;
   published?: T;

@@ -207,7 +207,9 @@ export function sectionAccess(c: Collaborator | null | undefined, section: Secti
 }
 
 /** The same, for whoever is signed in: the owner always may, support never edits. */
-export function canEditSection(p: { ownerEmail?: string | null; collaborators?: Collaborator[] | null }, subject: string, section: Section) {
+export function canEditSection(p: { id?: unknown; ownerEmail?: string | null; collaborators?: Collaborator[] | null }, subject: string, section: Section) {
+  // An admin's edit pass for this planner (see adminEditToken) may do what the owner may.
+  if (p.id !== undefined && p.id !== null && subject === `admin:${String(p.id)}`) return true;
   const email = normEmail(subject);
   if (!email || email.startsWith("support:")) return false;
   if (normEmail(p.ownerEmail) === email) return true;
@@ -224,7 +226,7 @@ export const hideList = (v: unknown): HidePage[] => String(v ?? "").split(",").m
 /** The pages hidden from whoever is signed in. Never for the owner or support. */
 export function hiddenFor(p: { ownerEmail?: string | null; collaborators?: Collaborator[] | null }, subject: string): HidePage[] {
   const email = normEmail(subject);
-  if (!email || email.startsWith("support:") || normEmail(p.ownerEmail) === email) return [];
+  if (!email || email.startsWith("support:") || email.startsWith("admin:") || normEmail(p.ownerEmail) === email) return [];
   return hideList((p.collaborators ?? []).find((c) => normEmail(c.email) === email)?.hide);
 }
 type Hidden = { colls: Set<string>; keys: Set<string> };

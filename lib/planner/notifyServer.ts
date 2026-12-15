@@ -82,7 +82,7 @@ export async function myNotify(payload: Payload, doc: Doc, subject: string) {
 /** For the app's regular check (meta): the unread count and the Family & team name this person picked. Never fails the planner load. */
 export async function notifyMeta(payload: Payload, plannerId: string, subject: string) {
   const email = normEmail(subject);
-  if (!email || email.startsWith("support:")) return { unread: 0, me: "" };
+  if (!email || email.startsWith("support:") || email.startsWith("admin:")) return { unread: 0, me: "" };
   const row = await rowOf(payload, plannerId, email).catch(() => null);
   return { unread: unreadOf(row), me: prefsOf(row).me ?? "" };
 }
@@ -122,7 +122,7 @@ export async function updateMyNotify(payload: Payload, doc: Doc, subject: string
 /** For the offline worker after a push: the newest notifications for this person across their planners. */
 export async function latestForPush(payload: Payload, subject: string) {
   const email = normEmail(subject);
-  if (!email || email.startsWith("support:")) return { items: [] };
+  if (!email || email.startsWith("support:") || email.startsWith("admin:")) return { items: [] };
   const r = await payload.find({ collection: C, where: { email: { equals: email } }, limit: 20, depth: 0, overrideAccess: true, sort: "-updatedAt" });
   const items = (r.docs as Doc[]).flatMap((row) => inboxOf(row).slice(0, 3).map((i) => ({ ...i, planner: row.planner })));
   items.sort((a, b) => (a.at < b.at ? 1 : -1));
