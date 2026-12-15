@@ -57,7 +57,10 @@ export function familiesOf(ps: PState): Family[] {
   return [...out.values()];
 }
 
-/** The invite's guest list from the planner. Keeps the invite's "sent" marks for families that were already there. */
+/**
+ * The invite's guest list from the planner. Keeps the invite's "sent" marks for families that were already there, and
+ * marks as sent a family the planner already lists as sent (Sent? = Yes), so the editor's send list and the planner agree.
+ */
 export function inviteGuestsFrom(ps: PState, old: InvGuest[] = []): { gu: InvGuest[]; grp: string[] } {
   const prev = new Map<string, InvGuest>();
   for (const g of old) prev.set(low(g.k || g.n), g);
@@ -68,6 +71,7 @@ export function inviteGuestsFrom(ps: PState, old: InvGuest[] = []): { gu: InvGue
     // Ticked only for functions that are switched off: invited to nothing on the invite (an empty list, not "everyone").
     else if (f.ticked) out.e = [];
     if (was?.s) out.s = was.s;
+    else if (f.members.some((m) => m.invited === "Yes")) out.s = 1;
     if (was?.r) out.r = was.r;
     return out;
   });
@@ -166,7 +170,8 @@ export function syncedState(ps: PState, st: Record<string, unknown>) {
 /** A new invite made from the planner: the couple's names, date, functions and families filled in. */
 export function seedState(ps: PState) {
   const set = ps?.settings ?? {};
-  const base: Record<string, unknown> = { b: s(set.bride, 60) || "Bride", g: s(set.groom, 60) || "Groom", ev: [], gu: [], grp: [] };
+  // The sample's families, parents, story, timeline and photos are left out (empty), not shown as if they were the couple's.
+  const base: Record<string, unknown> = { b: s(set.bride, 60) || "Bride", g: s(set.groom, 60) || "Groom", fam: "", story: "", hs: [], js: [], ph: [], ev: [], gu: [], grp: [] };
   return syncedState(ps, base).state;
 }
 
@@ -217,8 +222,8 @@ export function replyOps(ps: PState, key: string, reply: Reply) {
       if (coming.has(name)) r.fn[name] = "C";
       else if (r.fn[name]) r.fn[name] = "N";
     }
+    // A reply is not a sent invite: "Sent?" stays what the couple marked.
     r.rsvp = attending ? "Confirmed" : "Declined";
-    r.invited = "Yes";
     if (diet && !s(m.diet)) r.diet = diet;
     if (i === 0) r.ir = ir;
     else if (r.ir) delete r.ir;
@@ -238,7 +243,7 @@ export function newGuestOps(ps: PState, reply: Reply, id: string) {
   const name = s(reply.name, 80) || "Guest";
   const row: Row = {
     id, name, group: name, side: reply.side === "bride" ? "Bride" : reply.side === "groom" ? "Groom" : "", cat: "Family", age: "Adult",
-    invited: "Yes", rsvp: attending ? "Confirmed" : "Declined", stay: "No", transport: "No", fn, diet: dietOf(reply.meal),
+    invited: "No", rsvp: attending ? "Confirmed" : "Declined", stay: "No", transport: "No", fn, diet: dietOf(reply.meal),
     notes: reply.guests > 1 ? `Replied on the invite for ${reply.guests} people` : "",
     ir: { n: attending ? reply.guests : 0, ev: Object.keys(fn), meal: s(reply.meal, 40), msg: s(reply.message, 500), name, at: reply.at || new Date().toISOString(), listed: 1 },
   };

@@ -273,6 +273,8 @@ export async function inviteSummary(payload: Payload, planner: Doc) {
     unsaved: hasUnsavedChanges(invite as never), note: pendingNote,
     links: premium ? familyLinks(st.gu ?? [], url) : {},
     families: Array.isArray(st.gu) ? st.gu.length : 0,
+    // Families the editor's send list marks as sent: the planner counts these with its own "Sent? = Yes".
+    sent: (Array.isArray(st.gu) ? (st.gu as Doc[]) : []).filter((g) => g?.s).map((g) => String(g.k || g.n || "")).filter(Boolean).slice(0, 600),
     replies: replies.totalDocs,
     review: (review.docs as Doc[]).map((r) => ({ id: String(r.id), name: r.name, guests: r.guests, events: r.events ?? "", meal: r.meal ?? "", message: r.message ?? "", side: r.side ?? "", at: r.createdAt })),
     bundle: { on: bundle.on && !premium, price: bundle.price },
