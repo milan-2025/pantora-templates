@@ -1,0 +1,102 @@
+/**
+ * Content release "2026-12-chhatri-invite-akshita-pranshu" (runs once on the live site, see autoPublish.ts).
+ * Makes Akshita & Pranshu's wedding invite in the new Chhatri theme (lib/shaadi/themes), with every detail from
+ * the card they brought us, as a draft: Admin → Wedding invites → "Akshita & Pranshu" has its Preview and Edit links.
+ *
+ * It goes live the usual ways: they buy the Shaadi pack / Planner + Invite in the wedding planner after connecting
+ * this invite there (planner → Invite → "I already made an invite", paste the Edit link), or an admin marks it
+ * Paid. Once connected, every RSVP lands in the planner's guest list.
+ *
+ * Kept free of lib/invites (server-only), so the Payload CLI can load it.
+ */
+import { randomBytes } from "crypto";
+import type { Payload } from "payload";
+import type { ApplyResult, ContentPlan } from "./publish";
+
+export const CHHATRI_INVITE_RELEASE_ID = "2026-12-chhatri-invite-akshita-pranshu";
+export const CHHATRI_INVITE_SLUG = "akshita-weds-pranshu";
+
+const RADISSON = "Distt, CK II, Sector 14, Kaushambi, Ghaziabad, Uttar Pradesh 201010";
+const RADISSON_MAP = "https://www.google.com/maps/search/?api=1&query=Radisson+Blu+Towers+Kaushambi+Ghaziabad+201010";
+const VEDANTA = "Vedanta Farms – Hall Nayaab, 27 Km Akshardham, Delhi-Hapur By Pass Road, Delhi - Meerut Expy, near AKG College, Adhyatmik Nagar, Ghaziabad, Uttar Pradesh 201015";
+const VEDANTA_MAP = "https://www.google.com/maps/place/Vedanta+Farms+Ghaziabad/data=!4m2!3m1!1s0x390cf2423ce756dd:0xba4460ec3bcb99b9";
+
+/** The invite's design, in the invite maker's own format (see S in lib/shaadi/studio.html). */
+export const CHHATRI_INVITE_STATE = {
+  lang: "en",
+  th: "chhatri",
+  c: "maroon",
+  b: "Akshita",
+  g: "Pranshu",
+  fam: "Gupta & Saini families",
+  date: "2027-01-18T20:00",
+  story: "Join us as we celebrate the beginning of forever.",
+  cl: "Your presence and blessings will make our celebration truly special.",
+  wa: "919810889688",
+  rs: true,
+  mu: true,
+  pk: "off",
+  hs: [
+    { t: "Parents of the bride", l: "Smt. Anita Gupta\nShri. Narindar Gupta" },
+    { t: "Parents of the groom", l: "Smt. Mainsha Saini\nShri. Sachin Saini" },
+  ],
+  cx: ["Narinder Gupta, 98108 89688", "Rahul Gupta, 93101 23919", "Dharmendra Gupta, 98109 86119", "Sandeep Gupta, 98716 66278"].join("\n"),
+  mono: "/invite-themes/chhatri/clients/akshita-pranshu-monogram.webp",
+  evm: true,
+  ev: [
+    {
+      n: "Engagement Ceremony",
+      d: "2027-01-14T17:00",
+      v: "Vione – Hall No. 02, Gate No. 7, CWG Stadium, Akshardham Rd, Commonwealth Games Village, Pandav Nagar, New Delhi, Delhi 110092",
+      mp: "https://www.google.com/maps/search/?api=1&query=Vione+Hall+02+Gate+7+CWG+Stadium+Akshardham+Road+New+Delhi+110092",
+      x: "",
+    },
+    { n: "Haldi", d: "2027-01-17T10:00", v: `Radisson Blu Towers – Hall Adhyay, ${RADISSON}`, mp: RADISSON_MAP, x: "Dress code: Yellow" },
+    { n: "Chaak Bhaat", d: "2027-01-17T14:00", v: `Radisson Blu Towers – Hall Adhyay, ${RADISSON}`, mp: RADISSON_MAP, x: "Time: 2:00 PM onwards" },
+    { n: "Mehendi & Sufi Night", d: "2027-01-17T20:00", v: `Radisson Blu Towers – Hall Pariney, ${RADISSON}`, mp: RADISSON_MAP, x: "Dress code: Green" },
+    { n: "Gauri Pooja", d: "2027-01-18T10:00", v: `Radisson Blu Towers – Hall Utsav, ${RADISSON}`, mp: RADISSON_MAP, x: "" },
+    { n: "Wedding Ceremony", d: "2027-01-18T20:00", v: VEDANTA, mp: VEDANTA_MAP, x: "" },
+  ],
+  ph: [],
+  js: [],
+  gu: [],
+  grp: ["Family", "Friends"],
+};
+
+export async function planChhatriInviteRelease(payload: Payload): Promise<ContentPlan> {
+  const found = await payload.find({
+    collection: "invites",
+    where: { or: [{ slug: { equals: CHHATRI_INVITE_SLUG } }, { previousSlugs: { equals: CHHATRI_INVITE_SLUG } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  if (found.docs.length) return { changes: [], notes: [`Invite /i/${CHHATRI_INVITE_SLUG} already exists: left as it is.`], apply: async () => ({ done: [], failed: [] }) };
+
+  const step = `Invite /i/${CHHATRI_INVITE_SLUG}`;
+  return {
+    changes: [`${step}: Akshita & Pranshu, Chhatri theme (draft)`],
+    notes: [],
+    apply: async () => {
+      const result: ApplyResult = { done: [], failed: [] };
+      try {
+        await payload.create({
+          collection: "invites",
+          data: {
+            slug: CHHATRI_INVITE_SLUG,
+            names: "Akshita & Pranshu",
+            editToken: randomBytes(16).toString("hex"),
+            state: CHHATRI_INVITE_STATE,
+            paymentStatus: "created",
+            manualNote: "Made for the client from their own card design (Chhatri theme). Planner + invite package.",
+          } as never,
+          overrideAccess: true,
+        });
+        result.done.push(step);
+      } catch (err) {
+        result.failed.push({ step, error: err instanceof Error ? err.message : String(err) });
+      }
+      return result;
+    },
+  };
+}

@@ -1,0 +1,155 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+vi.mock("server-only", () => ({}));
+process.env.CLOUDINARY_URL = "cloudinary://key:secret@democloud";
+process.env.NEXT_PUBLIC_SITE_URL = "https://pandoratemplates.com/";
+
+type Doc = Record<string, unknown> & { id: string; slug: string };
+let docs: Doc[] = [];
+const payload = {
+  find: async ({ where }: { where: Record<string, { equals: string }> & { or?: Record<string, { equals: string }>[] } }) => {
+    const ors = where.or ?? [where];
+    return { docs: docs.filter((d) => ors.some((w) => Object.entries(w).every(([k, c]) => (Array.isArray(d[k]) ? (d[k] as string[]).includes(c.equals) : d[k] === c.equals)))) };
+  },
+  create: async ({ data }: { data: Doc }) => {
+    const doc = { ...data, id: String(docs.length + 1) };
+    docs.push(doc);
+    return doc;
+  },
+};
+vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => payload }));
+vi.mock("@/lib/shaadi/page", () => ({ studioResponse: (t: string) => new Response(`STUDIO:${t}`, { status: 200 }) }));
+
+import { BESPOKE_THEMES, isBespokeTheme, scriptJson, themeHtml } from "@/lib/shaadi/themes";
+import { cleanState } from "@/lib/invites";
+import { inviteResponse } from "@/lib/shaadi/invitePage";
+import { CHHATRI_INVITE_SLUG, CHHATRI_INVITE_STATE, planChhatriInviteRelease } from "@/lib/content/chhatriInviteRelease";
+
+const head = { title: "Akshita & Pranshu are getting married", description: "Monday · Tap", image: "https://x/og.jpg", url: "https://x/i/a" };
+const later = new Date(Date.now() + 86_400_000 * 300).toISOString();
+const liveInvite = (state: Record<string, unknown>, extra: Partial<Doc> = {}): Doc => ({
+  id: "1", slug: "akshita-weds-pranshu", paymentStatus: "paid", plan: "premium", expiresAt: later, state, published: state, ...extra,
+});
+const inlined = (html: string) => JSON.parse(/window\.__INVITE__=(.*?);<\/script>/.exec(html)![1]);
+
+describe("bespoke theme pages", () => {
+  it("knows its themes", () => {
+    expect(isBespokeTheme("chhatri")).toBe(true);
+    expect(isBespokeTheme("rajwada")).toBe(false);
+    expect(isBespokeTheme("constructor")).toBe(false);
+  });
+
+  it("fills in the head and asset paths, and leaves no client details in the template", () => {
+    const html = themeHtml("chhatri", head);
+    expect(html).toContain("<title>Akshita &amp; Pranshu are getting married</title>");
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).toContain('data-img="/invite-themes/chhatri/02-ganesha"');
+    expect(html).not.toContain("__A__");
+    expect(html).not.toContain("<!--PT:HEAD-->");
+    expect(html).not.toContain("window.__INVITE__=");
+    // The template is generic: every name and number comes from the invite.
+    for (const s of ["Akshita", "Pranshu", "Gupta", "98108"]) expect(BESPOKE_THEMES.chhatri).not.toContain(s);
+  });
+
+  it("every image the template asks for is shipped", () => {
+    const html = themeHtml("chhatri", head);
+    const files = new Set([...html.matchAll(/\/invite-themes\/chhatri\/([\w-]+(?:\.\w+)?)/g)].map((m) => m[1]));
+    files.add("engage.webp").add("haldi.webp").add("chaakbhaat.webp").add("mehndi.webp").add("gauripooja.webp").add("wedding.webp");
+    for (const f of files) {
+      const name = f.includes(".") ? f : `${f}.webp`;
+      expect(() => readFileSync(`public/invite-themes/chhatri/${name}`), name).not.toThrow();
+    }
+  });
+
+  it("inlines the invite safely", () => {
+    const html = themeHtml("chhatri", head, { state: { b: "</script><script>alert(1)</script>" }, guest: null, slug: "x", live: true });
+    expect(html).not.toContain("</script><script>alert(1)");
+    expect(inlined(html).state.b).toBe("</script><script>alert(1)</script>");
+    expect(scriptJson("a b<!--")).toBe('"a\\u2028b\\u003c!--"');
+  });
+
+  it("sends RSVPs to the invite's RSVP endpoint (which feeds the wedding planner)", () => {
+    expect(BESPOKE_THEMES.chhatri).toContain('fetch("/api/shaadi/rsvp/" + encodeURIComponent(INV.slug)');
+  });
+});
+
+describe("guest pages", () => {
+  beforeEach(() => {
+    docs = [];
+  });
+  const open = (path: string) => inviteResponse(new Request(`https://pandoratemplates.com${path}`), path.split("/")[2]);
+
+  it("a live Chhatri invite gets its own page, without the guest list or phone numbers", async () => {
+    docs = [liveInvite({ ...CHHATRI_INVITE_STATE, gu: [{ n: "Sharma family", p: "919999988888", g: "Family" }] })];
+    const res = await open("/i/akshita-weds-pranshu");
+    const html = await res.text();
+    expect(res.headers.get("content-security-policy")).toBe("frame-ancestors 'self'");
+    expect(html).toContain("<title>Akshita &amp; Pranshu are getting married</title>");
+    expect(html).toContain('content="https://pandoratemplates.com/i/akshita-weds-pranshu"');
+    const inv = inlined(html);
+    expect(inv).toMatchObject({ slug: "akshita-weds-pranshu", live: true, plan: "premium", guest: null, gs: "" });
+    expect(inv.state.th).toBe("chhatri");
+    expect(inv.state.gu).toBeUndefined();
+    expect(html).not.toContain("919999988888");
+    expect(inv.state.ev).toHaveLength(6);
+  });
+
+  it("a guest's personal link greets them and sends their link with the RSVP", async () => {
+    docs = [liveInvite({ ...CHHATRI_INVITE_STATE, gu: [{ n: "Sharma family", p: "919999988888", g: "Family" }] })];
+    const inv = inlined(await (await open("/i/akshita-weds-pranshu/sharma-family")).text());
+    expect(inv.guest).toEqual({ n: "Sharma family", g: "Family" });
+    expect(inv.gs).toBe("sharma-family");
+  });
+
+  it("drafts, other themes and the editor stay on the invite maker", async () => {
+    docs = [liveInvite(CHHATRI_INVITE_STATE, { paymentStatus: "created" })];
+    expect(await (await open("/i/akshita-weds-pranshu")).text()).toMatch(/^STUDIO:/);
+    docs = [liveInvite({ ...CHHATRI_INVITE_STATE, th: "rajwada" })];
+    expect(await (await open("/i/akshita-weds-pranshu")).text()).toMatch(/^STUDIO:Akshita & Pranshu/);
+    docs = [liveInvite(CHHATRI_INVITE_STATE)];
+    expect(await (await open("/i/akshita-weds-pranshu/edit")).text()).toBe("STUDIO:Edit your invite · Pandora Templates");
+  });
+
+  it("guests see the saved version, not the draft", async () => {
+    docs = [liveInvite({ ...CHHATRI_INVITE_STATE, b: "Draft name" }, { published: CHHATRI_INVITE_STATE })];
+    expect(inlined(await (await open("/i/akshita-weds-pranshu")).text()).state.b).toBe("Akshita");
+  });
+});
+
+describe("theme fields in the saved design", () => {
+  it("keeps a monogram we host or the couple uploaded, and nothing else", () => {
+    expect(cleanState({ mono: "/invite-themes/chhatri/clients/akshita-pranshu-monogram.webp" })!.mono).toBeDefined();
+    expect(cleanState({ mono: "https://res.cloudinary.com/democloud/image/upload/v1/m.png" })!.mono).toBeDefined();
+    expect(cleanState({ mono: "https://evil.example/x.png" })!.mono).toBeUndefined();
+    expect(cleanState({ mono: "/invite-themes/../../etc/passwd.png" })!.mono).toBeUndefined();
+    expect(cleanState({ mono: "javascript:alert(1)" })!.mono).toBeUndefined();
+  });
+  it("limits the contacts and closing line", () => {
+    const st = cleanState({ cx: "a".repeat(5000), cl: "b".repeat(500) })!;
+    expect(String(st.cx)).toHaveLength(1200);
+    expect(String(st.cl)).toHaveLength(300);
+  });
+});
+
+describe("Akshita & Pranshu's invite (content release)", () => {
+  beforeEach(() => {
+    docs = [];
+  });
+  it("is already a clean design: saving it in the editor changes nothing", () => {
+    expect(cleanState(CHHATRI_INVITE_STATE)).toEqual(CHHATRI_INVITE_STATE);
+  });
+  it("is made once, as a draft in the Chhatri theme", async () => {
+    const plan = await planChhatriInviteRelease(payload as never);
+    expect(plan.changes).toHaveLength(1);
+    expect(await plan.apply()).toEqual({ done: [`Invite /i/${CHHATRI_INVITE_SLUG}`], failed: [] });
+    expect(docs[0]).toMatchObject({ slug: CHHATRI_INVITE_SLUG, names: "Akshita & Pranshu", paymentStatus: "created", state: { th: "chhatri", b: "Akshita", g: "Pranshu" } });
+    expect(String(docs[0].editToken)).toMatch(/^[0-9a-f]{32}$/);
+    const again = await planChhatriInviteRelease(payload as never);
+    expect(again.changes).toEqual([]);
+    expect((await again.apply()).done).toEqual([]);
+    expect(docs).toHaveLength(1);
+  });
+  it("its monogram is shipped", () => {
+    expect(() => readFileSync(`public${CHHATRI_INVITE_STATE.mono}`)).not.toThrow();
+  });
+});

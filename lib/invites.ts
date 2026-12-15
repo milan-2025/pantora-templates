@@ -92,6 +92,9 @@ function mediaOk(u: unknown) {
 export const mapsOk = (u: unknown): u is string =>
   typeof u === "string" && u.length <= 500 && /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]{2,8}\/maps|maps\.google\.[a-z.]{2,8}\/)/i.test(u);
 
+/** An image shipped with an invite theme (public/invite-themes/<theme>/…). */
+const themeFileOk = (u: unknown) => typeof u === "string" && /^\/invite-themes\/[a-z]+\/[\w/-]+\.(webp|png|jpg)$/.test(u) && !u.includes("..");
+
 /** The link-preview image: one of our own Cloudinary images. */
 const cloudImageOk = (u: unknown): u is string => {
   const cloud = process.env.CLOUDINARY_URL?.split("@")[1]?.trim();
@@ -123,6 +126,11 @@ export function cleanState(input: unknown): InviteState | null {
   if (!audioOk(o.au)) delete o.au;
   if (Array.isArray(o.ph)) o.ph = o.ph.filter(mediaOk).slice(0, 14);
   if (o.og !== undefined && !cloudImageOk(o.og)) delete o.og;
+  // Bespoke themes (lib/shaadi/themes): monogram artwork (our upload, or a theme file we ship), helpline
+  // contacts ("Name, phone" per line) and the closing line.
+  if (o.mono !== undefined && !(mediaOk(o.mono) || themeFileOk(o.mono))) delete o.mono;
+  if (o.cx !== undefined) o.cx = String(o.cx ?? "").slice(0, 1200);
+  if (o.cl !== undefined) o.cl = str(o.cl, 300);
   // Events: photo must be our own upload, map link must be Google Maps, icon is a short key.
   // evm = the couple set their own event order; otherwise events show by date and time.
   if (o.evm !== true) delete o.evm;
