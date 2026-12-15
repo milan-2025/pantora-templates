@@ -8,6 +8,7 @@ import {
   eventsFrom, familiesOf, inviteGuestsFrom, matchFamily, replyOps, seedState, importGuestOps, familyLinks,
 } from "@/lib/invitePlannerCore";
 import { guestSlugs, publicView } from "@/lib/invites";
+import { checkConnectPlanner, connectPlannerNow } from "@/collections/Invites";
 
 const fns = [
   { id: "f1", name: "Mehendi", date: "2027-02-12", time: "16:00", venue: "Bagh, Jaipur", active: "Yes" },
@@ -261,5 +262,41 @@ describe("planner ↔ invite through the server", () => {
     st = invite(inv.id).state;
     expect(st.th).toBe("story");
     expect(st.ev.some((e: { v?: string }) => e.v === "New lawn")).toBe(true);
+  });
+});
+
+describe("Connect to planner from /admin", () => {
+  const before = checkConnectPlanner as unknown as (a: unknown) => Promise<Record<string, unknown>>;
+  const after = connectPlannerNow as unknown as (a: unknown) => Promise<Record<string, unknown>>;
+  const invite = (id: string) => fakePayload.db.invites.find((d: { id: string }) => d.id === id);
+  const planner = (id: string) => fakePayload.db.planners.find((d: { id: string }) => d.id === id);
+  it("checks the pick, then connects with the planner's own Connect logic and clears the pick", async () => {
+    const server = await import("@/lib/planner/server");
+    const p = await server.createPlanner(fakePayload, "admin-connect@x.in", PS);
+    const own = await fakePayload.create({ collection: "invites", data: { slug: "chhatri-x", editToken: "c".repeat(32), state: { b: "Anu", g: "Rohan", th: "chhatri", ev: [{ n: "Wedding", d: "2027-02-14T19:00", v: "Hall" }], gu: [{ n: "Kapoor family", p: "919800000000", g: "Family" }], grp: ["Family"] } } });
+    const req = { payload: fakePayload };
+
+    // A planner already connected to another invite is refused before anything is saved.
+    const busy = await server.createPlanner(fakePayload, "busy-connect@x.in", PS);
+    await fakePayload.update({ collection: "planners", id: busy.id, data: { invite: "other-invite" } });
+    await expect(before({ data: { connectPlanner: busy.id }, originalDoc: own, req, operation: "update" })).rejects.toThrow(/another invite/);
+    await expect(before({ data: { connectPlanner: p.id }, originalDoc: { ...own, planner: "x" }, req, operation: "update" })).rejects.toThrow(/already connected/);
+    expect(await before({ data: { connectPlanner: p.id }, originalDoc: own, req, operation: "update" })).toEqual({ connectPlanner: p.id });
+
+    await fakePayload.update({ collection: "invites", id: own.id, data: { connectPlanner: p.id } });
+    const out = await after({ doc: invite(own.id), req, operation: "update", context: {} });
+    expect(planner(p.id).invite).toBe(own.id);
+    expect(invite(own.id).planner).toBe(p.id);
+    expect(invite(own.id).connectPlanner).toBeNull();
+    expect(out).toMatchObject({ id: own.id, planner: p.id });
+    // The invite's guest went into the planner, and the planner's families and functions came into the invite.
+    expect(planner(p.id).state.guests.map((g: { name: string }) => g.name)).toContain("Kapoor family");
+    const st = invite(own.id).state;
+    expect(st.th).toBe("chhatri");
+    expect(st.gu.map((g: { n: string }) => g.n)).toEqual(["Sharma family", "Priya", "Kapoor family"]);
+    expect(st.ev.map((e: { n: string; pk?: string }) => [e.n, e.pk])).toEqual([["Mehendi", "f1"], ["Sangeet", "f2"], ["Wedding", "f3"]]);
+    // Changes in the planner's history show as the admin.
+    const hist = await fakePayload.find({ collection: "planner-history", where: { planner: { equals: p.id } } }).catch(() => ({ docs: [] }));
+    expect(hist.docs.every((h: { by?: string }) => !h.by || h.by === `admin:${p.id}` || h.by === "Wedding invite")).toBe(true);
   });
 });
