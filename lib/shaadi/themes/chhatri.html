@@ -2181,6 +2181,10 @@
           en: "Your reply goes straight to the family.",
           mr: "आपले उत्तर थेट कुटुंबाला पोहोचेल.",
         },
+        rf_hint3: {
+          en: "Your reply goes straight to the family, then WhatsApp opens with a copy you can send them too.",
+          mr: "आपले उत्तर थेट कुटुंबाला पोहोचेल, मग WhatsApp उघडेल आणि त्याची प्रत पाठवता येईल.",
+        },
         rf_thanks: { en: "Thank you!", mr: "धन्यवाद!" },
         rf_thanks_sub: {
           en: "Your reply has reached the family.",
@@ -2306,6 +2310,10 @@
         if (!wa) {
           $(".go", form).textContent = T.rf_send2[LANG];
           $(".hint", form).textContent = T.rf_hint2[LANG];
+        } else if (INV.live && INV.slug) {
+          // On the live invite the reply is saved first (and reaches the wedding planner); WhatsApp is the copy.
+          $(".go", form).textContent = T.rf_send2[LANG];
+          $(".hint", form).textContent = T.rf_hint3[LANG];
         }
         // The functions this guest is invited to (what the page shows), as the planner names them.
         const functions = () => {
