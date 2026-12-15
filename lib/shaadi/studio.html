@@ -822,7 +822,7 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 function render(){var t=T[S.lang],h="";ri=0;
  var bn=seg(S.b).length;
  h+=ST[S.th]?STH():'<section class="hero">'+FRAME()+'<div class="mand"><div>'+MG+'</div></div>'+DEC()+ART()+'<div class="diya hv" style="--i:0"><s></s><u></u></div><div class="fm hv" style="--i:1;font-size:19px">'+GR()+'</div><div class="om hv" style="--i:1">'+esc(OM())+'</div><div class="arc"><div class="sm hv" style="--i:2">'+esc(t.bl)+'</div><div class="fm hv" style="--i:3">'+esc(S.fam)+'</div><div class="sm hv" style="--i:4;margin-top:18px">'+esc(t.inv)+'</div><h1 class="nm">'+letters(S.b,0)+'<em class="hv" style="--i:7">'+esc(t.and)+'</em>'+letters(S.g,bn)+'</h1><div class="dt hv" style="--i:12">'+esc(new Date(S.date).toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</div></div><div class="arw hv" style="--i:14"><span>⌄</span></div></section>'+TICK();
- var alt=0;S.ord.forEach(function(o){if(!o.on||!SEC[o.k])return;var x=STS(o.k)(t,alt%2?" l jl":"");if(x){h+=x;alt++}});
+ var alt=0;S.ord.forEach(function(o){if(!o.on||!SEC[o.k])return;if(o.k=="rsvp"&&S.gst&&!EVS().length)return;var x=STS(o.k)(t,alt%2?" l jl":"");if(x){h+=x;alt++}});
  h+=ST[S.th]?STF():('<section class="foot"><div class="orn">'+OR()+'</div><div class="nm">'+esc(S.b)+' &amp; '+esc(S.g)+'</div><p>'+esc(t.fo)+'</p><button class="btn" id="shb" style="color:var(--hl)">'+t.sh+'</button></section>');
  var v=$("inv");v.innerHTML=h;v.className="jl "+(S.lang!="en"?"hi ":"")+(opened?"go ":"")+(still?"still":"");$("phn").setAttribute("data-c",S.c);$("phn").setAttribute("data-th",S.th);
  $("sl").textContent=t.o;$("ini").textContent=(seg(S.b)[0]||"")+(seg(S.g)[0]||"");if(window.cvBuild&&window.CVS&&CVS.rajwada)cvBuild();
@@ -864,7 +864,7 @@ function bspUI(){var on=!!BSP[S.th],fr=document.querySelectorAll("#phn iframe.bs
  clearTimeout(bspT);bspT=setTimeout(bspLoad,fr.length?450:0)}
 function bspLoad(){var f=document.createElement("iframe");f.className="bspf";f.title="Invite preview";f.setAttribute("allow","autoplay");f.src="/shaadi/theme/"+S.th;$("phn").appendChild(f)}
 window.addEventListener("message",function(e){if(e.origin!==location.origin)return;var d=e.data||{},fr=[].filter.call(document.querySelectorAll("#phn iframe.bspf"),function(x){return x.contentWindow===e.source})[0];if(!fr)return;
- if(d.type=="pt-theme-ready")fr.contentWindow.postMessage({type:"pt-theme-state",invite:{state:JSON.parse(JSON.stringify(S)),guest:null,slug:"",live:false,preview:true,skip:bspOpened,y:bspY}},location.origin);
+ if(d.type=="pt-theme-ready"){var bst=JSON.parse(JSON.stringify(S)),bg=curG();if(S.gst)bst.ev=bst.ev.filter(function(e){return evOk(e,bg)});fr.contentWindow.postMessage({type:"pt-theme-state",invite:{state:bst,guest:bg?{n:bg.n,g:bg.g}:null,slug:"",live:false,preview:true,skip:bspOpened,y:bspY}},location.origin)}
  else if(d.type=="pt-theme-booted"){fr.classList.add("on");setTimeout(function(){[].forEach.call(document.querySelectorAll("#phn iframe.bspf"),function(x){if(x!==fr)x.remove()})},260)}
  else if(d.type=="pt-theme-scroll"){if(fr.classList.contains("on"))bspY=d.y}
  else if(d.type=="pt-theme-opened")bspOpened=true});
@@ -1154,7 +1154,9 @@ function parseGuests(text){var rows=text.split(/\r?\n/).map(function(x){return x
 function addGuests(list){var n=0;list.forEach(function(g){if(S.gu.length>=600)return;if(S.gu.some(function(x){return x.n==g.n&&x.p==g.p}))return;if(g.g&&S.grp.indexOf(g.g)<0)S.grp.push(g.g);S.gu.push(g);n++});return n}
 function curG(){return S.gst?S.gu.filter(function(g){return g.n==S.gst})[0]:null}
 function evSorted(a){if(S.evm)return a;return a.map(function(e,i){return[e,i]}).sort(function(x,y){var p=x[0].d||"",q=y[0].d||"";if(p&&q&&p!=q)return p<q?-1:1;if(!p!=!q)return p?-1:1;return x[1]-y[1]}).map(function(x){return x[0]})}
-function EVS(){if(VIEW)return evSorted(S.ev);var g=curG();return evSorted(S.ev).filter(function(e){var a=e.a||[];return!a.length||(g&&a.indexOf(g.g)>=0)||(!g&&!S.gst)})}
+/* the events a guest sees, as on their personal link (lib/invites.ts publicView): a family from the wedding planner gets exactly its ticked functions (none when ticked only for switched-off ones); otherwise by group */
+function evOk(e,g){if(g&&Array.isArray(g.e))return g.e.length>0&&(e.pk?g.e.indexOf(String(e.pk))>=0:(g.en||[]).indexOf(String(e.n||"").trim().toLowerCase())>=0);var a=e.a||[];return!a.length||(g&&a.indexOf(g.g)>=0)||(!g&&!S.gst)}
+function EVS(){if(VIEW)return evSorted(S.ev);var g=curG();return evSorted(S.ev).filter(function(e){return evOk(e,g)})}
 function gpUI(){var g=guests();$("gp").innerHTML='<option value="">No greeting (couple’s view)</option>'+g.map(function(x){return"<option>"+esc(x)+"</option>"}).join("");if(g.indexOf(S.gst)<0)S.gst="";$("gp").value=S.gst}
 function gtUI(){var q=GQ.toLowerCase(),rows=[];S.gu.forEach(function(g,i){if(!q||(g.n+" "+g.p+" "+g.g).toLowerCase().indexOf(q)>=0)rows.push(i)});var pages=Math.max(1,Math.ceil(rows.length/25));if(GP>=pages)GP=pages-1;
  var h='<input id="gq" placeholder="Search '+S.gu.length+' guests" value="'+esc(GQ)+'" aria-label="Search guests" style="margin:8px 0">';

@@ -7,7 +7,7 @@ import { sendWithBrevo } from "@/lib/brevo";
 import {
   eventsFrom, familiesOf, inviteGuestsFrom, matchFamily, replyOps, seedState, importGuestOps, familyLinks,
 } from "@/lib/invitePlannerCore";
-import { guestSlugs, publicView } from "@/lib/invites";
+import { cleanState, guestSlugs, publicView } from "@/lib/invites";
 import { checkConnectPlanner, connectPlannerNow } from "@/collections/Invites";
 
 const fns = [
@@ -74,6 +74,22 @@ describe("planner → invite rules", () => {
     const old = { ...st, ev: (st.ev as object[]).map((e) => ({ ...e, pk: undefined })) };
     expect((publicView(old, "priya").state.ev as { n: string }[]).map((e) => e.n)).toEqual(["Sangeet", "Wedding"]);
     expect(familyLinks(st.gu as never, "https://x/i/a")).toEqual({ "Sharma family": "https://x/i/a/sharma-family", Priya: "https://x/i/a/priya" });
+  });
+
+  it("a family ticked only for a switched-off function sees no functions; one with no ticks sees the general invite", () => {
+    const ps = {
+      ...PS,
+      guests: [...guests, { id: "g5", name: "Amit", group: "", phone: "98100 00000", cat: "Relative", fn: { Haldi: "Y" } }, { id: "g6", name: "Neha", group: "", cat: "Friend" }],
+    };
+    const st = seedState(ps);
+    const gu = st.gu as { n: string; e?: string[] }[];
+    expect(gu.find((g) => g.n === "Amit")!.e).toEqual([]);
+    expect(gu.find((g) => g.n === "Neha")!.e).toBeUndefined();
+    expect(cleanState(st)!.gu).toEqual(st.gu); // the empty list survives saving
+    expect(publicView(st, "amit").state.ev).toEqual([]);
+    expect(publicView(st, "amit").state.gst).toBe("Amit");
+    expect((publicView(st, "neha").state.ev as unknown[]).length).toBe(3);
+    expect((publicView(st, "priya").state.ev as { n: string }[]).map((e) => e.n)).toEqual(["Sangeet", "Wedding"]);
   });
 });
 

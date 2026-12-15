@@ -33,7 +33,8 @@ export function dialable(p: unknown) {
 
 export const activeFunctions = (ps: PState) => rows(ps, "functions").filter((f) => s(f.name) && f.active !== "No");
 
-export type Family = { k: string; n: string; p: string; g: string; fnIds: string[]; fnNames: string[]; members: Row[] };
+/** fnIds/fnNames: the family's ticked functions that are on (active); ticked: any function ticked, even one switched off. */
+export type Family = { k: string; n: string; p: string; g: string; fnIds: string[]; fnNames: string[]; members: Row[]; ticked?: boolean };
 
 /** The planner's guests grouped into families, in list order. */
 export function familiesOf(ps: PState): Family[] {
@@ -48,6 +49,7 @@ export function familiesOf(ps: PState): Family[] {
     fam.members.push(g);
     if (!fam.p) fam.p = dialable(g.phone);
     for (const name of Object.keys(g.fn ?? {})) {
+      fam.ticked = true;
       const f = byName.get(name);
       if (f && !fam.fnIds.includes(f.id)) { fam.fnIds.push(f.id); fam.fnNames.push(s(f.name)); }
     }
@@ -63,6 +65,8 @@ export function inviteGuestsFrom(ps: PState, old: InvGuest[] = []): { gu: InvGue
     const was = prev.get(low(f.k));
     const out: InvGuest = { n: f.n, p: f.p, g: f.g, k: f.k };
     if (f.fnIds.length) { out.e = f.fnIds; out.en = f.fnNames.map((x) => x.toLowerCase()); }
+    // Ticked only for functions that are switched off: invited to nothing on the invite (an empty list, not "everyone").
+    else if (f.ticked) out.e = [];
     if (was?.s) out.s = was.s;
     if (was?.r) out.r = was.r;
     return out;
