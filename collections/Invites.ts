@@ -48,10 +48,12 @@ export const disconnectPlanner: BeforeChange = async ({ data, originalDoc, req, 
 /**
  * "Connect to planner" in /admin: pick a customer planner and save. Checked before saving (the planner must exist and
  * not be connected to another invite); connected after saving with the planner's own Connect logic (see linkInvite).
+ * Only an admin's own save from /admin (req.user) does this: hooks get the whole invite, so a pick that is still
+ * stored must never act on the couple's editor saves or on the invite updates the connect itself makes.
  */
 export const checkConnectPlanner: BeforeChange = async ({ data, originalDoc, req, operation }) => {
   const pick = data?.connectPlanner && typeof data.connectPlanner === "object" ? (data.connectPlanner as { id?: unknown }).id : data?.connectPlanner;
-  if (operation !== "update" || !data || !pick) return data;
+  if (operation !== "update" || !data || !pick || !req.user) return data;
   if (originalDoc?.planner || data.planner) throw new APIError("This invite is already connected to a planner. Disconnect it first.", 400);
   const planner = (await req.payload.findByID({ collection: "planners" as never, id: String(pick), depth: 0, overrideAccess: true, req }).catch(() => null)) as { invite?: unknown } | null;
   if (!planner) throw new APIError("That planner wasn't found.", 400);
@@ -63,7 +65,7 @@ export const checkConnectPlanner: BeforeChange = async ({ data, originalDoc, req
 type AfterChange = NonNullable<NonNullable<CollectionConfig["hooks"]>["afterChange"]>[number];
 export const connectPlannerNow: AfterChange = async ({ doc, req, operation, context }) => {
   const pick = doc?.connectPlanner && typeof doc.connectPlanner === "object" ? (doc.connectPlanner as { id?: unknown }).id : doc?.connectPlanner;
-  if (operation !== "update" || !pick || context?.plannerConnect) return doc;
+  if (operation !== "update" || !pick || context?.plannerConnect || !req.user || doc.planner) return doc;
   const planner = await req.payload.findByID({ collection: "planners" as never, id: String(pick), depth: 0, overrideAccess: true });
   const { linkInvite } = await import("@/lib/invitePlanner");
   await linkInvite(req.payload, planner as never, `admin:${String(pick)}`, "owner", doc as never);
