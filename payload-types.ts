@@ -71,6 +71,8 @@ export interface Config {
     orders: Order;
     invites: Invite;
     'invite-rsvps': InviteRsvp;
+    'guest-apps': GuestApp;
+    'guest-app-posts': GuestAppPost;
     planners: Planner;
     'planner-plans': PlannerPlan;
     'planner-history': PlannerHistory;
@@ -112,6 +114,8 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     invites: InvitesSelect<false> | InvitesSelect<true>;
     'invite-rsvps': InviteRsvpsSelect<false> | InviteRsvpsSelect<true>;
+    'guest-apps': GuestAppsSelect<false> | GuestAppsSelect<true>;
+    'guest-app-posts': GuestAppPostsSelect<false> | GuestAppPostsSelect<true>;
     planners: PlannersSelect<false> | PlannersSelect<true>;
     'planner-plans': PlannerPlansSelect<false> | PlannerPlansSelect<true>;
     'planner-history': PlannerHistorySelect<false> | PlannerHistorySelect<true>;
@@ -154,6 +158,7 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     'invite-plans': InvitePlan;
+    'guest-app-plans': GuestAppPlan;
     'planner-landing': PlannerLanding;
     'workout-settings': WorkoutSetting;
     'photo-plans': PhotoPlan;
@@ -163,6 +168,7 @@ export interface Config {
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'invite-plans': InvitePlansSelect<false> | InvitePlansSelect<true>;
+    'guest-app-plans': GuestAppPlansSelect<false> | GuestAppPlansSelect<true>;
     'planner-landing': PlannerLandingSelect<false> | PlannerLandingSelect<true>;
     'workout-settings': WorkoutSettingsSelect<false> | WorkoutSettingsSelect<true>;
     'photo-plans': PhotoPlansSelect<false> | PhotoPlansSelect<true>;
@@ -1245,6 +1251,85 @@ export interface InviteRsvp {
   createdAt: string;
 }
 /**
+ * The wedding app each family opens from WhatsApp. To give a couple a plan by hand, set Plan and (optionally) Paid until.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-apps".
+ */
+export interface GuestApp {
+  id: string;
+  /**
+   * The invite's link (/i/<link>); the app is at /w/<link>.
+   */
+  slug: string;
+  invite: string | Invite;
+  planner?: (string | null) | Planner;
+  plan?: ('free' | 'classic' | 'royal' | 'custom') | null;
+  paymentStatus?: ('unpaid' | 'paid' | 'given') | null;
+  /**
+   * After this the app falls back to Free. Empty = no end.
+   */
+  expiresAt?: string | null;
+  /**
+   * The couple's settings (letter, camera shots, bingo, which parts are on).
+   */
+  settings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  orderId?: string | null;
+  orderPlan?: string | null;
+  orderAmount?: number | null;
+  orderPaid?: boolean | null;
+  paymentId?: string | null;
+  paidAt?: string | null;
+  amount?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Chat, announcements, join requests and bingo cards from guest apps. Couples moderate these from the planner.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-app-posts".
+ */
+export interface GuestAppPost {
+  id: string;
+  app: string | GuestApp;
+  kind: 'chat' | 'news' | 'join' | 'bingo';
+  /**
+   * Chat room: all, bride, groom
+   */
+  room?: string | null;
+  status?: ('shown' | 'hidden' | 'pending' | 'approved' | 'declined') | null;
+  /**
+   * Function (bingo)
+   */
+  fn?: string | null;
+  /**
+   * Family link it came from, or 'host'
+   */
+  by?: string | null;
+  name?: string | null;
+  text?: string | null;
+  data?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Every save in every planner. Customers see their own planner's activity and restore points in the app.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1482,6 +1567,12 @@ export interface PhotoItem {
   position?: number | null;
   bunnyGuid?: string | null;
   bunnyState?: ('sent' | 'ready' | 'failed') | null;
+  /**
+   * Taken with a guest app's camera
+   */
+  guestApp?: string | null;
+  appBy?: string | null;
+  appFn?: string | null;
   /**
    * Set when the photo was scanned for People (empty = not scanned yet).
    */
@@ -2412,6 +2503,14 @@ export interface PayloadLockedDocument {
         value: string | InviteRsvp;
       } | null)
     | ({
+        relationTo: 'guest-apps';
+        value: string | GuestApp;
+      } | null)
+    | ({
+        relationTo: 'guest-app-posts';
+        value: string | GuestAppPost;
+      } | null)
+    | ({
         relationTo: 'planners';
         value: string | Planner;
       } | null)
@@ -2905,6 +3004,45 @@ export interface InviteRsvpsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-apps_select".
+ */
+export interface GuestAppsSelect<T extends boolean = true> {
+  slug?: T;
+  invite?: T;
+  planner?: T;
+  plan?: T;
+  paymentStatus?: T;
+  expiresAt?: T;
+  settings?: T;
+  orderId?: T;
+  orderPlan?: T;
+  orderAmount?: T;
+  orderPaid?: T;
+  paymentId?: T;
+  paidAt?: T;
+  amount?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-app-posts_select".
+ */
+export interface GuestAppPostsSelect<T extends boolean = true> {
+  app?: T;
+  kind?: T;
+  room?: T;
+  status?: T;
+  fn?: T;
+  by?: T;
+  name?: T;
+  text?: T;
+  data?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "planners_select".
  */
 export interface PlannersSelect<T extends boolean = true> {
@@ -3115,6 +3253,9 @@ export interface PhotoItemsSelect<T extends boolean = true> {
   position?: T;
   bunnyGuid?: T;
   bunnyState?: T;
+  guestApp?: T;
+  appBy?: T;
+  appFn?: T;
   faces?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3939,6 +4080,51 @@ export interface InvitePlan {
   createdAt?: string | null;
 }
 /**
+ * The guest app is the wedding app each family opens from WhatsApp (schedule, camera, chat, games…). Edit plan names, prices (₹) and what each plan unlocks. Couples can only pay online once 'Selling is on' is ticked.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-app-plans".
+ */
+export interface GuestAppPlan {
+  id: string;
+  /**
+   * Off: couples see the plans and are asked to contact you. On: they can pay online from the planner.
+   */
+  salesOn?: boolean | null;
+  /**
+   * Optional line above the plans, e.g. “Launch offer: 20% off with code SHAADI20”.
+   */
+  banner?: string | null;
+  /**
+   * How many months a paid guest app stays on the paid plan.
+   */
+  validityMonths?: number | null;
+  plans?:
+    | {
+        planId: 'free' | 'classic' | 'royal' | 'custom';
+        name: string;
+        price: number;
+        tagline?: string | null;
+        badge?: string | null;
+        families?: number | null;
+        contactOnly?: boolean | null;
+        /**
+         * schedule, rsvp and news are always on.
+         */
+        unlocks?: ('schedule' | 'rsvp' | 'news' | 'letter' | 'chat' | 'stay' | 'camera' | 'gallery' | 'games')[] | null;
+        features?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * The page at pandoratemplates.com/planner that visitors and ad clicks see before signing in. Prices come from Planner plans. Changes show within a minute.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4265,6 +4451,37 @@ export interface InvitePlansSelect<T extends boolean = true> {
         price?: T;
         tagline?: T;
         badge?: T;
+        features?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-app-plans_select".
+ */
+export interface GuestAppPlansSelect<T extends boolean = true> {
+  salesOn?: T;
+  banner?: T;
+  validityMonths?: T;
+  plans?:
+    | T
+    | {
+        planId?: T;
+        name?: T;
+        price?: T;
+        tagline?: T;
+        badge?: T;
+        families?: T;
+        contactOnly?: T;
+        unlocks?: T;
         features?:
           | T
           | {

@@ -1,0 +1,58 @@
+import type { CollectionConfig } from "payload";
+import { authenticated, nobody } from "@/lib/cms/access";
+
+/**
+ * A wedding's guest app (/w/<invite link>/<family>): the plan, the couple's settings and payment.
+ * Made from the wedding planner's Guest App page; one per invite.
+ */
+export const GuestApps: CollectionConfig = {
+  slug: "guest-apps",
+  labels: { singular: "Guest app", plural: "Guest apps" },
+  admin: {
+    group: "Wedding invites",
+    useAsTitle: "slug",
+    defaultColumns: ["slug", "plan", "paymentStatus", "expiresAt", "updatedAt"],
+    description: "The wedding app each family opens from WhatsApp. To give a couple a plan by hand, set Plan and (optionally) Paid until.",
+  },
+  defaultSort: "-updatedAt",
+  access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
+  fields: [
+    { name: "slug", type: "text", required: true, index: true, admin: { description: "The invite's link (/i/<link>); the app is at /w/<link>.", readOnly: true } },
+    { name: "invite", type: "relationship", relationTo: "invites", required: true, unique: true, index: true },
+    { name: "planner", type: "relationship", relationTo: "planners", index: true },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "plan",
+          type: "select",
+          defaultValue: "free",
+          options: [
+            { label: "Free", value: "free" },
+            { label: "Classic", value: "classic" },
+            { label: "Royal", value: "royal" },
+            { label: "Custom", value: "custom" },
+          ],
+          admin: { width: "34%" },
+        },
+        { name: "paymentStatus", type: "select", defaultValue: "unpaid", options: ["unpaid", "paid", "given"], admin: { width: "33%" } },
+        { name: "expiresAt", type: "date", label: "Paid until", admin: { width: "33%", description: "After this the app falls back to Free. Empty = no end." } },
+      ],
+    },
+    { name: "settings", type: "json", admin: { description: "The couple's settings (letter, camera shots, bingo, which parts are on)." } },
+    {
+      type: "collapsible",
+      label: "Payment",
+      admin: { initCollapsed: true },
+      fields: [
+        { name: "orderId", type: "text", index: true, admin: { readOnly: true } },
+        { name: "orderPlan", type: "text", admin: { readOnly: true } },
+        { name: "orderAmount", type: "number", admin: { readOnly: true } },
+        { name: "orderPaid", type: "checkbox", admin: { readOnly: true } },
+        { name: "paymentId", type: "text", admin: { readOnly: true } },
+        { name: "paidAt", type: "date", admin: { readOnly: true } },
+        { name: "amount", type: "number", admin: { readOnly: true } },
+      ],
+    },
+  ],
+};

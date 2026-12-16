@@ -64,6 +64,14 @@ export const PhotoItems: CollectionConfig = {
       ],
     },
     {
+      type: "row",
+      fields: [
+        { name: "guestApp", type: "text", index: true, label: "Guest app", admin: { width: "34%", readOnly: true, description: "Taken with a guest app's camera" } },
+        { name: "appBy", type: "text", index: true, label: "Family", admin: { width: "33%", readOnly: true } },
+        { name: "appFn", type: "text", label: "Function", admin: { width: "33%", readOnly: true } },
+      ],
+    },
+    {
       name: "faces",
       type: "number",
       index: true,

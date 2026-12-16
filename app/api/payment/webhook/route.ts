@@ -7,6 +7,7 @@ import { markPledgePaid, markWorkoutPaid } from "@/lib/workout/server";
 import { markPhotosPaid } from "@/lib/photos/server";
 import { markHostbookPaid } from "@/lib/hostbook/server";
 import { markCrmPaid } from "@/lib/crm/billing";
+import { markGuestAppPaid } from "@/lib/guestApp/server";
 import { hmacHex, signaturesMatch } from "@/lib/payments";
 
 /**
@@ -59,7 +60,9 @@ export async function POST(req: Request) {
         const hostbook = invite.found || planner?.found || workout?.found || pledge?.found || photos?.found ? null : await markHostbookPaid(payload, orderId, payment?.id);
         // Or a LeadFlow CRM plan.
         const crm = invite.found || planner?.found || workout?.found || pledge?.found || photos?.found || hostbook?.found ? null : await markCrmPaid(orderId, payment?.id);
-        if (!invite.found && !planner?.found && !workout?.found && !pledge?.found && !photos?.found && !hostbook?.found && !crm?.found) console.log(`[webhook] no order ${orderId} on this site; ignored`);
+        // Or a wedding guest app plan.
+        const guestApp = invite.found || planner?.found || workout?.found || pledge?.found || photos?.found || hostbook?.found || crm?.found ? null : await markGuestAppPaid(payload, orderId, payment?.id);
+        if (!invite.found && !planner?.found && !workout?.found && !pledge?.found && !photos?.found && !hostbook?.found && !crm?.found && !guestApp?.found) console.log(`[webhook] no order ${orderId} on this site; ignored`);
       }
     }
   }

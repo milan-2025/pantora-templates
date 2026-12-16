@@ -265,11 +265,12 @@ const keyFor = (base: string, part: string, ext = "jpg") => `${base}/${part}.${e
  * Step 1 of an upload: checks the plan has room, makes a record for each file ("uploading") and hands back signed links.
  * The browser then PUTs each file straight to storage, and calls finishUploads.
  */
-export async function startUploads(payload: Payload, g: Doc, list: unknown, guest?: { name: string }) {
+export async function startUploads(payload: Payload, g: Doc, list: unknown, guest?: { name: string; app?: { id: string; by: string; fn: string } }) {
   if (!isOnline(g)) throw new PhotosError("This gallery has expired. Renew it to add photos.", 402);
   const cfg = await getPhotoPlans(payload);
   const plan = planOf(cfg, g.plan);
-  if (guest && !(g.guestUploads && plan.guestUploads)) throw new PhotosError("The couple hasn't turned on guest uploads", 403);
+  // The wedding guest app's camera (lib/guestApp) is paid for on its own plan, so it doesn't need the gallery's guest uploads.
+  if (guest && !guest.app && !(g.guestUploads && plan.guestUploads)) throw new PhotosError("The couple hasn't turned on guest uploads", 403);
   const arr = Array.isArray(list) ? list : [];
   const cap = guest ? MAX.guestPerRequest : MAX.perRequest;
   if (!arr.length) throw new PhotosError("Nothing to upload");
@@ -299,6 +300,7 @@ export async function startUploads(payload: Payload, g: Doc, list: unknown, gues
         by: guest ? "guest" : "couple",
         name: c.name,
         ...(guest ? { guestName: guest.name } : {}),
+        ...(guest?.app ? { guestApp: guest.app.id, appBy: guest.app.by, appFn: guest.app.fn } : {}),
         base,
         files,
         width: c.w,
@@ -319,7 +321,7 @@ export async function startUploads(payload: Payload, g: Doc, list: unknown, gues
 export const guestTicket = (gid: string, ids: string[]) => createHmac("sha256", secret("guest")).update(`${gid}:${[...ids].sort().join(",")}`).digest("hex");
 
 /** Step 2: checks the files arrived (and are the size we signed), then shows them. Guest photos wait for the couple's OK. */
-export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, guestTicketGiven?: string) {
+export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, guestTicketGiven?: string, app?: { review: boolean }) {
   const ids = (Array.isArray(rawIds) ? rawIds : []).map(String).slice(0, MAX.perRequest);
   if (guestTicketGiven !== undefined) {
     const want = guestTicket(String(g.id), ids);
@@ -338,7 +340,7 @@ export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, g
     }
     // The album may have been removed while this file was uploading.
     const album = albumsOf(g).some((a) => a.id === d.album) ? d.album : (albumsOf(g)[0]?.id ?? d.album);
-    await payload.update({ collection: I, id: d.id, data: { status: d.by === "guest" ? "review" : "ready", album } as never, overrideAccess: true, depth: 0 });
+    await payload.update({ collection: I, id: d.id, data: { status: d.by === "guest" && !(app && d.guestApp && !app.review) ? "review" : "ready", album } as never, overrideAccess: true, depth: 0 });
     done.push(String(d.id));
     // Optional smoother playback for Premium/Royal videos.
     if (d.kind === "video" && bunnyEnabled() && plan.videoGb > 0 && d.files?.v?.key) {
@@ -363,7 +365,8 @@ export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, g
     const first = docs.find((d) => d.kind === "photo" && done.includes(String(d.id)) && d.by !== "guest");
     if (first) await payload.update({ collection: G, id: g.id, data: { cover: String(first.id) } as never, overrideAccess: true, depth: 0 });
   }
-  if (done.length && guestTicketGiven !== undefined) await tellCoupleAboutGuestPhotos(payload, g).catch((e) => console.error("[photos] guest photos email", e));
+  // Guest app photos are looked after on the planner's Guest App page, not by email.
+  if (done.length && guestTicketGiven !== undefined && !app) await tellCoupleAboutGuestPhotos(payload, g).catch((e) => console.error("[photos] guest photos email", e));
   return { done, failed };
 }
 

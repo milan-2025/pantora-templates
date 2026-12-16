@@ -18,6 +18,8 @@ import { Affiliates } from "./collections/Affiliates";
 import { Orders } from "./collections/Orders";
 import { Invites } from "./collections/Invites";
 import { InviteRsvps } from "./collections/InviteRsvps";
+import { GuestApps } from "./collections/GuestApps";
+import { GuestAppPosts } from "./collections/GuestAppPosts";
 import { ContactSubmissions } from "./collections/ContactSubmissions";
 import { Reviews } from "./collections/Reviews";
 import { BuyerOffers } from "./globals/BuyerOffers";
@@ -33,6 +35,7 @@ import { PhotoFaces } from "./collections/PhotoFaces";
 import { PhotoPeople } from "./collections/PhotoPeople";
 import { SiteSettings } from "./globals/SiteSettings";
 import { InvitePlans } from "./globals/InvitePlans";
+import { GuestAppPlans } from "./globals/GuestAppPlans";
 import { PlannerLanding } from "./globals/PlannerLanding";
 import { WORKOUT_COLLECTIONS } from "./collections/Workout";
 import { WorkoutSettings } from "./globals/WorkoutSettings";
@@ -83,8 +86,8 @@ export default buildConfig({
       },
     },
   },
-  collections: [Products, Orders, Invites, InviteRsvps, Planners, PlannerPlans, PlannerHistory, PlannerLogins, PlannerNotify, AppPasswords, PhotoGalleries, PhotoItems, PhotoFaces, PhotoPeople, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
-  globals: [SiteSettings, InvitePlans, PlannerLanding, WorkoutSettings, PhotoPlans, HostBookSettings, BuyerOffers],
+  collections: [Products, Orders, Invites, InviteRsvps, GuestApps, GuestAppPosts, Planners, PlannerPlans, PlannerHistory, PlannerLogins, PlannerNotify, AppPasswords, PhotoGalleries, PhotoItems, PhotoFaces, PhotoPeople, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
+  globals: [SiteSettings, InvitePlans, GuestAppPlans, PlannerLanding, WorkoutSettings, PhotoPlans, HostBookSettings, BuyerOffers],
   editor: lexicalEditor(),
   // Admin emails (e.g. "forgot password") go through Brevo, like the rest of the site's email.
   email: brevoAdapter,
