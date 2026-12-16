@@ -13,6 +13,14 @@ export const GuestAppPlans: GlobalConfig = {
   },
   access: { read: anyone, update: authenticated },
   fields: [
+    {
+      name: "devOn",
+      type: "checkbox",
+      defaultValue: true,
+      label: "Show “Under development” on guest screens",
+      admin: { description: "While you're testing, every guest app screen shows a notice at the top. Untick it when the guest app is ready for real weddings." },
+    },
+    { name: "devText", type: "text", maxLength: 160, label: "Notice text", admin: { description: "Leave empty for “Under development: this wedding app is being tested.”", condition: (data) => data?.devOn !== false } },
     { name: "salesOn", type: "checkbox", defaultValue: false, label: "Selling is on", admin: { description: "Off: couples see the plans and are asked to contact you. On: they can pay online from the planner." } },
     { name: "banner", type: "text", admin: { description: "Optional line above the plans, e.g. “Launch offer: 20% off with code SHAADI20”." } },
     { name: "validityMonths", type: "number", defaultValue: 12, min: 1, max: 60, admin: { description: "How many months a paid guest app stays on the paid plan." } },

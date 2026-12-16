@@ -21,7 +21,16 @@ export type GuestAppPlan = {
   features: { text: string }[];
 };
 
-export type GuestAppPlanConfig = { salesOn: boolean; banner?: string; validityMonths: number; plans: GuestAppPlan[] };
+export type GuestAppPlanConfig = {
+  salesOn: boolean;
+  banner?: string;
+  validityMonths: number;
+  plans: GuestAppPlan[];
+  /** Line shown at the top of every guest screen while the app is being tested ("" = no notice). */
+  devNotice: string;
+};
+
+export const DEFAULT_DEV_NOTICE = "Under development: this wedding app is being tested.";
 
 /** Always on, whatever the plan. */
 export const BASE_FEATURES: GuestAppFeature[] = ["schedule", "rsvp", "news"];
@@ -67,11 +76,11 @@ export const DEFAULT_GUEST_APP_PLANS: GuestAppPlan[] = [
   },
 ];
 
-export const DEFAULT_GUEST_APP_CONFIG: GuestAppPlanConfig = { salesOn: false, validityMonths: 12, plans: DEFAULT_GUEST_APP_PLANS };
+export const DEFAULT_GUEST_APP_CONFIG: GuestAppPlanConfig = { salesOn: false, validityMonths: 12, plans: DEFAULT_GUEST_APP_PLANS, devNotice: DEFAULT_DEV_NOTICE };
 
 /** Plans from the admin global, falling back to the defaults for anything missing or broken. */
 export function cleanGuestAppConfig(raw: unknown): GuestAppPlanConfig {
-  const r = (raw ?? {}) as Partial<GuestAppPlanConfig> & { plans?: unknown };
+  const r = (raw ?? {}) as Partial<GuestAppPlanConfig> & { plans?: unknown; devOn?: unknown; devText?: unknown };
   const given = Array.isArray(r.plans) ? (r.plans as Partial<GuestAppPlan>[]) : [];
   const plans = DEFAULT_GUEST_APP_PLANS.map((def) => {
     const p = given.find((x) => x?.planId === def.planId);
@@ -90,7 +99,10 @@ export function cleanGuestAppConfig(raw: unknown): GuestAppPlanConfig {
     };
   });
   const months = Number(r.validityMonths);
-  return { salesOn: Boolean(r.salesOn), banner: r.banner ? String(r.banner) : undefined, validityMonths: months >= 1 && months <= 60 ? Math.round(months) : 12, plans };
+  // The "under development" notice is on unless the admin unticks it (missing = on, so a fresh site shows it).
+  const devOn = r.devOn === undefined || r.devOn === null ? true : Boolean(r.devOn);
+  const devNotice = devOn ? String(r.devText ?? "").trim().slice(0, 160) || DEFAULT_DEV_NOTICE : "";
+  return { salesOn: Boolean(r.salesOn), banner: r.banner ? String(r.banner) : undefined, validityMonths: months >= 1 && months <= 60 ? Math.round(months) : 12, plans, devNotice };
 }
 
 export const guestAppPlanOf = (cfg: GuestAppPlanConfig, id?: string | null) => cfg.plans.find((p) => p.planId === id) ?? cfg.plans[0];

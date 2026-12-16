@@ -4088,6 +4088,14 @@ export interface InvitePlan {
 export interface GuestAppPlan {
   id: string;
   /**
+   * While you're testing, every guest app screen shows a notice at the top. Untick it when the guest app is ready for real weddings.
+   */
+  devOn?: boolean | null;
+  /**
+   * Leave empty for “Under development: this wedding app is being tested.”
+   */
+  devText?: string | null;
+  /**
    * Off: couples see the plans and are asked to contact you. On: they can pay online from the planner.
    */
   salesOn?: boolean | null;
@@ -4468,6 +4476,8 @@ export interface InvitePlansSelect<T extends boolean = true> {
  * via the `definition` "guest-app-plans_select".
  */
 export interface GuestAppPlansSelect<T extends boolean = true> {
+  devOn?: T;
+  devText?: T;
   salesOn?: T;
   banner?: T;
   validityMonths?: T;

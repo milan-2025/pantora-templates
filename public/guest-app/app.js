@@ -68,9 +68,15 @@
   if (on("chat")) TABS.push(["chat", "💬", "Chat"]);
   if (on("games")) TABS.push(["games", "🏆", "Games"]);
 
+  function devBar() {
+    if (!D.devNotice) return;
+    var b = document.createElement("div"); b.className = "dev"; b.setAttribute("role", "status"); b.textContent = "🚧 " + D.devNotice;
+    document.body.insertBefore(b, document.body.firstChild);
+  }
   function shell() {
     document.body.innerHTML = '<div class="top"><b class="serif">' + esc(D.couple) + '</b><button class="lang" data-lang>' + (LANG === "hi" ? "English" : "हिंदी") + '</button></div><div class="wrap" id="main"></div>' +
       '<nav class="tabs">' + TABS.map(function (x) { return '<button data-tab="' + x[0] + '"' + (x[0] === TAB ? ' class="on"' : "") + '><i>' + x[1] + "</i>" + esc(t(x[2])) + "</button>"; }).join("") + "</nav>";
+    devBar();
     $("[data-lang]").onclick = function () { LANG = LANG === "hi" ? "en" : "hi"; ls.set("ga_lang", LANG); shell(); };
     Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { b.onclick = function () { go(b.getAttribute("data-tab")); }; });
     draw();
@@ -289,7 +295,7 @@
     m.innerHTML = '<div class="hero"><div class="k">Wedding app</div><h1 class="serif">' + esc(D.b) + ' <span class="amp">&amp;</span> ' + esc(D.g) + '</h1><div class="d">' + esc(nice(D.date).split(" · ")[0]) + "</div></div>" +
       '<div class="card"><h2>Open your wedding app</h2><p>The couple sends each family its own link on WhatsApp. Open that link to see your schedule, stay and camera.</p>' +
       (D.joins ? '<p class="mut">No link? Ask to join and the couple will let you in.</p></div><div class="card" id="j"></div>' : "</div>");
-    document.body.innerHTML = ""; document.body.appendChild(m);
+    document.body.innerHTML = ""; document.body.appendChild(m); devBar();
     var box = $("#j"); if (!box) return;
     if (saved) { waiting(box, saved); return; }
     box.innerHTML = '<h2>Ask to join</h2><label class="field">Your name<input class="inp" maxlength="60" data-name></label><div class="field">You are from<div class="chips" style="margin-top:6px"><button class="chip" data-side="bride">' + esc(t("Bride's side")) + '</button><button class="chip" data-side="groom">' + esc(t("Groom's side")) + "</button></div></div>" +

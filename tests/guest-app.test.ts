@@ -135,3 +135,17 @@ describe("page shell", () => {
     expect(html).not.toContain("<b>Hi</b>");
   });
 });
+
+describe("under development notice", () => {
+  it("is on by default and switchable from the admin", () => {
+    expect(cleanGuestAppConfig(null).devNotice).toMatch(/Under development/);
+    expect(cleanGuestAppConfig({ devOn: true, devText: "Testing, please ignore" }).devNotice).toBe("Testing, please ignore");
+    expect(cleanGuestAppConfig({ devOn: false, devText: "x" }).devNotice).toBe("");
+  });
+  it("shows on the app page and message pages only when on", () => {
+    expect(guestAppHtml({ title: "t", description: "d", devNotice: "Under <dev>" }, {})).toContain('<div class="dev" role="status">🚧 Under &lt;dev&gt;</div>');
+    expect(guestAppHtml({ title: "t", description: "d" }, {})).not.toContain('class="dev"');
+    expect(guestAppMessageHtml("t", "m", undefined, "Testing")).toContain("🚧 Testing");
+    expect(guestAppMessageHtml("t", "m")).not.toContain('class="dev"');
+  });
+});
