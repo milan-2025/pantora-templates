@@ -115,7 +115,7 @@ async function call(r: string, opts: { body?: unknown; cookie?: string; query?: 
   const req = new NextRequest(`http://localhost/api/crm?r=${r}${opts.query || ""}`, {
     method: opts.body !== undefined ? "POST" : "GET",
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    headers: { "x-forwarded-for": `10.9.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}), ...(opts.headers || {}) },
+    headers: { ...(opts.body !== undefined ? { "content-type": "application/json" } : {}), "x-forwarded-for": `10.9.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}), ...(opts.headers || {}) },
   });
   const res = await (req.method === "POST" ? route.POST(req) : route.GET(req));
   return { status: res.status, json: (await res.json().catch(() => ({}))) as any, setCookie: res.headers.get("set-cookie") || "" };

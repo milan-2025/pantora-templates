@@ -20,7 +20,7 @@ async function call(r: string, opts: { method?: string; body?: unknown; cookie?:
   const req = new NextRequest(`http://localhost/api/crm?r=${r}${opts.query || ""}`, {
     method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    headers: { "x-forwarded-for": opts.ip ?? `10.0.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}) },
+    headers: { ...(opts.body !== undefined ? { "content-type": "application/json" } : {}), "x-forwarded-for": opts.ip ?? `10.0.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}) },
   });
   const res = await (req.method === "POST" ? route.POST(req) : route.GET(req));
   return { status: res.status, json: (await res.json().catch(() => ({}))) as any, setCookie: res.headers.get("set-cookie") || "" };
@@ -235,5 +235,32 @@ describe("password change", () => {
     expect((await as(other).get("me")).status).toBe(401);
     expect((await as({ cookie: r.setCookie.split(";")[0], email: first.email }).get("me")).status).toBe(200);
     expect((await call("login", { body: { email: "owner@epsilon.in", password: "brand-new-pass" } })).status).toBe(200);
+  });
+});
+
+describe("data-changing actions need a same-site JSON POST", () => {
+  it("a link (GET) or a cross-site form post can't change data; reads still work over GET", async () => {
+    await as(A).post("settings_set", { keep: 1 }, "&k=csrf-check");
+    // a link someone follows: SameSite=Lax still sends the cookie with it
+    expect((await call("settings_set", { cookie: A.cookie, query: "&k=csrf-check" })).status).toBe(405);
+    expect((await call("sheet_disconnect", { cookie: A.cookie })).status).toBe(405);
+    expect((await call("leads_delete", { cookie: A.cookie, query: "&id=x" })).status).toBe(405);
+    // a form on another site posting a plain (non-JSON) body
+    const form = new NextRequest("http://localhost/api/crm?r=settings_set&k=csrf-check", {
+      method: "POST", body: "a=1", headers: { "content-type": "application/x-www-form-urlencoded", cookie: A.cookie, "x-forwarded-for": "10.0.9.1" },
+    });
+    expect((await route.POST(form)).status).toBe(403);
+    // a JSON post that says it came from another site
+    const other = new NextRequest("http://localhost/api/crm?r=settings_set&k=csrf-check", {
+      method: "POST", body: "{}", headers: { "content-type": "application/json", origin: "https://evil.example", host: "localhost", cookie: A.cookie, "x-forwarded-for": "10.0.9.2" },
+    });
+    expect((await route.POST(other)).status).toBe(403);
+    expect((await as(A).get("settings", "&k=csrf-check")).json).toMatchObject({ keep: 1 });
+    // the CRM's own page: same Origin, JSON
+    const own = new NextRequest("http://localhost/api/crm?r=settings_set&k=csrf-check", {
+      method: "POST", body: JSON.stringify({ keep: 2 }), headers: { "content-type": "application/json", origin: "http://localhost", host: "localhost", cookie: A.cookie, "x-forwarded-for": "10.0.9.3" },
+    });
+    expect((await route.POST(own)).status).toBe(200);
+    expect((await as(A).get("settings", "&k=csrf-check")).json).toMatchObject({ keep: 2 });
   });
 });

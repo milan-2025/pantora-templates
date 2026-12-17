@@ -10,6 +10,7 @@ import { getPayloadClient } from "@/lib/cms/queries";
 import { getPaymentProvider } from "@/lib/payments";
 import { BILLING_MONTHS, BillingError, CRM_PRICES, markCrmPaid, quoteCrm } from "@/lib/crm/billing";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { sameSiteJsonPost } from "@/lib/sameOrigin";
 import {
   UNIT_STATUSES, UNIT_LIMITS, PROJECT_TYPES, canRelease, canTransition, cleanUnit, expiredHoldFilter,
   holdFilter, holdHours, modeOf, releaseUpdate, type UnitStatus,
@@ -373,6 +374,9 @@ const WRITES = new Set([
   "visit_save", "visit_done", "visit_delete", "commission_update", "unit_doc_sign", "unit_doc_add", "unit_doc_delete",
   "sheet_connect", "sheet_sync", "sheet_disconnect",
 ]);
+// Signed-in actions that only read. Everything else changes data, so it must be a same-site JSON POST: the session
+// cookie is SameSite=Lax, which a browser still sends when someone follows a link (a GET) from another site.
+const READS = new Set(["me", "billing", "leads", "settings", "sheet_status", "users_list", "projects_list", "units_list", "visits_list", "partners_list", "commissions_list", "report", "unit_doc_url", "sa_list"]);
 // Only available when the company has switched Real estate mode on (Menu > Real estate mode).
 const RE_ACTIONS = new Set(["projects_list", "project_save", "project_delete", "units_list", "unit_save", "units_import", "unit_delete", "unit_hold", "unit_release", "unit_status", "visits_list", "visit_save", "visit_done", "visit_delete", "partners_list", "commissions_list", "commission_update", "report", "upload_sign", "unit_doc_sign", "unit_doc_add", "unit_doc_url", "unit_doc_delete"]);
 // Channel partners can only use these (their own leads, the project list, and their own commissions).
@@ -505,6 +509,7 @@ async function handle(req: NextRequest) {
   }
 
   // Everything below needs a logged-in user; user and workspace are re-checked against the database on every call
+  if (!READS.has(r) && !sameSiteJsonPost(req)) return json({ error: "Not allowed: send this as a JSON POST from the CRM" }, req.method === "POST" ? 403 : 405);
   const tok = readToken(req);
   const found = tok ? await c.users.findOne({ _id: tok.id }) : null;
   const U = found && (found.sv || 0) === tok!.v ? found : null; // signed out everywhere since this cookie was made

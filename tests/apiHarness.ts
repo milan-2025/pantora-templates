@@ -18,7 +18,7 @@ export async function call(r: string, opts: { method?: string; body?: unknown; c
   const req = new NextRequest(`http://localhost/api/crm?r=${r}${opts.query || ""}`, {
     method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    headers: { "x-forwarded-for": opts.ip ?? `10.1.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}) },
+    headers: { ...(opts.body !== undefined ? { "content-type": "application/json" } : {}), "x-forwarded-for": opts.ip ?? `10.1.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}) },
   });
   const res = await (req.method === "POST" ? route.POST(req) : route.GET(req));
   return { status: res.status as number, json: (await res.json().catch(() => ({}))) as any, setCookie: (res.headers.get("set-cookie") || "") as string };
