@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 import { LEGACY_REDIRECTS } from "./lib/siteLinks";
 import { safeFilename } from "./lib/chunkNames";
+import { CSP_REPORT_ONLY, PERMISSIONS_POLICY } from "./lib/securityHeaders";
 
 /** Sent with every response. Pages that must never be framed add X-Frame-Options: DENY below (later rules win). */
 const SECURITY_HEADERS = [
@@ -10,6 +11,10 @@ const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // The planner shows the invite editor and photo gallery from this site in frames, so same-site framing stays allowed.
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // Microphone (voice notes in the planner and workout) and camera only for this site, never for embedded pages.
+  { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
+  { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
+  { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
 ];
 
 /**
