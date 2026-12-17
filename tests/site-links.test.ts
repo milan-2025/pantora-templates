@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pixelProductId, slugAndAliases } from "../lib/siteLinks";
 import { CATEGORIES, LANDING_PAGES, LEGACY_REDIRECTS, PRODUCT_PATHS, PRODUCT_SLUG_ALIASES, productPath, productSlugForPath, ROBOTS_DISALLOW, SITEMAP_LANDING_PAGES, categoryByKey, isStandalonePage, productCategory, relatedLandingPages } from "../lib/siteLinks";
 import robots from "../app/robots";
 import nextConfig from "../next.config";
@@ -47,7 +48,12 @@ describe("link map", () => {
     for (const [slug, path] of Object.entries(PRODUCT_PATHS)) expect(moved[`/${slug}`]).toBe(path);
   });
   it("finds moved products by their old slug at checkout", () => {
-    expect(PRODUCT_SLUG_ALIASES).toEqual({ wedding_planner: "wedding_planner_sheet", workout_challenge: "workout_challange" });
+    expect(PRODUCT_SLUG_ALIASES).toEqual({ wedding_planner: "wedding_planner_sheet", workout_challange: "workout_challenge", workout_challenge: "workout_challange" });
+    expect(slugAndAliases("workout_challenge")).toEqual(["workout_challenge", "workout_challange"]);
+    expect(slugAndAliases("workout_challange")).toEqual(["workout_challange", "workout_challenge"]);
+    expect(productPath("workout_challenge")).toBe("/workout-challenge-tracker");
+    expect(pixelProductId("workout_challenge")).toBe("workout_challange"); // ad conversions keep their id
+    expect(pixelProductId("wedding_planner_sheet")).toBe("wedding_planner_sheet");
   });
   it("knows which pages are outside the Next.js app, so they get plain links", () => {
     for (const u of ["/planner", "/planner/login", "/shaadi", "/shaadi?x=1", "/crm-software", "/crm", "/CRM/login.html", "/i/abc", "/property/x", "/photos", "/p/aditi-kabir", "/p/aditi-kabir/manage"]) expect(isStandalonePage(u), u).toBe(true);

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { Media } from "@/payload-types";
-import { CATEGORIES, FREE_TOOLS, LANDING_PAGES, productCategory, productPath, type Category } from "@/lib/siteLinks";
+import { CATEGORIES, FREE_TOOLS, LANDING_PAGES, productCategory, productPath, slugAndAliases, type Category } from "@/lib/siteLinks";
 
 export const getPayloadClient = () => getPayload({ config });
 
@@ -19,7 +19,7 @@ export const getProductBySlug = cache(async (slug: string) => {
   const payload = await getPayloadClient();
   const res = await payload.find({
     collection: "products",
-    where: { slug: { equals: slug }, ...published },
+    where: { slug: { in: slugAndAliases(slug) }, ...published },
     depth: 1,
     limit: 1,
   });

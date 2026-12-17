@@ -12,13 +12,14 @@ import { sendWithBrevo } from "@/lib/brevo";
 import { findAffiliate } from "@/lib/pricing";
 import { appSecret } from "@/lib/appSecret";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
+import { slugAndAliases } from "@/lib/siteLinks";
 
 export type CampaignKey = "planner" | "workout";
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export const CAMPAIGNS: Record<CampaignKey, { product: string; label: string; appUrl: string; codeKind: string }> = {
   planner: { product: "wedding_planner_sheet", label: "Wedding Planner Sheet buyers → Online Wedding Planner", appUrl: "/planner", codeKind: "planner" },
-  workout: { product: "workout_challange", label: "Workout Challenge Tracker buyers → Pandora Workout", appUrl: "/workout", codeKind: "workout" },
+  workout: { product: "workout_challenge", label: "Workout Challenge Tracker buyers → Pandora Workout", appUrl: "/workout", codeKind: "workout" },
 };
 
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -70,7 +71,7 @@ export async function campaignStatus(payload: Payload, s: OfferSettings, key: Ca
 
 /** Everyone who bought the campaign's sheet and should get the email now (oldest buyers first is not needed: any order). */
 export async function recipients(payload: Payload, key: CampaignKey, limit = 10_000): Promise<{ email: string; name: string }[]> {
-  const product = (await payload.find({ collection: "products", where: { slug: { equals: CAMPAIGNS[key].product } }, limit: 1, depth: 0, overrideAccess: true })).docs[0];
+  const product = (await payload.find({ collection: "products", where: { slug: { in: slugAndAliases(CAMPAIGNS[key].product) } }, limit: 1, depth: 0, overrideAccess: true })).docs[0];
   if (!product) return [];
   const orders = await payload.find({ collection: "orders", where: { and: [{ product: { equals: product.id } }, { paymentStatus: { equals: "paid" } }] }, limit: 20_000, depth: 0, overrideAccess: true, select: { email: true, customerName: true } as never });
   const seen = new Map<string, string>();

@@ -102,7 +102,7 @@ describe("product labels", () => {
   it("gives every app and both CRM products a category", () => {
     expect(Object.keys(TRACKED)).toEqual(["planner", "invites", "photos", "workout", "hostbook", "stays", "crm", "crm-real-estate"]);
     for (const p of Object.values(TRACKED)) expect(["weddings", "self-improvement", "business", "hospitality"]).toContain(p.category);
-    expect(SHOP_CATEGORIES).toEqual({ wedding_planner_sheet: "weddings", workout_challange: "self-improvement" });
+    expect(SHOP_CATEGORIES).toEqual({ wedding_planner_sheet: "weddings", workout_challenge: "self-improvement", workout_challange: "self-improvement" });
   });
   it("writes the script tag for plain-HTML pages", () => {
     expect(trackingScript("invites")).toBe('<script src="/pt-track.js" data-id="invites" data-name="Wedding Invite Maker" data-category="weddings" data-variants="main,rsvp,save,cost,family" defer></script>');

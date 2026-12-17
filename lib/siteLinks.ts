@@ -282,7 +282,8 @@ export const FREE_TOOLS: readonly FreeTool[] = [
 /** Shop products (templates) whose category is known by their address, for products saved before the Category field existed. */
 export const SHOP_CATEGORIES: Readonly<Record<string, CategoryKey>> = {
   wedding_planner_sheet: "weddings",
-  workout_challange: "self-improvement",
+  workout_challenge: "self-improvement",
+  workout_challange: "self-improvement", // the old slug, until the 2026-12-workout-slug release has run
 };
 
 /** A shop product's category: the one picked in the admin, else known by its address, else guessed from its name. */
@@ -312,7 +313,9 @@ export const LEGACY_REDIRECTS: readonly { source: string; destination: string }[
 ];
 
 /** Product slugs that moved: old checkout links (?product=wedding_planner) still find the product. */
-export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = { wedding_planner: "wedding_planner_sheet", workout_challenge: "workout_challange" };
+// workout_challange (typo) was renamed by the 2026-12-workout-slug release; each spelling finds the other, so links
+// work before and after it runs.
+export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = { wedding_planner: "wedding_planner_sheet", workout_challange: "workout_challenge", workout_challenge: "workout_challange" };
 
 /**
  * Products shown at a readable address instead of their admin slug. The slug itself stays as it is, so orders,
@@ -320,8 +323,19 @@ export const PRODUCT_SLUG_ALIASES: Readonly<Record<string, string>> = { wedding_
  */
 export const PRODUCT_PATHS: Readonly<Record<string, string>> = {
   wedding_planner_sheet: "/wedding-planner-spreadsheet",
+  workout_challenge: "/workout-challenge-tracker",
   workout_challange: "/workout-challenge-tracker",
 };
+
+/** A slug and its other spelling, if it has one (for lookups that must work before and after a rename). */
+export const slugAndAliases = (slug: string): string[] => (PRODUCT_SLUG_ALIASES[slug] ? [slug, PRODUCT_SLUG_ALIASES[slug]] : [slug]);
+
+/**
+ * The product id the Meta Pixel has always received. Renamed slugs keep their old id, so custom conversions
+ * ("content_ids contains …") and ad history don't split.
+ */
+export const PIXEL_PRODUCT_IDS: Readonly<Record<string, string>> = { workout_challenge: "workout_challange" };
+export const pixelProductId = (slug: string): string => PIXEL_PRODUCT_IDS[slug] ?? slug;
 
 /** The public address of a product's sales page. */
 export const productPath = (slug: string): string => PRODUCT_PATHS[slug] ?? `/${slug}`;

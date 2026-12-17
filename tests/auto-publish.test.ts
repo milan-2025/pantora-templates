@@ -10,6 +10,7 @@ import { HOME_RELEASE_ID } from "../lib/content/homeRelease";
 import { CHHATRI_INVITE_RELEASE_ID, CHHATRI_INVITE_RETRY_RELEASE_ID } from "../lib/content/chhatriInviteRelease";
 import { BLOG_POSTS } from "../lib/content/blogPosts";
 import { BLOG_POSTS_2 } from "../lib/content/blogPosts2";
+import { WORKOUT_SLUG_RELEASE_ID } from "@/lib/content/workoutSlugRelease";
 
 /** A tiny stand-in for Payload + MongoDB: enough to see what the content pack writes, and how often. */
 function fakeSite(opts: { failOnce?: boolean } = {}) {
@@ -96,7 +97,7 @@ describe("auto-publishing the content pack", () => {
       expect(site.writes).toContain("update workout-plans/free");
       expect(site.markers.get(PRICES_RELEASE_ID)).toHaveProperty("doneAt");
       expect(site.writes).toContain("update planner-plans/fam");
-      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID, LANDING_FIXES_RELEASE_ID, PRICES_RELEASE_ID, WORKOUT_FREE_MONTHS_RELEASE_ID, HOME_RELEASE_ID, CHHATRI_INVITE_RELEASE_ID, CHHATRI_INVITE_RETRY_RELEASE_ID]);
+      expect(RELEASES.map((r) => r.id)).toEqual([CONTENT_RELEASE_ID, CATEGORIES_RELEASE_ID, BLOG_RELEASE_ID, LANDING_FIXES_RELEASE_ID, PRICES_RELEASE_ID, WORKOUT_FREE_MONTHS_RELEASE_ID, HOME_RELEASE_ID, CHHATRI_INVITE_RELEASE_ID, CHHATRI_INVITE_RETRY_RELEASE_ID, WORKOUT_SLUG_RELEASE_ID]);
 
       site.writes.length = 0;
       await autoPublishContent(site.payload); // a later start, or another server
