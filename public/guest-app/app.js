@@ -17,7 +17,7 @@
     "shots left": "फ़ोटो बाकी", "Take a photo": "फ़ोटो लें", "Everyone's photos": "सबकी फ़ोटो", "No photos yet. Be the first!": "अभी कोई फ़ोटो नहीं। पहली फ़ोटो आप लें!",
     "Saved!": "सेव हो गई!", "Uploading…": "अपलोड हो रही है…", "Opens on the day": "उसी दिन खुलेगा",
     "Everyone": "सब लोग", "Bride's side": "दुल्हन पक्ष", "Groom's side": "दूल्हा पक्ष", "Type a message": "संदेश लिखें", "Send": "भेजें", "Your name in chat": "चैट में आपका नाम", "No messages yet. Say hello!": "अभी कोई संदेश नहीं। नमस्ते कहिए!",
-    "Wedding bingo": "शादी बिंगो", "Tap a square when you've done it. Three in a row is a bingo!": "काम पूरा होने पर खाने पर टैप करें। एक लाइन पूरी = बिंगो!", "Leaderboard": "लीडरबोर्ड", "lines": "लाइन", "squares": "खाने",
+    "Wedding bingo": "शादी बिंगो", "Tap a square when you've done it. Three in a row is a bingo!": "काम पूरा होने पर खाने पर टैप करें। एक लाइन पूरी = बिंगो!", "Leaderboard": "लीडरबोर्ड", "line": "लाइन", "lines": "लाइन", "square": "खाना", "squares": "खाने", "Be the first on the board!": "बोर्ड पर पहले आप आइए!", "waiting for the couple's OK": "जोड़े की मंज़ूरी का इंतज़ार",
     "Add this app to your home screen": "इस ऐप को होम स्क्रीन पर जोड़ें", "Add to home screen": "होम स्क्रीन पर जोड़ें", "On iPhone: tap Share, then Add to Home Screen.": "iPhone पर: Share दबाएँ, फिर Add to Home Screen।",
     "Function": "कार्यक्रम", "Dear": "प्रिय"
   };
@@ -183,7 +183,7 @@
     var dots = ""; for (var i = 0; i < D.shots; i++) dots += "<i" + (i < used ? ' class="used"' : "") + "></i>";
     var h = '<div class="card cam"><div class="chips" style="justify-content:center;margin-bottom:14px">' + D.events.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-fn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
       '<div class="shots">' + left + '</div><div class="mut">' + esc(t("shots left")) + " · " + esc(e.n) + '</div><div class="dots">' + dots + "</div>" +
-      (open ? '<label><input type="file" accept="image/*" capture="environment" class="hide" data-shot' + (left ? "" : " disabled") + '><span class="shutter" role="button" style="display:inline-flex;align-items:center;justify-content:center"' + (left ? "" : ' aria-disabled="true"') + ">📸</span></label><p class=\"mut\">" + esc(t("Take a photo")) + "</p>" : '<p class="pill">' + esc(t("Opens on the day")) + "</p>") + "</div>";
+      (open ? '<label><input type="file" accept="image/*" capture="environment" class="hide" data-shot' + (left ? "" : " disabled") + '><span class="shutter" role="button" style="display:inline-flex;align-items:center;justify-content:center"' + (left ? "" : ' aria-disabled="true"') + ">📸</span></label><p class=\"mut\">" + esc(t("Take a photo")) + "</p>" : '<p class="pill">' + esc(t("Opens on the day")) + "</p>") + (FEED.waiting ? '<p class="mut">⏳ ' + FEED.waiting + " " + esc(t("waiting for the couple's OK")) + "</p>" : "") + "</div>";
     if (on("gallery")) h += '<div class="card"><h2>' + esc(t("Everyone's photos")) + "</h2>" + galleryHtml() + "</div>";
     m.innerHTML = h;
     Array.prototype.forEach.call(m.querySelectorAll("[data-fn]"), function (b) { b.onclick = function () { camFn = b.getAttribute("data-fn"); ls.set("ga_camfn_" + D.slug, camFn); draw(); }; });
@@ -223,9 +223,8 @@
     loadImg(file).then(function (bmp) { return shrink(bmp, 2048, 0.85).then(function (x) { d = x; return shrink(bmp, 520, 0.75); }); })
       .then(function (x) { th = x; return api({ op: "camStart", fn: e.id, files: [{ kind: "photo", name: "camera.jpg", d: d.blob.size, t: th.blob.size, w: d.w, h: d.h, takenAt: Date.now() }] }); })
       .then(function (r) { var it = r.items[0]; return Promise.all(it.puts.map(function (p) { return put(p.url, p.part === "t" ? th.blob : d.blob, p.type); })).then(function () { return api({ op: "camFinish", ids: [it.id], ticket: r.ticket }); }); })
-      .then(function (r) { if (!r.done || !r.done.length) throw new Error("The photo didn't arrive. Please try again."); toast(t("Saved!") + " 📸"); return load(); })
-      .catch(function (err) { toast(err.message); load(); })
-      .then(function () { busy = false; });
+      .then(function (r) { if (!r.done || !r.done.length) throw new Error("The photo didn't arrive. Please try again."); busy = false; toast(t("Saved!") + " 📸"); return load(true); })
+      .catch(function (err) { busy = false; toast(err.message); load(true); });
   }
 
   /* ---------- chat ---------- */
@@ -244,7 +243,7 @@
     var send = function () {
       var inp = $("[data-text]", m), text = inp.value.trim(); if (!text) return;
       $("[data-post]", m).disabled = true;
-      api({ op: "chat", room: room, text: text, as: ls.get("ga_as") || "" }).then(function () { inp.value = ""; return load(); }).catch(function (e) { toast(e.message); }).then(function () { var b = $("[data-post]"); if (b) b.disabled = false; });
+      api({ op: "chat", room: room, text: text, as: ls.get("ga_as") || "" }).then(function () { inp.value = ""; return load(true); }).catch(function (e) { toast(e.message); }).then(function () { var b = $("[data-post]"); if (b) b.disabled = false; });
     };
     $("[data-post]", m).onclick = send;
     $("[data-text]", m).onkeydown = function (ev) { if (ev.key === "Enter") send(); };
@@ -261,14 +260,14 @@
     var h = '<div class="card"><h2>🎯 ' + esc(t("Wedding bingo")) + '</h2><p class="mut">' + esc(t("Tap a square when you've done it. Three in a row is a bingo!")) + '</p><div class="chips" style="margin-bottom:12px">' + list.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-gfn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
       '<div class="board">' + board.map(function (s, i) { return '<button class="sq' + (marks.indexOf(i) >= 0 ? " on" : "") + '" data-sq="' + i + '">' + esc(s) + "</button>"; }).join("") + "</div>" + (lines ? '<div class="bingo">BINGO! ×' + lines + "</div>" : "") + "</div>";
     var lb = FEED.leaders || [];
-    h += '<div class="card"><h2>🏆 ' + esc(t("Leaderboard")) + "</h2>" + (lb.length ? '<table class="lb">' + lb.map(function (x, i) { return "<tr" + (x.me ? ' class="me"' : "") + "><td>" + (i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1) + "</td><td>" + esc(x.name) + '</td><td style="text-align:right">' + x.lines + " " + esc(t("lines")) + " · " + x.marks + " " + esc(t("squares")) + "</td></tr>"; }).join("") + "</table>" : '<div class="empty">Be the first on the board!</div>') + "</div>";
+    h += '<div class="card"><h2>🏆 ' + esc(t("Leaderboard")) + "</h2>" + (lb.length ? '<table class="lb">' + lb.map(function (x, i) { return "<tr" + (x.me ? ' class="me"' : "") + "><td>" + (i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1) + "</td><td>" + esc(x.name) + '</td><td style="text-align:right">' + x.lines + " " + esc(t(x.lines === 1 ? "line" : "lines")) + " · " + x.marks + " " + esc(t(x.marks === 1 ? "square" : "squares")) + "</td></tr>"; }).join("") + "</table>" : '<div class="empty">' + esc(t("Be the first on the board!")) + "</div>") + "</div>";
     m.innerHTML = h;
     Array.prototype.forEach.call(m.querySelectorAll("[data-gfn]"), function (b) { b.onclick = function () { gameFn = b.getAttribute("data-gfn"); draw(); }; });
     Array.prototype.forEach.call(m.querySelectorAll("[data-sq]"), function (b) {
       b.onclick = function () {
         var i = +b.getAttribute("data-sq"), k = marks.indexOf(i); if (k >= 0) marks.splice(k, 1); else marks.push(i);
         FEED.marks = FEED.marks || {}; FEED.marks[e.id] = marks.slice(); draw();
-        api({ op: "bingo", fn: e.id, marks: marks, as: ls.get("ga_as") || "" }).then(function (r) { if (r.lines > lines) toast("🎉 BINGO!"); return load(); }).catch(function (err) { toast(err.message); });
+        api({ op: "bingo", fn: e.id, marks: marks, as: ls.get("ga_as") || "" }).then(function (r) { if (r.lines > lines) toast("🎉 BINGO!"); return load(true); }).catch(function (err) { toast(err.message); });
       };
     });
   }
@@ -276,13 +275,13 @@
 
   /* ---------- the feed ---------- */
   var loading = null;
-  function load() {
-    if (loading) return loading;
+  function load(force) {
+    if (loading) return force ? loading.then(function () { return load(true); }) : loading;
     loading = api({ op: "feed" }).then(function (f) {
-      var typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+      var el = document.activeElement, typing = !force && el && /INPUT|TEXTAREA/.test(el.tagName) && el.type !== "file";
       var same = JSON.stringify(f) === JSON.stringify(FEED);
       FEED = f;
-      if (!same && !typing && !busy) draw();
+      if (!same && !typing && (force || !busy)) draw();
     }).catch(function () {}).then(function () { loading = null; });
     return loading;
   }

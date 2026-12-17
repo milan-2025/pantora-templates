@@ -5,7 +5,7 @@
 import { scriptJson } from "@/lib/shaadi/themes";
 
 /** Bump when public/guest-app/app.js or app.css change, so phones fetch the new files. */
-export const ASSET_VERSION = "2";
+export const ASSET_VERSION = "3";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
