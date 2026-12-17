@@ -15,7 +15,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
 
   const button = { display: "inline-block", padding: "12px 24px", borderRadius: 999, fontWeight: 600, fontSize: 16, textDecoration: "none", cursor: "pointer" };
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#FBF5EA", color: "#2A2A2A", fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", textAlign: "center", padding: 16 }}>
         <title>Pandora Templates</title>
         <main>

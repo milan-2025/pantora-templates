@@ -53,7 +53,7 @@ export const CATEGORIES: readonly Category[] = [
     label: "Business Software",
     url: "/business",
     tagline: "Follow up every lead",
-    description: "Software for small sales teams, builders and brokers: every lead called, every follow-up on time, property inventory and site visits, and reports that show which ads bring buyers.",
+    description: "Software for small sales teams, builders and brokers: every lead called, every follow-up on time, site visits tracked and reports on which ads pay off.",
     accent: "#3F4BA8",
     tint: "#E3E6F7",
     icon: "Users",

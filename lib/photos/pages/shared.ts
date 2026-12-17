@@ -146,7 +146,7 @@ function download(url,name){fetch(corsUrl(url)).then(function(r){return r.blob()
 `;
 
 export const page = (o: { title: string; description?: string; head?: string; body: string; css?: string; js?: string; noindex?: boolean; canonical?: string; ogImage?: string | null; theme?: string; fonts?: string }) => `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(o.title)}</title>
 ${o.description ? `<meta name="description" content="${esc(o.description)}">` : ""}

@@ -1,13 +1,14 @@
 /** Stays: page metadata and structured data. Built only from guest-safe data, so nothing private can end up in it. */
 import type { Metadata } from "next";
 import { inr } from "./core";
+import { fitDescription } from "@/lib/metaText";
 import type { PublicProperty } from "./views";
 
 type SiteSeo = { siteName: string; seo: { title: string; description: string; ogImage: string } };
 
 export function propertyMetadata(p: PublicProperty, site: SiteSeo, canonicalPath: string | null, indexable: boolean): Metadata {
   const price = p.price?.from ? ` · from ${inr(p.price.from)}/night` : "";
-  const description = (p.shortDescription || `${p.propertyType || "Stay"} in ${p.place} for up to ${p.maxGuests ?? "—"} guests.`).slice(0, 160);
+  const description = fitDescription(p.shortDescription, `${p.propertyType || "Stay"} in ${p.place} for up to ${p.maxGuests ?? "—"} guests. Enquire on WhatsApp.`);
   const image = p.photos[0]?.src || site.seo.ogImage || undefined;
   return {
     title: `${p.title} · ${p.place}${price}`.slice(0, 90) + ` | ${site.siteName}`,

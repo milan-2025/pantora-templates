@@ -69,8 +69,8 @@ export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPric
 </section>`,
     )
     .join("");
-  const title = "Wedding Photo Sharing: one link for every wedding photo and video | Pandora Templates";
-  const description = `Share all your wedding photos and videos with family in one beautiful link. Albums for every function, QR code for the venue, guest uploads. Start free, plans from ${inr(Math.min(...paid.map((p) => p.price)))}.`;
+  const title = "Wedding Photo Sharing: every photo in one link | Pandora Templates";
+  const description = `Share all your wedding photos and videos in one link: albums for every function, a QR code for the venue and guest uploads. Start free, plans from ${inr(Math.min(...paid.map((p) => p.price)))}.`;
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
 
   const body = `

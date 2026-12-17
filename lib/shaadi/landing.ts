@@ -67,9 +67,9 @@ export function landingHtml(opts: { plans: Plan[]; banner: string; months: numbe
     )
     .join("");
   const from = Math.min(...opts.plans.map((p) => p.price));
-  const title = "Wedding Invite Maker: digital Indian wedding invitations with RSVP | Pandora Templates";
+  const title = "Wedding Invite Maker: digital invitations with RSVP | Pandora Templates";
   const description =
-    "Make a beautiful digital wedding invitation online: every function with its date, venue and map, RSVPs, photos and music. Share it on WhatsApp in minutes. Free to design.";
+    "Make a digital wedding invitation online: every function with its date, venue and map, RSVPs, photos and music. Share it on WhatsApp in minutes.";
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -86,7 +86,7 @@ export function landingHtml(opts: { plans: Plan[]; banner: string; months: numbe
   };
 
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">

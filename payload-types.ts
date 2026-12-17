@@ -1976,6 +1976,9 @@ export interface Post {
     [k: string]: unknown;
   };
   seo?: {
+    /**
+     * Shown in Google. Under 45 characters fits " | Pandora Templates" after it; longer titles are shown without it, and Google cuts titles after about 60 characters.
+     */
     title?: string | null;
     description?: string | null;
   };

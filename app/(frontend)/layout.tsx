@@ -40,7 +40,7 @@ export default async function FrontendLayout({ children }: Readonly<{ children: 
     // suppressHydrationWarning: browser extensions (Grammarly, ColorZilla, password managers…)
     // inject attributes into <html>/<body> before React loads. This only silences attribute
     // mismatches on these two elements, not on anything inside them.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <body className={`${dmSerif.variable} ${poppins.variable} font-sans antialiased`} suppressHydrationWarning>
         <SmoothScroll />
         <Pixel id={settings.metaPixelId} />
