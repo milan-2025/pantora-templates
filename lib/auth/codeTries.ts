@@ -15,15 +15,16 @@ type Model = { findOneAndUpdate: (filter: object, update: object, opts: object) 
  * at once can't all read "0 tries so far" before any of them is counted, which turned 5 tries into hundreds.
  * A per-name hourly limit on top caps guesses across freshly requested codes.
  */
-export async function claimCodeTry(payload: Payload, collection: string, row: { id: string | number; attempts?: number }, who: string) {
+export async function claimCodeTry(payload: Payload, collection: string, row: { id?: unknown; attempts?: unknown }, who: string) {
   if (!rateLimit(`code-check:${collection}:${who}`, CHECKS_PER_HOUR, 3600_000)) return false;
   const model = (payload.db as unknown as { collections?: Record<string, Model> })?.collections?.[collection];
   if (model?.findOneAndUpdate) {
-    const r = await model.findOneAndUpdate({ _id: row.id, attempts: { $lt: MAX_CODE_TRIES } }, { $inc: { attempts: 1 } }, { new: true });
+    const r = await model.findOneAndUpdate({ _id: String(row.id), attempts: { $lt: MAX_CODE_TRIES } }, { $inc: { attempts: 1 } }, { new: true });
     return Boolean(r);
   }
   // Without the Mongo adapter (tests): the same rule, not atomic.
-  if ((row.attempts ?? 0) >= MAX_CODE_TRIES) return false;
-  await payload.update({ collection: collection as never, id: row.id, data: { attempts: (row.attempts ?? 0) + 1 } as never, overrideAccess: true });
+  const tries = Number(row.attempts ?? 0);
+  if (tries >= MAX_CODE_TRIES) return false;
+  await payload.update({ collection: collection as never, id: String(row.id), data: { attempts: tries + 1 } as never, overrideAccess: true });
   return true;
 }
