@@ -7,7 +7,8 @@ import { NextRequest } from "next/server";
 import { makeFakeDb } from "./fakeMongo";
 
 const fake = makeFakeDb();
-vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => ({ db: { connection: { db: fake } } }) }));
+const created: any[] = [];
+vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => ({ db: { connection: { db: fake } }, create: async (a: any) => { created.push(a); return a.data; } }) }));
 
 process.env.PAYLOAD_SECRET = "test-secret";
 process.env.CRM_SUPERADMINS = "boss@platform.in";
@@ -262,5 +263,14 @@ describe("data-changing actions need a same-site JSON POST", () => {
     });
     expect((await route.POST(own)).status).toBe(200);
     expect((await as(A).get("settings", "&k=csrf-check")).json).toMatchObject({ keep: 2 });
+  });
+});
+
+describe("reviews from inside the CRM", () => {
+  it("are saved with the signed-in user's email, never a typed one", async () => {
+    const r = await as(A).post("review", { rating: 5, quote: "Leads never slip now.", name: "Owner", consent: true, email: "typed@other.in" });
+    expect(r.status).toBe(200);
+    expect(created.at(-1)).toMatchObject({ collection: "reviews", data: { product: "crm", email: A.email, show: false, source: "app" } });
+    expect((await call("review", { body: { rating: 5, quote: "Leads never slip now.", name: "X" } })).status).toBe(401);
   });
 });

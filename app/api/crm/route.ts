@@ -11,6 +11,7 @@ import { getPaymentProvider } from "@/lib/payments";
 import { BILLING_MONTHS, BillingError, CRM_PRICES, markCrmPaid, quoteCrm } from "@/lib/crm/billing";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { sameSiteJsonPost } from "@/lib/sameOrigin";
+import { reviewSchema, saveAppReview } from "@/lib/reviewSubmit";
 import {
   UNIT_STATUSES, UNIT_LIMITS, PROJECT_TYPES, canRelease, canTransition, cleanUnit, expiredHoldFilter,
   holdFilter, holdHours, modeOf, releaseUpdate, type UnitStatus,
@@ -1072,6 +1073,17 @@ async function handle(req: NextRequest) {
       if (!admin && doc.by !== U.name) return json({ error: "Only an admin or the person who added it can delete this document" }, 403);
       await c.units.updateOne({ _id: unit._id, ws }, { $pull: { docs: { id: doc.id } } } as any);
       try { await cloudinary.uploader.destroy(doc.pid, { resource_type: "raw", type: "private", invalidate: true }); } catch (e) { console.error("[crm] doc delete", e); }
+      return json({ ok: 1 });
+    }
+
+    // A review from the in-app prompt (public/pt-review.js), saved with this signed-in user's email.
+    case "review": {
+      const rv = reviewSchema.safeParse({ ...body, product: "crm" });
+      if (!rv.success) return json({ error: rv.error.issues[0]?.message ?? "Please check the form" }, 400);
+      const { website, ...review } = rv.data;
+      if (website) return json({ ok: 1 });
+      if (!rateLimit(`review-by:crm:${U._id}`, 3, 24 * 3600_000)) return json({ error: "Thanks! We already have your review." }, 429);
+      await saveAppReview(await getPayloadClient(), review, String(U.email || ""));
       return json({ ok: 1 });
     }
 

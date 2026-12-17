@@ -2008,7 +2008,7 @@ export interface Review {
   rating?: number | null;
   source?: ('admin' | 'app') | null;
   /**
-   * Never shown on the page. Only to thank them or ask a follow-up.
+   * Never shown on the page. For reviews sent from an app, the signed-in account that sent it. Only to thank them or ask a follow-up.
    */
   email?: string | null;
   consent?: boolean | null;
