@@ -12,6 +12,14 @@ const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
 ];
 
+/**
+ * The site's own Cloudinary account. The image optimizer only fetches from it, so nobody can make the server load
+ * and process images from an account they control. Read from CLOUDINARY_URL (cloudinary://key:secret@<cloud>) or
+ * CLOUDINARY_CLOUD_NAME; the fallback is the live account, for builds that don't see those variables.
+ */
+const cloudinaryCloud =
+  /@([a-z0-9_-]+)\/?$/i.exec(process.env.CLOUDINARY_URL ?? "")?.[1] || process.env.CLOUDINARY_CLOUD_NAME || "blyg9ch6";
+
 const nextConfig: NextConfig = {
   experimental: { cpus: 2 },
   poweredByHeader: false,
@@ -77,7 +85,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: `/${cloudinaryCloud}/**` }],
   },
 };
 
