@@ -10,6 +10,7 @@ import {
   startAccess, startUploads, verifyAccess,
 } from "@/lib/photos/server";
 import { findMe, peopleAction, peopleView, saveFaceSettings, scanFromDashboard, scanFromGuest } from "@/lib/photos/facesServer";
+import { bearerMatches } from "@/lib/bearer";
 
 /**
  * Every API call of wedding photo galleries, in one file: /api/photos/<path>.
@@ -84,7 +85,7 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
   }
   if (path === "cron" && (m === "GET" || m === "POST")) {
     const want = process.env.CRON_SECRET;
-    if (!want || req.headers.get("authorization") !== `Bearer ${want}`) throw new PhotosError("Not allowed", 401);
+    if (!bearerMatches(req, want)) throw new PhotosError("Not allowed", 401);
     return json(await dailyCron(payload));
   }
 

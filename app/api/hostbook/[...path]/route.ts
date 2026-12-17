@@ -9,6 +9,7 @@ import {
 import { dbs, hostFrom } from "@/lib/stays/server";
 import { mailResolve, mailRotate, mailStatus, readRawMail, receiveMail } from "@/lib/hostbook/mailbox";
 import { runPlannerSoon } from "@/lib/planner/notifyServer";
+import { bearerMatches } from "@/lib/bearer";
 
 /**
  * Every API call of Pandora HostBook (/hostbook), in one file: /api/hostbook/<path>.
@@ -82,9 +83,12 @@ async function handle(req: NextRequest, ctx: Ctx) {
   }
   // Booking emails: the Cloudflare Email Worker posts each email sent to b-<token>@in.pandoratemplates.com.
   if (path === "inbound" && m === "POST") {
-    const secret = process.env.HOSTBOOK_MAIL_SECRET || process.env.CRON_SECRET;
+    // Its own secret, so the mail Worker and the cron jobs don't share one. CRON_SECRET still works until it is set.
+    const own = process.env.HOSTBOOK_MAIL_SECRET;
+    const secret = own || process.env.CRON_SECRET;
     if (!secret) throw new HostBookError("HOSTBOOK_MAIL_SECRET is not set on the server", 503);
-    if (req.headers.get("authorization") !== `Bearer ${secret}`) throw new HostBookError("Not allowed", 401);
+    if (!bearerMatches(req, secret)) throw new HostBookError("Not allowed", 401);
+    if (!own) console.warn("[hostbook] booking email accepted with CRON_SECRET: set HOSTBOOK_MAIL_SECRET on the server and in the Cloudflare Worker");
     const s = (v: unknown, n: number) => String(v ?? "").slice(0, n);
     // The Worker sends the whole email (base64 of the raw message) and we read it here; older Workers send the parts.
     const p = typeof b.raw === "string" && b.raw ? await readRawMail(b.raw) : b;
@@ -97,7 +101,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
   if (path === "cron") {
     const secret = process.env.CRON_SECRET;
     if (!secret) throw new HostBookError("CRON_SECRET is not set on the server. Add it in Hostinger → Node.js → Environment variables.", 503);
-    if (req.headers.get("authorization") !== `Bearer ${secret}`) throw new HostBookError("Not allowed: send Authorization: Bearer <CRON_SECRET>", 401);
+    if (!bearerMatches(req, secret)) throw new HostBookError("Not allowed: send Authorization: Bearer <CRON_SECRET>", 401);
     // The wedding planner's run sheet alerts and morning summary ride on this 5-minute job (lib/planner/notifyServer.ts).
     const [hostbook, planner] = await Promise.all([
       runCron(payload, { daily: url.searchParams.get("daily") === "1" }),

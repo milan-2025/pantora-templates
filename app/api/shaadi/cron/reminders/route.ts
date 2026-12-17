@@ -5,6 +5,7 @@ import { sendCrossSells } from "@/lib/invitePlanner";
 import { getPlanConfig } from "@/lib/invites";
 import { sendBuyerOffers } from "@/lib/buyerOffers";
 import { runDailyNotifications } from "@/lib/planner/notifyServer";
+import { bearerMatches } from "@/lib/bearer";
 
 /**
  * Emails couples who saved their email but never paid (once each). Call it once a day, e.g. from a cron job:
@@ -17,7 +18,7 @@ import { runDailyNotifications } from "@/lib/planner/notifyServer";
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "CRON_SECRET is not set" }, { status: 503 });
-  if (req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
+  if (!bearerMatches(req, secret)) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
 
   const payload = await getPayloadClient();
   const crossSell = await sendCrossSells(payload).catch((e) => {

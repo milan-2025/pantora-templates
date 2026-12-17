@@ -10,6 +10,7 @@ import {
   familyPost, familyView, setGroupGoal, signVoice,
   passwordLogin, refreshedToken, sendReminders, setMyPassword, signPhoto, startLogin, subscribePush, verifyLogin, workoutHasPassword,
 } from "@/lib/workout/server";
+import { bearerMatches } from "@/lib/bearer";
 
 /**
  * Every API call of the workout app (/workout), one file so the routes stay together:
@@ -73,7 +74,7 @@ async function handle(req: Request, ctx: Ctx) {
   if (path === "groups/preview" && m === "GET") return groupPreview(payload, url.searchParams.get("code"));
   if (path === "cron/reminders") {
     const secret = process.env.CRON_SECRET;
-    if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) throw new WorkoutError("Not allowed", 401);
+    if (!bearerMatches(req, secret)) throw new WorkoutError("Not allowed", 401);
     return sendReminders(payload);
   }
 
