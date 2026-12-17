@@ -1,5 +1,6 @@
 import "server-only";
 import { randomInt } from "crypto";
+import { claimCodeTry } from "@/lib/auth/codeTries";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { findInvite } from "@/lib/invites";
@@ -88,9 +89,8 @@ export async function verifyEditAccess(payload: Payload, slug: string, raw: unkn
   const k = key(invite, email);
   const row = (await payload.find({ collection: "planner-logins", where: { email: { equals: k } }, limit: 1, sort: "-createdAt", depth: 0, overrideAccess: true })).docs[0] as Doc | undefined;
   if (!row || new Date(row.expiresAt).getTime() < Date.now()) throw expired;
-  if ((row.attempts ?? 0) >= 5) throw new EditAccessError("Too many wrong tries. Ask for a new code.", 429);
+  if (!(await claimCodeTry(payload, "planner-logins", row, k))) throw new EditAccessError("Too many wrong tries. Ask for a new code.", 429);
   if (code.length !== 6 || !codesMatch(row.codeHash, hashCode(secret(), k, code))) {
-    await payload.update({ collection: "planner-logins", id: row.id, data: { attempts: (row.attempts ?? 0) + 1 } as never, overrideAccess: true });
     throw new EditAccessError("That code isn't right. Check the latest email, or ask for a new code.", 401);
   }
   await payload.delete({ collection: "planner-logins", where: { email: { equals: k } }, overrideAccess: true });

@@ -2,6 +2,7 @@ import "server-only";
 import { randomInt } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
+import { claimCodeTry } from "./codeTries";
 import { codesMatch, hashCode, makeToken, normEmail, readToken, validEmail } from "@/lib/planner/core";
 import { PasswordError, checkLogin, hasPassword, removePassword, setPassword, signOutEverywhere, signedOutAt, type PasswordApp } from "./passwords";
 
@@ -35,7 +36,6 @@ export type EmailLoginOptions = {
 };
 
 export const CODE_MINUTES = 15;
-const MAX_CODE_TRIES = 5;
 const DAY_MS = 864e5;
 
 /** The bearer token sent with a request, or "". */
@@ -74,9 +74,8 @@ export function emailLogin(o: EmailLoginOptions) {
     const res = await payload.find({ collection: LG, where: { email: { equals: email } }, limit: 1, sort: "-createdAt", depth: 0, overrideAccess: true });
     const row = res.docs[0] as Doc | undefined;
     if (!row || new Date(String(row.expiresAt)).getTime() < Date.now()) throw o.fail("That code has expired. Ask for a new one.", 401);
-    if ((row.attempts ?? 0) >= MAX_CODE_TRIES) throw o.fail("Too many wrong tries. Ask for a new code.", 429);
+    if (!(await claimCodeTry(payload, o.logins, row, email))) throw o.fail("Too many wrong tries. Ask for a new code.", 429);
     if (code.length !== 6 || !codesMatch(String(row.codeHash ?? ""), hashCode(o.secret(), email, code))) {
-      await payload.update({ collection: LG, id: row.id, data: { attempts: (row.attempts ?? 0) + 1 } as never, overrideAccess: true });
       throw o.fail("That code isn't right. Check the latest email, or ask for a new code.", 401);
     }
     await payload.delete({ collection: LG, where: { email: { equals: email } }, overrideAccess: true });
