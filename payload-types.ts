@@ -743,7 +743,7 @@ export interface Order {
   createdAt: string;
 }
 /**
- * Discount codes for the shop, the wedding planner, the invite maker, wedding photo galleries, the workout app and HostBook. Each code can give a % off, a flat ₹ off, or a special price, on everything or only on the products you pick (each product with its own deal). Affiliates can share links like pandoratemplates.com/wedding_planner_sheet?ref=CODE. See what you owe under 'Affiliate earnings'.
+ * Discount codes for the shop, the wedding planner, the invite maker, wedding photo galleries, the workout app and HostBook. Each code can give a % off, a flat ₹ off, or a special price, on everything or only on the products you pick (each product with its own deal). Affiliates can share links like pandoratemplates.com/wedding-planner-spreadsheet?ref=CODE. See what you owe under 'Affiliate earnings'.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "affiliates".
@@ -1677,12 +1677,12 @@ export interface Page {
             text?: string | null;
             primaryLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             primaryUrl?: string | null;
             secondaryLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             secondaryUrl?: string | null;
             image?: (string | null) | Media;
@@ -1753,7 +1753,7 @@ export interface Page {
             imageSide?: ('left' | 'right') | null;
             buttonLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             buttonUrl?: string | null;
             id?: string | null;
@@ -1822,7 +1822,7 @@ export interface Page {
                   title: string;
                   text?: string | null;
                   /**
-                   * e.g. /planner, /shaadi, /wedding_planner_sheet or https://…
+                   * e.g. /planner, /shaadi, /wedding-planner-spreadsheet or https://…
                    */
                   url: string;
                   buttonLabel?: string | null;
@@ -1867,7 +1867,7 @@ export interface Page {
             text?: string | null;
             buttonLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             buttonUrl?: string | null;
             style?: ('plum' | 'teal' | 'cream') | null;

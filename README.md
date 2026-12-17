@@ -1,23 +1,25 @@
 # Pandora Templates website
 
-The full pandoratemplates.com site: a multi-product homepage, animated product sales pages (such as `/wedding_planner_sheet`), pages the owner builds in the admin (such as `/contact`, `/terms` and `/refund`), a blog, checkout with promo codes and affiliate commissions, and a **WordPress-style admin at `/admin`**, so day-to-day changes need no developer.
+The full pandoratemplates.com site: a multi-product homepage, animated product sales pages (such as `/wedding-planner-spreadsheet`), pages the owner builds in the admin (such as `/contact`, `/terms` and `/refund`), a blog, checkout with promo codes and affiliate commissions, and a **WordPress-style admin at `/admin`**, so day-to-day changes need no developer.
 
 **Stack:** Next.js 16, Payload CMS 3 (the admin), MongoDB Atlas, Cloudinary for uploads, Tailwind CSS v4, Motion, Brevo (email).
 
-## Live status (checked 4 Dec 2026)
+## Live status
+
+Each row says when it was last checked. Re-run `node scripts/check-live.cjs` (or the "Live site check" workflow) to refresh it.
 
 | Check | Result |
 |---|---|
-| Live site | pandoratemplates.com is up on Hostinger (hcdn) and runs the latest `main` (`3239299`, PR #66 "Workout: remove the unused pledge style"), deployed 4 Dec 2026 16:41 UTC. |
-| Every page in a real browser (`node scripts/check-live.cjs`) | All 96 pages opened without errors: homepage, category pages, every app landing page, free tools, legal pages, all blog posts, Stays and the public HostBook sites. |
-| CI on `main` | Green: type check, lint, tests, built apps match their sources, seed and production build. |
-| Tests (`npm test`) | 673 tests in 56 files, all passing. |
-| Pull requests and issues | None open. |
+| Live site | Up on Hostinger (hcdn) on 17 Dec 2026. The last full check of which commit runs there was 4 Dec 2026 (`3239299`, PR #66); `main` has moved on since (PR #122 on 17 Dec). |
+| Every page in a real browser (`node scripts/check-live.cjs`) | 4 Dec 2026: all 96 pages opened without errors: homepage, category pages, every app landing page, free tools, legal pages, all blog posts, Stays and the public HostBook sites. |
+| CI on `main` | 4 Dec 2026: green: type check, lint, tests, built apps match their sources, seed and production build. |
+| Tests (`npm test`) | 17 Dec 2026: 925 tests in 93 files, all passing. |
+| Pull requests and issues | 4 Dec 2026: none open. |
 | "Live site check" workflow (`.github/workflows/live-check.yml`, every 3 hours) | Added 4 Dec 2026; GitHub had not started a scheduled run yet. Start one by hand from **Actions → Live site check → Run workflow** to confirm it works. |
-| Scheduled jobs | All five cron addresses answer and refuse calls without `CRON_SECRET` (401), as they should. See "Hosting" below. |
+| Scheduled jobs | 4 Dec 2026: all five cron addresses answer and refuse calls without `CRON_SECRET` (401), as they should. See "Hosting" below. |
 | HostBook booking emails | `in.pandoratemplates.com` MX records point to Cloudflare Email Routing. |
 | Old addresses | `/wedding_planner` and `/workout_challenge` redirect (308). `/crm-software.html` and `/real-estate-crm.html` show the page itself instead of redirecting, because Hostinger serves files from `public/` before the app sees the request. |
-| Live prices (set in the admin) | Planner: free trial 31 days (300 guests, 3 family members), Family ₹1,999, Grand ₹4,999, Planner + Invite ₹2,499, Shaadi Pack ₹4,499. LeadFlow CRM: Starter ₹499/month, Growth ₹999/month. HostBook: Free (30-day trial), Starter ₹999, Pro ₹2,499, Business ₹5,999 a year. Photo galleries: see `docs/photos/README.md`. |
+| Live prices (set in the admin; planner plans checked 17 Dec 2026, the rest 4 Dec) | Planner: free trial 31 days (100 guests, 2 family members), Family ₹1,999, Grand ₹4,999, Planner + Invite ₹2,499, Shaadi Pack ₹4,499. LeadFlow CRM: Starter ₹499/month, Growth ₹999/month. HostBook: Free (30-day trial), Starter ₹999, Pro ₹2,499, Business ₹5,999 a year. Photo galleries: see `docs/photos/README.md`. |
 
 ---
 
@@ -42,7 +44,7 @@ Log in at **pandoratemplates.com/admin**. Every change is live a few seconds aft
 | Write a blog post | **Content → Blog posts → Create new** (it appears at `/blog/<slug>`) |
 | Upload images or videos | **Content → Images & videos**, or straight from any image field |
 | Show a sales counter | Product → **Offer** tab → **Sales counter**: tick "Show the sales counter". It counts real paid orders on the website (refunds excluded); add genuine earlier sales (WhatsApp/Instagram) under "Real sales made before this website". It stays hidden until it reaches the minimum you set. |
-| Add an affiliate | **Shop → Affiliates → Create new**: name, code, customer discount %, commission %. Share `pandoratemplates.com/wedding_planner_sheet?ref=CODE` (old `/wedding_planner?ref=CODE` links still work: they redirect and keep the code); visitors from that link see the discounted price on the product page, and the code is applied automatically at checkout. |
+| Add an affiliate | **Shop → Affiliates → Create new**: name, code, customer discount %, commission %. Share `pandoratemplates.com/wedding-planner-spreadsheet?ref=CODE` (old `/wedding_planner?ref=CODE` links still work: they redirect and keep the code); visitors from that link see the discounted price on the product page, and the code is applied automatically at checkout. |
 | See what you owe affiliates | **💰 Affiliate earnings** in the menu. Pay them, then click **Mark as paid**. |
 | Manage the online wedding planner (plans, trial, customers) | **Wedding planner** in the menu. See "Online wedding planner" below. |
 | See orders | **Shop → Orders** |
@@ -144,7 +146,7 @@ When a trial or plan ends, the planner turns **read-only**: nothing is deleted, 
 | Show testimonials | **Planner landing page → Testimonials**: replace a sample with a real customer's words and tick **Show on page**. The section is hidden while none are ticked. |
 | See which ad brought a customer | **Customer planners → (customer) → Came from** (utm_source / campaign / content of their first visit). |
 
-The starting plans (Free trial 31 days/30 guests/3 family members, Family ₹1,999, Grand ₹4,999) are created automatically the first time the planner is opened; edit them freely. The live site's trial allows 300 guests (changed in the admin). The Planner + Invite bundle (₹2,499) and the Shaadi Pack (₹4,499) are priced under **Planner landing page & promo codes**.
+The starting plans (Free trial 31 days/100 guests/2 family members, Family ₹1,999, Grand ₹4,999, the same as the live admin) are created automatically the first time the planner is opened; edit them freely in the admin. The Planner + Invite bundle (₹2,499) and the Shaadi Pack (₹4,499) are priced under **Planner landing page & promo codes**.
 
 No new environment variables: the planner uses `PAYLOAD_SECRET`, `BREVO_API_KEY` (sign-in codes and invites), the Razorpay keys and the existing Razorpay webhook. Without `BREVO_API_KEY`, in development the sign-in code is filled in for you.
 
