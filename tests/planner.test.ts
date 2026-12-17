@@ -180,8 +180,34 @@ describe("saving through the server", () => {
     // a login made for someone stops when they start a planner of their own
     await server.addCollaborator(fakePayload, await reload(), "cousin@x.in", "editor", { password: "cousin pass 1", by: "support" });
     expect(await pw.hasPassword(fakePayload, "planner", "cousin@x.in")).toBe(true);
-    await server.createPlanner(fakePayload, "cousin@x.in", {});
+    // ...and every session it opened is signed out: they sign in again with a code, then start it
+    const before = (await server.passwordLogin(fakePayload, "cousin@x.in", "cousin pass 1")).token;
+    const asReq = (t: string) => new Request("http://x/api/planner/me", { headers: { authorization: `Bearer ${t}` } });
+    expect(await server.subjectOf(asReq(before), fakePayload)).toBe("cousin@x.in");
+    await new Promise((r) => setTimeout(r, 5));
+    await expect(server.createPlanner(fakePayload, "cousin@x.in", {})).rejects.toMatchObject({ status: 401 });
     expect(await pw.hasPassword(fakePayload, "planner", "cousin@x.in")).toBe(false);
+    expect(await server.subjectOf(asReq(before), fakePayload)).toBeNull();
+    await expect(server.createPlanner(fakePayload, "cousin@x.in", {})).resolves.toMatchObject({ ownerEmail: "cousin@x.in" });
+  });
+  it("a password one owner made for someone stops when another planner adds them", async () => {
+    const pw = await import("@/lib/auth/passwords");
+    const first = await server.createPlanner(fakePayload, "first-owner@x.in", {});
+    await server.addCollaborator(fakePayload, first, "nani@x.in", "editor", { password: "first owner set", by: "owner" });
+    const token = (await server.passwordLogin(fakePayload, "nani@x.in", "first owner set")).token;
+    const asReq = new Request("http://x/api/planner/me", { headers: { authorization: `Bearer ${token}` } });
+    await new Promise((r) => setTimeout(r, 5));
+    // a second family adds the same email: the first owner's password must not open their planner too
+    const second = await server.createPlanner(fakePayload, "second-owner@x.in", {});
+    const r = await server.addCollaborator(fakePayload, second, "nani@x.in", "viewer", { password: "second owner set", by: "owner" });
+    expect(r.login).toBe("exists");
+    expect(await pw.hasPassword(fakePayload, "planner", "nani@x.in")).toBe(false);
+    expect(await server.subjectOf(asReq, fakePayload)).toBeNull();
+    // her own password (set in Account) is never touched by anyone adding her
+    await pw.setPassword(fakePayload, "planner", "nani@x.in", "her own pass 1");
+    const third = await server.createPlanner(fakePayload, "third-owner@x.in", {});
+    await server.addCollaborator(fakePayload, third, "nani@x.in", "viewer");
+    await expect(pw.checkLogin(fakePayload, "planner", "nani@x.in", "her own pass 1")).resolves.toBe(true);
   });
   it("payment confirmation switches the plan once, even if confirmed twice", async () => {
     const doc = await server.createPlanner(fakePayload, "o@x.in", {});

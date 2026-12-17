@@ -218,9 +218,12 @@ export async function listMine(payload: Payload, email: string) {
 export async function createPlanner(payload: Payload, email: string, state: State, source = "") {
   const owned = await payload.count({ collection: "planners", where: { ownerEmail: { equals: email } }, overrideAccess: true });
   if (owned.totalDocs > 0) throw new PlannerError("You already have a planner. Open it from the list.", 409);
-  // A login someone else made for them (as family on another planner) isn't theirs to keep for their own planner:
-  // they sign in with codes, or set their own password in Account.
-  if ((await passwordSetBy(payload, "planner", email).catch(() => "")).startsWith("planner:")) await removePassword(payload, "planner", email);
+  // A login someone else made for them (as family on another planner) isn't theirs to keep for their own planner.
+  // This session may have come from that password, so it is signed out too: they sign in again with an emailed
+  // code (which only the email's real owner gets) and then start the planner.
+  if (await dropPasswordMadeByOthers(payload, email)) {
+    throw new PlannerError("For your safety, please sign in again with a code sent to your email, then start your planner.", 401);
+  }
   const plan = await trialPlan(payload);
   const doc = await payload.create({
     collection: "planners",
@@ -372,6 +375,8 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
       402, { reason: "collaborators", limit: plan.collaborators },
     );
   }
+  // Joining a second planner: a password the first planner's owner chose for them must not open this one too.
+  await dropPasswordMadeByOthers(payload, email, madeBy(doc));
   const loginMade = wantsLogin && !(await usesPlanner(payload, email, doc.id));
   const role = rawRole === "viewer" ? "viewer" : "editor";
   const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null, hide: null }];
@@ -392,6 +397,20 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
       }</p>`),
   }).catch((e) => console.error("[planner-invite-email]", e));
   return { collaborators: await collabList(payload, doc, collaborators), login: wantsLogin ? (loginMade ? "made" : "exists") : "none" };
+}
+
+/**
+ * A planner owner may make a login (email + a password they choose) for a family member. That password is the
+ * owner's to know, so it only ever opens planners that owner shares: once the email starts its own planner or is
+ * added to another one, the password is removed and every session it opened is signed out. They sign in with an
+ * emailed code from then on, or set their own password in Account. Returns true if a password was removed.
+ */
+export async function dropPasswordMadeByOthers(payload: Payload, email: string, keepFor = "") {
+  const by = await passwordSetBy(payload, "planner", email).catch(() => "");
+  if (!by.startsWith("planner:") || by === keepFor) return false;
+  await removePassword(payload, "planner", email);
+  await signOutEverywhere(payload, "planner", email);
+  return true;
 }
 
 /** Does this email already use the planner: its own password, a planner it owns, or a place on another planner? */

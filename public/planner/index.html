@@ -2694,7 +2694,7 @@ function trialScreen() {
   const create = async st => {
     $$('.pitem', g).forEach(b => { b.style.opacity = .5; b.style.pointerEvents = 'none'; });
     try { const r = await api('/planners', { method: 'POST', body: { state: stripLocal(st), source: lpSource() } }); track('CompleteRegistration', { currency: 'INR' }); track('StartTrial', { value: 0, currency: 'INR' }); await openPlanner(r.meta.id, r); }
-    catch (err) { toast(err.message); $$('.pitem', g).forEach(b => { b.style.opacity = ''; b.style.pointerEvents = ''; }); if (err.data && err.data.reason === 'limit') toast(err.message); }
+    catch (err) { toast(err.message); if (err.status === 401) return signOut(true); $$('.pitem', g).forEach(b => { b.style.opacity = ''; b.style.pointerEvents = ''; }); if (err.data && err.data.reason === 'limit') toast(err.message); }
   };
   const start = (s, trad) => { const st = s === 'fresh' ? traditionState(trad) : s === 'demo' ? demoState() : normalize(local); st.demo = false;
     const lpDate = store.get('pp_lp_date'); if (s === 'fresh' && lpDate && st.settings && !st.settings.date) st.settings.date = lpDate; // date picked on the landing page
