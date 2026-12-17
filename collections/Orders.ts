@@ -128,5 +128,16 @@ export const Orders: CollectionConfig = {
     },
     { name: "paymentId", type: "text", admin: { readOnly: true, position: "sidebar" } },
     { name: "provider", type: "text", admin: { readOnly: true, position: "sidebar" } },
+    {
+      name: "downloadCount",
+      label: "Downloads used",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        position: "sidebar",
+        description: "Times this order's download link was used (all files together). It stops working at the limit (30 unless DOWNLOAD_LIMIT_PER_ORDER says otherwise). Set it back to 0 to let the buyer download again.",
+      },
+    },
   ],
 };

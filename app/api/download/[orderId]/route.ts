@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { signDownload } from "@/lib/cms/downloadToken";
+import { claimDownload } from "@/lib/cms/downloadLimit";
 import type { Product, ProductFile } from "@/payload-types";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Personal download link from the delivery email / success page.
- * Only paid orders get through; they're redirected to a signed link that expires in 10 minutes.
+ * Only paid orders get through; they're redirected to a signed link that expires in 10 minutes. Each order's link
+ * works a limited number of times in all (lib/cms/downloadLimit.ts), so a forwarded email doesn't share the files forever.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ orderId: string }> }) {
   const { orderId } = await params;
@@ -45,6 +47,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ orderId:
     return NextResponse.json(
       { error: "The file isn't available yet. Please contact us and we'll send it to you." },
       { status: 404 },
+    );
+  }
+
+  if (!(await claimDownload(payload, order))) {
+    return NextResponse.json(
+      { error: "This download link has reached its download limit. Reply to your order email and we'll turn it back on for you." },
+      { status: 429, headers: { "Cache-Control": "no-store" } },
     );
   }
 

@@ -735,6 +735,10 @@ export interface Order {
   commissionStatus?: ('none' | 'pending' | 'paid') | null;
   paymentId?: string | null;
   provider?: string | null;
+  /**
+   * Times this order's download link was used (all files together). It stops working at the limit (30 unless DOWNLOAD_LIMIT_PER_ORDER says otherwise). Set it back to 0 to let the buyer download again.
+   */
+  downloadCount?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2942,6 +2946,7 @@ export interface OrdersSelect<T extends boolean = true> {
   commissionStatus?: T;
   paymentId?: T;
   provider?: T;
+  downloadCount?: T;
   updatedAt?: T;
   createdAt?: T;
 }
