@@ -8,10 +8,8 @@ import NotFound from "./(frontend)/not-found";
 const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
-export const metadata: Metadata = {
-  title: "Page not found | Pandora Templates",
-  robots: { index: false },
-};
+// The title comes from <NotFound />.
+export const metadata: Metadata = { robots: { index: false } };
 
 export const viewport: Viewport = { themeColor: "#FBF5EA" };
 

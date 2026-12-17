@@ -7,26 +7,30 @@ type FbqEvent = "ViewContent" | "InitiateCheckout" | "Purchase" | "Lead";
 declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void;
+    /** /pt-track.js reads events pushed here, once it has loaded and the visitor has allowed the Pixel. */
+    ptq?: { push: (e: [string, Record<string, unknown>?, string?]) => unknown } | [string, Record<string, unknown>?, string?][];
   }
 }
 
-/** Fire a Meta Pixel standard event. No-op when the pixel isn't configured. */
+/**
+ * Fire a Meta Pixel standard event. It goes through /pt-track.js, which holds it until the visitor allows the
+ * Pixel on the cookie banner, and drops it if they don't. No-op when the pixel isn't configured.
+ */
 export function track(event: FbqEvent, params?: Record<string, unknown>) {
-  if (typeof window !== "undefined" && window.fbq) window.fbq("track", event, params);
+  if (typeof window === "undefined") return;
+  try {
+    (window.ptq = window.ptq || []).push([event, params]);
+  } catch {
+    /* tracking never breaks a page */
+  }
 }
 
-/** Meta (Instagram/Facebook) Pixel. The ID comes from Site settings (or NEXT_PUBLIC_META_PIXEL_ID). */
+/**
+ * Meta (Instagram/Facebook) Pixel for the shop's pages. The ID comes from Site settings (or NEXT_PUBLIC_META_PIXEL_ID).
+ * It loads /pt-track.js, the same script as the app pages, so the cookie banner and the visitor's choice are shared.
+ */
 export function Pixel({ id }: { id?: string | null }) {
   const PIXEL_ID = (id || process.env.NEXT_PUBLIC_META_PIXEL_ID || "").replace(/\D/g, "");
   if (!PIXEL_ID) return null;
-  return (
-    <Script id="meta-pixel" strategy="afterInteractive">
-      {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','${PIXEL_ID}');fbq('track','PageView');`}
-    </Script>
-  );
+  return <Script id="meta-pixel" src="/pt-track.js" strategy="afterInteractive" data-pixel={PIXEL_ID} data-view="off" />;
 }
