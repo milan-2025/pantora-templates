@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, TextFieldSingleValidation } from "payload";
+import type { CollectionConfig, Field, FieldAccess, TextFieldSingleValidation } from "payload";
 import { authenticated, formatSlug, publishedOrAuthenticated, validateSlug } from "@/lib/cms/access";
 import { revalidateAfterChange, revalidateAfterDelete } from "@/lib/cms/revalidate";
 import { CATEGORIES, productPath } from "@/lib/siteLinks";
@@ -50,6 +50,12 @@ const media = (name: string, description?: string): Field => ({
   relationTo: "media",
   admin: description ? { description } : undefined,
 });
+
+/**
+ * What buyers pay for, and numbers that stay in the admin: only signed-in admins read these through the API.
+ * The site's own pages read products on the server (Local API), which isn't limited by this.
+ */
+const PRIVATE: { read: FieldAccess } = { read: ({ req }) => Boolean(req.user) };
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -117,17 +123,20 @@ export const Products: CollectionConfig = {
             {
               name: "downloadFile",
               type: "upload",
+              access: PRIVATE,
               relationTo: "product-files",
               admin: { description: "The file buyers download after paying (kept private)" },
             },
             {
               name: "googleSheetsCopyUrl",
               type: "text",
+              access: PRIVATE,
               admin: { description: "Google Sheets 'make a copy' link given to buyers (ends with /copy)" },
             },
             {
               name: "extraFiles",
               type: "array",
+              access: PRIVATE,
               label: "More files & links",
               labels: { singular: "File / link", plural: "More files & links" },
               admin: {
@@ -266,11 +275,13 @@ export const Products: CollectionConfig = {
                   name: "file",
                   type: "upload",
                   relationTo: "product-files",
+                  access: PRIVATE,
                   admin: { description: "The bonus file buyers download (kept private)" },
                 },
                 {
                   name: "link",
                   type: "text",
+                  access: PRIVATE,
                   admin: { description: "Optional: a bonus link instead of, or as well as, a file (e.g. a Google Sheets copy link)" },
                 },
               ],
@@ -287,6 +298,7 @@ export const Products: CollectionConfig = {
                 {
                   name: "previousSales",
                   type: "number",
+                  access: PRIVATE,
                   min: 0,
                   defaultValue: 0,
                   admin: {
