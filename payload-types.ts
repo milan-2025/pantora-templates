@@ -2446,6 +2446,10 @@ export interface HostbookLogin {
 export interface User {
   id: string;
   name?: string | null;
+  /**
+   * Only owners can add, remove or change admin users. Admins made before roles existed count as owners until you pick one.
+   */
+  role?: ('owner' | 'editor') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -2454,8 +2458,6 @@ export interface User {
   salt?: string | null;
   hash?: string | null;
   resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
   sessions?:
     | {
         id: string;
@@ -3933,6 +3935,7 @@ export interface HostbookLoginsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -3941,8 +3944,6 @@ export interface UsersSelect<T extends boolean = true> {
   salt?: T;
   hash?: T;
   resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
   sessions?:
     | T
     | {
