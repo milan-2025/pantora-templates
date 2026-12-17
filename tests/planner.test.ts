@@ -121,17 +121,17 @@ describe("saving through the server", () => {
     const since = await server.changesSince(fakePayload, saved, 0);
     expect(since.changes?.length).toBe(2);
 
-    const many = Array.from({ length: 40 }, (_, i) => ({ c: "guests" as const, id: `n${i}`, r: g(`n${i}`) }));
+    const many = Array.from({ length: 110 }, (_, i) => ({ c: "guests" as const, id: `n${i}`, r: g(`n${i}`) }));
     await expect(server.savePlanner(fakePayload, doc.id, "o@x.in", "owner", many)).rejects.toMatchObject({ status: 402 });
     await expect(server.savePlanner(fakePayload, doc.id, "v@x.in", "viewer", [{ k: "msg", v: "x" }])).rejects.toMatchObject({ status: 403 });
 
     await fakePayload.update({ collection: "planners", id: doc.id, data: { expiresAt: "2020-01-01T00:00:00.000Z" } });
     await expect(server.savePlanner(fakePayload, doc.id, "o@x.in", "owner", [{ k: "msg", v: "x" }])).rejects.toMatchObject({ status: 402 });
   });
-  it("collaborators: 3 family members on the trial, up to the plan's number once paid, and roles are respected", async () => {
+  it("collaborators: 2 family members on the trial, up to the plan's number once paid, and roles are respected", async () => {
     const trialDoc = await server.createPlanner(fakePayload, "t@x.in", {});
     let t = trialDoc;
-    for (const e of ["a@x.in", "b@x.in", "c@x.in"]) { await server.addCollaborator(fakePayload, t, e, "editor"); t = await fakePayload.findByID({ collection: "planners", id: trialDoc.id }); }
+    for (const e of ["a@x.in", "b@x.in"]) { await server.addCollaborator(fakePayload, t, e, "editor"); t = await fakePayload.findByID({ collection: "planners", id: trialDoc.id }); }
     await expect(server.addCollaborator(fakePayload, t, "m@x.in", "editor")).rejects.toMatchObject({ status: 402 });
     const doc = await server.createPlanner(fakePayload, "o@x.in", {});
     const fam = (await server.getPlans(fakePayload)).find((p) => p.planId === "family")!;
@@ -172,9 +172,9 @@ describe("saving through the server", () => {
     expect(await pw.hasPassword(fakePayload, "planner", "mom@x.in")).toBe(false);
     await server.removeCollaborator(fakePayload, await reload(), "aunt@x.in");
     expect(await pw.hasPassword(fakePayload, "planner", "aunt@x.in")).toBe(true);
-    // support (the admin) may add beyond the trial's 3 family members; the owner may not
+    // support (the admin) may add beyond the trial's 2 family members; the owner may not
     let cur = await reload();
-    for (const e of ["a@x.in", "b@x.in", "c@x.in"]) { await server.addCollaborator(fakePayload, cur, e, "editor"); cur = await reload(); }
+    for (const e of ["a@x.in", "b@x.in"]) { await server.addCollaborator(fakePayload, cur, e, "editor"); cur = await reload(); }
     await expect(server.addCollaborator(fakePayload, cur, "d@x.in", "editor", { by: "owner" })).rejects.toMatchObject({ status: 402 });
     await expect(server.addCollaborator(fakePayload, cur, "d@x.in", "editor", { by: "support" })).resolves.toMatchObject({ login: "none" });
     // a login made for someone stops when they start a planner of their own

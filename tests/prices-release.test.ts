@@ -67,7 +67,8 @@ describe("plans and prices release", () => {
     expect(trialFeatures([{ text: "Invite family" }], 3)).toBeNull();
     expect(fixTypos("ok")).toBe("ok");
     const trial = DEFAULT_PLANNER_PLANS.find((p) => p.isTrial)!;
-    expect([trial.durationDays, trial.collaborators]).toEqual([NEW_PRICES.trialDays, NEW_PRICES.trialFamily]);
+    // The release set 3 family members; the live admin has since set 2, and the starting plan follows the admin.
+    expect([trial.durationDays, trial.collaborators]).toEqual([NEW_PRICES.trialDays, 2]);
     expect(DEFAULT_PLANNER_PLANS.find((p) => p.planId === "family")!.price).toBe(NEW_PRICES.family);
     expect([CRM_PRICES.starter.perMonth, CRM_PRICES.growth.perMonth]).toEqual([499, 999]);
   });

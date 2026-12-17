@@ -37,10 +37,10 @@ export type PlanView = {
 /** Starting plans, created the first time the planner is used. Edit them in /admin ▸ Wedding planner ▸ Planner plans. */
 export const DEFAULT_PLANNER_PLANS = [
   {
-    name: "Free trial", planId: "trial", isTrial: true, active: false, price: 0, durationDays: 31, collaborators: 3, sortOrder: 0,
+    name: "Free trial", planId: "trial", isTrial: true, active: false, price: 0, durationDays: 31, collaborators: 2, sortOrder: 0,
     tagline: "Try everything for 31 days", badge: "",
-    features: [{ text: "All planner screens" }, { text: "Up to 30 guests" }, { text: "Invite 3 family members to plan with you" }, { text: "Saved to the cloud" }],
-    limits: { guests: 30, vendors: 25, payments: 25, hotels: 5, vehicles: 5, shopping: 20, shagun: 20, runsheet: 20 },
+    features: [{ text: "All planner screens" }, { text: "Up to 100 guests" }, { text: "Saved to the cloud" }, { text: "Invite 2 family members to plan with you" }],
+    limits: { guests: 100, vendors: 25, payments: 25, hotels: 5, vehicles: 5, shopping: 20, shagun: 20, runsheet: 20 },
   },
   {
     name: "Family", planId: "family", isTrial: false, active: true, price: 1999, durationDays: 365, collaborators: 3, sortOrder: 10,
