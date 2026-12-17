@@ -11,12 +11,12 @@ import {
   type Limits, type Op, type State,
 } from "./core";
 import { appSecret } from "@/lib/appSecret";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 export { PlannerError };
 
 const secret = () => appSecret();
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const SESSION_DAYS = 60;
 const SNAPSHOT_EVERY_MS = 30 * 60_000; // a restore point at most every 30 minutes of editing

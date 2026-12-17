@@ -1,6 +1,7 @@
 /** Bits shared by the photo gallery pages (landing, guest gallery, couple dashboard). Plain HTML + CSS, no framework. */
 
-export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { escapeHtml as esc } from "@/lib/escapeHtml";
+export { esc };
 export const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 /** JSON safe to put inside a <script> tag. */
 export const jsonScript = (v: unknown) =>

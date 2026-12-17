@@ -6,6 +6,7 @@ import { sendWithBrevo } from "@/lib/brevo";
 import { findInvite } from "@/lib/invites";
 import { codesMatch, hashCode, normEmail, sectionAccess, validEmail } from "@/lib/planner/core";
 import { appSecret } from "@/lib/appSecret";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /**
  * "Edit this invite" from the guest page: the couple types their email, gets a 6-digit code,
@@ -17,7 +18,6 @@ import { appSecret } from "@/lib/appSecret";
 
 const CODE_MINUTES = 15;
 const secret = () => `${appSecret()}:invite-edit`;
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Doc = Record<string, any>;
 

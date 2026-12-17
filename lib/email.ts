@@ -1,11 +1,9 @@
 import "server-only";
 import { brevoSender, sendWithBrevo } from "@/lib/brevo";
 import { downloadPath, type ExtraItem } from "@/lib/deliverables";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-
-const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 async function send({ to, subject, html, replyTo }: { to: string; subject: string; html: string; replyTo?: string }) {
   return sendWithBrevo({

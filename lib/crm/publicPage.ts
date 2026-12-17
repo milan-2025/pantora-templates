@@ -1,7 +1,7 @@
 /** Public project page and enquiry form: pure helpers (HTML rendering, validation). Everything shown is escaped. */
 
-export const escapeHtml = (s: unknown): string =>
-  String(s ?? "").replace(/[&<>"'`]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" })[c]!);
+import { escapeHtml } from "@/lib/escapeHtml";
+export { escapeHtml };
 
 /** Only plain https links are allowed for images (no javascript:, data:, http:). */
 export function safeHttpsUrl(u: unknown): string {

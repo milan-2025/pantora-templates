@@ -1,3 +1,4 @@
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 /** Which app pages can show reviews from the admin (Content → Reviews). Client-safe: no server imports. */
 export const REVIEW_PRODUCTS = [
   { key: "planner", label: "Online Wedding Planner (/planner)" },
@@ -11,8 +12,6 @@ export type ReviewProduct = (typeof REVIEW_PRODUCTS)[number]["key"];
 export type Review = { name: string; detail: string; quote: string };
 
 export const isReviewProduct = (v: unknown): v is ReviewProduct => REVIEW_PRODUCTS.some((p) => p.key === v);
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** The reviews section as plain HTML (for pages written as HTML strings); empty when there are no reviews. */
 export function reviewsHtml(list: Review[], heading: string, cls = "") {

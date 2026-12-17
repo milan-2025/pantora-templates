@@ -1,5 +1,6 @@
 import { getPayloadClient } from "@/lib/cms/queries";
 import { clientIp, forwardedChain, trustedProxyCount } from "@/lib/rateLimit";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /**
  * Admin-only check for TRUSTED_PROXY_COUNT, the setting that tells the rate limits which X-Forwarded-For entry is
@@ -7,8 +8,6 @@ import { clientIp, forwardedChain, trustedProxyCount } from "@/lib/rateLimit";
  * connection (no VPN), and compare the entries with your own public address.
  */
 export const dynamic = "force-dynamic";
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export async function GET(req: Request) {
   const payload = await getPayloadClient();

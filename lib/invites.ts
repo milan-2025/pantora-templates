@@ -7,6 +7,7 @@ import { quoteWithCode } from "@/lib/pricing";
 import type { Invite } from "@/payload-types";
 
 import { DEFAULT_PLANS, PLAN_ORDER, type PlanId } from "@/lib/invitePlanDefaults";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 export type { PlanId };
 export const PLAN_IDS = [...PLAN_ORDER] as [PlanId, ...PlanId[]];
@@ -298,7 +299,6 @@ export async function quoteFor(payload: Payload, plan: PlanId, coupon?: string, 
 }
 
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Emails the couple their live link and private edit link. Also used from /admin ▸ Invites (manual packages). */
 export async function sendInviteLiveEmail(invite: Invite, months: number) {

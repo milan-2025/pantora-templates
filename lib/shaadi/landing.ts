@@ -5,8 +5,7 @@ import { stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
 import { BRAND_HEAD } from "@/lib/brand";
 import type { Plan } from "@/lib/invites";
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
 /** Every theme in the editor, with who it is made for. Colours follow the editor's own themes (each can be recoloured there). */

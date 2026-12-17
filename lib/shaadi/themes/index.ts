@@ -10,6 +10,7 @@
  * Kept free of server-only imports so tests can render it.
  */
 import { THEME_HTML as CHHATRI } from "./chhatriHtml";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 export const BESPOKE_THEMES = { chhatri: CHHATRI } as const;
 export type BespokeTheme = keyof typeof BESPOKE_THEMES;
@@ -29,8 +30,6 @@ export type ThemeInvite = {
   plan?: string;
   live: boolean;
 };
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** JSON that is safe inside <script>: no "</script>", no "<!--", no line separators that break older parsers. */
 export const scriptJson = (v: unknown) =>

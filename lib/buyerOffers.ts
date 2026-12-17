@@ -11,6 +11,7 @@ import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { findAffiliate } from "@/lib/pricing";
 import { appSecret } from "@/lib/appSecret";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 export type CampaignKey = "planner" | "workout";
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -23,7 +24,6 @@ export const CAMPAIGNS: Record<CampaignKey, { product: string; label: string; ap
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 const secret = () => `${appSecret()}:unsubscribe`;
 const norm = (e: unknown) => String(e ?? "").trim().toLowerCase();
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const unsubscribeSig = (email: string) => createHmac("sha256", secret()).update(norm(email)).digest("base64url").slice(0, 22);
 export function checkUnsubscribeSig(email: string, sig: string) {

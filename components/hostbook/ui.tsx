@@ -201,4 +201,4 @@ export function printPage(title: string, body: string) {
   </style></head><body><button onclick="print()" style="float:right;padding:8px 14px;border-radius:20px;border:0;background:#1F5F5B;color:#fff;font-weight:bold">Print / Save as PDF</button>${body}</body></html>`);
   w.document.close();
 }
-export const escHtml = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export { escapeHtml as escHtml } from "@/lib/escapeHtml";

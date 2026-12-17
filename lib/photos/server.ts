@@ -15,6 +15,7 @@ import { deleteObjects, objectSize, publicUrl, readUrl, uploadUrl } from "@/lib/
 import { passValid } from "@/lib/embedPass";
 import { faceSettingsOf } from "@/lib/photos/faces";
 import { appSecret } from "@/lib/appSecret";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload docs are read field by field
 type Doc = Record<string, any>;
@@ -23,7 +24,6 @@ const G = "photo-galleries" as const;
 const I = "photo-items" as const;
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 const secret = (what: string) => `${appSecret()}:photos-${what}`;
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const rand = (n: number) => randomBytes(n).toString("hex");
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 

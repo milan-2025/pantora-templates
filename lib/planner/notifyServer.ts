@@ -10,12 +10,12 @@ import {
   type InboxItem, type MemberRole, type NotifyPrefs, type PushSub,
 } from "./notify";
 import { button, emailShell, siteUrl } from "./server";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Doc = Record<string, any>;
 const C = "planner-notify";
 const KEEP = 40; // notifications kept per person per planner
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /* ---------- storage ---------- */
 

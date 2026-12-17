@@ -1,8 +1,7 @@
 import "server-only";
 import { STUDIO_HTML } from "./studioHtml";
 import { trackingScript } from "@/lib/tracking";
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 // NEXT_PUBLIC_SITE_URL may end in "/": without the trim, invite links read ".com//i/…".
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
 

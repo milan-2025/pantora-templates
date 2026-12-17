@@ -15,6 +15,7 @@ import { auditDiff } from "./property";
 import { isListed, publicCard, type AmenityDef, type PublicCard, type StoredProperty } from "./views";
 import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
 import { appSecret } from "@/lib/appSecret";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 const E = process.env;
 export const rid = (bytes = 9) => crypto.randomBytes(bytes).toString("base64url");
@@ -250,7 +251,6 @@ export async function notifyAdmin(c: C, kind: string, text: string, p?: { _id: s
     if (!to) return;
     const { sendWithBrevo } = await import("@/lib/brevo");
     const site = (E.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-    const esc = (x: string) => x.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
     await sendWithBrevo({
       to: [{ email: to }],
       subject: `[Stays] ${text}`,

@@ -12,6 +12,7 @@ import {
 } from "@/lib/invitePlannerCore";
 import { PlannerError } from "@/lib/planner/core";
 import { savePlanner, type Role } from "@/lib/planner/server";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /*
  * Wedding planner ↔ wedding invite maker, the database side. Rules live in invitePlannerCore.ts.
@@ -24,7 +25,6 @@ type Doc = Record<string, any>;
 
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const idOf = (v: unknown) => (v && typeof v === "object" ? String((v as Doc).id) : v ? String(v) : null);
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const BY = "Wedding invite"; // shown in the planner's activity log for changes made by RSVPs
 
 export const inviteUrl = (slug: string) => `${siteUrl()}/i/${slug}`;
