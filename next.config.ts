@@ -26,7 +26,7 @@ const cloudinaryCloud =
   /@([a-z0-9_-]+)\/?$/i.exec(process.env.CLOUDINARY_URL ?? "")?.[1] || process.env.CLOUDINARY_CLOUD_NAME || "blyg9ch6";
 
 const nextConfig: NextConfig = {
-  experimental: { cpus: 2 },
+  experimental: { cpus: 2, globalNotFound: true },
   poweredByHeader: false,
   // Pages refresh every few minutes. Without this, the CDN may keep serving a page for up to a year after it goes
   // stale, and an old page points at script files that the next deploy has deleted ("This page couldn't load").

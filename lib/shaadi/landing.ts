@@ -3,6 +3,7 @@ import { trackingScript } from "@/lib/tracking";
 import { REVIEWS_CSS, reviewsHtml, type Review } from "@/lib/reviews";
 import { stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
+import { whatsappHref, type SupportWhatsApp } from "@/lib/supportWhatsApp";
 import { BRAND_HEAD } from "@/lib/brand";
 import type { Plan } from "@/lib/invites";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
@@ -47,7 +48,7 @@ const FAQ: [string, string][] = [
 ];
 
 /** The wedding invite maker's landing page (/shaadi). `qs` is the visitor's query string, passed on to the editor links. */
-export function landingHtml(opts: { plans: Plan[]; banner: string; months: number; site: string; qs: string; reviews?: Review[]; v?: string | null; pack?: { on: boolean; price: number } | null }) {
+export function landingHtml(opts: { plans: Plan[]; banner: string; months: number; site: string; qs: string; reviews?: Review[]; v?: string | null; pack?: { on: boolean; price: number } | null; whatsapp?: SupportWhatsApp | null }) {
   const hero = pickVariant("invites", opts.v).headline;
   const proof = (opts.reviews ?? []).filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0];
   // NEXT_PUBLIC_SITE_URL may end in "/": without this the addresses read ".com//shaadi".
@@ -344,7 +345,7 @@ ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}
 ${stickyCtaHtml("Make my invite, free", create, { bg: "var(--sindoor)", fg: "#fff" })}
 <footer><div class="w">
   <span>Pandora Templates</span>
-  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a></span>
+  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a>${opts.whatsapp ? `, <a href="${esc(whatsappHref(opts.whatsapp))}" target="_blank" rel="noopener">WhatsApp us</a>` : ""}</span>
 </div></footer>
 
 <script>

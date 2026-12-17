@@ -31,7 +31,7 @@ export const PlannerLanding: GlobalConfig = {
         {
           type: "row",
           fields: [
-            { name: "whatsappNumber", type: "text", label: "WhatsApp number", admin: { width: "40%", placeholder: "e.g. 919876543210", description: "With country code, digits only. Leave empty to hide the button." } },
+            { name: "whatsappNumber", type: "text", label: "WhatsApp number", admin: { width: "40%", placeholder: "e.g. 919876543210", description: "With country code, digits only. Leave empty to use the WhatsApp number in Site settings." } },
             { name: "whatsappMessage", type: "text", label: "Pre-filled message", defaultValue: "Hi! I have a question about the Pandora wedding planner.", admin: { width: "60%" } },
           ],
         },

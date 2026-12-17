@@ -4151,7 +4151,7 @@ export interface PlannerLanding {
   id: string;
   metaPixelId?: string | null;
   /**
-   * With country code, digits only. Leave empty to hide the button.
+   * With country code, digits only. Leave empty to use the WhatsApp number in Site settings.
    */
   whatsappNumber?: string | null;
   whatsappMessage?: string | null;

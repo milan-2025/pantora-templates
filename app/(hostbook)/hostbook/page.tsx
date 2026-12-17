@@ -9,6 +9,7 @@ import { StickyCta } from "@/components/StickyCta";
 import { getReviews } from "@/lib/reviewsServer";
 import { appJsonLd } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
+import { supportWhatsApp, whatsappHref } from "@/lib/supportWhatsApp";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,8 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
   const v = (await searchParams).v;
   const hero = pickVariant("hostbook", typeof v === "string" ? v : null).headline;
   const payload = await getPayloadClient();
-  const [{ plans, extraListingPrice, freeTrialDays, offerText }, reviews] = await Promise.all([publicPlans(payload), getReviews(payload, "hostbook")]);
+  const [{ plans, extraListingPrice, freeTrialDays, offerText, whatsapp: ownWhatsApp }, reviews] = await Promise.all([publicPlans(payload), getReviews(payload, "hostbook")]);
+  const whatsapp = await supportWhatsApp(payload, { number: ownWhatsApp }, "Hi! I have a question about HostBook.");
   // The free plan is a trial when HostBook settings give it a number of days (the account pauses after that).
   const trial = freeTrialDays > 0;
   const proof = reviews.filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0] ?? null;
@@ -255,7 +257,9 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
         </div>
       </section>
       <StickyCta label={freeLine} href={signup} bg="#1F5F5B" />
-      <footer className="border-t border-line py-8 text-center text-xs text-muted">© Pandora Templates · <Link href="/" className="underline">pandoratemplates.com</Link></footer>
+      <footer className="border-t border-line py-8 text-center text-xs text-muted">© Pandora Templates · <Link href="/" className="underline">pandoratemplates.com</Link>
+        {whatsapp && <> · <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener noreferrer" className="underline">WhatsApp us</a></>}
+      </footer>
     </div>
   );
 }

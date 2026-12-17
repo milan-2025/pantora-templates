@@ -6,6 +6,7 @@ import { getPhotoPlans, planOf } from "@/lib/photos/plans";
 import { getPlanConfig } from "@/lib/invites";
 import { SAMPLE_TESTIMONIALS } from "@/globals/PlannerLanding";
 import { getReviews } from "@/lib/reviewsServer";
+import { supportWhatsApp } from "@/lib/supportWhatsApp";
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -19,7 +20,7 @@ export const GET = route(async () => {
     g = ((await payload.updateGlobal({ slug: "planner-landing" as never, data: data as never, overrideAccess: true }).catch(() => null)) ?? { ...g, ...data }) as Doc;
   }
   const plans = (await getPlans(payload)).filter((p) => p.active || p.isTrial);
-  const wa = String(g.whatsappNumber ?? "").replace(/\D/g, "");
+  const whatsapp = await supportWhatsApp(payload, { number: g.whatsappNumber, message: g.whatsappMessage }, "Hi! I have a question about the Pandora wedding planner.");
   const bundle = await bundleInfo(payload);
   // The invite's own Premium price, so the page can show what the bundle saves.
   const premium = (await getPlanConfig(payload).catch(() => null))?.plans.find((p) => p.id === "premium");
@@ -34,7 +35,7 @@ export const GET = route(async () => {
     // Every planner includes a free photo gallery (its free days start with the first photo).
     photos: { freeMax: freePhotos.maxPhotos, freeDays: freePhotos.freeDays, freeGraceDays: photoCfg.freeGraceDays, paidGraceDays: photoCfg.paidGraceDays },
     offerText: String(g.offerText ?? "").trim() || null,
-    whatsapp: wa ? { number: wa, message: String(g.whatsappMessage ?? "") } : null,
+    whatsapp,
     // Ticked ones from the landing-page settings, then ticked ones sent from inside the planner (Content → Reviews).
     testimonials: [
       ...(g.testimonials ?? [])
