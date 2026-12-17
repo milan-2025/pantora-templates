@@ -163,10 +163,12 @@ export async function feed(payload: Payload, ctx: GuestCtx) {
     out.chat = chat.reverse().map((p) => ({ ...postOut(p), mine: p.by === ctx.who }));
   }
   if (on("camera")) {
-    const mine = (await payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { appBy: { equals: ctx.who } }, { status: { not_equals: "pending" } }] }, pagination: false, depth: 0, overrideAccess: true, select: { appFn: true } as never })).docs as Doc[];
+    const mine = (await payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { appBy: { equals: ctx.who } }, { status: { not_equals: "pending" } }] }, pagination: false, depth: 0, overrideAccess: true, select: { appFn: true, status: true } as never })).docs as Doc[];
     const used: Record<string, number> = {};
     for (const m of mine) used[m.appFn] = (used[m.appFn] ?? 0) + 1;
     out.used = used;
+    // Photos the couple still has to OK, so a guest knows a shot arrived even though it isn't in the gallery yet.
+    out.waiting = mine.filter((m) => m.status === "review").length;
   }
   if (on("gallery")) {
     const pics = (await payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { status: { equals: "ready" } }] }, sort: "-createdAt", limit: 150, depth: 0, overrideAccess: true })).docs as Doc[];
