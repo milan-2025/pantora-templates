@@ -16,7 +16,7 @@
     "Directions": "रास्ता", "Add to calendar": "कैलेंडर में जोड़ें", "Next up": "अगला", "Open your invitation": "अपना निमंत्रण खोलें",
     "shots left": "फ़ोटो बाकी", "Take a photo": "फ़ोटो लें", "Everyone's photos": "सबकी फ़ोटो", "No photos yet. Be the first!": "अभी कोई फ़ोटो नहीं। पहली फ़ोटो आप लें!",
     "Saved!": "सेव हो गई!", "Uploading…": "अपलोड हो रही है…", "Opens on the day": "उसी दिन खुलेगा",
-    "Everyone": "सब लोग", "Bride's side": "दुल्हन पक्ष", "Groom's side": "दूल्हा पक्ष", "Type a message": "संदेश लिखें", "Send": "भेजें", "Your name in chat": "चैट में आपका नाम", "No messages yet. Say hello!": "अभी कोई संदेश नहीं। नमस्ते कहिए!",
+    "Everyone": "सब लोग", "Bride's side": "दुल्हन पक्ष", "Groom's side": "दूल्हा पक्ष", "Type a message": "संदेश लिखें", "Send": "भेजें", "Your name in chat": "चैट में आपका नाम", "No messages yet. Say hello!": "अभी कोई संदेश नहीं। नमस्ते कहिए!", "Loading…": "लोड हो रहा है…",
     "Wedding bingo": "शादी बिंगो", "Tap a square when you've done it. Three in a row is a bingo!": "काम पूरा होने पर खाने पर टैप करें। एक लाइन पूरी = बिंगो!", "Leaderboard": "लीडरबोर्ड", "line": "लाइन", "lines": "लाइन", "square": "खाना", "squares": "खाने", "Be the first on the board!": "बोर्ड पर पहले आप आइए!", "waiting for the couple's OK": "जोड़े की मंज़ूरी का इंतज़ार",
     "Add this app to your home screen": "इस ऐप को होम स्क्रीन पर जोड़ें", "Add to home screen": "होम स्क्रीन पर जोड़ें", "On iPhone: tap Share, then Add to Home Screen.": "iPhone पर: Share दबाएँ, फिर Add to Home Screen।",
     "Function": "कार्यक्रम", "Dear": "प्रिय"
@@ -26,6 +26,7 @@
   var KEY = D.key || "";
   var API = "/api/guestapp/" + encodeURIComponent(D.slug || "");
   var FEED = {};
+  var READY = false; // true once the first feed has arrived, so counts and lists are real, not empty defaults
   var TAB = "home";
 
   function toast(m) { var o = $(".toast"); if (o) o.remove(); o = document.createElement("div"); o.className = "toast"; o.textContent = m; document.body.appendChild(o); setTimeout(function () { o.remove(); }, 3200); }
@@ -179,10 +180,10 @@
   function camera(m) {
     var e = camEvent();
     if (!e) { m.innerHTML = '<div class="card empty">The camera opens once the couple adds the functions.</div>'; return; }
-    var used = (FEED.used || {})[e.id] || 0, left = Math.max(0, D.shots - used), open = D.camOpen && D.camOpen[e.id];
-    var dots = ""; for (var i = 0; i < D.shots; i++) dots += "<i" + (i < used ? ' class="used"' : "") + "></i>";
+    var used = (FEED.used || {})[e.id] || 0, left = READY ? Math.max(0, D.shots - used) : 0, open = D.camOpen && D.camOpen[e.id];
+    var dots = ""; for (var i = 0; i < D.shots; i++) dots += "<i" + (!READY || i < used ? ' class="used"' : "") + "></i>";
     var h = '<div class="card cam"><div class="chips" style="justify-content:center;margin-bottom:14px">' + D.events.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-fn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
-      '<div class="shots">' + left + '</div><div class="mut">' + esc(t("shots left")) + " · " + esc(e.n) + '</div><div class="dots">' + dots + "</div>" +
+      '<div class="shots">' + (READY ? left : "…") + '</div><div class="mut">' + esc(t("shots left")) + " · " + esc(e.n) + '</div><div class="dots">' + dots + "</div>" +
       (open ? '<label><input type="file" accept="image/*" capture="environment" class="hide" data-shot' + (left ? "" : " disabled") + '><span class="shutter" role="button" style="display:inline-flex;align-items:center;justify-content:center"' + (left ? "" : ' aria-disabled="true"') + ">📸</span></label><p class=\"mut\">" + esc(t("Take a photo")) + "</p>" : '<p class="pill">' + esc(t("Opens on the day")) + "</p>") + (FEED.waiting ? '<p class="mut">⏳ ' + FEED.waiting + " " + esc(t("waiting for the couple's OK")) + "</p>" : "") + "</div>";
     if (on("gallery")) h += '<div class="card"><h2>' + esc(t("Everyone's photos")) + "</h2>" + galleryHtml() + "</div>";
     m.innerHTML = h;
@@ -192,6 +193,7 @@
   }
   function galleryHtml() {
     var g = FEED.gallery || [];
+    if (!READY) return '<div class="empty">' + esc(t("Loading…")) + "</div>";
     if (!g.length) return '<div class="empty">' + esc(t("No photos yet. Be the first!")) + "</div>";
     return '<div class="grid">' + g.map(function (p, i) { return '<img loading="lazy" src="' + esc(p.t) + '" alt="" data-pic="' + i + '">'; }).join("") + "</div>";
   }
@@ -234,7 +236,7 @@
     if (rooms.indexOf(room) < 0) room = "all";
     var msgs = (FEED.chat || []).filter(function (x) { return x.room === room; });
     m.innerHTML = '<div class="card">' + (rooms.length > 1 ? '<div class="chips" style="margin-bottom:12px">' + rooms.map(function (r) { return '<button class="chip' + (r === room ? " on" : "") + '" data-room="' + r + '">' + esc(names[r] || r) + "</button>"; }).join("") + "</div>" : "") +
-      '<div class="msgs">' + (msgs.length ? msgs.map(function (x) { return '<div class="msg' + (x.mine ? " me" : "") + '"><div class="n">' + esc(x.name) + '</div><div class="t">' + esc(x.text) + '</div><div class="mut" style="font-size:11px">' + esc(ago(x.at)) + "</div></div>"; }).join("") : '<div class="empty">' + esc(t("No messages yet. Say hello!")) + "</div>") + "</div>" +
+      '<div class="msgs">' + (msgs.length ? msgs.map(function (x) { return '<div class="msg' + (x.mine ? " me" : "") + '"><div class="n">' + esc(x.name) + '</div><div class="t">' + esc(x.text) + '</div><div class="mut" style="font-size:11px">' + esc(ago(x.at)) + "</div></div>"; }).join("") : '<div class="empty">' + esc(t(READY ? "No messages yet. Say hello!" : "Loading…")) + "</div>") + "</div>" +
       '<div class="send"><input class="inp" maxlength="500" placeholder="' + esc(t("Type a message")) + '" data-text><button class="btn" data-post>' + esc(t("Send")) + "</button></div>" +
       '<label class="field" style="margin-top:12px">' + esc(t("Your name in chat")) + '<input class="inp" maxlength="40" data-as value="' + esc(ls.get("ga_as") || "") + '" placeholder="' + esc(D.name) + '"></label></div>';
     var box = $(".msgs", m); box.scrollTop = box.scrollHeight;
@@ -260,7 +262,7 @@
     var h = '<div class="card"><h2>🎯 ' + esc(t("Wedding bingo")) + '</h2><p class="mut">' + esc(t("Tap a square when you've done it. Three in a row is a bingo!")) + '</p><div class="chips" style="margin-bottom:12px">' + list.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-gfn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
       '<div class="board">' + board.map(function (s, i) { return '<button class="sq' + (marks.indexOf(i) >= 0 ? " on" : "") + '" data-sq="' + i + '">' + esc(s) + "</button>"; }).join("") + "</div>" + (lines ? '<div class="bingo">BINGO! ×' + lines + "</div>" : "") + "</div>";
     var lb = FEED.leaders || [];
-    h += '<div class="card"><h2>🏆 ' + esc(t("Leaderboard")) + "</h2>" + (lb.length ? '<table class="lb">' + lb.map(function (x, i) { return "<tr" + (x.me ? ' class="me"' : "") + "><td>" + (i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1) + "</td><td>" + esc(x.name) + '</td><td style="text-align:right">' + x.lines + " " + esc(t(x.lines === 1 ? "line" : "lines")) + " · " + x.marks + " " + esc(t(x.marks === 1 ? "square" : "squares")) + "</td></tr>"; }).join("") + "</table>" : '<div class="empty">' + esc(t("Be the first on the board!")) + "</div>") + "</div>";
+    h += '<div class="card"><h2>🏆 ' + esc(t("Leaderboard")) + "</h2>" + (lb.length ? '<table class="lb">' + lb.map(function (x, i) { return "<tr" + (x.me ? ' class="me"' : "") + "><td>" + (i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1) + "</td><td>" + esc(x.name) + '</td><td style="text-align:right">' + x.lines + " " + esc(t(x.lines === 1 ? "line" : "lines")) + " · " + x.marks + " " + esc(t(x.marks === 1 ? "square" : "squares")) + "</td></tr>"; }).join("") + "</table>" : '<div class="empty">' + esc(t(READY ? "Be the first on the board!" : "Loading…")) + "</div>") + "</div>";
     m.innerHTML = h;
     Array.prototype.forEach.call(m.querySelectorAll("[data-gfn]"), function (b) { b.onclick = function () { gameFn = b.getAttribute("data-gfn"); draw(); }; });
     Array.prototype.forEach.call(m.querySelectorAll("[data-sq]"), function (b) {
@@ -281,6 +283,7 @@
       var el = document.activeElement, typing = !force && el && /INPUT|TEXTAREA/.test(el.tagName) && el.type !== "file";
       var same = JSON.stringify(f) === JSON.stringify(FEED);
       FEED = f;
+      if (!READY) { READY = true; same = false; }
       if (!same && !typing && (force || !busy)) draw();
     }).catch(function () {}).then(function () { loading = null; });
     return loading;

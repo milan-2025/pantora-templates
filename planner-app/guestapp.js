@@ -20,7 +20,8 @@ function gaLoad(force) {
   if (!(CLOUD.on && CLOUD.id)) return Promise.resolve(GA);
   if (GA.pid !== CLOUD.id) { GA = { loaded: false, pid: CLOUD.id }; GA_AT = 0; }
   if (!force && Date.now() - GA_AT < 30000) return Promise.resolve(GA);
-  if (GA_BUSY) return GA_BUSY;
+  // A forced load after a change must not settle for a load that started before the change.
+  if (GA_BUSY) return force ? GA_BUSY.then(() => gaLoad(true)) : GA_BUSY;
   const pid = CLOUD.id;
   GA_BUSY = api('/planners/' + pid + '/guestapp').then(r => {
     const same = GA.loaded && JSON.stringify(Object.assign({}, GA, { pid: 0 })) === JSON.stringify(Object.assign({ loaded: true }, r, { pid: 0 }));
@@ -70,7 +71,7 @@ VIEWS.guestapp = function () {
   const A = GA.app, s = A.settings;
   if (!GA.invite.live) out.push(el('<div class="banner"><span>Guests can open the app once your wedding invite is published (Wedding Invite page).</span></div>'));
   const status = el('<div class="card"><h3>📱 Guest app <small>' + esc(A.url.replace(/^https?:\/\//, '')) + '</small></h3>' +
-    '<div class="grid g3" style="margin:6px 0 10px">' + kpi('Plan', esc(A.planName), A.paidUntil ? 'Until ' + gaWhen(A.paidUntil) : A.plan === 'free' ? 'Free plan' : 'No end date', A.plan === 'free' ? '' : 't') + kpi('Families', String((A.links || []).filter(l => l.included).length), 'with their own link', 'm') + kpi('Chat', String(A.chats), 'messages') + '</div>' +
+    '<div class="grid g3" style="margin:6px 0 10px">' + kpi('Plan', esc(A.planName), A.paidUntil ? 'Until ' + gaWhen(A.paidUntil) : A.plan === 'free' ? 'Free plan' : 'No end date', A.plan === 'free' ? '' : 't') + kpi('Families', String((A.links || []).filter(l => l.included).length), 'with their own link', 'm') + kpi('Chat', String(A.chats), A.chats === 1 ? 'message' : 'messages') + '</div>' +
     '<p style="margin:0 0 8px">' + (s.on ? pill('On for guests', 'ok') : pill('Switched off', 'bad')) + ' ' + A.features.map(k => GA_FEATS[k] ? pill(GA_FEATS[k][0] + ' ' + GA_FEATS[k][1]) : '').join(' ') + '</p>' +
     (GA.cfg && GA.cfg.devNotice ? '<p class="note" style="background:#fff4cc;padding:6px 10px;border-radius:8px">🚧 The guest app is still being tested, so guests see “' + esc(GA.cfg.devNotice) + '” at the top of every screen.</p>' : '') +
     '<p class="note">Each family’s link is below. In WhatsApp messages (Contacts → Messages), <code>{app}</code> adds the family’s guest app link. People without a link can ask to join at ' + esc(A.url.replace(/^https?:\/\//, '')) + '.</p></div>');
