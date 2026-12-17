@@ -79,7 +79,15 @@ describe("mode switch", () => {
     expect((await as(B).get("me")).json.ws.mode).toBe("general"); // other company unaffected
   });
   it("platform admin can set the mode for a company", async () => {
+    // Signing up with a superadmin email gives nothing: CRM emails aren't verified, so anyone could have done it.
     const boss = await signup("Platform", "boss@platform.in");
+    expect((await as(boss).get("sa_list")).status).toBe(403);
+    expect((await as(boss).get("me")).json.sa).toBe(false);
+    expect((await as(boss).post("sa_update", { id: "x", plan: "internal" })).status).toBe(403);
+    // A user of the internal company with that email is the platform admin.
+    const u = await fake.collection("crm_users").findOne({ email: "boss@platform.in" });
+    await fake.collection("crm_workspaces").updateOne({ _id: u!.ws }, { $set: { plan: "internal" } });
+    expect((await as(boss).get("me")).json.sa).toBe(true);
     const list = (await as(boss).get("sa_list")).json as any[];
     const beta = list.find((w) => w.name === "Beta Homes");
     expect(beta.mode).toBe("general");

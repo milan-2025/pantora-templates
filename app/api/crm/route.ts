@@ -60,7 +60,14 @@ const PLANS: Record<string, { users: number; leads: number }> = {
   growth: { users: 10, leads: 10000 },
   internal: { users: 1e9, leads: 1e9 },
 };
-const isSA = (email: string) => (E.CRM_SUPERADMINS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean).includes(String(email).toLowerCase());
+const superadminEmails = () => (E.CRM_SUPERADMINS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+/**
+ * Platform admin (sa_list, sa_update): an email in CRM_SUPERADMINS *and* a user of the original "internal" company.
+ * CRM emails are never verified, so the email alone isn't enough: anyone could sign up a new company with an
+ * unused superadmin email. A sign-up always starts on a trial, and only a platform admin can move a company to
+ * "internal", so a claimed email gets no platform rights.
+ */
+const isSA = (u: { email?: unknown }, w: { plan?: unknown }) => w.plan === "internal" && superadminEmails().includes(String(u.email ?? "").toLowerCase());
 const state = (w: any) => {
   const now = Date.now();
   const end = w.plan === "trial" ? w.trialEnds : w.validUntil;
@@ -226,6 +233,12 @@ async function boot(c: C) {
         if (n && e && p) await c.users.insertOne({ _id: rid(), ws: w._id, name: n.trim(), email: e.trim().toLowerCase(), pass: hash(p), role: i === 0 ? "admin" : "agent" });
       }
     }
+  }
+  // Say so in the logs when a superadmin email can't act as one (no user yet, or a user of another company).
+  for (const e of superadminEmails()) {
+    const u = await c.users.findOne({ email: e });
+    const uw = u ? await c.ws.findOne({ _id: u.ws }) : null;
+    if (!u || !uw || uw.plan !== "internal") console.warn(`[crm] CRM_SUPERADMINS: ${u ? "this email's user is not in the internal company" : "no CRM user has this email yet"}, so it has no platform admin rights: ${e}`);
   }
   booted = true;
 }
@@ -504,7 +517,7 @@ async function handle(req: NextRequest) {
   const mode = modeOf(W);
   if (RE_ACTIONS.has(r) && mode !== "realestate") return json({ error: "Real estate mode is off. Turn it on in the menu." }, 403);
   const admin = U.role === "admin";
-  const sa = isSA(U.email);
+  const sa = isSA(U, W);
   const partner = U.role === "partner"; // external channel partner: sees only leads they brought in
   if (partner && mode !== "realestate") return json({ error: "Channel partner access is switched off for this company." }, 403);
   if (partner && !PARTNER_OK.has(r)) return json({ error: "Not available for channel partners" }, 403);
