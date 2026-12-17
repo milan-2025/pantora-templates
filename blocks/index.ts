@@ -209,7 +209,7 @@ export const HtmlBlock: Block = {
       defaultValue: "isolated",
       options: [
         { label: "Isolated: runs exactly as pasted, styles and scripts included (best for whole pages)", value: "isolated" },
-        { label: "Blend in: uses the site's fonts and styles; scripts won't run (best for small snippets, better for Google)", value: "inline" },
+        { label: "Blend in: uses the site's fonts and styles (best for small snippets, better for Google). <script> tags don't run here, but onclick/onload-style attributes do, on the main site: only paste HTML you trust", value: "inline" },
       ],
     },
     {
