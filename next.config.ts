@@ -85,7 +85,8 @@ const nextConfig: NextConfig = {
       { source: "/workout-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/hostbook-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       // LeadFlow CRM screens and files: always check with the server, so the CDN doesn't keep serving an old page after a deploy.
-      { source: "/CRM/:path*", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      { source: "/CRM/:path*", headers: [{ key: "Cache-Control", value: "no-cache" }, ...noindex] },
+      { source: "/CRM", headers: noindex },
       { source: "/planner/share/:token*", headers: [...noindex, { key: "X-Frame-Options", value: "DENY" }] },
     ];
   },

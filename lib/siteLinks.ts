@@ -343,6 +343,10 @@ export const ROBOTS_DISALLOW: readonly string[] = [
   "/checkout",
   "/success",
   "/CRM",
+  // The CRM also opens at lowercase /crm (rewrites ignore case; robots rules don't). "$" = exactly this path,
+  // so the /crm-software sales page stays crawlable.
+  "/crm$",
+  "/crm/",
   "/planner/share/",
 ];
 

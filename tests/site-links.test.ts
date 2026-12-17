@@ -6,16 +6,16 @@ import { fixUrl, PRODUCT_HUB_BLOCK, planHomeLayout, planMenu } from "../lib/cms/
 import { clip, mainHeadingPlan, pageDescription, withMainHeading } from "../lib/cms/pageText";
 
 /** How search engines read robots.txt: a rule blocks every path that starts with it. */
-const blocked = (path: string) => ROBOTS_DISALLOW.some((rule) => path.startsWith(rule));
+const blocked = (path: string) => ROBOTS_DISALLOW.some((rule) => (rule.endsWith("$") ? path === rule.slice(0, -1) : path.startsWith(rule)));
 
 describe("link map", () => {
   it("keeps every landing page crawlable", () => {
-    for (const p of [...LANDING_PAGES.map((l) => l.url), "/", "/blog", "/stays/search", "/wedding_planner_sheet", "/planner/signup"]) {
+    for (const p of [...LANDING_PAGES.map((l) => l.url), "/", "/blog", "/crm-software", "/real-estate-crm", "/stays/search", "/wedding_planner_sheet", "/planner/signup"]) {
       expect(blocked(p), p).toBe(false);
     }
   });
   it("keeps dashboards, checkout and private share links out of search", () => {
-    for (const p of ["/admin", "/api/crm", "/checkout", "/success", "/stays/admin", "/stays/host", "/stay/s/abc", "/planner/share/abc", "/CRM/index.html"]) {
+    for (const p of ["/admin", "/api/crm", "/checkout", "/success", "/stays/admin", "/stays/host", "/stay/s/abc", "/planner/share/abc", "/CRM/index.html", "/crm", "/crm/index.html"]) {
       expect(blocked(p), p).toBe(true);
     }
   });

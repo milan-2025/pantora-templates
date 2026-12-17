@@ -1,0 +1,5 @@
+# Found a security problem on pandoratemplates.com? Please tell us privately first.
+Contact: mailto:pandoratemplate@gmail.com
+Expires: 2027-12-17T00:00:00.000Z
+Preferred-Languages: en, hi
+Canonical: https://pandoratemplates.com/.well-known/security.txt
