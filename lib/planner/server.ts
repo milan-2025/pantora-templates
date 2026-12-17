@@ -10,10 +10,11 @@ import {
   newExpiry, normEmail, overLimit, runSheetView, sectionAccess, stripHidden, stripOps, validEmail,
   type Limits, type Op, type State,
 } from "./core";
+import { appSecret } from "@/lib/appSecret";
 
 export { PlannerError };
 
-const secret = () => process.env.PAYLOAD_SECRET || "dev-secret-change-me";
+const secret = () => appSecret();
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

@@ -14,6 +14,7 @@ import { approxCoords, cleanPrefix, formatCode, validLat, validLng } from "./cor
 import { auditDiff } from "./property";
 import { isListed, publicCard, type AmenityDef, type PublicCard, type StoredProperty } from "./views";
 import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
+import { appSecret } from "@/lib/appSecret";
 
 const E = process.env;
 export const rid = (bytes = 9) => crypto.randomBytes(bytes).toString("base64url");
@@ -149,7 +150,7 @@ export async function nextHostCode(c: C) {
 
 // ---------- public positions ----------
 
-const secret = () => E.PAYLOAD_SECRET || "dev-secret-change-me";
+const secret = () => appSecret();
 /** Approximate public position (see approxCoords). Null when the exact position is unknown. */
 export function approxFor(id: string, lat: number | null, lng: number | null) {
   if (!validLat(lat) || !validLng(lng)) return null;

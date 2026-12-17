@@ -10,13 +10,14 @@ import { cleanGuestAppConfig, type GuestAppFeature, type GuestAppPlanConfig } fr
 import {
   type AppSettings, bingoBoard, bingoLines, cameraOpen, cleanMarks, cleanSettings, effectivePlan, featuresOn, letterFor, makeKey, readKey, sideOf, stayOf,
 } from "@/lib/guestApp/core";
+import { appSecret } from "@/lib/appSecret";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload docs are read field by field
 type Doc = Record<string, any>;
 
 const A = "guest-apps" as const;
 const P = "guest-app-posts" as const;
-const secret = () => process.env.PAYLOAD_SECRET || "dev-secret-change-me";
+const secret = () => appSecret();
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const str = (v: unknown, max: number) => String(v ?? "").replace(/\r/g, "").trim().slice(0, max);
 const idOf = (v: unknown) => String(v && typeof v === "object" ? (v as Doc).id : (v ?? ""));

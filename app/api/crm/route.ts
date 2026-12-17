@@ -25,6 +25,7 @@ import { canChangeStatus, cleanPct, commissionAmount, effectiveRate, partnerLead
 import { SheetError, headerKeys, isMetaRow, parseSheetUrl, planSync, readSheet, rowSig, rowToObject, serviceEmail } from "@/lib/crm/sheetSync";
 import { addVisit, cleanOutcome, cleanVisit, listVisits, removeVisit, rescheduleVisit, stageOnDone, stageOnSchedule, updateVisit, visitNote } from "@/lib/crm/visits";
 import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
+import { appSecret } from "@/lib/appSecret";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ const same = (a: string, b: string) => a.length === b.length && crypto.timingSaf
 // ---------- passwords + sessions ----------
 const hash = hashScrypt;
 const verify = scryptMatches;
-const sign = (p: string) => crypto.createHmac("sha256", `${E.PAYLOAD_SECRET || ""}:crm`).update(p).digest("base64url");
+const sign = (p: string) => crypto.createHmac("sha256", `${appSecret()}:crm`).update(p).digest("base64url");
 /** Session cookie: user id + session version. Bumping the user's `sv` (on a password change) signs out every device. */
 const makeToken = (u: any) => {
   const p = Buffer.from(JSON.stringify({ id: u._id, v: u.sv || 0, exp: Date.now() + 30 * 864e5 })).toString("base64url");

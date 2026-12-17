@@ -10,6 +10,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { findAffiliate } from "@/lib/pricing";
+import { appSecret } from "@/lib/appSecret";
 
 export type CampaignKey = "planner" | "workout";
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -20,7 +21,7 @@ export const CAMPAIGNS: Record<CampaignKey, { product: string; label: string; ap
 };
 
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-const secret = () => `${process.env.PAYLOAD_SECRET || "dev-secret-change-me"}:unsubscribe`;
+const secret = () => `${appSecret()}:unsubscribe`;
 const norm = (e: unknown) => String(e ?? "").trim().toLowerCase();
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

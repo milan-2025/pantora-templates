@@ -19,6 +19,7 @@ import {
   HostBookError, addDays, cleanRecord, icalIsBlock, idSides, icalPhoneLast4, isDay, istDay, maskId, monthOf, nextDue, parseIcal, planQuote,
   type PlanLite, type Rec,
 } from "./core";
+import { appSecret } from "@/lib/appSecret";
 
 export { HostBookError };
 
@@ -26,7 +27,7 @@ export { HostBookError };
 type Doc = Record<string, any>;
 
 const PL = "hostbook-plans" as const, AC = "hostbook-accounts" as const, LG = "hostbook-logins" as const;
-const secret = () => `${process.env.PAYLOAD_SECRET || "dev-secret-change-me"}:hostbook`;
+const secret = () => `${appSecret()}:hostbook`;
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const rid = (n = 9) => randomBytes(n).toString("base64url");
