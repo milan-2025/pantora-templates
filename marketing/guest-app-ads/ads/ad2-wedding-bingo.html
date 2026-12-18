@@ -1,0 +1,176 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 2 · Wedding Bingo</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  .tiles { position: absolute; left: 0; right: 0; top: 410px; display: flex; justify-content: center; gap: 10px; }
+  .tile { width: 86px; height: 104px; border-radius: 18px; display: grid; place-items: center; font: 800 62px/1 var(--sans); color: #3d0812;
+    background: linear-gradient(180deg, #fff3d0, #e8be68 60%, #c99a3b); box-shadow: 0 8px 0 #8a5a16, 0 20px 30px rgba(0,0,0,.4); }
+  .tile:nth-child(2) { background: linear-gradient(180deg, #ffd0d6, #ff7d92 60%, #e0475e); box-shadow: 0 8px 0 #92233a, 0 20px 30px rgba(0,0,0,.4); }
+  .tile:nth-child(4) { background: linear-gradient(180deg, #c8f2ea, #45c1b0 60%, #1f7a74); box-shadow: 0 8px 0 #0d4a45, 0 20px 30px rgba(0,0,0,.4); }
+  .act { position: absolute; left: 30px; right: 30px; top: 70px; height: 190px; display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 26px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+  .act .em { font-size: 72px; line-height: 1; }
+  .act .tx { font: 700 34px/1.05 var(--serif); }
+  .act .tx small { display: block; font: 600 12px/1 var(--sans); letter-spacing: .25em; text-transform: uppercase; color: var(--g2); margin-bottom: 8px; }
+  #bwrap { position: absolute; left: 120px; top: 300px; width: 300px; height: 620px; }
+  .slam { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font: 800 86px/1 var(--sans); letter-spacing: -.02em; color: #fff; z-index: 45;
+    text-shadow: 0 6px 0 #c99a3b, 0 12px 0 #7a1424, 0 22px 40px rgba(0,0,0,.5); }
+  .lbbox { position: absolute; left: 30px; right: 30px; top: 290px; padding: 22px 20px 10px; border-radius: 28px; background: #fffaf2; color: #2b1a16; box-shadow: 0 30px 60px rgba(0,0,0,.4); height: 460px; }
+  .lbbox h3 { font: 700 30px/1 var(--serif); color: var(--m); display: flex; justify-content: space-between; align-items: center; }
+  .live { font: 700 11px/1 var(--sans); letter-spacing: .12em; color: #fff; background: #e0475e; padding: 6px 10px; border-radius: 99px; }
+  .row { position: absolute; left: 20px; right: 20px; height: 64px; display: flex; align-items: center; gap: 12px; }
+  .row .av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: #fbeee0; }
+  .row .nm { font: 700 15px/1.1 var(--sans); width: 140px; white-space: nowrap; }
+  .row .nm small { display: block; font: 500 11px/1.2 var(--sans); color: #8a6f66; }
+  .row .bar { flex: 1; height: 14px; border-radius: 99px; background: #f1e4d3; overflow: hidden; }
+  .row .bar i { display: block; height: 100%; border-radius: 99px; transform-origin: 0 50%; }
+  .row b { font: 700 22px/1 var(--serif); color: var(--m); width: 34px; text-align: right; }
+  .medal { position: absolute; left: -2px; font-size: 22px; z-index: 2; }
+  .pwin { position: absolute; left: 30px; right: 30px; top: 300px; height: 470px; border-radius: 22px; background: #fff; color: #2b1a16; box-shadow: 0 30px 60px rgba(0,0,0,.4); overflow: hidden; }
+  .pwin .bar0 { height: 46px; background: var(--plum); color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; font: 600 14px/1 var(--sans); }
+  .pwin .bar0 i { width: 10px; height: 10px; border-radius: 50%; background: #e0675a; box-shadow: 16px 0 #f2a93b, 32px 0 #2eaf6a; margin-right: 34px; }
+  .sqi { margin: 9px 18px 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #ecd9c2; font: 600 15px/1.3 var(--sans); display: flex; gap: 10px; align-items: center; min-height: 48px; }
+  .sqi.old { color: #8a6f66; background: #faf5ee; }
+  .sqi.new { border-color: var(--mari); background: #fff8ea; }
+  .sqi .n { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font: 700 11px/1 var(--sans); background: #f1e4d3; color: #7a1424; }
+  .polaroid { position: absolute; width: 230px; padding: 12px 12px 54px; background: #fff; border-radius: 6px; box-shadow: 0 20px 40px rgba(0,0,0,.4); }
+  .polaroid .img { height: 220px; border-radius: 3px; overflow: hidden; }
+  .polaroid .cap2 { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 400 27px/1 var(--script); color: #3b1f4a; }
+</style></head>
+<body><div id="stage" class="bg-maroon grain">
+  <section id="A" class="bg-plum">
+    <svg id="a-m" class="abs" viewBox="-100 -100 200 200" style="left:-110px;top:20px;width:760px;height:760px;opacity:.16"></svg>
+    <div class="cap h1" id="a1" style="top:150px">A wedding, plus <span class="it gold">games?</span></div>
+    <div class="cap script" id="a2" style="top:292px;font-size:76px">Let's play!</div>
+    <div class="tiles"><div class="tile">B</div><div class="tile">I</div><div class="tile">N</div><div class="tile">G</div><div class="tile">O</div></div>
+    <div class="cap" id="a3" style="top:592px"><span class="pill goldp">🎲 Wedding Bingo · in your guest app</span></div>
+    <div class="cap body" id="a4" style="top:660px;color:rgba(255,255,255,.85)">Every guest gets a board.<br>Every square is a memory.</div>
+  </section>
+
+  <section id="B">
+    <div class="act" id="act1"><div class="em">🕺🏽</div><div class="tx"><small>Square 1</small>Dance with an uncle you just met</div></div>
+    <div class="act" id="act2"><div class="em">🤳🏽</div><div class="tx"><small>Square 2</small>Click a selfie with the groom</div></div>
+    <div class="act" id="act3"><div class="em">🍬</div><div class="tx"><small>Square 3</small>Taste every sweet at the counter</div></div>
+    <div id="bwrap"></div>
+    <div class="slam" id="slam">BINGO!</div>
+  </section>
+
+  <section id="C" class="bg-teal">
+    <div class="cap" style="top:80px"><div class="kicker" style="color:#ffe7a8">Every square · every bingo</div><div class="h1" style="margin-top:12px">Every family<br><span class="it" style="color:#ffe7a8">in the race.</span></div></div>
+    <div class="lbbox" id="lb"><h3>🏆 Leaderboard <span class="live">● LIVE</span></h3></div>
+  </section>
+
+  <section id="D" class="bg-plum">
+    <div class="cap" style="top:80px"><div class="kicker">The couple writes the squares</div><div class="h1" style="margin-top:12px">Your squares.<br><span class="it gold">Your inside jokes.</span></div></div>
+    <div class="pwin" id="win"><div class="bar0"><i></i>Wedding planner · Guest App · Bingo</div>
+      <div class="sqi old"><span class="n">1</span>Dance with an uncle you just met</div>
+      <div class="sqi old"><span class="n">2</span>Click a selfie with the groom</div>
+      <div class="sqi new"><span class="n">3</span><span class="t1">Get Dadi to do the naagin dance 🐍</span></div>
+      <div class="sqi new"><span class="n">4</span><span class="t2">Find Arjun's school best friend</span></div>
+      <div class="sqi new"><span class="n">5</span><span class="t3">Make Riya's dad sing Kishore Kumar 🎤</span></div>
+      <div style="padding:14px 18px;display:flex;justify-content:flex-end"><span class="ga-btn" id="save" style="height:40px;padding:0 22px;font-size:13px">Save squares</span></div>
+    </div>
+    <div class="toast" id="saved" style="top:800px;margin-left:-70px">✓ Saved for every guest</div>
+  </section>
+
+  <section id="E" class="bg-sunset">
+    <div class="polaroid" id="p1" style="left:40px;top:110px;rotate:-7deg"><div class="img"></div><div class="cap2">Strangers → friends</div></div>
+    <div class="polaroid" id="p2" style="left:248px;top:300px;rotate:6deg"><div class="img"></div><div class="cap2">Uncles on the floor</div></div>
+    <div class="polaroid" id="p3" style="left:90px;top:592px;rotate:-3deg"><div class="img"></div><div class="cap2">The party never dips</div></div>
+  </section>
+
+  <div id="end"></div>
+  <canvas class="fx" id="fx"></canvas>
+  <div class="vignette"></div>
+  <div id="prog"></div>
+</div>
+<script src="../lib/stage.js"></script>
+<script src="../lib/screens.js"></script>
+<script>
+  AD.music = { style: "dhol", drop: 3.5, end: 51.5 };
+  vo(0.5, 3.6, 9.0, 12.0, 15.0, 19.0, 25.2, 32.8, 41.4, 52.4);
+  const $ = (s) => document.querySelector(s);
+
+  /* A: open (0 - 7) */
+  scene("#A", 0, 7, "fade", "zoom");
+  $("#a-m").innerHTML = mandala();
+  each((t) => ($("#a-m").style.rotate = (t * 10).toFixed(1) + "deg"));
+  show(words("#a1"), 0.4, 0.5, "pop", 0.18);
+  show("#a2", 2.0, 0.6, "zoom"); sfx(2.0, "sparkle", 0.6);
+  show(".tile", 3.5, 0.55, "drop", 0.17);
+  [0, 1, 2, 3, 4].forEach((i) => sfx(3.5 + i * 0.17, "thud", 0.7));
+  float(".tile", 5, 3, 0);
+  show("#a3", 4.6, 0.5, "pop"); sfx(4.6, "pop", 0.6);
+  show("#a4", 5.1, 0.6, "up");
+  particles("#fx", { kind: "confetti", t0: 3.5, t1: 6.9, n: 50, seed: 2 });
+
+  /* B: play (7 - 24.5) */
+  scene("#B", 7, 24.5, "fade", "fade");
+  const items = ["Learn a new dance step", "Spot the shiniest sherwani", "Dance with an uncle you just met", "Find who travelled the farthest", "Click a selfie with the groom",
+    "Sing along to an old Bollywood song", "Taste every sweet at the counter", "Get blessings from the eldest guest", "Make the photographer laugh"];
+  $("#bwrap").innerHTML = phone(SCR.bingo(items));
+  show("#bwrap", 7.0, 0.9, "rise");
+  cls("#bwrap .s0", "on", 0); cls("#bwrap .s8", "on", 0); cls("#bwrap .s5", "on", 0);
+  const sqPos = { 2: [357, 487], 4: [270, 577], 6: [183, 667] };
+  [["#act1", 8.8, 2, 10.8], ["#act2", 11.8, 4, 13.8], ["#act3", 14.8, 6, 18.2]].forEach(([a, t, sq, tap], i) => {
+    show(a, t, 0.5, "left");
+    if (i < 2) hide(a, t + 2.8, 0.3, "fade");
+    tapAt(...sqPos[sq], tap, "pop");
+    cls(`#bwrap .s${sq}`, "on", tap);
+    tw(`#bwrap .s${sq}`, tap, 0.45, { s: 1.25 }, { s: 1 }, "back");
+  });
+  hide("#act3", 19.0, 0.3, "fade");
+  cls("#bwrap .s2, #bwrap .s4, #bwrap .s6", "win", 20.0);
+  tw("#bwrap", 20.0, 0.5, { s: 1 }, { s: 0.92 }, "out");
+  tw("#slam", 20.1, 0.5, { o: 0, s: 3, r: -10 }, { o: 1, s: 1, r: -6 }, "back");
+  wobble("#slam", 20.6, 24.5, { amp: 0, rot: 3, freq: 6 });
+  sfx(20.1, "win", 1.0);
+  particles("#fx", { kind: "confetti", t0: 20.1, t1: 24.4, n: 140, seed: 8, burst: true, x0: 0.5, y0: 0.45 });
+  each((t) => ($("#bwrap .lb0").textContent = t < 20.1 ? "2 lines" : "3 lines"));
+
+  /* C: leaderboard race (24.5 - 32) */
+  scene("#C", 24.5, 32, "left", "fade");
+  const fam = [["👨‍👩‍👧", "Sharma family", "Bride's side", "#7a1424"], ["👨‍👩‍👦", "Kapoor family", "Groom's side", "#1f7a74"], ["👵🏽", "Mehta family", "Bride's side", "#f2a93b"], ["🧑‍🤝‍🧑", "Gupta cousins", "Groom's side", "#e0675a"], ["👴🏽", "Singh family", "Groom's side", "#6c4ab6"]];
+  $("#lb").innerHTML += fam.map((f, i) => `<div class="row" id="r${i}" style="top:${70 + i * 74}px"><div class="av">${f[0]}</div><div class="nm">${f[1]}<small>${f[2]}</small></div><div class="bar"><i id="bar${i}" style="background:${f[3]}"></i></div><b id="sc${i}">0</b></div>`).join("") +
+    ["🥇", "🥈", "🥉"].map((m, i) => `<div class="medal" style="top:${88 + i * 74}px">${m}</div>`).join("");
+  show("#lb", 24.7, 0.7, "rise");
+  // scores over time: Kapoor overtakes Sharma, then Sharma comes back
+  const key = [24.8, 27.0, 29.0, 31.0];
+  const sc = [[3, 9, 12, 17], [2, 8, 14, 16], [1, 6, 9, 11], [1, 4, 8, 10], [0, 3, 5, 7]];
+  const at = (arr, t) => { if (t <= key[0]) return arr[0]; for (let k = 1; k < key.length; k++) if (t <= key[k]) return lerp(arr[k - 1], arr[k], E.io((t - key[k - 1]) / (key[k] - key[k - 1]))); return arr[arr.length - 1]; };
+  each((t) => {
+    const v = sc.map((a) => at(a, t));
+    v.forEach((x, i) => {
+      $("#sc" + i).textContent = Math.round(x);
+      $("#bar" + i).style.transform = `scaleX(${(x / 18).toFixed(3)})`;
+      // continuous rank, so rows glide past each other
+      const rank = v.reduce((s, y, j) => s + (j === i ? 0 : 1 / (1 + Math.exp(-(y - x) * 4))), 0);
+      $("#r" + i).style.top = (70 + rank * 74).toFixed(1) + "px";
+    });
+  });
+  [26.6, 28.4, 30.4].forEach((t) => sfx(t, "bloop", 0.6));
+  sfx(27.8, "swoosh", 0.5);
+
+  /* D: couple writes squares (32 - 40.5) */
+  scene("#D", 32, 40.5, "fade", "fade");
+  show("#win", 32.2, 0.7, "rise");
+  type("#win .t1", 33.2, 20, true, true);
+  type("#win .t2", 35.4, 20, true, true);
+  type("#win .t3", 37.2, 20, true, true);
+  tapAt(410, 712, 39.2);
+  show("#saved", 39.4, 0.4, "pop"); sfx(39.4, "success", 0.8);
+
+  /* E: outcomes (40.5 - 51.5) */
+  scene("#E", 40.5, 51.5, "fade", "fade");
+  ["#p1", "#p2", "#p3"].forEach((p, i) => { $(p + " .img").innerHTML = SCR.photo([8, 3, 9][i], true); });
+  show("#p1", 41.5, 0.6, "drop"); sfx(41.5, "shutter", 0.8);
+  show("#p2", 43.0, 0.6, "drop"); sfx(43.0, "shutter", 0.8);
+  show("#p3", 44.5, 0.6, "drop"); sfx(44.5, "shutter", 0.8);
+  float("#p1,#p2,#p3", 4, 1.4);
+  particles("#fx", { kind: "petals", t0: 40.6, t1: 51.4, n: 40, seed: 31 });
+  tw("#E .polaroid", 49.8, 1.6, { s: 1 }, { s: 1.08 }, "io");
+
+  endCard(51.5, { line1: "Wedding<br>Bingo", line2: "Squares you write. A leaderboard everyone checks.", cta: "Play at pandoratemplates.com" });
+  particles("#fx", { kind: "confetti", t0: 51.6, t1: 60, n: 40, seed: 12 });
+  start();
+</script>
+</body></html>

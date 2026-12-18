@@ -1,0 +1,181 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 5 · Bride's side vs Groom's side</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  .half { position: absolute; top: 0; bottom: 0; width: 270px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .half.l { left: 0; background: linear-gradient(170deg, #ff8fa8, #e0475e 55%, #8d1638); }
+  .half.r { right: 0; background: linear-gradient(170deg, #5fd3c3, #1f7a74 55%, #0b3532); }
+  .half .em { font-size: 110px; line-height: 1; filter: drop-shadow(0 10px 18px rgba(0,0,0,.3)); }
+  .half .lbl { font: 800 30px/1 var(--sans); letter-spacing: .02em; margin-top: 18px; text-transform: uppercase; }
+  .half .sub { font: 400 40px/1 var(--script); color: #fff4d6; margin-top: 8px; }
+  .vs { position: absolute; left: 50%; top: 430px; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; display: grid; place-items: center; font: 800 46px/1 var(--sans); color: #3d0812;
+    background: linear-gradient(180deg, #fff1c9, #e8be68 55%, #c99a3b); box-shadow: 0 0 0 8px rgba(255,255,255,.25), 0 20px 40px rgba(0,0,0,.45); z-index: 5; }
+  .top-t { position: absolute; left: 0; right: 0; top: 120px; text-align: center; z-index: 6; }
+  #chw { position: absolute; left: 120px; top: 300px; width: 300px; height: 620px; }
+  .room-cap { position: absolute; left: 20px; right: 20px; top: 70px; text-align: center; }
+  .rc { position: absolute; left: 0; right: 0; top: 0; }
+  .rope { position: absolute; left: 40px; right: 40px; top: 470px; height: 64px; border-radius: 99px; overflow: hidden; background: #1f7a74; box-shadow: 0 16px 34px rgba(0,0,0,.35), inset 0 0 0 4px rgba(255,255,255,.3); }
+  .rope .pink { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #e0475e, #ff7d92); }
+  .rope .knot { position: absolute; top: -10px; width: 26px; height: 84px; margin-left: -13px; border-radius: 10px; background: linear-gradient(180deg, #fff1c9, #e8be68); box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+  .score { position: absolute; top: 560px; width: 220px; text-align: center; }
+  .score b { display: block; font: 700 86px/1 var(--serif); }
+  .score span { font: 700 14px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; opacity: .9; }
+  .mini-sq { position: absolute; width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; background: #fff; box-shadow: 0 8px 18px rgba(0,0,0,.3); }
+  .gtag { position: absolute; padding: 10px 14px; border-radius: 99px; font: 700 14px/1 var(--sans); color: #fff; white-space: nowrap; box-shadow: 0 10px 20px rgba(0,0,0,.3); }
+  .who { font: 800 92px/1 var(--sans); text-align: center; }
+  .rings { position: absolute; left: 50%; top: 520px; width: 260px; height: 160px; margin-left: -130px; }
+  .rings i { position: absolute; top: 0; width: 160px; height: 160px; border-radius: 50%; border: 14px solid #e8be68; box-shadow: 0 0 30px rgba(232,190,104,.6), inset 0 0 12px rgba(0,0,0,.25); }
+</style></head>
+<body><div id="stage" class="bg-plum grain">
+  <section id="A">
+    <div class="half l" id="hl"><div class="em">👰🏽</div><div class="lbl">Bride's side</div><div class="sub">Ladkiwale</div></div>
+    <div class="half r" id="hr"><div class="em">🤵🏽</div><div class="lbl">Groom's side</div><div class="sub">Ladkewale</div></div>
+    <div class="vs" id="vs">VS</div>
+    <div class="top-t" id="at"><span class="pill" style="background:rgba(0,0,0,.28);font-size:16px">Let the friendly rivalry begin 😎</span></div>
+  </section>
+
+  <section id="B" class="bg-maroon">
+    <div class="room-cap"><div class="rc" id="rc0"><div class="kicker">Guest chat</div><div class="h1" style="margin-top:12px">A room for<br><span class="it gold">each side.</span></div></div>
+      <div class="rc" id="rc1"><div class="kicker" style="color:#ff9fb0">Bride's side only</div><div class="h1" style="margin-top:12px">Secret sangeet<br><span class="it" style="color:#ff9fb0">plans 🤫</span></div></div>
+      <div class="rc" id="rc2"><div class="kicker" style="color:#8ff0e0">Groom's side only</div><div class="h1" style="margin-top:12px">Cab buddies<br><span class="it" style="color:#8ff0e0">sorted 🚕</span></div></div>
+      <div class="rc" id="rc3"><div class="kicker">Everyone</div><div class="h1" style="margin-top:12px">And one big<br><span class="it gold">family room ❤️</span></div></div></div>
+    <div id="chw"></div>
+  </section>
+
+  <section id="C" class="bg-night">
+    <div class="cap" style="top:80px"><div class="kicker">Wedding bingo · live</div><div class="h1" style="margin-top:12px">Every square.<br><span class="it gold">Every bingo.</span></div></div>
+    <div class="cap" style="top:420px;font:700 15px/1 var(--sans);letter-spacing:.2em;display:flex;justify-content:space-between;padding:0 10px"><span style="color:#ff9fb0">👰🏽 BRIDE'S SIDE</span><span style="color:#8ff0e0">GROOM'S SIDE 🤵🏽</span></div>
+    <div class="rope"><div class="pink" id="pink"></div><div class="knot" id="knot"></div></div>
+    <div class="score" style="left:20px;color:#ff9fb0"><b id="sL">0</b><span>bingos</span></div>
+    <div class="score" style="right:20px;color:#8ff0e0"><b id="sR">0</b><span>bingos</span></div>
+    <div class="mini-sq" id="q1" style="left:60px;top:760px">💃🏽</div><div class="mini-sq" id="q2" style="left:135px;top:800px">🤳🏽</div>
+    <div class="mini-sq" id="q3" style="left:350px;top:760px">🍬</div><div class="mini-sq" id="q4" style="left:425px;top:800px">🎤</div>
+  </section>
+
+  <section id="D" class="bg-teal">
+    <div class="cap" style="top:70px"><div class="kicker" style="color:#ffe7a8">Guest camera</div><div class="h1" style="margin-top:12px">Capture the night.<br><span class="it" style="color:#ffe7a8">Fill the gallery.</span></div></div>
+    <div id="gw" class="abs" style="left:120px;top:300px;width:300px;height:620px"></div>
+    <div class="gtag" id="g1" style="left:14px;top:520px;background:#e0475e">👰🏽 148 photos</div>
+    <div class="gtag" id="g2" style="left:360px;top:650px;background:#1f7a74">🤵🏽 138 photos</div>
+  </section>
+
+  <section id="E">
+    <div class="half l" id="el"></div><div class="half r" id="er"></div>
+    <div class="fill center" style="z-index:5">
+      <div class="who" id="w1">Who wins?</div>
+      <div class="h1" id="w2" style="margin-top:30px">Honestly,</div>
+      <div class="script" id="w3" style="font-size:110px;color:#fff4d6;margin-top:6px">everyone.</div>
+    </div>
+  </section>
+
+  <section id="F" class="bg-plum">
+    <div class="fill center" style="padding-bottom:280px">
+      <div class="h1" id="f1">Two families.</div>
+      <div class="h1 it gold" id="f2" style="margin-top:10px">One app.</div>
+    </div>
+    <div class="rings" id="rings"><i id="ri1" style="left:0"></i><i id="ri2" style="left:100px"></i></div>
+    <div class="cap h2" id="f3" style="top:740px">One unforgettable wedding.</div>
+  </section>
+
+  <div id="end"></div>
+  <canvas class="fx" id="fx"></canvas>
+  <div class="vignette"></div>
+  <div id="prog"></div>
+</div>
+<script src="../lib/stage.js"></script>
+<script src="../lib/screens.js"></script>
+<script>
+  AD.music = { style: "dhol2", drop: 3.0, end: 51.5 };
+  vo(0.6, 7.4, 12.2, 21.6, 29.6, 36.6, 45.0, 52.4);
+  const $ = (s) => document.querySelector(s);
+
+  /* A (0 - 7) */
+  scene("#A", 0, 7, "fade", "zoom");
+  tw("#hl", 0.1, 0.7, { x: -270 }, { x: 0 }, "out5"); tw("#hr", 0.1, 0.7, { x: 270 }, { x: 0 }, "out5");
+  sfx(0.1, "whoosh", 0.6);
+  show("#hl .em", 0.6, 0.6, "pop"); show("#hr .em", 0.8, 0.6, "pop");
+  show("#hl .lbl, #hr .lbl", 1.0, 0.5, "up", 0.2);
+  show("#hl .sub, #hr .sub", 1.6, 0.5, "fade", 0.2);
+  tw("#vs", 3.0, 0.5, { o: 0, s: 3, r: -30 }, { o: 1, s: 1, r: 0 }, "back"); sfx(3.0, "thud", 1.0);
+  wobble("#vs", 3.5, 7, { amp: 0, rot: 4, freq: 7 });
+  show("#at", 3.6, 0.5, "down");
+  float("#hl .em, #hr .em", 6, 2.4);
+
+  /* B (7 - 21): chat rooms */
+  scene("#B", 7, 21, "fade", "fade");
+  const C = { b: "#c2185b", g: "#1f7a74" };
+  const rooms = [
+    ["Everyone", [{ who: "Riya 👰🏽", text: "Welcome to our wedding chat, everyone! 💛", c: "#7a1424" }, { who: "Kabir · Kapoor family", text: "Hello from the groom's side! 👋", c: C.g }, { who: "Meera · Sharma family", text: "Hiii! Udaipur, here we come 🛫", c: C.b }]],
+    ["Bride's side", [{ who: "Meera", text: "Sangeet surprise: we dance to 'London Thumakda' 💃🏽", c: C.b }, { who: "Pinky", text: "Shhh 🤫 don't tell the groom's side!", c: C.b }, { who: "You", text: "Rehearsal at 5, Room 210 ✅", me: true, c: C.b }]],
+    ["Groom's side", [{ who: "Rohan", text: "Anyone sharing a cab to the venue at 6? 🚕", c: C.g }, { who: "Kabir", text: "Me! Room 214 🙋🏽‍♂️", c: C.g }, { who: "You", text: "Count me in. Lobby at 5:50 👍", me: true, c: C.g }]],
+    ["Everyone", [{ who: "Arjun 🤵🏽", text: "Kapoors, meet the Sharmas. Sharmas, meet the Kapoors 😄", c: "#7a1424" }, { who: "Dadi ji · Mehta family", text: "Welcome to the family, beta! ❤️🙏", c: C.b }, { who: "Uncle ji · Kapoor family", text: "Now we are one family! 🤗🎉", c: C.g }]],
+  ];
+  $("#chw").innerHTML = `<div class="phone"><div class="ph-notch"></div><div class="ph-scr">${rooms.map(([r, m], i) => `<div class="room" id="room${i}" style="position:absolute;inset:0">${SCR.chat(r, m)}</div>`).join("")}</div></div>`;
+  show("#chw", 7.1, 0.9, "rise");
+  const switchAt = [7.0, 12.2, 14.0, 16.1];
+  switchAt.forEach((t, i) => {
+    const room = `#room${i}`;
+    if (i > 0) { tw(room, 0, 0, { o: 0 }, { o: 0 }); tw(room, t, 0.3, { o: 0 }, { o: 1 }, "out"); }
+    if (i < 3) tw(room, switchAt[i + 1] + 0.3, 0.01, { o: 1 }, { o: 0 }, "lin");
+    show(`${room} .msg`, t + 0.35, 0.35, "up", 0.42);
+    [0, 1, 2].forEach((k) => sfx(t + 0.35 + k * 0.42, k === 2 && i > 0 && i < 3 ? "send" : "notify", 0.45));
+    show(`#rc${i}`, t + 0.05, 0.5, "down");
+    if (i < 3) hide(`#rc${i}`, switchAt[i + 1] - 0.25, 0.25);
+    if (i > 0) tapAt([0, 247, 330, 173][i], 381, t - 0.15);
+  });
+  particles("#fx", { kind: "hearts", t0: 17.4, t1: 20.8, n: 16, seed: 5 });
+
+  /* C (21 - 29): tug of war */
+  scene("#C", 21, 29, "fade", "fade");
+  const keys = [21.4, 23.0, 24.6, 26.2, 28.2];
+  const L = [0, 9, 14, 19, 23], R = [0, 11, 13, 20, 23];
+  const at = (a, t) => { if (t <= keys[0]) return a[0]; for (let k = 1; k < keys.length; k++) if (t <= keys[k]) return lerp(a[k - 1], a[k], E.io((t - keys[k - 1]) / (keys[k] - keys[k - 1]))); return a[a.length - 1]; };
+  each((t) => {
+    const l = at(L, t), r = at(R, t);
+    $("#sL").textContent = Math.round(l); $("#sR").textContent = Math.round(r);
+    const share = 0.5 + clamp((l - r) / 10, -0.3, 0.3) + Math.sin(t * 9) * 0.006;
+    $("#pink").style.width = (share * 100).toFixed(2) + "%";
+    $("#knot").style.left = (share * 100).toFixed(2) + "%";
+  });
+  show(".rope", 21.2, 0.6, "zoom");
+  [["#q1", 22.4], ["#q3", 23.3], ["#q2", 24.4], ["#q4", 25.4]].forEach(([q, t]) => { show(q, t, 0.45, "pop"); sfx(t, "pop", 0.5); });
+  float(".mini-sq", 6, 2);
+  [23.0, 24.6, 26.2].forEach((t) => sfx(t, "bloop", 0.4));
+  sfx(28.2, "tada", 0.6);
+  show("#C .score", 21.4, 0.6, "up", 0.15);
+
+  /* D (29 - 36): camera + gallery */
+  scene("#D", 29, 36, "fade", "fade");
+  $("#gw").innerHTML = phone(SCR.gallery(15));
+  show("#gw", 29.1, 0.8, "rise");
+  show("#gw .gi", 29.7, 0.3, "pop", 0.11);
+  for (let k = 0; k < 6; k++) sfx(29.7 + k * 0.28, "shutter", 0.55);
+  count("#gw .gal-n", 29.7, 3.6, 0, 286);
+  show("#g1", 31.6, 0.5, "pop"); show("#g2", 32.3, 0.5, "pop");
+  sfx(31.6, "pop", 0.5); sfx(32.3, "pop", 0.5);
+
+  /* E (36 - 44): who wins */
+  scene("#E", 36, 44, "fade", "fade");
+  show("#w1", 36.5, 0.5, "pop"); sfx(36.5, "thud", 0.7);
+  wobble("#w1", 37.0, 38.2, { amp: 3, rot: 2, freq: 30 });
+  tw("#el", 38.0, 0.9, { x: 0, sx: 1 }, { x: 135, sx: 2.01 }, "io");
+  tw("#er", 38.0, 0.9, { x: 0, sx: 1 }, { x: -135, sx: 2.01 }, "io");
+  tw("#el", 38.6, 0.6, { o: 1 }, { o: 0.0 }, "out");
+  show("#w2", 37.6, 0.6, "blur");
+  show("#w3", 38.3, 0.9, "zoom"); sfx(38.3, "win", 0.7);
+  particles("#fx", { kind: "confetti", t0: 38.3, t1: 43.8, n: 120, seed: 19, burst: true, x0: 0.5, y0: 0.5 });
+  particles("#fx", { kind: "hearts", t0: 39, t1: 44, n: 14, seed: 23 });
+
+  /* F (44 - 51.5) */
+  scene("#F", 44, 51.5, "fade", "fade");
+  show("#f1", 45.0, 0.6, "blur"); show("#f2", 46.0, 0.6, "blur");
+  tw("#ri1", 46.0, 0.9, { x: -140, o: 0 }, { x: 0, o: 1 }, "out5");
+  tw("#ri2", 46.0, 0.9, { x: 140, o: 0 }, { x: 0, o: 1 }, "out5");
+  sfx(46.8, "chime", 0.7);
+  show("#f3", 46.8, 0.7, "up");
+  particles("#fx", { kind: "sparkle", t0: 46.8, t1: 51.5, n: 22, seed: 29 });
+
+  endCard(51.5, { line1: "The Wedding<br>Guest App", line2: "Chat rooms for each side, games for everyone, and one shared gallery.", cta: "Start free · pandoratemplates.com" });
+  start();
+</script>
+</body></html>

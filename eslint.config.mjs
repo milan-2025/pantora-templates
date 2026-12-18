@@ -46,5 +46,7 @@ export default defineConfig([
     "public/planner/sw.js",
     "public/planner/hi.js",
     "public/workout-sw.js",
+    // video ad sources, rendered offline with Playwright + ffmpeg (marketing/guest-app-ads/README.md)
+    "marketing/**",
   ]),
 ]);

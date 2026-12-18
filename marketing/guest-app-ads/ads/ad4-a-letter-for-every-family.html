@@ -1,0 +1,208 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 4 · A letter for every family</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  #stage { color: var(--ink); }
+  .ink { color: #3a2620; }
+  .h1.m { color: var(--m); }
+  .kicker.m { color: #b07a22; }
+  .mem { position: absolute; width: 190px; padding: 10px 10px 44px; background: #fff; border-radius: 4px; box-shadow: 0 16px 34px rgba(60,30,10,.25); }
+  .mem .img { height: 170px; overflow: hidden; border-radius: 2px; filter: sepia(.45) saturate(.8); }
+  .mem .cap2 { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 400 22px/1 var(--script); color: #6b4a2a; }
+  .fwd { position: absolute; left: 60px; width: 420px; padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: #fff; box-shadow: 0 8px 20px rgba(60,30,10,.18); font: 500 15px/1.4 var(--sans); color: #6b5048; }
+  .fwd small { display: block; font: 600 italic 11px/1.2 var(--sans); color: #9b8a80; margin-bottom: 4px; }
+  .strike { position: absolute; left: 40px; right: 40px; top: 600px; height: 5px; border-radius: 3px; background: var(--coral); transform-origin: 0 50%; }
+  .env { position: absolute; left: 90px; top: 380px; width: 360px; height: 240px; }
+  .env .back { position: absolute; inset: 0; border-radius: 10px; background: #e9cfa3; }
+  .env .paper { position: absolute; left: 22px; right: 22px; top: 18px; height: 210px; border-radius: 6px; background: #fffdf8; box-shadow: 0 2px 6px rgba(0,0,0,.1); padding: 22px 18px; }
+  .env .paper b { display: block; font: 700 italic 24px/1.1 var(--serif); color: var(--m); }
+  .env .paper i { display: block; height: 7px; border-radius: 4px; background: #eadfce; margin-top: 12px; }
+  .env .front { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(160deg, #f6e3c1, #e8cb98); clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); box-shadow: inset 0 -10px 30px rgba(120,70,20,.12); }
+  .env .flap { position: absolute; left: 0; right: 0; top: 0; height: 150px; transform-origin: 50% 0; }
+  .env .flap div { position: absolute; inset: 0; background: linear-gradient(180deg, #f1d9ad, #e2c08a); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .seal { position: absolute; left: 50%; top: 118px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c2384f, #7a1424 70%); color: #f3d38c; display: grid; place-items: center; font: 700 18px/1 var(--serif); box-shadow: 0 4px 10px rgba(0,0,0,.3); z-index: 3; }
+  .pw { position: absolute; width: 300px; height: 620px; }
+  .tagc { position: absolute; padding: 8px 14px; border-radius: 99px; background: var(--m); color: #fff; font: 700 13px/1 var(--sans); white-space: nowrap; }
+  .car { position: absolute; top: 868px; font-size: 64px; }
+  .bubble { position: absolute; padding: 12px 16px; border-radius: 18px 18px 18px 4px; background: #fff; box-shadow: 0 12px 26px rgba(60,30,10,.2); font: 600 15px/1.3 var(--sans); color: #2b1a16; white-space: nowrap; }
+  .toggle { position: absolute; left: 140px; top: 268px; width: 260px; height: 48px; border-radius: 99px; background: #fff; box-shadow: 0 10px 24px rgba(60,30,10,.18); display: flex; padding: 5px; z-index: 10; }
+  .toggle span { flex: 1; display: grid; place-items: center; border-radius: 99px; font: 700 15px/1 var(--sans); color: #8a6f66; position: relative; z-index: 1; }
+  .toggle .knob { position: absolute; left: 5px; top: 5px; width: 125px; height: 38px; border-radius: 99px; background: var(--m); }
+  .deva { font-family: Deva, var(--sans); }
+  .os { position: absolute; inset: 0; background: linear-gradient(170deg, #f7c59f 0%, #e98a7a 45%, #7a3b69 100%); padding: 70px 18px 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 78px; gap: 6px 10px; }
+  .os .ic { display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 9.5px/1 var(--sans); color: #fff; }
+  .os .ic div { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: rgba(255,255,255,.3); }
+  .os .ic.ours div { background: radial-gradient(130% 90% at 50% 0%, #a11d33 0%, #7a1424 60%); color: #e8be68; font: 700 18px/1 var(--serif); box-shadow: 0 0 0 2px #e8be68; }
+  .cdbig { position: absolute; left: 40px; right: 40px; top: 690px; padding: 18px; border-radius: 26px; background: radial-gradient(130% 90% at 50% 0%, #a11d33 0%, #7a1424 55%, #5a0e1b 100%); color: #fff; text-align: center; box-shadow: 0 24px 50px rgba(90,14,27,.4); }
+  .cdbig .row2 { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+  .cdbig .row2 div { width: 92px; padding: 10px 0; border-radius: 16px; background: rgba(255,255,255,.12); border: 1px solid rgba(232,190,104,.45); }
+  .cdbig b { display: block; font: 700 40px/1 var(--serif); }
+  .cdbig span { font: 600 10px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  .final .l { font: 700 50px/1.05 var(--serif); color: #3a2620; }
+</style></head>
+<body><div id="stage" class="bg-cream">
+  <section id="A" class="bg-cream">
+    <div class="cap" style="top:100px"><div class="h1 m" id="a1">Every family has<br><span class="it" style="color:#b07a22">a story with you.</span></div></div>
+    <div class="mem" id="m1" style="left:30px;top:330px;rotate:-6deg"><div class="img"></div><div class="cap2">Bua ji · 1998</div></div>
+    <div class="mem" id="m2" style="left:300px;top:360px;rotate:5deg"><div class="img"></div><div class="cap2">Cousins' summer</div></div>
+    <div class="mem" id="m3" style="left:160px;top:560px;rotate:-2deg"><div class="img"></div><div class="cap2">Nani's kitchen</div></div>
+  </section>
+
+  <section id="A2" class="bg-cream">
+    <div class="cap" style="top:100px"><div class="h1 m" id="a2">So why send<br><span class="it" style="color:#b07a22">the same message?</span></div></div>
+    <div class="fwd" style="top:330px"><small>↪ Forwarded many times</small>Dear all, please find the wedding details attached 📎</div>
+    <div class="fwd" style="top:420px"><small>↪ Forwarded many times</small>Dear all, please find the wedding details attached 📎</div>
+    <div class="fwd" style="top:510px"><small>↪ Forwarded many times</small>Dear all, please find the wedding details attached 📎</div>
+    <div class="fwd" style="top:600px"><small>↪ Forwarded many times</small>Dear all, please find the wedding details attached 📎</div>
+    <div class="fwd" style="top:690px"><small>↪ Forwarded many times</small>Dear all, please find the wedding details attached 📎</div>
+    <div class="strike" id="strike"></div>
+  </section>
+
+  <section id="B" class="bg-cream">
+    <div class="cap" style="top:90px" id="bh"><div class="kicker m">Written just for them</div><div class="h1 m" style="margin-top:12px">A letter<br><span class="it" style="color:#b07a22">for every family.</span></div></div>
+    <div class="env" id="env"><div class="back"></div><div class="paper" id="paper"><b>Dear Sharma family,</b><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div><div class="front"></div><div class="flap" id="flap"><div></div></div><div class="seal" id="seal">R&amp;A</div></div>
+    <div class="pw" id="lw" style="left:120px;top:300px"></div>
+    <div class="tagc" id="tg" style="left:330px;top:300px">✍️ Personal</div>
+  </section>
+
+  <section id="C" class="bg-cream">
+    <div class="cap" style="top:90px"><div class="kicker m">Their own schedule</div><div class="h1 m" style="margin-top:12px">Only the functions<br><span class="it" style="color:#b07a22">they're invited to.</span></div></div>
+    <div class="pw" id="c1" style="left:-8px;top:330px"></div>
+    <div class="pw" id="c2" style="left:248px;top:330px"></div>
+    <div class="tagc" id="t1" style="left:40px;top:300px">Sharma family · 4 functions</div>
+    <div class="tagc" id="t2" style="left:300px;top:300px;background:#1f7a74">Office friends · 2</div>
+  </section>
+
+  <section id="D" class="bg-cream">
+    <div class="cap" style="top:90px"><div class="kicker m">Their own stay</div><div class="h1 m" style="margin-top:12px;font-size:52px">The hotel. The room.<br><span class="it" style="color:#b07a22">The car at the airport.</span></div></div>
+    <div class="pw" id="dw" style="left:120px;top:300px"></div>
+    <div class="car" id="car">🚗</div>
+    <div class="bubble" id="db" style="left:250px;top:770px">Ramesh is waiting at Gate 2 👋</div>
+  </section>
+
+  <section id="E" class="bg-cream">
+    <div class="cap" style="top:80px"><div class="kicker m">And for Nani</div><div class="h1 m" style="margin-top:12px">The whole app,<br><span class="it deva" style="color:#b07a22;font-size:56px;font-family:Deva">हिंदी में।</span></div></div>
+    <div class="toggle" id="tog"><div class="knob" id="knob"></div><span id="tEn" style="color:#fff">English</span><span id="tHi" class="deva">हिंदी</span></div>
+    <div class="pw" id="ew" style="left:120px;top:330px"></div>
+    <div class="bubble" id="nb" style="left:18px;top:740px;font-size:30px;padding:10px 14px">👵🏽 <span class="deva" style="font-size:20px">वाह! ❤️</span></div>
+  </section>
+
+  <section id="F" class="bg-cream">
+    <div class="cap" style="top:80px"><div class="kicker m">On their home screen</div><div class="h1 m" style="margin-top:12px">Counting down<br><span class="it" style="color:#b07a22">with you.</span></div></div>
+    <div class="pw" id="fw" style="left:120px;top:300px"></div>
+    <div class="cdbig" id="cd"><div style="font:700 26px/1 var(--serif)">Riya <span class="it" style="color:#e8be68">&amp;</span> Arjun</div>
+      <div class="row2"><div><b id="cdd">58</b><span>days</span></div><div><b id="cdh">06</b><span>hours</span></div><div><b id="cdm">14</b><span>mins</span></div><div><b id="cds">32</b><span>secs</span></div></div></div>
+  </section>
+
+  <section id="G" class="bg-cream final">
+    <div class="fill center" style="padding:0 30px">
+      <div class="l" id="g1">Because the people</div>
+      <div class="l" id="g2">you love deserve</div>
+      <div class="l" id="g3">to feel</div>
+      <div class="script" id="g4" style="font-size:110px;color:#b07a22;margin-top:6px">expected.</div>
+    </div>
+  </section>
+
+  <div id="end"></div>
+  <canvas class="fx" id="fx"></canvas>
+  <div id="prog"></div>
+</div>
+<script src="../lib/stage.js"></script>
+<script src="../lib/screens.js"></script>
+<script>
+  AD.music = { style: "piano", drop: 9.0, end: 53.5 };
+  vo(1.0, 5.4, 10.4, 19.8, 26.8, 33.4, 41.0, 47.8, 54.4);
+  const $ = (s) => document.querySelector(s);
+
+  /* A (0 - 4.9) and A2 (4.9 - 9) */
+  scene("#A", 0, 4.9, "fade", "fade");
+  show("#a1", 0.4, 0.9, "blur");
+  ["#m1", "#m2", "#m3"].forEach((m, i) => { $(m + " .img").innerHTML = SCR.photo([5, 9, 7][i], true); show(m, 1.2 + i * 0.45, 0.8, "drop"); });
+  float(".mem", 4, 1.0);
+  sfx(1.2, "paper", 0.4);
+  scene("#A2", 4.9, 9.0, "fade", "fade");
+  show("#a2", 5.0, 0.7, "blur");
+  show("#A2 .fwd", 5.3, 0.35, "up", 0.22);
+  [0, 1, 2, 3, 4].forEach((i) => sfx(5.3 + i * 0.22, "bloop", 0.35));
+  tw("#strike", 7.5, 0.5, { sx: 0 }, { sx: 1 }, "out"); sfx(7.5, "swoosh", 0.6);
+  tw("#A2 .fwd", 7.8, 0.6, { o: 1 }, { o: 0.35 }, "out");
+
+  /* B (9 - 19): envelope opens into the letter */
+  scene("#B", 9, 19, "fade", "fade");
+  show("#bh", 9.2, 0.8, "down");
+  show("#env", 9.2, 0.8, "rise");
+  hide("#seal", 10.3, 0.3, "fade");
+  tw("#flap", 10.5, 0.7, { sy: 1 }, { sy: -1 }, "io"); sfx(10.5, "paper", 0.7);
+  tw("#paper", 11.1, 0.8, { y: 0 }, { y: -150 }, "out");
+  tw("#env", 12.0, 0.6, { o: 1, s: 1 }, { o: 0, s: 1.3 }, "in");
+  $("#lw").innerHTML = phone(SCR.letter());
+  show("#lw", 12.2, 0.8, "zoom"); sfx(12.2, "chime", 0.5);
+  particles("#fx", { kind: "sparkle", t0: 12.2, t1: 14.6, n: 16, seed: 22, colors: ["#e8be68", "#f2c76b", "#ffd98a"] });
+  // the greeting changes family by family
+  const names = ["Sharma family", "Mehta ji", "Kapoor family", "Nani", "Gupta cousins"];
+  each((t) => {
+    const k = clamp(Math.floor((t - 14.6) / 0.9), 0, names.length - 1);
+    const el = $("#lw .lp-to"), d = "Dear " + names[t < 14.6 ? 0 : k] + ",";
+    const lt = t < 14.6 ? 9 : (t - 14.6) % 0.9;
+    el.textContent = t < 14.6 || lt > 0.45 ? d : d.slice(0, Math.floor(5 + (lt / 0.45) * (d.length - 5)));
+  });
+  [14.6, 15.5, 16.4, 17.3].forEach((t) => sfx(t, "type", 0.4));
+  show("#tg", 14.4, 0.5, "pop"); sfx(14.4, "pop", 0.4);
+  hide("#bh", 18.4, 0.5);
+
+  /* C (19 - 26): two families, two schedules */
+  scene("#C", 19, 26, "fade", "fade");
+  $("#c1").innerHTML = phone(SCR.schedule());
+  $("#c2").innerHTML = phone(SCR.schedule());
+  const evs2 = document.querySelectorAll("#c2 .ev-card");
+  evs2[0].remove(); evs2[1].remove();
+  $("#c2 .ga-next") || evs2[2].insertAdjacentHTML("afterbegin", '<span class="ga-next">Next up</span>');
+  $("#c2 .scr div[style*='opacity:.8']").textContent = "Office friends · 2 invitations";
+  tw("#c1", 19.2, 0.8, { o: 0, x: -80, s: 0.82, r: -4 }, { o: 1, x: 0, s: 0.82, r: -4 }, "out");
+  tw("#c2", 19.4, 0.8, { o: 0, x: 80, s: 0.82, r: 4 }, { o: 1, x: 0, s: 0.82, r: 4 }, "out");
+  show("#t1", 20.4, 0.5, "pop"); show("#t2", 21.2, 0.5, "pop");
+  sfx(20.4, "pop", 0.4); sfx(21.2, "pop", 0.4);
+
+  /* D (26 - 32.5): stay */
+  scene("#D", 26, 32.5, "fade", "fade");
+  $("#dw").innerHTML = phone(SCR.stay());
+  show("#dw", 26.1, 0.8, "rise");
+  show("#dw .st1, #dw .st2, #dw .st3", 26.6, 0.5, "up", 0.3);
+  tw("#car", 28.2, 2.2, { x: -120, o: 1 }, { x: 150, o: 1 }, "out");
+  show("#db", 30.0, 0.5, "pop"); sfx(30.0, "notify", 0.5);
+  sfx(28.3, "whoosh", 0.4);
+
+  /* E (32.5 - 40): Hindi */
+  scene("#E", 32.5, 40, "fade", "fade");
+  $("#ew").innerHTML = `<div class="phone"><div class="ph-notch"></div><div class="ph-scr"><div id="eEn" style="position:absolute;inset:0">${SCR.home()}</div><div id="eHi" style="position:absolute;inset:0">${SCR.home({ hi: true, ann: "संगीत ड्रेस कोड: कुछ चमकीला ✨" })}</div></div></div>`;
+  show("#ew", 32.6, 0.8, "rise");
+  show("#tog", 33.2, 0.5, "pop");
+  tapAt(335, 292, 35.0);
+  tw("#knob", 35.0, 0.35, { x: 0 }, { x: 125 }, "out");
+  each((t) => { const hi = t >= 35.1; $("#tEn").style.color = hi ? "" : "#fff"; $("#tHi").style.color = hi ? "#fff" : ""; });
+  tw("#eHi", 0, 0, { o: 0 }, { o: 0 });
+  tw("#eHi", 35.1, 0.5, { o: 0 }, { o: 1 }, "out");
+  show("#nb", 36.0, 0.5, "pop"); sfx(36.0, "pop", 0.5);
+  particles("#fx", { kind: "hearts", t0: 36.0, t1: 39.6, n: 12, seed: 17 });
+
+  /* F (40 - 47): home screen + countdown */
+  scene("#F", 40, 47, "fade", "fade");
+  const icons = [["📷", "Camera"], ["🗓️", "Calendar"], ["💬", "Messages"], ["🎵", "Music"], ["🌤️", "Weather"], ["🗺️", "Maps"], ["📞", "Phone"], ["🛒", "Shop"], ["📰", "News"], ["⚙️", "Settings"], ["🎧", "Podcasts"]];
+  $("#fw").innerHTML = phone(`<div class="os">${icons.map(([e, l]) => `<div class="ic"><div>${e}</div>${l}</div>`).join("")}<div class="ic ours" id="ours"><div>R&amp;A</div>Riya &amp; Arjun</div></div>`);
+  show("#fw", 40.1, 0.8, "rise");
+  tw("#ours", 41.3, 0.6, { o: 0, s: 0 }, { o: 1, s: 1 }, "back"); sfx(41.3, "pop", 0.7);
+  tw("#ours", 42.4, 0.5, { s: 1 }, { s: 1.12 }, "out");
+  show("#cd", 42.4, 0.7, "rise"); sfx(42.4, "chime", 0.4);
+  each((t) => { const s = Math.max(0, 32 - Math.floor(Math.max(0, t - 42.4))); $("#cds").textContent = String(s).padStart(2, "0"); });
+  for (let k = 0; k < 4; k++) sfx(43.4 + k, "type", 0.3);
+
+  /* G (47 - 53.5) */
+  scene("#G", 47, 53.5, "fade", "fade");
+  show("#g1", 47.8, 0.7, "blur"); show("#g2", 48.7, 0.7, "blur"); show("#g3", 49.4, 0.7, "blur");
+  show("#g4", 49.9, 1.0, "zoom"); sfx(49.9, "sparkle", 0.6);
+  particles("#fx", { kind: "petals", t0: 47.2, t1: 53.4, n: 26, seed: 41 });
+
+  endCard(53.5, { line1: "The Wedding<br>Guest App", line2: "A letter, a schedule and a stay for every family. In English or Hindi.", cta: "Start free · pandoratemplates.com" });
+  start();
+</script>
+</body></html>

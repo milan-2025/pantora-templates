@@ -1,0 +1,191 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 3 · A camera for every guest</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  .lens { position: absolute; left: 50%; top: 470px; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, rgba(255,255,255,.35) 0 6%, transparent 7%), radial-gradient(circle, #1b2a4a 0 30%, #0b1124 31% 45%, #2b2f3a 46% 52%, #0e0f14 53% 64%, #3a3d46 65% 68%, #121318 69% 100%);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 6px #22242b; }
+  .mm { position: absolute; width: 150px; height: 190px; padding: 8px 8px 30px; background: #fff; border-radius: 4px; box-shadow: 0 16px 30px rgba(0,0,0,.5); }
+  .mm .img { height: 100%; overflow: hidden; border-radius: 2px; }
+  .mm .tag { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font: 600 10px/1 var(--sans); color: #8a6f66; letter-spacing: .1em; text-transform: uppercase; }
+  .mm .x { position: absolute; inset: 8px 8px 30px; background: rgba(20,20,30,.55); display: grid; place-items: center; font: 700 13px/1.2 var(--sans); color: #fff; text-align: center; letter-spacing: .08em; }
+  .flashall { position: absolute; inset: 0; background: #fff; z-index: 48; pointer-events: none; opacity: 0; }
+  #cw { position: absolute; left: 120px; top: 300px; width: 300px; height: 620px; }
+  .badge { position: absolute; z-index: 20; padding: 12px 16px; border-radius: 16px; background: #fff; color: #2b1a16; font: 700 15px/1.2 var(--sans); box-shadow: 0 16px 34px rgba(0,0,0,.35); white-space: nowrap; }
+  .badge small { display: block; font: 500 11px/1.3 var(--sans); color: #8a6f66; }
+  .stamp { font: 700 58px/1 var(--serif); }
+  .dev-pol { position: absolute; width: 250px; padding: 12px 12px 56px; background: #fff; border-radius: 6px; box-shadow: 0 24px 50px rgba(0,0,0,.5); }
+  .dev-pol .img { position: relative; height: 260px; overflow: hidden; border-radius: 2px; }
+  .dev-pol .dv { position: absolute; inset: 0; background: linear-gradient(160deg, #f2efe8, #d9d2c4); z-index: 2; }
+  .dev-pol .cap2 { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 400 28px/1 var(--script); color: #3b1f4a; }
+  .ap { position: absolute; left: 70px; width: 400px; padding: 14px; border-radius: 22px; background: #fff; color: #2b1a16; display: flex; gap: 14px; align-items: center; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+  .ap .th { width: 92px; height: 92px; border-radius: 14px; overflow: hidden; flex: none; }
+  .ap b { display: block; font: 700 17px/1.2 var(--sans); }
+  .ap small { display: block; font: 500 12px/1.4 var(--sans); color: #8a6f66; margin: 3px 0 9px; }
+  .ap .bt { display: flex; gap: 8px; }
+  .ap .ok { height: 34px; padding: 0 14px; border-radius: 99px; background: #1f7a74; color: #fff; font: 700 12.5px/34px var(--sans); }
+  .ap .no { height: 34px; padding: 0 14px; border-radius: 99px; border: 1.5px solid #e6d3bf; color: #8a6f66; font: 700 12.5px/31px var(--sans); }
+  .pend { position: absolute; left: 0; right: 0; top: 270px; text-align: center; }
+  #heart { position: absolute; inset: 0; }
+  #heart i { position: absolute; width: 17px; height: 17px; border-radius: 3px; }
+  .bigpol { position: absolute; left: 95px; top: 250px; width: 350px; padding: 16px 16px 76px; background: #fff; border-radius: 6px; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+  .bigpol .img { height: 360px; overflow: hidden; border-radius: 3px; }
+  .bigpol .cap2 { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font: 400 40px/1 var(--script); color: #3b1f4a; }
+</style></head>
+<body><div id="stage" class="bg-night grain">
+  <section id="A" class="bg-night">
+    <div class="lens" id="lens"></div>
+    <div class="mm" id="m1" style="left:30px;top:600px;rotate:-8deg"><div class="img"></div><div class="x">NOT<br>CAPTURED</div><div class="tag">Nani's laugh</div></div>
+    <div class="mm" id="m2" style="left:195px;top:640px;rotate:3deg"><div class="img"></div><div class="x">NOT<br>CAPTURED</div><div class="tag">Cousins' dance</div></div>
+    <div class="mm" id="m3" style="left:360px;top:600px;rotate:8deg"><div class="img"></div><div class="x">NOT<br>CAPTURED</div><div class="tag">The first look</div></div>
+    <div class="cap h1" id="a1" style="top:110px">The best moments<br>at a wedding?</div>
+    <div class="cap body it" id="a2" style="top:250px;font:600 italic 30px/1.2 var(--serif);color:var(--g2)">The photographer never sees them.</div>
+    <div class="cap h1" id="a3" style="top:330px;font-size:66px">So give every guest<br><span class="it gold">a camera.</span></div>
+    <div class="cap" id="a4" style="top:520px;font-size:120px">📸</div>
+  </section>
+
+  <section id="B" class="bg-maroon">
+    <div class="cap" style="top:70px" id="bh"><div class="kicker">The guest camera</div><div class="h1" style="margin-top:12px">A disposable camera<br><span class="it gold">in every phone.</span></div></div>
+    <div id="cw"></div>
+    <div class="badge" id="b10" style="left:14px;top:420px">🎞️ 10 shots<small>per guest, per function</small></div>
+    <div class="badge" id="bcount" style="left:340px;top:700px">✨ Make each<small>one count</small></div>
+  </section>
+
+  <section id="C" class="bg-night">
+    <div class="cap" style="top:70px"><span class="stamp" id="c1">No retakes.</span></div>
+    <div class="cap" style="top:140px"><span class="stamp it gold" id="c2">No filters.</span></div>
+    <div class="cap" style="top:210px"><span class="stamp" id="c3">Just real moments.</span></div>
+    <div class="dev-pol" id="d1" style="left:20px;top:360px;rotate:-6deg"><div class="img"><div class="dv"></div></div><div class="cap2">Haldi morning</div></div>
+    <div class="dev-pol" id="d2" style="left:270px;top:420px;rotate:5deg"><div class="img"><div class="dv"></div></div><div class="cap2">Dadi's blessing</div></div>
+  </section>
+
+  <section id="D" class="bg-teal">
+    <div class="cap" style="top:70px"><div class="kicker" style="color:#ffe7a8">You stay in control</div><div class="h1" style="margin-top:12px">You approve.<br><span class="it" style="color:#ffe7a8">Everyone enjoys.</span></div></div>
+    <div class="pend" id="pend"><span class="pill">🔒 3 photos waiting for your OK</span></div>
+    <div class="ap" id="ap1" style="top:340px"><div class="th"></div><div><b>Sangeet · by Kabir</b><small>Kapoor family · 9:42 PM</small><div class="bt"><span class="ok">✓ Approve</span><span class="no">Hide</span></div></div></div>
+    <div class="ap" id="ap2" style="top:470px"><div class="th"></div><div><b>Sangeet · by Meera</b><small>Sharma family · 9:47 PM</small><div class="bt"><span class="ok">✓ Approve</span><span class="no">Hide</span></div></div></div>
+    <div class="ap" id="ap3" style="top:600px"><div class="th"></div><div><b>Sangeet · by Dadi ji</b><small>Mehta family · 9:51 PM</small><div class="bt"><span class="ok">✓ Approve</span><span class="no">Hide</span></div></div></div>
+    <div id="gw" class="abs" style="left:120px;top:290px;width:300px;height:620px"></div>
+  </section>
+
+  <section id="E" class="bg-plum">
+    <div class="bigpol" id="e1"><div class="img"></div><div class="cap2">The mehndi giggles</div></div>
+    <div class="bigpol" id="e2"><div class="img"></div><div class="cap2">The sangeet chaos</div></div>
+    <div class="bigpol" id="e3"><div class="img"></div><div class="cap2">Happy tears</div></div>
+  </section>
+
+  <section id="F" class="bg-night">
+    <div id="heart"></div>
+    <div class="cap h1" id="f1" style="top:90px">Your wedding,</div>
+    <div class="cap" id="f2" style="top:760px"><div class="h2">through <span class="gold-grad" style="font-size:64px">300</span> pairs of eyes.</div></div>
+  </section>
+
+  <div class="flashall" id="flash"></div>
+  <div id="end"></div>
+  <canvas class="fx" id="fx"></canvas>
+  <div class="vignette"></div>
+  <div id="prog"></div>
+</div>
+<script src="../lib/stage.js"></script>
+<script src="../lib/screens.js"></script>
+<script>
+  AD.music = { style: "cinematic", drop: 9.0, end: 52 };
+  vo(0.8, 5.4, 9.6, 22.6, 30.0, 37.6, 46.6, 53.0);
+  const $ = (s) => document.querySelector(s);
+  const flash = (t) => { tw("#flash", t, 0.05, { o: 0 }, { o: 0.9 }, "lin"); tw("#flash", t + 0.05, 0.45, { o: 0.9 }, { o: 0 }, "out"); };
+
+  /* A (0 - 9) */
+  scene("#A", 0, 9, "fade", "fade");
+  particles("#fx", { kind: "bokeh", t0: 0, t1: 9, n: 26, seed: 4 });
+  tw("#lens", 0, 9, { s: 0.9, r: 0 }, { s: 1.15, r: 25 }, "lin");
+  tw("#lens", 0, 1.2, { o: 0 }, { o: 0.9 }, "out");
+  hide("#lens", 4.6, 0.6);
+  show("#a1", 0.6, 0.8, "blur");
+  show("#a2", 2.4, 0.7, "up");
+  ["#m1", "#m2", "#m3"].forEach((m, i) => { $(m + " .img").innerHTML = SCR.photo([5, 9, 1][i], true); show(m, 2.2 + i * 0.35, 0.6, "rise"); });
+  tw(".mm .x", 3.4, 0.5, { o: 0 }, { o: 1 }, "out", 0.15);
+  hide("#a1, #a2", 4.7, 0.5); hide(".mm", 4.7, 0.5, "fade");
+  show(words("#a3"), 5.4, 0.5, "blur", 0.12);
+  show("#a4", 6.9, 0.6, "drop"); sfx(6.9, "thud", 0.5);
+  flash(8.75); sfx(8.75, "shutter", 1.0);
+
+  /* B (9 - 22) */
+  scene("#B", 9, 22, "fade", "fade");
+  $("#cw").innerHTML = phone(SCR.camera({ fn: "Sangeet", shots: 10 }));
+  show("#bh", 9.1, 0.7, "down");
+  show("#cw", 9.2, 0.9, "rise");
+  show("#b10", 11.0, 0.5, "pop"); sfx(11.0, "pop", 0.5);
+  const shots = [12.0, 13.8, 15.6, 17.4, 19.0];
+  const pics = [3, 0, 10, 6, 4, 2];
+  shots.forEach((t, i) => {
+    tapAt(270, 772, t, null); sfx(t, "shutter", 1.0);
+    tw("#cw .flash", t, 0.04, { o: 0 }, { o: 1 }, "lin"); tw("#cw .flash", t + 0.04, 0.4, { o: 1 }, { o: 0 }, "out");
+    tw("#cw .vf-photo", t + 0.05, 0.5, { s: 1.12 }, { s: 1 }, "out");
+    cls(`#cw .d${9 - i}`, "used", t);
+  });
+  each((t) => {
+    const k = shots.filter((s) => t >= s).length;
+    $("#cw .shots-n").textContent = 10 - k;
+    const ph = $("#cw .vf-photo");
+    if (ph.dataset.k != k) { ph.innerHTML = SCR.photo(pics[k], true); ph.dataset.k = k; }
+  });
+  show("#bcount", 14.6, 0.5, "pop"); sfx(14.6, "pop", 0.5);
+  hide("#b10, #bcount", 21.3, 0.3);
+
+  /* C (22 - 29.5) */
+  scene("#C", 22, 29.5, "fade", "fade");
+  show("#c1", 22.6, 0.4, "zoom"); sfx(22.6, "thud", 0.6);
+  show("#c2", 23.6, 0.4, "zoom"); sfx(23.6, "thud", 0.6);
+  show("#c3", 24.7, 0.5, "zoom"); sfx(24.7, "thud", 0.6);
+  ["#d1", "#d2"].forEach((d, i) => { $(d + " .img").insertAdjacentHTML("afterbegin", SCR.photo([4, 5][i], true)); show(d, 22.4 + i * 0.6, 0.7, "drop"); tw(d + " .dv", 24.9 + i * 0.7, 2.4, { o: 1 }, { o: 0 }, "io"); });
+  sfx(22.5, "paper", 0.5);
+  particles("#fx", { kind: "bokeh", t0: 22, t1: 29.5, n: 18, seed: 14 });
+
+  /* D (29.5 - 37) */
+  scene("#D", 29.5, 37, "fade", "fade");
+  show("#pend", 29.7, 0.5, "pop");
+  [1, 2, 3].forEach((i) => { $(`#ap${i} .th`).innerHTML = SCR.photo([3, 8, 9][i - 1]); show(`#ap${i}`, 29.7 + i * 0.2, 0.5, "left"); });
+  [30.6, 31.3, 32.0].forEach((t, i) => { tapAt(213, [425, 555, 685][i], t, "success"); tw(`#ap${i + 1}`, t + 0.2, 0.5, { o: 1, x: 0 }, { o: 0, x: 420 }, "in"); });
+  hide("#pend", 32.4, 0.3);
+  $("#gw").innerHTML = phone(SCR.gallery(15));
+  show("#gw", 32.6, 0.8, "rise");
+  show("#gw .gi", 33.1, 0.35, "pop", 0.09);
+  count("#gw .gal-n", 33.1, 2.6, 0, 48);
+  [33.1, 33.55, 34.0, 34.45, 34.9].forEach((t) => sfx(t, "bloop", 0.35));
+
+  /* E (37 - 45.5) */
+  scene("#E", 37, 45.5, "fade", "fade");
+  [["#e1", 1, 37.7, -5], ["#e2", 3, 39.0, 4], ["#e3", 11, 40.4, -2]].forEach(([e, p, t, r]) => {
+    $(e + " .img").innerHTML = SCR.photo(p, true);
+    $(e + " .img .pa").style.fontSize = "150px";
+    tw(e, t, 0.6, { o: 0, y: -260, r: r - 14, s: 1.1 }, { o: 1, y: 0, r, s: 1 }, "back");
+    sfx(t, "shutter", 0.9);
+  });
+  tw("#e1", 39.0, 0.6, { x: 0, s: 1 }, { x: -60, s: 0.9 }, "out");
+  tw("#e2", 40.4, 0.6, { x: 0, s: 1 }, { x: 60, s: 0.9 }, "out");
+  particles("#fx", { kind: "sparkle", t0: 40.5, t1: 45.4, n: 24, seed: 18 });
+
+  /* F (45.5 - 52): heart mosaic of 300 photos */
+  scene("#F", 45.5, 52, "fade", "fade");
+  const cols = ["#ffcf6b", "#f28b3b", "#ff9bb3", "#c2185b", "#8fd3c8", "#1f7a74", "#c9a0ff", "#5b2a86", "#ffe08a", "#ffb199", "#e0675a", "#a7c5ff", "#fbc2eb", "#f6d365"];
+  const r_ = rng(77);
+  let cells = [];
+  const poly = Array.from({ length: 120 }, (_, i) => { const a = (i / 120) * 2 * Math.PI; return [16 * Math.pow(Math.sin(a), 3), 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)]; });
+  const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  for (let gy = 0; gy < 28; gy++) for (let gx = 0; gx < 27; gx++) {
+    const x = ((gx - 13) / 13) * 17, y = -((gy - 12.5) / 13) * 17 + 1;
+    if (inside(x, y)) cells.push([gx, gy]);
+  }
+  $("#heart").innerHTML = cells.map(([gx, gy], i) => `<i style="left:${40 + gx * 17.5}px;top:${210 + gy * 17.5}px;background:linear-gradient(135deg,${cols[Math.floor(r_() * cols.length)]},${cols[Math.floor(r_() * cols.length)]})"></i>`).join("");
+  const tiles = [...document.querySelectorAll("#heart i")];
+  tiles.forEach((el, i) => { const [gx, gy] = cells[i]; const d = Math.hypot(gx - 13, gy - 12); tw(el, 45.8 + d * 0.09 + r_() * 0.25, 0.4, { o: 0, s: 0 }, { o: 1, s: 1 }, "back"); });
+  tw("#heart", 46, 6, { s: 0.94 }, { s: 1.04 }, "lin");
+  show("#f1", 46.4, 0.7, "blur");
+  show("#f2", 47.3, 0.7, "up");
+  sfx(45.8, "sparkle", 0.6); sfx(47.0, "chime", 0.5);
+  particles("#fx", { kind: "sparkle", t0: 46, t1: 52, n: 20, seed: 6 });
+
+  endCard(52, { line1: "The Guest<br>Camera", line2: "Ten shots per guest, per function. One shared gallery you approve.", cta: "Start at pandoratemplates.com" });
+  start();
+</script>
+</body></html>

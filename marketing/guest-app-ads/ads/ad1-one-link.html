@@ -1,0 +1,200 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ad 1 · One link. Every answer.</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  .qb { position: absolute; padding: 11px 15px; border-radius: 18px 18px 18px 4px; background: #fff; color: #2b1a16; font: 600 15px/1.25 var(--sans); box-shadow: 0 10px 24px rgba(0,0,0,.35); white-space: nowrap; }
+  .qb small { display: block; font: 700 10px/1.2 var(--sans); color: #1f7a74; margin-bottom: 3px; }
+  .qb.big { font-size: 19px; padding: 13px 18px; }
+  .call { position: absolute; inset: 0; background: linear-gradient(170deg, #2b2340, #0f0b18); color: #fff; text-align: center; padding-top: 110px; }
+  .call .av { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 50%; background: linear-gradient(135deg, #f2a93b, #e0675a); display: grid; place-items: center; font-size: 52px; box-shadow: 0 0 0 10px rgba(255,255,255,.06), 0 0 0 22px rgba(255,255,255,.04); }
+  .call .nm { font: 600 26px/1.1 var(--sans); }
+  .call .st { font: 500 13px/1.5 var(--sans); opacity: .7; }
+  .call .btns { position: absolute; left: 0; right: 0; bottom: 70px; display: flex; justify-content: space-around; }
+  .call .btns span { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; }
+  .missed { position: absolute; left: 50%; top: 70px; margin-left: -110px; width: 220px; text-align: center; padding: 8px; border-radius: 14px; background: rgba(224,103,90,.95); font: 700 13px/1.2 var(--sans); color: #fff; }
+  #phw { position: absolute; left: 120px; top: 300px; width: 300px; height: 620px; }
+  .float-badge { position: absolute; z-index: 20; padding: 12px 16px; border-radius: 16px; background: #fff; color: #2b1a16; font: 700 15px/1.2 var(--sans); box-shadow: 0 16px 34px rgba(0,0,0,.35); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .float-badge small { display: block; font: 500 11px/1.3 var(--sans); color: #8a6f66; }
+  .float-badge .ic { font-size: 26px; }
+  .head { position: absolute; left: 24px; right: 24px; top: 70px; text-align: center; }
+  .head .h1 { margin-top: 12px; }
+  .map { width: 190px; height: 150px; border-radius: 18px; overflow: hidden; position: absolute; z-index: 20; box-shadow: 0 16px 34px rgba(0,0,0,.4); border: 4px solid #fff;
+    background: linear-gradient(90deg, rgba(255,255,255,.6) 2px, transparent 2px) 0 0/38px 38px, linear-gradient(rgba(255,255,255,.6) 2px, transparent 2px) 0 0/38px 38px, linear-gradient(135deg, #cfe8d4, #b9dcc8); }
+  .map .road { position: absolute; left: -10px; right: -10px; top: 70px; height: 14px; background: #f6d37b; transform: rotate(-18deg); }
+  .map .pin { position: absolute; left: 82px; top: 34px; font-size: 34px; }
+  .map .lbl { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 8px; background: #fff; font: 700 10px/1.2 var(--sans); color: #2b1a16; }
+  .notif { position: absolute; left: 8px; right: 8px; top: 34px; z-index: 6; padding: 9px 11px; border-radius: 14px; background: rgba(255,255,255,.97); color: #2b1a16; font: 600 10.5px/1.35 var(--sans); box-shadow: 0 8px 18px rgba(0,0,0,.25); }
+  .notif b { display: block; font: 700 9px/1.2 var(--sans); color: #7a1424; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+  .mini { position: absolute; width: 300px; height: 620px; }
+  .lines .h1 { font-size: 70px; }
+  .calls { margin-top: 40px; display: inline-flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 99px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); font: 600 18px/1 var(--sans); }
+  .calls b { font: 700 36px/1 var(--serif); color: var(--g2); min-width: 60px; }
+</style></head>
+<body><div id="stage" class="bg-plum grain">
+
+  <!-- A: the hundred calls -->
+  <section id="A" class="bg-night">
+    <div id="a-chaos" class="fill">
+      <div class="head"><div class="kicker">Every single wedding</div><div class="h1"><span id="a-n">0</span> phone calls.</div></div>
+      <div id="a-phw" class="abs" style="left:140px;top:300px;width:260px;height:540px">
+        <div id="a-ph" class="phone" style="width:260px;height:540px;left:0;top:0"><div class="ph-notch"></div><div class="ph-scr">
+          <div class="call"><div class="av" id="a-av">👵🏽</div><div class="nm" id="a-nm">Bua ji</div><div class="st">calling…</div><div class="btns"><span style="background:#e0675a">✕</span><span style="background:#2eaf6a">📞</span></div></div>
+          <div class="missed" id="a-missed">📞 <span id="a-mc">12</span> missed calls</div>
+        </div></div>
+      </div>
+      <div class="qb big" id="q1" style="left:22px;top:250px;rotate:-4deg"><small>Bua ji</small>What time is the mehndi? 🤔</div>
+      <div class="qb big" id="q2" style="left:200px;top:470px;rotate:3deg"><small>Chachu</small>Which hotel are we in??</div>
+      <div class="qb big" id="q3" style="left:30px;top:640px;rotate:-2deg"><small>Mami ji</small>Where do we even park? 🚗</div>
+      <div class="qb" id="q4" style="left:300px;top:330px;rotate:5deg"><small>Pinky</small>Send location pls 🙏</div>
+      <div class="qb" id="q5" style="left:40px;top:420px;rotate:-6deg"><small>Mausi</small>Haldi at 10 or 11?</div>
+      <div class="qb" id="q6" style="left:270px;top:760px;rotate:-3deg"><small>Rohan</small>Dress code for sangeet??</div>
+      <div class="qb" id="q7" style="left:60px;top:810px;rotate:4deg"><small>Nani</small>Bus kab aayegi? 🚌</div>
+      <div class="qb" id="q8" style="left:250px;top:580px;rotate:-5deg"><small>Tauji</small>Can we bring 2 more? 😅</div>
+    </div>
+    <div id="a-q" class="cap h1" style="top:360px;font-size:58px">What if every family already had <span class="it gold">the answers?</span></div>
+  </section>
+
+  <!-- B–E: one phone, many screens -->
+  <section id="main" class="bg-maroon">
+    <svg id="m-mandala" class="abs" viewBox="-100 -100 200 200" style="left:-180px;top:-200px;width:900px;height:900px;opacity:.10"></svg>
+    <div class="head" id="hB"><div class="kicker">Introducing</div><div class="h1">One link.<br><span class="it gold">Every answer.</span></div></div>
+    <div class="head" id="hC"><div class="kicker">Their own schedule</div><div class="h1">Their functions.<br><span class="it gold">Their venues.</span></div></div>
+    <div class="head" id="hD"><div class="kicker">One tap</div><div class="h1">Add to calendar.<br><span class="it gold">RSVP in seconds.</span></div></div>
+    <div class="head" id="hE"><div class="kicker">Hotel · Room · Pickup</div><div class="h1">Their stay,<br><span class="it gold">all sorted.</span></div></div>
+    <div id="phw"></div>
+    <div class="float-badge" id="bNoDl" style="left:14px;top:560px"><span class="ic">📲</span><div>No download<small>opens in the browser</small></div></div>
+    <div class="float-badge" id="bNoSign" style="left:330px;top:690px"><span class="ic">🔓</span><div>No sign-in<small>their link is their key</small></div></div>
+    <div class="map" id="bMap" style="left:330px;top:450px"><div class="road"></div><div class="pin">📍</div><div class="lbl">Lakeview Palace · 4 min</div></div>
+    <div class="float-badge" id="bCal" style="left:300px;top:380px"><span class="ic">📅</span><div>4 events added<small>with reminders</small></div></div>
+    <div class="float-badge" id="bRoom" style="left:14px;top:430px"><span class="ic">🏨</span><div>Room 214<small>Lake view</small></div></div>
+    <div class="float-badge" id="bCar" style="left:318px;top:640px"><span class="ic">🚗</span><div>Pickup 11:40<small>Driver: Ramesh</small></div></div>
+  </section>
+
+  <!-- F: one announcement reaches everyone -->
+  <section id="F" class="bg-teal">
+    <div class="head"><div class="kicker">Plans change?</div><div class="h1">One update.<br><span class="it gold">Everyone knows.</span></div></div>
+    <div id="f-phones"></div>
+  </section>
+
+  <!-- G: payoff -->
+  <section id="G" class="bg-sunset">
+    <div class="fill center lines">
+      <div class="h1" id="g1">Fewer calls.</div>
+      <div class="h1 it" id="g2" style="color:#fff3d6">Happier guests.</div>
+      <div class="h1" id="g3">A calmer <span style="font-family:var(--script);font-weight:400;font-size:84px">you.</span></div>
+      <div class="calls" id="gC">📞 Calls today <b id="g-n">100</b></div>
+    </div>
+  </section>
+
+  <div id="end"></div>
+  <canvas class="fx" id="fx"></canvas>
+  <div class="vignette"></div>
+  <div id="prog"></div>
+</div>
+<script src="../lib/stage.js"></script>
+<script src="../lib/screens.js"></script>
+<script>
+  AD.music = { style: "playful", drop: 12.5, end: 52.5 };
+  vo(0.6, 3.8, 8.8, 13.0, 21.0, 28.0, 34.0, 40.0, 46.4, 53.6);
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- A: chaos (0 - 12.5) ---------- */
+  scene("#A", 0, 12.5, "fade", "zoom");
+  show("#a-chaos .head", 0.2, 0.7, "down");
+  count("#a-n", 0.6, 2.6, 0, 100, (v) => Math.round(v) + (v > 99.5 ? "+" : ""));
+  show("#a-phw", 0.1, 0.8, "rise");
+  wobble("#a-ph", 0.6, 2.4, { amp: 5, rot: 4, freq: 40 });
+  wobble("#a-ph", 4.4, 5.6, { amp: 5, rot: 4, freq: 40 });
+  wobble("#a-ph", 6.9, 8.0, { amp: 5, rot: 4, freq: 40 });
+  [0.6, 1.5, 4.4, 6.9].forEach((t) => sfx(t, "buzz", 0.7));
+  sfx(0.6, "ring", 0.4);
+  const callers = [["👵🏽", "Bua ji"], ["👨🏽‍🦳", "Chachu"], ["👩🏽", "Mami ji"], ["🧓🏽", "Nani"], ["👨🏽", "Tauji"]];
+  each((t) => { const i = Math.min(callers.length - 1, Math.floor(t / 2.2)); $("#a-av").textContent = callers[i][0]; $("#a-nm").textContent = callers[i][1]; $("#a-mc").textContent = 12 + Math.floor(Math.max(0, t - 2) * 6); });
+  show("#a-missed", 2.2, 0.4, "pop");
+  // the three spoken questions, then the pile-up
+  show("#q1", 3.8, 0.45, "pop"); sfx(3.8, "notify", 0.7);
+  show("#q2", 5.0, 0.45, "pop"); sfx(5.0, "notify", 0.7);
+  show("#q3", 6.3, 0.45, "pop"); sfx(6.3, "notify", 0.7);
+  ["#q4", "#q5", "#q6", "#q7", "#q8"].forEach((q, i) => { show(q, 6.9 + i * 0.28, 0.35, "pop"); sfx(6.9 + i * 0.28, "bloop", 0.5); });
+  tw("#a-chaos", 8.6, 0.9, { blur: 0, o: 1, s: 1 }, { blur: 9, o: 0.22, s: 0.94 }, "out");
+  sfx(8.6, "whoosh", 0.5);
+  show(words("#a-q"), 8.85, 0.55, "blur", 0.09);
+  sfx(12.1, "whoosh_up", 0.7);
+
+  /* ---------- main phone (12.5 - 39.5) ---------- */
+  scene("#main", 12.5, 39.5, "zoom", "fade", 0.55);
+  $("#m-mandala").innerHTML = mandala();
+  each((t) => ($("#m-mandala").style.rotate = (t * 4).toFixed(2) + "deg"));
+  $("#phw").innerHTML = phone(SCR.messenger() + SCR.home() + SCR.schedule() + SCR.rsvp() + SCR.stay());
+  const scr = [...document.querySelectorAll("#phw .scr")]; // 0 msg, 1 home, 2 schedule, 3 rsvp, 4 stay
+  show("#phw", 12.6, 0.9, "rise");
+  float("#phw", 5, 1.1);
+  // B: the link arrives
+  show("#hB", 12.7, 0.6, "down");
+  show("#phw .b1", 13.2, 0.4, "pop"); sfx(13.2, "notify", 0.6);
+  show("#phw .b2", 13.9, 0.5, "pop"); sfx(13.9, "notify", 0.6);
+  tapAt(250, 470, 15.2);
+  const swap = (from, to, t) => { hide(scr[from], t, 0.45, "fade"); show(scr[to], t, 0.5, "left"); sfx(t, "swoosh", 0.5); };
+  tw(scr.slice(1), 0, 0, { o: 0 }, { o: 0 });
+  swap(0, 1, 15.5);
+  particles("#fx", { kind: "sparkle", t0: 15.4, t1: 17.6, n: 26, seed: 3 });
+  sfx(15.6, "chime", 0.6);
+  count("#phw .cd-d", 15.6, 1.4, 99, 58, (v) => Math.round(v));
+  show("#bNoDl", 17.0, 0.5, "pop"); sfx(17.0, "pop", 0.6);
+  show("#bNoSign", 17.7, 0.5, "pop"); sfx(17.7, "pop", 0.6);
+  hide("#bNoDl", 20.2, 0.3); hide("#bNoSign", 20.2, 0.3);
+  hide("#hB", 20.1, 0.4);
+  // C: schedule + directions
+  show("#hC", 20.6, 0.6, "down");
+  swap(1, 2, 20.5);
+  show("#phw .ev-card", 20.7, 0.5, "up", 0.15);
+  tapAt(185, 510, 23.4);
+  show("#bMap", 23.6, 0.55, "pop"); sfx(23.6, "pop", 0.7);
+  tw("#bMap .pin", 23.9, 0.6, { y: -40 }, { y: 0 }, "back");
+  hide("#bMap", 27.1, 0.35); hide("#hC", 27.1, 0.4);
+  // D: RSVP + calendar
+  show("#hD", 27.6, 0.6, "down");
+  swap(2, 3, 27.5);
+  tapAt(259, 500, 28.7); tapAt(259, 500, 29.1);
+  each((t) => ($("#phw .rsvp-n").textContent = t < 28.7 ? 2 : t < 29.1 ? 3 : 4));
+  [".c1", ".c2", ".c3", ".c4"].forEach((c, i) => { tapAt([170, 220, 280, 340][i], 567, 29.6 + i * 0.32); cls("#phw " + c, "on", 29.6 + i * 0.32); });
+  tapAt(270, 707, 31.4);
+  cls("#phw .send", "gold", 31.4);
+  sfx(31.6, "success", 0.8);
+  show("#bCal", 31.9, 0.5, "pop"); sfx(31.9, "pop", 0.6);
+  hide("#bCal", 33.1, 0.3); hide("#hD", 33.1, 0.4);
+  // E: stay
+  show("#hE", 33.6, 0.6, "down");
+  swap(3, 4, 33.5);
+  show("#phw .st1, #phw .st2, #phw .st3", 33.8, 0.5, "up", 0.25);
+  show("#bRoom", 34.9, 0.5, "pop"); sfx(34.9, "pop", 0.6);
+  show("#bCar", 35.9, 0.5, "pop"); sfx(35.9, "pop", 0.6);
+  hide("#bRoom", 39.0, 0.3); hide("#bCar", 39.0, 0.3);
+
+  /* ---------- F: announcement (39.5 - 45.5) ---------- */
+  scene("#F", 39.5, 45.5, "fade", "fade");
+  const fam = ["Kapoor family", "Sharma family", "Mehta family"];
+  $("#f-phones").innerHTML = fam.map((f, i) => `<div class="mini" id="mini${i}" style="left:${[-10, 120, 250][i]}px;top:${[350, 300, 350][i]}px">${phone(SCR.home({ family: f }) + `<div class="notif"><b>📣 Riya &amp; Arjun · now</b>Sangeet moves to the Poolside Lawn, 7:30 PM 🌙</div>`)}</div>`).join("");
+  tw("#mini0", 39.6, 0.8, { o: 0, x: -60, s: 0.74, r: -8 }, { o: 1, x: 0, s: 0.74, r: -8 });
+  tw("#mini2", 39.6, 0.8, { o: 0, x: 60, s: 0.74, r: 8 }, { o: 1, x: 0, s: 0.74, r: 8 });
+  tw("#mini1", 39.5, 0.8, { o: 0, y: 80, s: 0.82 }, { o: 1, y: 0, s: 0.82 });
+  show("#F .head", 39.7, 0.6, "down");
+  tw("#F .notif", 41.3, 0.55, { o: 0, y: -60 }, { o: 1, y: 0 }, "back");
+  sfx(41.3, "ding", 0.9);
+  particles("#fx", { kind: "sparkle", t0: 41.3, t1: 43.5, n: 18, seed: 9 });
+
+  /* ---------- G: payoff (45.5 - 52.5) ---------- */
+  scene("#G", 45.5, 52.5, "fade", "fade");
+  show("#g1", 46.3, 0.6, "blur"); sfx(46.3, "pop", 0.5);
+  show("#g2", 47.1, 0.6, "blur"); sfx(47.1, "pop", 0.5);
+  show("#g3", 47.9, 0.6, "blur"); sfx(47.9, "pop", 0.5);
+  show("#gC", 48.9, 0.6, "up");
+  count("#g-n", 49.3, 2.0, 100, 2);
+  particles("#fx", { kind: "petals", t0: 45.6, t1: 52.6, n: 36, seed: 21 });
+
+  /* ---------- end card ---------- */
+  endCard(52.5, { line1: "The Wedding<br>Guest App", line2: "One link on WhatsApp. Every answer, for every family.", cta: "Start free · pandoratemplates.com" });
+  particles("#fx", { kind: "sparkle", t0: 52.6, t1: 60, n: 22, seed: 5 });
+  start();
+</script>
+</body></html>

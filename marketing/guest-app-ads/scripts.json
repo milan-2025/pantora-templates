@@ -1,0 +1,99 @@
+{
+  "_note": "Voiceover scripts. One clip per line; each ad's HTML sets when each line starts (VO_AT). Edit a line, then run tools/make_vo.py and tools/build.sh.",
+  "ad1-one-link": {
+    "title": "One link. Every answer.",
+    "voice": "af_heart",
+    "speed": 1.04,
+    "lines": [
+      "Every wedding comes with the same hundred phone calls.",
+      "What time is the mehndi? Which hotel are we in? Where do we even park?",
+      "What if every family already had the answers?",
+      "Meet the wedding guest app. One link on WhatsApp, and it opens right on their phone. No download. No sign-in.",
+      "Each family sees their own functions, with times, venues and one-tap directions.",
+      "They add it all to their calendar, and RSVP in seconds.",
+      "Their hotel, their room, their airport pickup. All in one place.",
+      "And when plans change, one announcement reaches everyone.",
+      "Fewer calls. Happier guests. A calmer you.",
+      "The wedding guest app, from Pandora Templates. Start free today."
+    ]
+  },
+  "ad2-wedding-bingo": {
+    "title": "Wedding Bingo",
+    "voice": "af_nova",
+    "speed": 1.06,
+    "lines": [
+      "A wedding, plus games? Let's play!",
+      "Wedding bingo turns every guest into a player.",
+      "Dance with an uncle you just met.",
+      "Click a selfie with the groom.",
+      "Taste every sweet at the counter. Well, somebody has to!",
+      "Three in a row? That's a bingo!",
+      "A live leaderboard keeps every family in the race.",
+      "And the couple writes the squares, so no two games are ever the same.",
+      "Strangers become friends. Uncles hit the dance floor. And the party never dips.",
+      "Wedding bingo. Inside the guest app, from Pandora Templates."
+    ]
+  },
+  "ad3-guest-camera": {
+    "title": "A camera for every guest",
+    "voice": "af_sarah",
+    "speed": 1.0,
+    "lines": [
+      "The best moments at a wedding? The photographer never sees them.",
+      "So give every guest a camera.",
+      "A disposable camera, right inside their phone. Ten shots per function. Make each one count.",
+      "No retakes. No filters. Just real moments, the way your guests saw them.",
+      "You approve what goes in, and every photo lands in one shared gallery.",
+      "The mehndi giggles. The sangeet chaos. The happy tears at the bidaai.",
+      "Your wedding, through three hundred pairs of eyes.",
+      "The guest camera. In the wedding guest app, from Pandora Templates."
+    ]
+  },
+  "ad4-a-letter-for-every-family": {
+    "title": "A letter for every family",
+    "voice": "bf_emma",
+    "speed": 0.98,
+    "lines": [
+      "Every family at your wedding has a story with you.",
+      "So why send them all the same message?",
+      "With the guest app, each family opens a letter written just for them.",
+      "Their own schedule, with only the functions they're invited to.",
+      "Their own stay. The hotel, the room, and the car that picks them up.",
+      "And for Nani, the whole app in Hindi, with one tap.",
+      "A countdown to the big day, right on their home screen.",
+      "Because the people you love deserve to feel expected.",
+      "The wedding guest app, from Pandora Templates."
+    ]
+  },
+  "ad5-brides-side-vs-grooms-side": {
+    "title": "Bride's side vs Groom's side",
+    "voice": "am_adam",
+    "speed": 1.06,
+    "lines": [
+      "Bride's side. Groom's side. Let the friendly rivalry begin!",
+      "The guest app gives each side its own chat, plus one big room for everyone.",
+      "Plan the sangeet surprise in secret. Share a cab to the venue. Welcome the new family.",
+      "Then take it to the games. Every square, every bingo, on one live leaderboard.",
+      "Capture the night with the guest camera, and watch the gallery fill up.",
+      "So, who wins? Honestly, everyone does.",
+      "Two families. One app. One unforgettable wedding.",
+      "The wedding guest app, from Pandora Templates."
+    ]
+  },
+  "ad6-set-up-in-minutes": {
+    "title": "Set it up in minutes",
+    "voice": "am_michael",
+    "speed": 1.03,
+    "lines": [
+      "Planning a wedding is a full-time job. Your guest app shouldn't be.",
+      "Open the Guest App page in your Pandora wedding planner.",
+      "Your families are already there. Write a letter, set up the camera, and choose your bingo squares.",
+      "Then send each family their own link on WhatsApp. The message is ready, you just press send.",
+      "Watch the replies roll in. Who's coming, how many, and for which function.",
+      "And approve guest photos before anyone sees them.",
+      "Start free with up to ten families. Go Classic for letters, chat and stays. Or go Royal, for the camera, the gallery and the games.",
+      "Your guests get a wedding app. You get your evenings back.",
+      "Pandora Templates. Plan it. Share it. Celebrate it."
+    ]
+  }
+}
