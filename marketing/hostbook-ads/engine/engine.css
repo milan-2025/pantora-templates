@@ -1,0 +1,100 @@
+@import url("../assets/fonts/fonts.css");
+
+:root {
+  --teal: #1f5f5b;
+  --teal-deep: #174744;
+  --teal-ink: #0f2f2d;
+  --mist: #e2eeeb;
+  --sand: #f6f1e9;
+  --paper: #fffdf9;
+  --ink: #1f2a2e;
+  --rust: #c4552d;
+  --sun: #e9a23b;
+  --leaf: #2e8b57;
+  --muted: #6c7679;
+  --line: #e7dfd2;
+  --plum: #3b1f4a;
+  --airbnb: #e0565b;
+  --booking: #2b4fa8;
+  --wa: #1fa855;
+  --wa-bg: #efe7dd;
+  --wa-out: #d9fdd3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #111; }
+body { font-family: "Poppins", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+#stage {
+  position: relative; width: 540px; height: 960px; overflow: hidden;
+  background: var(--sand); isolation: isolate;
+}
+.layer { position: absolute; inset: 0; }
+.scene { position: absolute; inset: 0; overflow: hidden; will-change: transform, opacity; }
+.abs { position: absolute; }
+.center-x { left: 0; right: 0; margin-left: auto; margin-right: auto; }
+.serif { font-family: "DM Serif Display", serif; font-weight: 400; letter-spacing: -0.01em; }
+
+/* global background blobs */
+.blob { position: absolute; border-radius: 50%; filter: blur(40px); opacity: 0.55; }
+
+/* headline */
+.hl { font-family: "DM Serif Display", serif; line-height: 1.06; letter-spacing: -0.015em; color: var(--ink); }
+.hl .w { display: inline-block; white-space: pre; }
+.hl .mark { position: relative; display: inline-block; white-space: pre; }
+.hl .mark > .bar { position: absolute; left: -4px; right: -4px; bottom: 0.06em; height: 0.36em; background: var(--sun); opacity: 0.55; border-radius: 4px; transform-origin: left center; z-index: -1; }
+.hl .mark > .txt { position: relative; }
+.kicker { font: 600 15px/1 "Poppins"; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); }
+.body-text { font: 400 19px/1.45 "Poppins"; color: #3e4a4e; }
+
+/* phone */
+.phone { position: absolute; width: 262px; border-radius: 40px; background: #1b2427; padding: 9px; box-shadow: 0 30px 60px -20px rgba(15, 47, 45, 0.45), 0 0 0 1px rgba(255,255,255,0.06) inset; }
+.phone .screen { position: relative; border-radius: 32px; overflow: hidden; background: var(--sand); aspect-ratio: 520 / 1125; }
+.phone .screen > img { display: block; width: 100%; height: auto; }
+.phone .notch { position: absolute; top: 15px; left: 50%; width: 74px; height: 20px; margin-left: -37px; background: #1b2427; border-radius: 12px; z-index: 5; }
+.demo-tag { position: absolute; font: 500 10px/1 "Poppins"; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(31,42,46,0.55); background: rgba(255,255,255,0.7); padding: 4px 7px; border-radius: 6px; }
+
+/* app UI bits (mirrors the real app) */
+.appbar { display: flex; align-items: center; gap: 8px; padding: 34px 14px 10px; font: 400 15px/1 "DM Serif Display"; color: var(--ink); border-bottom: 1px solid var(--line); background: var(--sand); }
+.appbar .ic { width: 22px; height: 22px; }
+.card { background: #fff; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+.stat { padding: 10px 12px; }
+.stat .k { font: 600 9px/1 "Poppins"; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stat .v { font: 400 24px/1.1 "DM Serif Display"; color: var(--ink); margin-top: 6px; }
+.stat .s { font: 400 10px/1.2 "Poppins"; color: var(--muted); margin-top: 3px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font: 600 13px/1 "Poppins"; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; background: var(--teal); color: #fff; font: 600 16px/1 "Poppins"; padding: 14px 22px; }
+.tag { display: inline-block; padding: 3px 7px; border-radius: 7px; font: 600 9px/1 "Poppins"; background: var(--mist); color: var(--teal); }
+
+/* WhatsApp-like chat */
+.chat { position: absolute; background: var(--wa-bg); overflow: hidden; }
+.chat .top { display: flex; align-items: center; gap: 10px; background: #075e54; color: #fff; padding: 34px 14px 10px; font: 600 14px/1.1 "Poppins"; }
+.chat .top .av { width: 30px; height: 30px; border-radius: 50%; background: #cfd8d6; color: #075e54; display: grid; place-items: center; font: 700 13px/1 "Poppins"; }
+.chat .top small { display: block; font: 400 10px/1.2 "Poppins"; opacity: 0.8; }
+.chat .msgs { padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.bubble { max-width: 82%; padding: 8px 10px 6px; border-radius: 10px; font: 400 12.5px/1.35 "Poppins"; color: #111b21; background: #fff; box-shadow: 0 1px 0.5px rgba(0,0,0,0.13); align-self: flex-start; }
+.bubble.out { background: var(--wa-out); align-self: flex-end; }
+.bubble .meta { display: block; text-align: right; font-size: 9px; color: #667781; margin-top: 2px; }
+.bubble .link { color: #027eb5; text-decoration: underline; word-break: break-all; }
+
+/* notification banner */
+.notif { position: absolute; display: flex; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 20px; background: rgba(255,255,255,0.92); box-shadow: 0 14px 34px -10px rgba(15,47,45,0.35); backdrop-filter: blur(10px); }
+.notif .ic { width: 34px; height: 34px; flex: none; }
+.notif b { display: block; font: 600 13px/1.25 "Poppins"; color: var(--ink); }
+.notif span { display: block; font: 400 12px/1.3 "Poppins"; color: #4a5558; }
+.notif i { position: absolute; top: 10px; right: 14px; font: 400 10px/1 "Poppins"; color: var(--muted); font-style: normal; }
+
+/* tap ripple */
+.tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(31,95,91,0.25); border: 2px solid rgba(31,95,91,0.5); pointer-events: none; opacity: 0; z-index: 50; }
+.finger { position: absolute; width: 34px; height: 34px; margin: -6px 0 0 -10px; z-index: 51; opacity: 0; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25)); }
+
+/* end card */
+.endcard .logo { width: 86px; height: 86px; }
+.url-pill { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font: 500 16px/1 "Poppins"; color: var(--teal-deep); }
+.fineprint { font: 400 13px/1.4 "Poppins"; color: var(--muted); }
+
+/* misc */
+.chip { position: absolute; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font: 600 14px/1.1 "Poppins"; color: var(--ink); box-shadow: 0 10px 24px -14px rgba(15,47,45,0.4); white-space: nowrap; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; }
+.paper { background: #fffaf0; border-radius: 6px; box-shadow: 0 16px 30px -14px rgba(0,0,0,0.35); }
+.handwriting { font-family: "Caveat", cursive; font-weight: 500; }

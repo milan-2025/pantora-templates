@@ -14,7 +14,7 @@ export default defineConfig([
   {
     // Plain browser scripts (no modules). The planner and workout apps are joined into one page by
     // scripts/build-*.mjs, so a function defined in one file and called from another looks "unused" here.
-    files: ["planner-app/**/*.js", "workout-app/**/*.js", "public/**/*.js", "cloudflare/**/*.js"],
+    files: ["planner-app/**/*.js", "workout-app/**/*.js", "public/**/*.js", "cloudflare/**/*.js", "marketing/**/*.js"],
     rules: {
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/no-unused-expressions": "off",

@@ -1,0 +1,4 @@
+build/
+.kokoro/
+# made by render.mjs but not committed, to keep the repo smaller
+out/*_silent.mp4

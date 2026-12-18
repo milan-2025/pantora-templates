@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HostBook ad preview</title>
+<link rel="stylesheet" href="engine/engine.css">
+<style>
+  body.preview { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px; min-height: 100vh; color: #eee; font-family: Poppins, sans-serif; }
+  body.preview #stage { transform-origin: top center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); border-radius: 12px; }
+  #controls { display: flex; gap: 10px; align-items: center; width: 540px; }
+  #controls input[type=range] { flex: 1; }
+  #controls button, #controls select { font: 500 14px Poppins, sans-serif; padding: 6px 12px; border-radius: 8px; border: 0; }
+  body.render #controls { display: none; }
+</style>
+</head>
+<body>
+<div id="controls">
+  <select id="pick"></select>
+  <button id="play">▶ Play</button>
+  <input id="scrub" type="range" min="0" max="60" step="0.01" value="0">
+  <span id="time">0.0s</span>
+  <label><input id="voice" type="checkbox" checked> voice</label>
+</div>
+<div id="stage"></div>
+<script src="engine/engine.js"></script>
+<script>
+  const ADS = ["01-one-book", "02-guest-register", "03-real-profit", "04-one-calendar", "05-booking-website", "06-a-day-with-hostbook"];
+  const q = new URLSearchParams(location.search);
+  const id = q.get("ad") || ADS[0];
+  const render = q.has("render");
+  document.body.classList.add(render ? "render" : "preview");
+  const pick = document.getElementById("pick");
+  ADS.forEach((a) => pick.add(new Option(a, a, a === id, a === id)));
+  pick.onchange = () => { q.set("ad", pick.value); location.search = q.toString(); };
+
+  window.loadAd = async () => {
+    try { const r = await fetch(`build/${id}/vo.json`, { cache: "no-store" }); if (r.ok) E.setVO(await r.json()); } catch {}
+    await new Promise((res, rej) => { const s = document.createElement("script"); s.src = `ads/${id}.js`; s.onload = res; s.onerror = rej; document.body.appendChild(s); });
+    E.build();
+    E.seek(+(q.get("t") || 0));
+    await E.ready();
+    window.__READY = true;
+  };
+
+  if (!render) {
+    loadAd().then(() => {
+      const total = E.total();
+      const scrub = document.getElementById("scrub"), time = document.getElementById("time"), play = document.getElementById("play");
+      scrub.max = total.toFixed(2);
+      let audio = null, playing = false, t0 = 0, start = 0;
+      const pickAudio = () => {
+        const want = document.getElementById("voice").checked ? "full" : "no-vo";
+        const a = new Audio(`build/${id}/mix-${want}.wav`);
+        return a;
+      };
+      const show = (t) => { E.seek(t); scrub.value = t; time.textContent = t.toFixed(1) + "s / " + total.toFixed(1) + "s"; };
+      const loop = () => { if (!playing) return; const t = audio && !audio.paused ? audio.currentTime : start + (performance.now() - t0) / 1000; if (t >= total) { playing = false; play.textContent = "▶ Play"; show(total - 0.01); return; } show(t); requestAnimationFrame(loop); };
+      play.onclick = () => {
+        playing = !playing; play.textContent = playing ? "❚❚ Pause" : "▶ Play";
+        if (playing) { start = +scrub.value; t0 = performance.now(); audio = pickAudio(); audio.currentTime = start; audio.play().catch(() => (audio = null)); loop(); }
+        else if (audio) audio.pause();
+      };
+      scrub.oninput = () => { if (playing) play.onclick(); show(+scrub.value); };
+      const fit = () => { const k = Math.min(1, (innerHeight - 90) / 960); document.getElementById("stage").style.transform = `scale(${k})`; document.getElementById("stage").style.marginBottom = `${(k - 1) * 960}px`; };
+      fit(); addEventListener("resize", fit);
+      show(+(q.get("t") || 0));
+    });
+  }
+</script>
+</body>
+</html>
