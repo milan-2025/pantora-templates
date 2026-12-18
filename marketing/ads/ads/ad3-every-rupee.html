@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ad 3 · Every rupee, accounted for</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../lib/ad.css">
+<style>
+  .giant { font: 400 150px/1 var(--serif); color: var(--marigold); letter-spacing: -.01em; }
+  .note { position: absolute; width: 230px; height: 110px; border-radius: 12px; background: linear-gradient(135deg, #C9B4E0, #A98BCB); box-shadow: 0 12px 30px rgba(42,23,53,.35); display: grid; place-items: center; font: 600 40px var(--serif); color: #4A2E66; }
+  .note::before { content: ""; position: absolute; inset: 10px; border: 2px solid rgba(255,255,255,.5); border-radius: 8px; }
+  .fly { animation: fly 1.6s cubic-bezier(.4,0,.8,.4) calc((var(--S,0) + var(--d,0)) * 1s) both; }
+  @keyframes fly { from { opacity: 0; transform: translate(0,0) rotate(0) } 10% { opacity: 1 } to { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) } }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .vq { display: flex; justify-content: space-between; align-items: center; }
+  .vq b { font: 600 34px var(--sans); color: var(--ink); }
+  .vq .amt { font: 400 54px var(--serif); color: var(--plum); }
+  .pick { outline: 7px solid var(--marigold); outline-offset: -2px; }
+  .upi { text-align: center; }
+  .upi .amt { font: 400 120px/1 var(--serif); color: var(--plum); margin: 18px 0; }
+  .doc { width: 230px; height: 300px; border-radius: 22px; background: #fff; box-shadow: 0 16px 40px rgba(59,31,74,.2); padding: 26px; font: 600 26px/1.3 var(--sans); color: var(--plum); position: absolute; }
+  .doc i { display: block; height: 14px; border-radius: 7px; background: #EEE6F0; margin-top: 14px; }
+  .doc em { position: absolute; bottom: 22px; left: 26px; font: 600 24px var(--sans); color: #fff; padding: 6px 14px; border-radius: 10px; font-style: normal; }
+  .stampP { position: absolute; font: 700 90px/1 var(--sans); color: var(--teal); border: 10px solid var(--teal); border-radius: 22px; padding: 12px 34px; letter-spacing: .08em; background: rgba(255,255,255,.85); }
+</style>
+</head>
+<body data-bpm="100" data-voice="am_michael" data-speed="1.0" data-music="royal" data-energy="2,3,3,3,3,3,3,3,3,3,4">
+<div class="stage">
+
+<!-- 1. HOOK -->
+<section class="scene dark t-cut" data-id="hook" data-min="5.4"
+  data-vo="Forty lakh rupees. And no idea where half of it went?"
+  data-sfx="coins@0.3 whoosh@2.4">
+  <div class="pad center" style="top:560px"><div class="kicker in-up" style="--d:.1">The wedding budget</div></div>
+  <div class="pad center" style="top:650px"><div class="giant in-blur" style="--d:.2">₹<span data-count="4000000" data-at=".2" data-dur="1.8" data-fmt="inr">0</span></div></div>
+  <div class="pad center" style="top:880px"><div class="h2 words" style="--d:2.2">Where did it all go?</div></div>
+  <div class="note fly" style="left:420px; top:1250px; --d:2.4; --tx:-500px; --ty:-1400px; --rot:-60deg">₹2,000</div>
+  <div class="note fly" style="left:420px; top:1250px; --d:2.6; --tx:400px; --ty:-1500px; --rot:50deg">₹500</div>
+  <div class="note fly" style="left:420px; top:1250px; --d:2.8; --tx:-200px; --ty:-1700px; --rot:-20deg">₹2,000</div>
+  <div class="note fly" style="left:420px; top:1250px; --d:3.0; --tx:600px; --ty:-1200px; --rot:80deg">₹500</div>
+  <div class="note fly" style="left:420px; top:1250px; --d:3.2; --tx:-650px; --ty:-900px; --rot:-90deg">₹200</div>
+  <div class="note fly" style="left:420px; top:1250px; --d:3.4; --tx:150px; --ty:-1600px; --rot:30deg">₹2,000</div>
+</section>
+
+<!-- 2. SET IT ONCE -->
+<section class="scene t-wipe" data-id="setonce" data-min="4"
+  data-vo="Set your total budget once, and the planner splits it by category."
+  data-sfx="sparkle@0.2">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">💰 Budget</div><div class="h2 words" style="--d:.3; margin-top:12px">Set it once. See it split.</div></div>
+  <div class="phone in-up" style="left:60px; top:560px; --d:.3"><div class="scr"><div class="kb"><img src="../assets/screens/budget.webp"></div></div></div>
+  <svg class="abs in-pop" style="right:40px; top:620px; width:400px; height:400px; --d:.8" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#EEE6F0" stroke-width="34"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#3B1F4A" stroke-width="34" transform="rotate(-90 100 100)" data-arc="38" data-at="1" data-off="0"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#F2A93B" stroke-width="34" transform="rotate(-90 100 100)" data-arc="22" data-at="1.3" data-off="38"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#1F7A74" stroke-width="34" transform="rotate(-90 100 100)" data-arc="18" data-at="1.6" data-off="60"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#E0675A" stroke-width="34" transform="rotate(-90 100 100)" data-arc="22" data-at="1.9" data-off="78"/>
+  </svg>
+  <div class="abs col" style="right:60px; top:1060px; gap:14px; width:380px">
+    <span class="chip in-right" style="--d:1.0" data-sfx="pop:0.6"><b style="color:var(--plum)">●</b> Venue &amp; catering</span>
+    <span class="chip in-right" style="--d:1.3" data-sfx="pop:0.6"><b style="color:var(--marigold)">●</b> Decor</span>
+    <span class="chip in-right" style="--d:1.6" data-sfx="pop:0.6"><b style="color:var(--teal)">●</b> Stay &amp; travel</span>
+    <span class="chip in-right" style="--d:1.9" data-sfx="pop:0.6"><b style="color:var(--coral)">●</b> Outfits &amp; more</span>
+  </div>
+</section>
+
+<!-- 3. PLANNED / COMMITTED / PAID -->
+<section class="scene t-left" data-id="three" data-min="4"
+  data-vo="Track what's planned, what's committed, and what's actually paid."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Planned → committed → paid</div><div class="h2 words" style="--d:.3; margin-top:12px">Know where you stand.</div></div>
+  <div class="abs col" style="left:80px; right:80px; top:600px; gap:30px">
+    <div class="card in-up" style="--d:.5"><div class="lab">Planned</div><div class="big">₹<span data-count="40" data-at=".6" data-fmt="lakh">0</span></div><div class="bar" style="margin-top:16px"><i data-fill="100" data-at=".7" style="background:var(--plum)"></i></div></div>
+    <div class="card m in-up" style="--d:.9"><div class="lab">Committed to vendors</div><div class="big">₹<span data-count="16.7" data-at="1" data-fmt="lakh">0</span> <span class="sub">42% of budget</span></div><div class="bar" style="margin-top:16px"><i data-fill="42" data-at="1.1" style="background:var(--marigold)"></i></div></div>
+    <div class="card t in-up" style="--d:1.3"><div class="lab">Actually paid</div><div class="big">₹<span data-count="5.79" data-at="1.4" data-fmt="lakh">0</span> <span class="sub">₹10.9 L still to pay</span></div><div class="bar" style="margin-top:16px"><i data-fill="14.5" data-at="1.5"></i></div></div>
+  </div>
+</section>
+
+<!-- 4. BY FAMILY -->
+<section class="scene t-left" data-id="family" data-min="4"
+  data-vo="See what each family has paid, with shared costs split half and half."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">By family</div><div class="h2 words" style="--d:.3; margin-top:12px">Bride's side. Groom's side. Clear.</div></div>
+  <div class="abs split" style="left:70px; right:70px; top:700px">
+    <div class="card c in-left" style="--d:.6"><div class="lab">Bride's family</div><div class="big">₹<span data-count="3.4" data-at=".8" data-fmt="lakh">0</span></div><div class="sub">paid so far</div></div>
+    <div class="card t in-right" style="--d:.8"><div class="lab">Groom's family</div><div class="big">₹<span data-count="2.39" data-at="1" data-fmt="lakh">0</span></div><div class="sub">paid so far</div></div>
+  </div>
+  <div class="abs card m in-up" style="left:70px; right:70px; top:1120px; --d:1.5"><div class="lab">Shared costs</div><div class="row" style="justify-content:space-between; margin-top:10px"><div class="big" style="font-size:64px">½ <span class="sub">each</span></div><div class="big" style="font-size:64px">½ <span class="sub">each</span></div></div><div class="bar" style="margin-top:16px; display:flex"><i data-fill="50" data-at="1.7" style="background:var(--coral)"></i><i data-fill="50" data-at="1.7" style="background:var(--teal)"></i></div></div>
+</section>
+
+<!-- 5. VENDOR QUOTES -->
+<section class="scene t-left" data-id="quotes" data-min="4"
+  data-vo="Compare vendor quotes side by side. Your pick flows straight into the budget."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🧾 Vendors</div><div class="h2 words" style="--d:.3; margin-top:12px">Compare. Pick. Done.</div></div>
+  <div class="abs col" style="left:80px; right:80px; top:600px; gap:26px">
+    <div class="card in-right" style="--d:.5"><div class="vq"><div><b>Grand Lawns</b><div class="sub">Venue · hall rental</div></div><div class="amt">₹4.5 L</div></div></div>
+    <div class="card in-right" style="--d:.7"><div class="vq"><div><b>Royal Palace Banquet</b><div class="sub">Venue · hall rental</div></div><div class="amt">₹6.2 L</div></div></div>
+    <div class="card in-right" style="--d:.9"><div class="vq"><div><b>Heritage Haveli</b><div class="sub">Venue · hall rental</div></div><div class="amt">₹5.4 L</div></div></div>
+  </div>
+  <div class="abs in-stamp" style="left:560px; top:560px; --d:1.9" data-sfx="stamp"><div class="chip m" style="font-size:44px">✓ Selected</div></div>
+  <div class="abs card t in-up" style="left:80px; right:80px; top:1300px; --d:2.5" data-sfx="coins:0.7"><div class="lab">Budget · Venue &amp; catering</div><div class="big" style="font-size:60px">Committed +₹4.5 L</div></div>
+</section>
+
+<!-- 6. WHAT'S DUE WHEN -->
+<section class="scene t-left" data-id="due" data-min="4"
+  data-vo="See every payment due in the next sixty days, week by week."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">📅 What's due when</div><div class="h2 words" style="--d:.3; margin-top:12px">No surprise bills.</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><div class="zoomer zoomin" style="--d:1.3; --z:1.22; --ox:50%; --oy:62%"><img src="../assets/screens/pay_week.webp"></div></div></div>
+</section>
+
+<!-- 7. REMINDERS -->
+<section class="scene t-left" data-id="remind" data-min="4"
+  data-vo="Get reminders seven, three and one day before each payment."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🔔 Payment reminders</div><div class="h2 words" style="--d:.3; margin-top:12px">7 days. 3 days. 1 day.</div></div>
+  <div class="notif in-down" style="top:640px; --d:.6" data-sfx="ding"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>Due in 7 days</b><span>Spice Route Caterers · ₹2,00,000</span></div><small>9:00</small></div>
+  <div class="notif in-down" style="top:890px; --d:1.3" data-sfx="ding:0.8"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>Due in 3 days</b><span>Spice Route Caterers · ₹2,00,000</span></div><small>9:00</small></div>
+  <div class="notif in-down" style="top:1140px; --d:2.0" data-sfx="ding:0.8"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>Due tomorrow</b><span>Spice Route Caterers · ₹2,00,000</span></div><small>9:00</small></div>
+  <div class="pad center" style="top:1420px"><div class="chip in-pop" style="--d:2.7">✓ Mark paid · right from the notification</div></div>
+</section>
+
+<!-- 8. UPI -->
+<section class="scene t-left" data-id="upi" data-min="4"
+  data-vo="Pay by UPI with the amount already filled in, then mark the payment as paid."
+  data-say="Pay by U P I, with the amount already filled in. Then, mark the payment as paid."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">₹ Pay by UPI</div><div class="h2 words" style="--d:.3; margin-top:12px">Amount filled. Note added.</div></div>
+  <div class="sheet upi in-up" style="top:620px; --d:.5"><p>Pay Spice Route Caterers</p><div class="amt">₹<span data-count="200000" data-at=".9" data-fmt="inr">0</span></div><p>Note: Wedding catering · final instalment</p><div class="btn" style="margin-top:34px; width:100%">Open UPI app →</div></div>
+  <div class="sheet in-up" style="top:1260px; --d:2.0" data-sfx="pop"><h4>Mark as paid?</h4><div class="row"><div class="btn" style="background:var(--teal); color:#fff; box-shadow:none; flex:1">Yes, paid</div><div class="btn" style="background:#F3ECF5; box-shadow:none; flex:1">Not yet</div></div></div>
+  <div class="stampP in-stamp" style="left:600px; top:560px; --d:2.9" data-sfx="stamp">PAID</div>
+</section>
+
+<!-- 9. RECEIPTS -->
+<section class="scene t-left" data-id="receipts" data-min="4"
+  data-vo="Keep receipts and contracts right next to each payment."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">📎 Receipts &amp; contracts</div><div class="h2 words" style="--d:.3; margin-top:12px">Every bill, one tap away.</div></div>
+  <div class="phone sm in-up" style="left:60px; top:620px; --d:.3"><div class="scr"><img src="../assets/screens/payments.webp"></div></div>
+  <div class="doc in-drop" style="left:600px; top:640px; --d:.9; rotate:6deg" data-sfx="thud:0.6">Contract.pdf<i></i><i></i><i style="width:70%"></i><i></i><em style="background:var(--coral)">PDF</em></div>
+  <div class="doc in-drop" style="left:660px; top:1000px; --d:1.3; rotate:-5deg" data-sfx="thud:0.6">Receipt<i></i><i style="width:60%"></i><i></i><em style="background:var(--teal)">Photo</em></div>
+  <div class="doc in-drop" style="left:590px; top:1360px; --d:1.7; rotate:3deg" data-sfx="thud:0.6">Advance slip<i></i><i></i><i style="width:50%"></i><em style="background:var(--plum)">PDF</em></div>
+</section>
+
+<!-- 10. SHAGUN -->
+<section class="scene t-left" data-id="shagun" data-min="4"
+  data-vo="Even the shagun register: every envelope, given and received, and every thank-you sent."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🎁 Shagun &amp; len-den</div><div class="h2 words" style="--d:.3; margin-top:12px">Every envelope, remembered.</div></div>
+  <div class="phone in-up" style="left:400px; top:560px; --d:.3"><div class="scr"><img src="../assets/screens/shagun.webp"></div></div>
+  <div class="abs card t in-left" style="left:50px; top:740px; width:420px; --d:.9" data-sfx="pop"><div class="lab">Received</div><div class="big">₹<span data-count="52500" data-at="1" data-fmt="inr">0</span></div></div>
+  <div class="abs card c in-left" style="left:50px; top:1040px; width:420px; --d:1.3" data-sfx="pop"><div class="lab">Given</div><div class="big">₹<span data-count="9300" data-at="1.4" data-fmt="inr">0</span></div></div>
+  <div class="abs in-up" style="left:50px; top:1360px; --d:2.0"><span class="chip m">💌 4 thank-yous to send</span></div>
+</section>
+
+<!-- 11. CTA -->
+<section class="scene dark t-wipe" data-id="cta" data-min="6" data-fill-rest
+  data-vo="Every rupee, accounted for. Start your free trial at pandora templates dot com slash planner."
+  data-say="Every rupee, accounted for. Start your free trial, at pandora templates dot com, slash planner."
+  data-sfx="hit@0 coins@0.5:0.6">
+  <div class="toran in-down" style="--d:.2"></div>
+  <div class="fx" data-fx="confetti" data-n="70" data-at=".3"></div>
+  <svg class="abs in-pop" style="left:390px; top:330px; width:300px; height:300px; --d:.3"><use href="#gift"/></svg>
+  <div class="pad center" style="top:700px"><div class="h1 words" style="--d:.6">Every rupee,</div><div class="h1 words gold" style="--d:1.1">accounted for.</div></div>
+  <div class="pad center" style="top:1120px"><div class="body in-up" style="--d:2.0">Budget · Vendors · Payments · Shagun</div></div>
+  <div class="pad center" style="top:1290px"><div class="btn in-pop pulse" style="--d:2.6" data-sfx="pop">Start your free trial →</div></div>
+  <div class="pad center" style="top:1500px"><div class="url in-up" style="--d:3.0">pandoratemplates.com/planner</div><div class="body in-up" style="--d:3.3; font-size:30px; margin-top:22px">Pandora Wedding Planner · Open the box. Everything's ready.</div></div>
+</section>
+
+</div>
+<div class="grain"></div>
+<script src="../lib/ad.js"></script>
+</body></html>

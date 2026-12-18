@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ad 5 · The big day, handled</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../lib/ad.css">
+<style>
+  .clock { font: 400 230px/1 var(--serif); color: var(--cream); letter-spacing: -.02em; }
+  .clock small { font: 400 80px var(--serif); color: var(--marigold); }
+  .ringing { position: absolute; left: 50%; top: 1330px; width: 420px; margin-left: -210px; padding: 40px; border-radius: 44px; background: rgba(255,255,255,.12); backdrop-filter: blur(8px); text-align: center; color: var(--cream); font: 600 40px/1.3 var(--sans); }
+  .ringing i { display: block; font-style: normal; font-size: 100px; margin-bottom: 12px; }
+  .nn { background: #fff; border-radius: 36px; padding: 34px 36px; box-shadow: 0 24px 60px rgba(59,31,74,.18); border: 6px solid var(--marigold); }
+  .nn .lbl { font: 600 26px var(--sans); letter-spacing: .14em; color: var(--coral); }
+  .nn .it { font: 400 52px/1.15 var(--serif); color: var(--plum); margin: 6px 0 8px; }
+  .nn .meta { font: 400 28px var(--sans); color: var(--muted); }
+  .linkcard { background: #fff; border-radius: 40px; padding: 40px; box-shadow: 0 24px 60px rgba(59,31,74,.18); }
+  .linkcard .u { font: 500 38px var(--sans); color: var(--teal); background: #EAF5F3; border-radius: 20px; padding: 22px 26px; margin: 22px 0; }
+  .no { display: flex; gap: 16px; flex-wrap: wrap; }
+  .no span { font: 600 36px var(--sans); padding: 16px 28px; border-radius: 999px; background: #FDE6E2; color: var(--coral); text-decoration: line-through; }
+  .yes span { background: #DFF1EE; color: var(--teal); text-decoration: none; }
+  .wifi { font-size: 170px; line-height: 1; position: relative; display: inline-block; }
+  .wifi::after { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 16px; background: var(--coral); border-radius: 8px; transform: rotate(-35deg); }
+  .page { background: #fff; border-radius: 18px; box-shadow: 0 30px 70px rgba(59,31,74,.25); padding: 60px 56px; }
+  .page h5 { font: 400 66px var(--serif); color: var(--plum); text-align: center; }
+  .page .d { text-align: center; font: 400 28px var(--sans); color: var(--muted); margin-bottom: 26px; }
+  .page table { width: 100%; border-collapse: collapse; font: 400 26px var(--sans); }
+  .page th { background: var(--plum); color: var(--cream); text-align: left; padding: 14px; font-weight: 600; }
+  .page td { padding: 14px; border-bottom: 2px solid #F1EAF2; }
+</style>
+</head>
+<body data-bpm="92" data-voice="am_michael" data-speed="1.0" data-music="night" data-energy="1,2,3,3,3,3,3,3,3,4">
+<div class="stage">
+
+<!-- 1. HOOK -->
+<section class="scene dark t-cut" data-id="hook" data-min="5.4"
+  data-vo="Baraat in fifteen minutes. Where is the dhol team?"
+  data-sfx="clock@0 buzz@2.0 buzz@3.2">
+  <div class="photo kb" style="background-image:url(../assets/invite/wedding.webp); opacity:.55"></div>
+  <div class="pad center" style="top:330px"><div class="kicker in-up" style="--d:.1">Wedding day · 4:15 pm</div></div>
+  <div class="pad center" style="top:440px"><div class="clock in-blur" style="--d:.2">4:15<small> pm</small></div></div>
+  <div class="pad center" style="top:760px"><div class="h2 words" style="--d:.9">Baraat in 15 minutes.</div><div class="h2 words gold" style="--d:1.6">Where's the dhol team?</div></div>
+  <div class="ringing in-up shake" style="--d:2.0"><i>📞</i>Calling Dhol Wale…<br><span style="font-weight:400; opacity:.7">no answer</span></div>
+</section>
+
+<!-- 2. RUN SHEET -->
+<section class="scene t-wipe" data-id="runsheet" data-min="4"
+  data-vo="With a run sheet, everyone knows who does what, when, and where."
+  data-sfx="whoosh@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">⏰ Run sheet</div><div class="h2 words" style="--d:.3; margin-top:12px">Who. What. When. Where.</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><div class="kb"><img src="../assets/screens/wd_run.webp"></div></div></div>
+  <div class="abs in-left" style="left:30px; top:1250px; --d:1.2" data-sfx="pop"><span class="chip">👤 Who</span></div>
+  <div class="abs in-right" style="right:30px; top:1100px; --d:1.5" data-sfx="pop"><span class="chip m">🕓 When</span></div>
+  <div class="abs in-left" style="left:30px; top:1450px; --d:1.8" data-sfx="pop"><span class="chip t">📍 Where</span></div>
+</section>
+
+<!-- 3. NOW / NEXT -->
+<section class="scene t-left" data-id="nownext" data-min="4"
+  data-vo="On the day, a live card shows what's happening now, and what's next."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">⏰ Now / Next</div><div class="h2 words" style="--d:.3; margin-top:12px">Always know what's next.</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><div class="zoomer zoomin" style="--d:1.3; --z:1.3; --oy:6%"><img src="../assets/screens/wd_dash.webp"></div></div></div>
+  <div class="abs in-pop" style="left:40px; top:620px; --d:1.0" data-sfx="pop"><span class="chip c">● LIVE</span></div>
+  <div class="abs in-pop" style="right:30px; top:1560px; --d:2.0" data-sfx="tick"><span class="chip t">✓ Done · next item up</span></div>
+</section>
+
+<!-- 4. 15-MINUTE ALERT -->
+<section class="scene dark t-left" data-id="alert" data-min="4"
+  data-vo="And the person in charge gets an alert, fifteen minutes before."
+  data-sfx="swipe@0">
+  <div class="photo kb-r" style="background-image:url(../assets/invite/engage.webp); opacity:.5"></div>
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🔔 Starting soon</div><div class="h2 words" style="--d:.3; margin-top:12px">A heads-up before every moment.</div></div>
+  <div class="notif in-down" style="top:820px; --d:1.0" data-sfx="ding"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>Starting in 15 min</b><span>Baraat assembly at the hotel entrance · with Dhol team</span></div><small>4:15</small></div>
+  <div class="notif in-down" style="top:1100px; --d:1.9" data-sfx="ding:0.7"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>Starting in 15 min</b><span>Varmala on stage · Cousin Riya</span></div><small>7:45</small></div>
+</section>
+
+<!-- 5. VENDORS' TIMINGS -->
+<section class="scene t-left" data-id="vendors" data-min="4"
+  data-vo="Send each vendor just their own timings on WhatsApp, with the contact person's number."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">💬 Vendors' timings</div><div class="h2 words" style="--d:.3; margin-top:12px">Every vendor, on time.</div></div>
+  <div class="chatbg in-fade" style="position:absolute; left:60px; right:60px; top:560px; bottom:280px; border-radius:50px; background:#EFE7DA; --d:.3"></div>
+  <div class="chat" style="top:640px; left:100px; right:100px">
+    <div class="bub me in-up" style="--d:.8; max-width:94%; font-size:32px" data-sfx="send"><b>🥁 Dhol team · your timings</b>Baraat &amp; Milni · Sun 21 Feb<br>4:30 pm · Hotel entrance, Jaipur<br>Assembly, then walk to the venue<br>Contact: Arjun's father · 98290 12345<small>✓✓</small></div>
+    <div class="bub them in-up" style="--d:2.4; font-size:32px" data-sfx="notif:0.6">Hum 4:10 tak pahunch jayenge 👍</div>
+  </div>
+</section>
+
+<!-- 6. SHARE BY LINK -->
+<section class="scene t-left" data-id="share" data-min="4"
+  data-vo="Share the run sheet by link. No guest list, no money, just the plan."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🔗 Share by link</div><div class="h2 words" style="--d:.3; margin-top:12px">The plan, for everyone helping.</div></div>
+  <div class="abs linkcard in-up" style="left:70px; right:70px; top:620px; --d:.5"><div class="h3">Run sheet · view only</div><div class="u">pandoratemplates.com/planner/share/…</div><div class="row" style="gap:18px"><span class="chip on">Copy link</span><span class="chip">Turn off</span></div></div>
+  <div class="abs col" style="left:70px; right:70px; top:1120px; gap:20px">
+    <div class="no yes in-up" style="--d:1.4"><span>✓ Run sheet</span><span>✓ Starred contacts</span></div>
+    <div class="no in-up" style="--d:2.0" data-sfx="tick"><span>Guest list</span><span>Budget</span><span>Payments</span></div>
+  </div>
+</section>
+
+<!-- 8. MORNING SUMMARY -->
+<section class="scene t-left" data-id="morning" data-min="4"
+  data-vo="Every morning of the final month, get a one-line summary of the day."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">☀ Morning summary</div><div class="h2 words" style="--d:.3; margin-top:12px">Your day, in one line.</div></div>
+  <div class="pad center" style="top:620px"><div class="clock in-blur" style="--d:.4; color:var(--plum); font-size:170px">8:00<small style="color:var(--coral)"> am</small></div></div>
+  <div class="phone sm in-up" style="left:305px; top:1180px; --d:.6"><div class="scr"><img src="../assets/screens/dash44.webp"></div></div>
+  <div class="notif in-down" style="top:930px; --d:1.2" data-sfx="ding"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>12 days to go</b><span>3 tasks today, ₹40,000 due Friday</span></div><small>8:00</small></div>
+</section>
+
+<!-- 9. OFFLINE -->
+<section class="scene t-left" data-id="offline" data-min="4"
+  data-vo="Venue Wi-Fi down? The planner still opens, and syncs when you're back online."
+  data-say="Venue wifi down? The planner still opens, and syncs when you're back online."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">📲 Works offline</div><div class="h2 words" style="--d:.3; margin-top:12px">No signal? No problem.</div></div>
+  <div class="pad center" style="top:560px"><div class="wifi in-pop" style="--d:.6" data-sfx="thud:0.6">📶</div></div>
+  <div class="phone sm in-up" style="left:305px; top:820px; --d:.9"><div class="scr"><img src="../assets/screens/wd_run.webp"></div></div>
+  <div class="abs in-pop" style="left:60px; top:1180px; --d:2.2" data-sfx="sync"><span class="chip t">⇄ Synced when back online</span></div>
+</section>
+
+<!-- 10. HANDOUT -->
+<section class="scene t-left" data-id="handout" data-min="4"
+  data-vo="And print a one-page family handout, with functions, stays, and key contacts."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🖨 Family handout</div><div class="h2 words" style="--d:.3; margin-top:12px">One page. Every function.</div></div>
+  <div class="abs page in-up" style="left:110px; right:110px; top:600px; rotate:-2deg; --d:.4" data-sfx="whoosh:0.6">
+    <h5>Ananya &amp; Arjun</h5><div class="d">Sunday, 21 Feb 2027 · Jaipur</div>
+    <table><tr><th>Function</th><th>Date</th><th>Time</th></tr>
+      <tr><td>Haldi</td><td>18 Feb</td><td>10:00</td></tr>
+      <tr><td>Mehndi</td><td>18 Feb</td><td>16:00</td></tr>
+      <tr><td>Sangeet</td><td>19 Feb</td><td>19:00</td></tr>
+      <tr><td>Baraat &amp; Milni</td><td>21 Feb</td><td>17:00</td></tr>
+      <tr><td>Wedding</td><td>21 Feb</td><td>20:30</td></tr></table>
+  </div>
+  <div class="abs in-pop" style="left:300px; top:1500px; --d:1.8" data-sfx="pop"><span class="chip m">🖨 Print / Save as PDF</span></div>
+</section>
+
+<!-- 11. CTA -->
+<section class="scene dark t-wipe" data-id="cta" data-min="6" data-fill-rest
+  data-vo="Enjoy your wedding. Let the planner keep the schedule. Start your free trial at pandora templates dot com slash planner."
+  data-say="Enjoy your wedding. Let the planner keep the schedule. Start your free trial, at pandora templates dot com, slash planner."
+  data-sfx="hit@0 sparkle@0.4">
+  <div class="photo kb" style="background-image:url(../assets/invite/mehndi.webp); opacity:.45"></div>
+  <div class="fx" data-fx="petals" data-n="30"></div>
+  <svg class="abs in-pop" style="left:390px; top:330px; width:300px; height:300px; --d:.3"><use href="#gift"/></svg>
+  <div class="pad center" style="top:690px"><div class="h1 words" style="--d:.6; font-size:96px">You enjoy the wedding.</div><div class="h1 words gold" style="--d:1.3; font-size:96px; margin-top:14px">The planner keeps time.</div></div>
+  <div class="pad center" style="top:1290px"><div class="btn in-pop pulse" style="--d:2.8" data-sfx="pop">Start your free trial →</div></div>
+  <div class="pad center" style="top:1500px"><div class="url in-up" style="--d:3.2">pandoratemplates.com/planner</div><div class="body in-up" style="--d:3.5; font-size:30px; margin-top:22px">Pandora Wedding Planner · Open the box. Everything's ready.</div></div>
+</section>
+
+</div>
+<div class="grain"></div>
+<script src="../lib/ad.js"></script>
+</body></html>

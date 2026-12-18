@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ad 1 · Chaos to calm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../lib/ad.css">
+<style>
+  .mess { position: absolute; }
+  .file { display: flex; gap: 18px; align-items: center; padding: 22px 30px; background: #fff; border-radius: 22px; box-shadow: 0 18px 40px rgba(59,31,74,.18); font: 500 32px var(--sans); color: #1d6b3a; }
+  .file i { width: 56px; height: 64px; border-radius: 8px; background: #1f8a4c; color: #fff; font: 700 26px/64px var(--sans); text-align: center; font-style: normal; }
+  .sticky { width: 280px; padding: 30px; background: #FFE58A; font: 500 36px/1.25 "Poppins", cursive; color: #5a4300; box-shadow: 0 18px 40px rgba(0,0,0,.15); }
+  .diary { width: 330px; height: 230px; border-radius: 16px; background: linear-gradient(90deg,#8a2a2a 0 14%,#a83b3b 14%); box-shadow: 0 18px 40px rgba(0,0,0,.2); color: #ffd9b0; font: 400 46px/230px var(--serif); text-align: center; }
+  .boxburst { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(242,169,59,.55), rgba(242,169,59,0) 62%); }
+  .avatar { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; font: 600 52px var(--sans); color: #fff; box-shadow: 0 16px 36px rgba(59,31,74,.25); border: 6px solid #fff; }
+  .who { text-align: center; font: 500 30px var(--sans); color: var(--plum); margin-top: 12px; }
+  .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font: 700 38px var(--sans); }
+  .task { display: flex; gap: 24px; align-items: center; background: #fff; border-radius: 28px; padding: 26px 30px; box-shadow: 0 14px 34px rgba(59,31,74,.12); font: 500 34px/1.3 var(--sans); color: var(--ink); }
+  .task small { display: block; font: 400 26px var(--sans); color: var(--muted); }
+  .box0 { width: 64px; height: 64px; border-radius: 18px; border: 5px solid #d8cbd9; flex: none; position: relative; }
+  .box0 .tick { position: absolute; inset: -5px; border-radius: 18px; }
+</style>
+</head>
+<body data-bpm="96" data-voice="af_heart" data-speed="1.0" data-music="warm" data-energy="2,0,3,3,3,3,3,3,2,3,4">
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="gift" viewBox="0 0 40 40"><rect x="3" y="12" width="34" height="25" rx="5" fill="#FBF5EA"/><rect x="3" y="12" width="34" height="8" rx="3" fill="#F2A93B"/><rect x="17.5" y="12" width="5" height="25" fill="#E0675A"/><path d="M20 12c-3-7-11-5-8 0 2 2 6 1 8 0zm0 0c3-7 11-5 8 0-2 2-6 1-8 0z" fill="none" stroke="#F2A93B" stroke-width="2.2" stroke-linejoin="round"/><text x="10" y="32" font-family="DM Serif Display,Georgia,serif" font-size="13" fill="#3B1F4A">P</text></symbol>
+</defs></svg>
+
+<div class="stage">
+
+<!-- 1. HOOK: the mess -->
+<section class="scene t-cut" data-id="hook" data-min="5.4"
+  data-vo="Seven Excel sheets. Forty WhatsApp groups. And a diary only Mummy can read."
+  data-say="Seven Excel sheets. Forty WhatsApp groups. And a diary, only Mummy can read."
+  data-sfx="buzz@0.1">
+  <div class="pad center" style="top:150px"><div class="h1 words" style="--d:.05; font-size:104px" data-step=".12">Planning a shaadi?</div></div>
+  <div class="mess in-pop" style="left:70px; top:430px; --d:.35; rotate:-6deg" data-sfx="pop"><div class="file"><i>X</i>guests_FINAL_v7.xlsx</div></div>
+  <div class="mess in-pop" style="left:420px; top:590px; --d:.6; rotate:4deg" data-sfx="pop"><div class="file"><i>X</i>budget (2) NEW.xlsx</div></div>
+  <div class="mess in-pop" style="left:120px; top:750px; --d:.85; rotate:-3deg" data-sfx="pop"><div class="file"><i>X</i>vendors_latest_USE_THIS.xlsx</div></div>
+  <div class="mess in-right" style="left:180px; right:60px; top:1000px; --d:1.9" data-sfx="notif"><div class="notif" style="position:relative;left:0;right:0"><div class="ic" style="background:#E7F6EC;font-size:56px">💬</div><div><b>Shaadi Planning 🎉 (47)</b><span>Bua ji: 12 more people are coming 🙏</span></div><small>now</small></div></div>
+  <div class="mess in-left" style="left:60px; right:180px; top:1210px; --d:2.3" data-sfx="notif:0.7"><div class="notif" style="position:relative;left:0;right:0"><div class="ic" style="background:#E7F6EC;font-size:56px">💬</div><div><b>Caterer Sharma ji</b><span>Advance kab tak bhej rahe ho?</span></div><small>2m</small></div></div>
+  <div class="mess in-left" style="left:60px; right:240px; top:1420px; --d:2.7" data-sfx="notif:0.6"><div class="notif" style="position:relative;left:0;right:0"><div class="ic" style="background:#E7F6EC;font-size:56px">💬</div><div><b>Cousins only 🤫 (112)</b><span>Who is booking the DJ??</span></div><small>5m</small></div></div>
+  <div class="mess in-drop" style="left:700px; top:1180px; --d:3.6; --t:.5s; rotate:8deg" data-sfx="thud"><div class="sticky">Call the halwai!!<br>Book dhol?</div></div>
+  <div class="mess in-drop" style="left:600px; top:1580px; --d:4.2; --t:.5s; rotate:-7deg" data-sfx="thud:0.8"><div class="diary">Mummy's diary</div></div>
+</section>
+
+<!-- 2. BREATHE: everything into the box -->
+<section class="scene t-cut" data-id="breathe" data-min="3.6"
+  data-vo="Breathe. Your whole wedding now fits in one box."
+  data-sfx="suck@0 sparkle@0.9">
+  <div class="mess out-shrink" style="left:70px; top:420px; --d:0; --t:.6s; --tx:400px; --ty:560px; rotate:-6deg"><div class="file"><i>X</i>guests_FINAL_v7.xlsx</div></div>
+  <div class="mess out-shrink" style="left:420px; top:600px; --d:.05; --t:.6s; --tx:40px; --ty:380px; rotate:4deg"><div class="file"><i>X</i>budget (2) NEW.xlsx</div></div>
+  <div class="mess out-shrink" style="left:120px; top:780px; --d:.1; --t:.6s; --tx:250px; --ty:200px"><div class="file"><i>X</i>vendors_latest_USE_THIS.xlsx</div></div>
+  <div class="mess out-shrink" style="left:180px; right:60px; top:1000px; --d:.12; --t:.6s; --tx:0; --ty:-40px"><div class="notif" style="position:relative;left:0;right:0"><div class="ic" style="background:#E7F6EC;font-size:56px">💬</div><div><b>Shaadi Planning 🎉 (47)</b><span>Bua ji: 12 more people are coming 🙏</span></div></div></div>
+  <div class="mess out-shrink" style="left:60px; right:180px; top:1210px; --d:.16; --t:.6s; --tx:40px; --ty:-250px"><div class="notif" style="position:relative;left:0;right:0"><div class="ic" style="background:#E7F6EC;font-size:56px">💬</div><div><b>Caterer Sharma ji</b><span>Advance kab tak bhej rahe ho?</span></div></div></div>
+  <div class="mess out-shrink" style="left:60px; right:240px; top:1420px; --d:.2; --t:.6s; --tx:60px; --ty:-460px"><div class="notif" style="position:relative;left:0;right:0"><div class="ic" style="background:#E7F6EC;font-size:56px">💬</div><div><b>Cousins only 🤫 (112)</b><span>Who is booking the DJ??</span></div></div></div>
+  <div class="mess out-shrink" style="left:700px; top:1180px; --d:.22; --t:.6s; --tx:-300px; --ty:-260px; rotate:8deg"><div class="sticky">Call the halwai!!<br>Book dhol?</div></div>
+  <div class="mess out-shrink" style="left:600px; top:1580px; --d:.26; --t:.6s; --tx:-200px; --ty:-660px"><div class="diary">Mummy's diary</div></div>
+  <div class="boxburst in-pop" style="--d:.75; --t:1s"></div>
+  <svg class="abs in-pop" style="left:340px; top:760px; width:400px; height:400px; --d:.7; --t:.8s"><use href="#gift"/></svg>
+  <div class="pad center" style="top:1250px"><div class="h1 words" style="--d:1.0">Breathe.</div><div class="body in-up" style="--d:1.6; margin-top:24px">Your whole wedding, in one box.</div></div>
+</section>
+
+<!-- 3. MEET -->
+<section class="scene t-up" data-id="meet" data-min="5.5"
+  data-vo="Meet Pandora Wedding Planner. Guests, budget, vendors and payments, together on every phone in the family."
+  data-sfx="whoosh@0">
+  <div class="pad center" style="top:150px"><div class="kicker in-up" style="--d:.2">Meet</div><div class="h2 words" style="--d:.35; margin-top:14px">Pandora Wedding&nbsp;Planner</div></div>
+  <div class="phone in-up" style="left:230px; top:500px; --d:.5; --t:.9s"><div class="scr"><div class="kb"><img src="../assets/screens/dash.webp"></div></div><div class="notch"></div></div>
+  <div class="abs in-left" style="left:40px; top:900px; --d:1.6" data-sfx="pop"><div class="chip on">👥 Guests</div></div>
+  <div class="abs in-right" style="right:40px; top:1060px; --d:2.0" data-sfx="pop"><div class="chip m">💰 Budget</div></div>
+  <div class="abs in-left" style="left:40px; top:1240px; --d:2.4" data-sfx="pop"><div class="chip t">🧾 Vendors</div></div>
+  <div class="abs in-right" style="right:40px; top:1420px; --d:2.8" data-sfx="pop"><div class="chip c">💳 Payments</div></div>
+</section>
+
+<!-- 4. GUESTS -->
+<section class="scene t-left" data-id="guests" data-min="4.4"
+  data-vo="Track RSVPs for every function, from Roka to Vidaai."
+  data-say="Track R S V Ps for every function, from Roka to Vidaai."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Guest list &amp; RSVP</div><div class="h2 words" style="--d:.3; margin-top:12px">Every guest.<br>Every function.</div></div>
+  <div class="phone in-up" style="left:400px; top:560px; --d:.35"><div class="scr"><img src="../assets/screens/guests.webp"></div><div class="notch"></div></div>
+  <div class="abs card t in-left" style="left:60px; top:760px; width:400px; --d:.9" data-sfx="pop"><div class="lab">Guests</div><div class="big" data-count="406" data-at="1" data-dur="1.4">0</div><div class="sub">84 families</div></div>
+  <div class="abs card m in-left" style="left:60px; top:1080px; width:400px; --d:1.3" data-sfx="pop"><div class="lab">Confirmed</div><div class="big" data-count="286" data-at="1.4" data-dur="1.4">0</div><div class="sub">80 awaiting</div></div>
+  <div class="abs in-up" style="left:60px; top:1420px; --d:1.9"><div class="col" style="gap:16px"><span class="chip">Roka ✓</span><span class="chip">Haldi ✓</span><span class="chip">Sangeet ✓</span><span class="chip on">Vidaai ✓</span></div></div>
+</section>
+
+<!-- 5. BUDGET -->
+<section class="scene t-left" data-id="budget" data-min="4.4"
+  data-vo="See what's planned, what's committed, and what's actually paid."
+  data-sfx="swipe@0 coins@1.6:0.7">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Budget</div><div class="h2 words" style="--d:.3; margin-top:12px">Every rupee in its place.</div></div>
+  <div class="phone in-up" style="left:60px; top:560px; --d:.3"><div class="scr"><img src="../assets/screens/budget.webp"></div><div class="notch"></div></div>
+  <div class="abs card in-right" style="right:50px; top:640px; width:430px; --d:.8"><div class="lab">Total budget</div><div class="big">₹<span data-count="40" data-at=".8" data-fmt="lakh">0</span></div><div class="bar" style="margin-top:16px"><i data-fill="100" data-at=".9" style="background:var(--plum)"></i></div></div>
+  <div class="abs card m in-right" style="right:50px; top:940px; width:430px; --d:1.2"><div class="lab">Committed</div><div class="big">₹<span data-count="16.7" data-at="1.2" data-fmt="lakh">0</span></div><div class="bar" style="margin-top:16px"><i data-fill="42" data-at="1.3" style="background:var(--marigold)"></i></div></div>
+  <div class="abs card t in-right" style="right:50px; top:1240px; width:430px; --d:1.6"><div class="lab">Paid so far</div><div class="big">₹<span data-count="5.79" data-at="1.6" data-fmt="lakh">0</span></div><div class="bar" style="margin-top:16px"><i data-fill="35" data-at="1.7"></i></div></div>
+</section>
+
+<!-- 6. VENDORS + PAYMENT REMINDERS -->
+<section class="scene t-left" data-id="payments" data-min="5"
+  data-vo="Compare vendor quotes side by side, and get a reminder before every payment is due."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Vendors &amp; payments</div><div class="h2 words" style="--d:.3; margin-top:12px">No missed advances.</div></div>
+  <div class="phone sm in-left" style="left:50px; top:560px; rotate:-4deg; --d:.3"><div class="scr"><img src="../assets/screens/vendors.webp"></div><div class="notch"></div></div>
+  <div class="phone sm in-right" style="left:540px; top:640px; rotate:4deg; --d:.6"><div class="scr"><img src="../assets/screens/payments.webp"></div><div class="notch"></div></div>
+  <div class="notif in-down" style="top:1330px; --d:2.0" data-sfx="ding"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>Payment due in 3 days</b><span>Spice Route Caterers · ₹2,00,000</span></div><small>9:00</small></div>
+</section>
+
+<!-- 7. TASKS -->
+<section class="scene t-left" data-id="tasks" data-min="5"
+  data-vo="Start with about ninety ready-made tasks, with deadlines that follow your wedding date."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Tasks &amp; timeline</div><div class="h2 words" style="--d:.3; margin-top:12px">Know what to do, and when.</div></div>
+  <div class="phone sm in-up" style="left:560px; top:620px; --d:.3"><div class="scr"><img src="../assets/screens/tasks.webp"></div><div class="notch"></div></div>
+  <div class="abs col" style="left:50px; top:660px; width:600px; gap:22px">
+    <div class="task in-left" style="--d:.7"><div class="box0"><div class="tick in-pop" style="--d:1.4" data-sfx="tick">✓</div></div><div>Book the venue<small>9 months before</small></div></div>
+    <div class="task in-left" style="--d:.85"><div class="box0"><div class="tick in-pop" style="--d:1.9" data-sfx="tick">✓</div></div><div>Shortlist photographers<small>6 months before</small></div></div>
+    <div class="task in-left" style="--d:1.0"><div class="box0"><div class="tick in-pop" style="--d:2.4" data-sfx="tick">✓</div></div><div>Send invitations<small>6 weeks before</small></div></div>
+    <div class="task in-left" style="--d:1.15"><div class="box0"></div><div>Mehndi artist trial<small>3 weeks before</small></div></div>
+  </div>
+  <div class="abs card m in-pop" style="left:90px; top:1330px; width:420px; --d:2.8" data-sfx="pop"><div class="lab">Ready-made tasks</div><div class="big">≈ <span data-count="93" data-at="2.8">0</span></div></div>
+</section>
+
+<!-- 8. FAMILY -->
+<section class="scene t-left" data-id="family" data-min="4.6"
+  data-vo="Invite your family to plan with you. Everyone sees changes within seconds."
+  data-sfx="swipe@0">
+  <div class="pad center" style="top:150px"><div class="kicker in-up" style="--d:.15">Family sharing</div><div class="h2 words" style="--d:.3; margin-top:12px">Plan it together.</div></div>
+  <div class="abs row" style="left:0; right:0; top:520px; justify-content:center; gap:40px">
+    <div class="in-pop" style="--d:.6" data-sfx="pop"><div class="avatar" style="background:var(--coral)">M</div><div class="who">Mummy</div></div>
+    <div class="in-pop" style="--d:.8" data-sfx="pop"><div class="avatar" style="background:var(--teal)">P</div><div class="who">Papa</div></div>
+    <div class="in-pop" style="--d:1.0" data-sfx="pop"><div class="avatar" style="background:var(--marigold)">D</div><div class="who">Didi</div></div>
+    <div class="in-pop" style="--d:1.2" data-sfx="pop"><div class="avatar" style="background:var(--plum)">M</div><div class="who">Mama ji</div></div>
+  </div>
+  <div class="phone sm in-up" style="left:60px; top:860px; --d:1.3"><div class="scr"><img src="../assets/screens/stay.webp"></div><div class="notch"></div></div>
+  <div class="phone sm in-up" style="left:550px; top:860px; --d:1.45"><div class="scr"><img src="../assets/screens/stay.webp"></div><div class="notch"></div></div>
+  <div class="abs in-pop" style="left:440px; top:1240px; --d:2.2" data-sfx="sync"><div class="chip t" style="font-size:40px">⇄ synced</div></div>
+</section>
+
+<!-- 9. HINDI / PARENTS -->
+<section class="scene t-zoom" data-id="hindi" data-min="4"
+  data-vo="Even in Hindi, with big text for Mummy and Papa."
+  data-sfx="whoosh@0">
+  <div class="pad center" style="top:150px"><div class="kicker in-up" style="--d:.15">Parents mode</div><div class="h2 in-up" style="--d:.3; margin-top:12px">हिंदी में भी।</div></div>
+  <div class="phone in-up" style="left:230px; top:470px; --d:.3"><div class="scr"><div class="kb"><img src="../assets/screens/parents_hi.webp"></div></div><div class="notch"></div></div>
+  <div class="abs in-pop" style="right:40px; top:560px; --d:1.2" data-sfx="pop"><div class="chip m" style="font-size:44px">Aa → बड़े अक्षर</div></div>
+</section>
+
+<!-- 10. WEDDING DAY -->
+<section class="scene t-left" data-id="bigday" data-min="4.5"
+  data-vo="And on the big day, see what's happening now, and what's next."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Wedding-day mode</div><div class="h2 words" style="--d:.3; margin-top:12px">Now. Next. Sorted.</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><div class="zoomer zoomin" style="--d:1.4; --z:1.25; --oy:8%"><img src="../assets/screens/wd_dash.webp"></div></div></div>
+  <div class="abs in-pop" style="left:40px; top:640px; --d:1.0" data-sfx="pop"><div class="chip c">● LIVE</div></div>
+  <div class="notif in-down" style="top:1500px; --d:2.2" data-sfx="ding"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>Starting in 15 min</b><span>Baraat assembly · Hotel entrance</span></div><small>4:15</small></div>
+</section>
+
+<!-- 11. CTA -->
+<section class="scene dark t-wipe" data-id="cta" data-min="6" data-fill-rest
+  data-vo="Plan the shaadi, skip the chaos. Start your free trial at pandora templates dot com slash planner."
+  data-say="Plan the shaadi. Skip the chaos. Start your free trial, at pandora templates dot com, slash planner."
+  data-sfx="hit@0 sparkle@0.4">
+  <div class="toran in-down" style="--d:.2"></div>
+  <div class="fx" data-fx="confetti" data-n="70" data-at=".3"></div>
+  <svg class="abs in-pop" style="left:390px; top:330px; width:300px; height:300px; --d:.3"><use href="#gift"/></svg>
+  <div class="pad center" style="top:700px"><div class="h1 words" style="--d:.6">Plan the shaadi.</div><div class="h1 words gold" style="--d:1.2">Skip the chaos.</div></div>
+  <div class="pad center" style="top:1120px"><div class="body in-up" style="--d:2.2">Guests · Budget · Vendors · Payments · Family</div></div>
+  <div class="pad center" style="top:1290px"><div class="btn in-pop pulse" style="--d:2.8" data-sfx="pop">Start your free trial →</div></div>
+  <div class="pad center" style="top:1500px"><div class="url in-up" style="--d:3.2">pandoratemplates.com/planner</div><div class="body in-up" style="--d:3.5; font-size:30px; margin-top:22px">Pandora Wedding Planner · Open the box. Everything's ready.</div></div>
+</section>
+
+</div>
+<div class="grain"></div>
+<script src="../lib/ad.js"></script>
+</body></html>

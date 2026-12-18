@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ad 4 · 300 guests, zero panic</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../lib/ad.css">
+<style>
+  .giant { font: 400 300px/1 var(--serif); color: var(--plum); }
+  .ftile { position: absolute; width: 250px; padding: 30px 20px; border-radius: 30px; background: #fff; box-shadow: 0 18px 44px rgba(59,31,74,.18); text-align: center; font: 600 30px/1.3 var(--sans); color: var(--plum); }
+  .ftile i { display: block; font-style: normal; font-size: 84px; margin-bottom: 10px; }
+  .intoPhone { animation: intoPhone .8s cubic-bezier(.6,0,.8,.3) calc((var(--S,0) + var(--d,0)) * 1s) both; }
+  @keyframes intoPhone { from { transform: none; opacity: 1 } to { transform: translate(var(--tx), var(--ty)) scale(.2); opacity: 0 } }
+  .grid { position: absolute; left: 60px; right: 60px; background: #fff; border-radius: 34px; box-shadow: 0 20px 50px rgba(59,31,74,.16); overflow: hidden; }
+  .grid .r { display: grid; grid-template-columns: 1.3fr repeat(4, .7fr); align-items: center; padding: 22px 28px; border-bottom: 2px solid #F1EAF2; font: 500 30px var(--sans); color: var(--ink); }
+  .grid .r.h { background: var(--plum); color: var(--cream); font: 600 24px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+  .yn { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font: 700 30px var(--sans); }
+  .yn.y { background: #DFF1EE; color: var(--teal); } .yn.n { background: #FDE6E2; color: var(--coral); } .yn.q { background: #F3ECF5; color: var(--muted); }
+  .flag { font: 600 22px var(--sans); padding: 8px 16px; border-radius: 999px; }
+  .room { display: flex; gap: 14px; flex-wrap: wrap; }
+  .plate { font: 400 120px/1 var(--serif); color: var(--plum); }
+</style>
+</head>
+<body data-bpm="108" data-voice="af_heart" data-speed="1.0" data-music="bright" data-energy="2,3,3,3,3,3,3,3,3,3,4">
+<div class="stage">
+
+<!-- 1. HOOK -->
+<section class="scene t-cut" data-id="hook" data-min="5.6"
+  data-vo="Three hundred guests. Six functions. And Bua ji just added twelve more."
+  data-sfx="tick@0.2 tick@0.5 tick@0.8 tick@1.1 tick@1.4 notif@2.8 pop@3.6">
+  <div class="pad center" style="top:300px"><div class="kicker in-up" style="--d:.05">Your guest list</div></div>
+  <div class="pad center" style="top:400px"><div class="giant in-blur" style="--d:.1"><span data-count="300" data-at=".1" data-dur="1.6">0</span></div><div class="h3 in-up" style="--d:1.2">guests · 6 functions</div></div>
+  <div class="chat" style="top:1050px"><div class="bub them in-up" style="--d:2.8"><b style="color:var(--coral)">Bua ji</b>Beta, 12 more people are coming from Kanpur 🙏🙏</div></div>
+  <div class="pad center" style="top:1400px"><div class="chip c in-stamp" style="--d:3.6; font-size:56px">312 😅</div></div>
+</section>
+
+<!-- 2. IMPORT -->
+<section class="scene t-wipe" data-id="import" data-min="5.4"
+  data-vo="Import guests from Excel, Google Sheets, or your phone's contacts, in seconds."
+  data-sfx="whoosh@0 suck@1.9">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">⬆ Import contacts</div><div class="h2 words" style="--d:.3; margin-top:12px">No retyping. Ever.</div></div>
+  <div class="phone in-up" style="left:230px; top:760px; --d:.3"><div class="scr"><img src="../assets/screens/import.webp"></div></div>
+  <div class="abs intoPhone" style="left:50px; top:500px; --d:1.9; --tx:300px; --ty:500px"><div class="ftile in-pop" style="position:relative; --d:.7" data-sfx="pop"><i>📊</i>Excel / CSV</div></div>
+  <div class="abs intoPhone" style="left:415px; top:470px; --d:2.0; --tx:0px; --ty:530px"><div class="ftile in-pop" style="position:relative; --d:.9" data-sfx="pop"><i>📋</i>Paste from Sheets</div></div>
+  <div class="abs intoPhone" style="left:780px; top:500px; --d:2.1; --tx:-300px; --ty:500px"><div class="ftile in-pop" style="position:relative; --d:1.1" data-sfx="pop"><i>📇</i>Phone contacts</div></div>
+</section>
+
+<!-- 3. CHECKS + DUPLICATES -->
+<section class="scene t-left" data-id="checks" data-min="5"
+  data-vo="Wrong numbers and duplicates are flagged before anything is added."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Checked before it's added</div><div class="h2 words" style="--d:.3; margin-top:12px">Clean list. First time.</div></div>
+  <div class="rows" style="left:60px; right:60px; top:620px">
+    <div class="rowc in-right" style="--d:.5"><div class="sp">Rajesh Sharma<small>98290 12345 · Jaipur</small></div><span class="flag tag ok in-pop" style="--d:1.2" data-sfx="tick">✓ Ready</span></div>
+    <div class="rowc in-right" style="--d:.65"><div class="sp">Sunita Sharma<small>98290 1234 · Jaipur</small></div><span class="flag tag due in-pop" style="--d:1.5" data-sfx="tick">Number looks wrong</span></div>
+    <div class="rowc in-right" style="--d:.8"><div class="sp">Sharma Uncle<small>98290 12345 · Jaipur</small></div><span class="flag tag soon in-pop" style="--d:1.8" data-sfx="tick">Already in your list</span></div>
+    <div class="rowc in-right" style="--d:.95"><div class="sp">Neha Mehta<small>99280 55621 · Udaipur</small></div><span class="flag tag ok in-pop" style="--d:2.1" data-sfx="tick">✓ Ready</span></div>
+  </div>
+  <div class="pad center" style="top:1380px"><div class="btn in-pop" style="--d:2.6" data-sfx="chime">🔗 Merge duplicates</div></div>
+</section>
+
+<!-- 4. RSVP PER FUNCTION -->
+<section class="scene t-left" data-id="rsvp" data-min="5"
+  data-vo="Track who's coming to each function, from Haldi to the reception."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">RSVP by function</div><div class="h2 words" style="--d:.3; margin-top:12px">Who's coming to what.</div></div>
+  <div class="grid in-up" style="top:620px; --d:.4">
+    <div class="r h"><span>Guest</span><span>Haldi</span><span>Mehndi</span><span>Sangeet</span><span>Shaadi</span></div>
+    <div class="r"><span>Sharma family</span><span class="yn y in-pop" style="--d:.9" data-sfx="pop:0.5">C</span><span class="yn y in-pop" style="--d:1.0">C</span><span class="yn y in-pop" style="--d:1.1">C</span><span class="yn y in-pop" style="--d:1.2">C</span></div>
+    <div class="r"><span>Mehta family</span><span class="yn q in-pop" style="--d:1.3" data-sfx="pop:0.5">Y</span><span class="yn y in-pop" style="--d:1.4">C</span><span class="yn y in-pop" style="--d:1.5">C</span><span class="yn y in-pop" style="--d:1.6">C</span></div>
+    <div class="r"><span>Iyer family</span><span class="yn n in-pop" style="--d:1.7" data-sfx="pop:0.5">N</span><span class="yn q in-pop" style="--d:1.8">Y</span><span class="yn y in-pop" style="--d:1.9">C</span><span class="yn y in-pop" style="--d:2.0">C</span></div>
+    <div class="r"><span>Kapoor family</span><span class="yn q in-pop" style="--d:2.1" data-sfx="pop:0.5">Y</span><span class="yn q in-pop" style="--d:2.2">Y</span><span class="yn y in-pop" style="--d:2.3">C</span><span class="yn y in-pop" style="--d:2.4">C</span></div>
+  </div>
+  <div class="pad" style="top:1400px"><div class="row in-up" style="--d:2.6; gap:18px; flex-wrap:wrap; justify-content:center"><span class="chip"><b class="teal">C</b> confirmed</span><span class="chip"><b style="color:var(--muted)">Y</b> invited</span><span class="chip"><b class="coral">N</b> declined</span></div></div>
+</section>
+
+<!-- 5. SEND ONE BY ONE -->
+<section class="scene t-left" data-id="send" data-min="5.4"
+  data-vo="Send invitations and RSVP reminders on WhatsApp, one by one, with the message ready."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">📨 Send one by one</div><div class="h2 words" style="--d:.3; margin-top:12px">300 invites. Zero copy-paste.</div></div>
+  <div class="phone sm in-left" style="left:40px; top:640px; rotate:-3deg; --d:.3"><div class="scr"><img src="../assets/screens/send1.webp"></div></div>
+  <div class="chat" style="left:480px; right:40px; top:760px">
+    <div class="bub me in-up" style="--d:1.0; max-width:100%; font-size:32px" data-sfx="send">Namaste Sharma ji 🙏 You and your family are warmly invited to Ananya &amp; Arjun's wedding, 21 Feb, Jaipur. Please let us know who can come!<small>✓✓</small></div>
+    <div class="bub them in-up" style="--d:2.4; font-size:32px" data-sfx="notif:0.6">Zaroor aayenge! 4 of us 🎉</div>
+  </div>
+  <div class="abs in-pop" style="left:480px; right:40px; top:1430px; --d:3.0" data-sfx="tick"><span class="chip t" style="white-space:normal; font-size:32px; line-height:1.3">✓ Marked sent<br>Next: Mehta family →</span></div>
+</section>
+
+<!-- 6. ROOMS -->
+<section class="scene t-left" data-id="rooms" data-min="5"
+  data-vo="Allocate hotel rooms, and plan pickups from the airport and the station."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🏨 Stay &amp; 🚐 travel</div><div class="h2 words" style="--d:.3; margin-top:12px">Every guest, a room and a ride.</div></div>
+  <div class="phone sm in-left" style="left:60px; top:620px; rotate:-4deg; --d:.3"><div class="scr"><img src="../assets/screens/stay.webp"></div></div>
+  <div class="phone sm in-right" style="left:550px; top:700px; rotate:4deg; --d:.6"><div class="scr"><img src="../assets/screens/transport.webp"></div></div>
+  <div class="abs in-pop" style="left:90px; top:1530px; --d:1.6" data-sfx="pop"><span class="chip">🛏 Deluxe · Sharma family</span></div>
+  <div class="abs in-pop" style="left:440px; top:1650px; --d:2.0" data-sfx="pop"><span class="chip">✈ Jaipur Airport · Innova</span></div>
+</section>
+
+<!-- 7. PLATES -->
+<section class="scene t-left" data-id="plates" data-min="5"
+  data-vo="Plate counts for every function update from your RSVPs."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🍽 Catering &amp; plates</div><div class="h2 words" style="--d:.3; margin-top:12px">Order the right number of plates.</div></div>
+  <div class="phone in-up" style="left:400px; top:640px; --d:.3"><div class="scr"><img src="../assets/screens/catering.webp"></div></div>
+  <div class="abs card m in-left" style="left:50px; top:760px; width:420px; --d:.9" data-sfx="pop"><div class="lab">Sangeet · plates</div><div class="plate" data-count="186" data-from="150" data-at="1.0" data-dur="1.6">150</div><div class="sub">updates with RSVPs</div></div>
+  <div class="abs card t in-left" style="left:50px; top:1150px; width:420px; --d:1.4" data-sfx="pop"><div class="lab">Safety buffer</div><div class="big">10%</div><div class="sub">extra on every count</div></div>
+</section>
+
+<!-- 8. QUICK ADD -->
+<section class="scene t-left" data-id="voice" data-min="5"
+  data-vo="Someone new? Just say their name and number, in Hindi or English."
+  data-sfx="swipe@0 type@1.6">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🎤 Quick add</div><div class="h2 words" style="--d:.3; margin-top:12px">Add a guest in one line.</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><img src="../assets/screens/quickadd.webp"></div></div>
+  <div class="abs card t in-up" style="left:60px; right:60px; top:1230px; --d:1.3"><div class="lab">Quick add</div><div class="sub caret" style="font-size:42px; color:var(--ink); margin-top:8px" data-type="Sharma uncle 98290 12345" data-at="1.6" data-cps="16"></div></div>
+  <div class="abs in-pop" style="left:60px; top:1500px; --d:3.3" data-sfx="chime"><span class="chip t">✓ Guest added · Undo</span></div>
+</section>
+
+<!-- 9. ARRIVALS -->
+<section class="scene t-left" data-id="arrivals" data-min="5"
+  data-vo="And on the day, tick guests off as they arrive."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">✅ Arrivals</div><div class="h2 words" style="--d:.3; margin-top:12px">Know who's here.</div></div>
+  <div class="rows" style="left:60px; right:60px; top:620px">
+    <div class="rowc in-right" style="--d:.5"><div class="av" style="background:var(--coral)">S</div><div class="sp">Sharma family<small>4 people · Hotel Grand Regency</small></div><span class="tag ok in-pop" style="--d:1.2" data-sfx="tick">Arrived</span></div>
+    <div class="rowc in-right" style="--d:.65"><div class="av" style="background:var(--teal)">M</div><div class="sp">Mehta family<small>3 people · pickup 6:40 pm</small></div><span class="tag ok in-pop" style="--d:1.7" data-sfx="tick">Arrived</span></div>
+    <div class="rowc in-right" style="--d:.8"><div class="av" style="background:var(--marigold)">I</div><div class="sp">Iyer family<small>2 people · train 7:15 pm</small></div><span class="tag soon in-pop" style="--d:2.2" data-sfx="tick">On the way</span></div>
+    <div class="rowc in-right" style="--d:.95"><div class="av" style="background:var(--plum)">K</div><div class="sp">Kapoor family<small>5 people</small></div><span class="tag ok in-pop" style="--d:2.7" data-sfx="tick">Arrived</span></div>
+  </div>
+  <div class="pad center" style="top:1420px"><div class="card t in-up" style="--d:3.0; display:inline-block"><div class="lab">Here so far</div><div class="big"><span data-count="214" data-from="180" data-at="3.0">180</span> / 312</div></div></div>
+</section>
+
+<!-- 10. GUEST DETAILS -->
+<section class="scene t-left" data-id="details" data-min="4.6"
+  data-vo="Tap any name to see their RSVP, room, pickup and shagun, all in one place."
+  data-say="Tap any name to see their R S V P, room, pickup and shagun, all in one place."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">👤 Guest details</div><div class="h2 words" style="--d:.3; margin-top:12px">Everything about Sharma ji.</div></div>
+  <div class="sheet in-up" style="top:600px; --d:.5"><h4>Rajesh Sharma</h4><p>Sharma family · Groom side · 98290 12345</p>
+    <div class="col" style="gap:16px; margin-top:26px">
+      <div class="rowc in-right" style="--d:1.0; box-shadow:none; background:#FBF5EA" data-sfx="pop:0.5"><div class="sp">RSVP<small>Haldi · Mehndi · Sangeet · Wedding</small></div><span class="tag ok">4 confirmed</span></div>
+      <div class="rowc in-right" style="--d:1.3; box-shadow:none; background:#FBF5EA" data-sfx="pop:0.5"><div class="sp">Stay<small>Hotel Grand Regency · Deluxe</small></div><span class="tag ok">Room 2</span></div>
+      <div class="rowc in-right" style="--d:1.6; box-shadow:none; background:#FBF5EA" data-sfx="pop:0.5"><div class="sp">Pickup<small>Jaipur Airport · 18 Feb, 11:40</small></div><span class="tag soon">Innova</span></div>
+      <div class="rowc in-right" style="--d:1.9; box-shadow:none; background:#FBF5EA" data-sfx="pop:0.5"><div class="sp">Shagun<small>Received at the Roka</small></div><span class="tag ok">₹5,100</span></div>
+    </div></div>
+</section>
+
+<!-- 11. CTA -->
+<section class="scene dark t-wipe" data-id="cta" data-min="6" data-fill-rest
+  data-vo="Three hundred guests. Zero panic. Start your free trial at pandora templates dot com slash planner."
+  data-say="Three hundred guests. Zero panic. Start your free trial, at pandora templates dot com, slash planner."
+  data-sfx="hit@0 sparkle@0.4">
+  <div class="toran in-down" style="--d:.2"></div>
+  <div class="fx" data-fx="confetti" data-n="70" data-at=".3"></div>
+  <svg class="abs in-pop" style="left:390px; top:330px; width:300px; height:300px; --d:.3"><use href="#gift"/></svg>
+  <div class="pad center" style="top:700px"><div class="h1 words" style="--d:.6">300 guests.</div><div class="h1 words gold" style="--d:1.1">Zero panic.</div></div>
+  <div class="pad center" style="top:1120px"><div class="body in-up" style="--d:2.0">Import · RSVP · Rooms · Plates · Arrivals</div></div>
+  <div class="pad center" style="top:1290px"><div class="btn in-pop pulse" style="--d:2.6" data-sfx="pop">Start your free trial →</div></div>
+  <div class="pad center" style="top:1500px"><div class="url in-up" style="--d:3.0">pandoratemplates.com/planner</div><div class="body in-up" style="--d:3.3; font-size:30px; margin-top:22px">Pandora Wedding Planner · Open the box. Everything's ready.</div></div>
+</section>
+
+</div>
+<div class="grain"></div>
+<script src="../lib/ad.js"></script>
+</body></html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding planner ads</title>
+<meta name="claude:search" content="A screening page for six vertical 60-second video ads for an online Indian wedding planner. Pick an ad, play it in a phone-shaped player, and switch the voice-over, sound effects and music on or off while its script follows along scene by scene. Plum and marigold styling, like a small private screening room or an ad review board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24132E;--panel:#311B3D;--line:#4A2E58;--ink:#FBF5EA;--soft:#CDBFD3;--gold:#F2A93B;--coral:#E0675A;--teal:#3FB3A9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:26px;margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{max-width:1180px;margin:0 auto;padding:28px 20px 8px;display:flex;gap:18px;align-items:center}
+header svg{width:56px;height:56px;flex:none}
+header p{margin:6px 0 0;color:var(--soft)}
+main{max-width:1180px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.player{position:sticky;top:16px}
+@media(max-width:860px){.player{position:static}}
+.frame{position:relative;border-radius:44px;padding:12px;background:linear-gradient(145deg,#3d2249,#160a1d);box-shadow:0 30px 80px rgba(0,0,0,.45);max-width:400px;margin:0 auto}
+video{display:block;width:100%;aspect-ratio:9/16;border-radius:34px;background:#000;object-fit:cover}
+@media(max-width:860px){video{max-height:72vh;width:auto;margin:0 auto}}
+.big{position:absolute;inset:12px;border:0;border-radius:34px;background:rgba(36,19,46,.25);display:grid;place-items:center}
+.big span{width:96px;height:96px;border-radius:50%;background:var(--gold);color:#3B1F4A;display:grid;place-items:center;font-size:40px;box-shadow:0 14px 40px rgba(242,169,59,.45)}
+.big[hidden]{display:none}
+.bar{display:flex;gap:12px;align-items:center;margin:16px auto 0;max-width:400px}
+.bar button{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--gold);color:#3B1F4A;font-size:20px}
+.bar input{flex:1;accent-color:var(--gold);height:44px}
+.bar time{flex:none;font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;width:84px;text-align:right}
+.sound{display:flex;flex-wrap:wrap;gap:10px;margin:16px auto 0;max-width:400px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;font-size:15px}
+.sw i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.sw[aria-pressed=true]{border-color:var(--gold);background:rgba(242,169,59,.12)}
+.sw[aria-pressed=true] i{background:var(--gold)}
+.hint{max-width:400px;margin:10px auto 0;color:var(--soft);font-size:13px}
+.ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:34px}
+.ad{display:flex;gap:14px;text-align:left;padding:14px;border-radius:20px;border:2px solid var(--line);background:var(--panel)}
+.ad img{width:54px;height:96px;border-radius:10px;object-fit:cover;flex:none}
+.ad b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.ad small{display:block;color:var(--soft);font-size:13px;line-height:1.4;margin-top:4px}
+.ad[aria-current=true]{border-color:var(--gold);background:#3E2350}
+.script{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.script li button{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;text-align:left;padding:12px 14px;border-radius:16px;border:0;background:var(--panel)}
+.script time{color:var(--gold);font-variant-numeric:tabular-nums;font-size:14px;padding-top:2px}
+.script q{display:block;font-size:15px}
+.script q::before,.script q::after{content:none}
+.script span{display:block;color:var(--soft);font-size:13px;margin-top:4px}
+.script li.now button{background:#4A2A5C;box-shadow:inset 4px 0 0 var(--gold)}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="12" width="34" height="25" rx="5" fill="#FBF5EA"/><rect x="3" y="12" width="34" height="8" rx="3" fill="#F2A93B"/><rect x="17.5" y="12" width="5" height="25" fill="#E0675A"/><path d="M20 12c-3-7-11-5-8 0 2 2 6 1 8 0zm0 0c3-7 11-5 8 0-2 2-6 1-8 0z" fill="none" stroke="#F2A93B" stroke-width="2.2" stroke-linejoin="round"/><text x="10" y="32" font-family="DM Serif Display,Georgia,serif" font-size="13" fill="#3B1F4A">P</text></svg>
+  <div><h1>Wedding planner ads</h1><p>Six vertical one-minute ads for the Pandora Wedding Planner. Switch the voice-over, sound effects and music on or off as it plays.</p></div>
+</header>
+<main>
+  <section class="player" aria-label="Player">
+    <div class="frame">
+      <video id="v" playsinline preload="auto"></video>
+      <button class="big" id="big" aria-label="Play"><span>▶</span></button>
+    </div>
+    <div class="bar">
+      <button id="pp" aria-label="Play">▶</button>
+      <input id="seek" type="range" min="0" max="60" step="0.05" value="0" aria-label="Position">
+      <time id="tm">0:00 / 1:00</time>
+    </div>
+    <div class="sound" role="group" aria-label="Sound">
+      <button class="sw" id="sw-vo" aria-pressed="true"><i></i>Voice-over</button>
+      <button class="sw" id="sw-sfx" aria-pressed="true"><i></i>Sound effects</button>
+      <button class="sw" id="sw-music" aria-pressed="true"><i></i>Music</button>
+    </div>
+    <p class="hint">Turn the voice-over off to hear the version most people get in their feed: the words on screen carry the message.</p>
+  </section>
+  <section>
+    <h2>Pick an ad</h2>
+    <div class="ads" id="ads"></div>
+    <h2 id="sh">Script</h2>
+    <ol class="script" id="script"></ol>
+  </section>
+</main>
+<footer>Voice: Kokoro text-to-speech. Music and sound effects are synthesised for these ads. Screens are the planner's sample wedding.</footer>
+<audio id="a-vo" preload="auto"></audio><audio id="a-sfx" preload="auto"></audio><audio id="a-music" preload="auto"></audio><audio id="a-duck" preload="auto"></audio>
+<script>
+{
+const ADS = /*ADS*/[];
+const $ = (i) => document.getElementById(i);
+const v = $('v'), A = { vo: $('a-vo'), sfx: $('a-sfx'), music: $('a-music'), duck: $('a-duck') };
+const on = { vo: true, sfx: true, music: true };
+let cur = null, playing = false;
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function mutes() {
+  A.vo.muted = !on.vo; A.sfx.muted = !on.sfx;
+  A.music.muted = !(on.music && !on.vo); A.duck.muted = !(on.music && on.vo);
+}
+function sync(force) {
+  for (const a of Object.values(A)) if (force || Math.abs(a.currentTime - v.currentTime) > 0.15) { try { a.currentTime = v.currentTime; } catch (e) {} }
+}
+function play() {
+  sync(true); mutes();
+  v.play().catch(() => {});
+  for (const a of Object.values(A)) a.play().catch(() => {});
+  playing = true; ui();
+}
+function pause() { v.pause(); for (const a of Object.values(A)) a.pause(); playing = false; ui(); }
+function ui() {
+  $('pp').textContent = playing ? '❚❚' : '▶'; $('pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  $('big').hidden = playing;
+}
+
+function load(id) {
+  const ad = ADS.find((a) => a.id === id) || ADS[0];
+  if (!ad) return;
+  pause(); cur = ad;
+  v.src = `${ad.id}/video.mp4`; v.poster = `${ad.id}/poster.jpg`;
+  A.vo.src = `${ad.id}/vo.mp3`; A.sfx.src = `${ad.id}/sfx.mp3`; A.music.src = `${ad.id}/music.mp3`; A.duck.src = `${ad.id}/music-duck.mp3`;
+  $('seek').max = ad.len; $('seek').value = 0; $('tm').textContent = `0:00 / ${fmt(ad.len)}`;
+  document.querySelectorAll('.ad').forEach((b) => b.setAttribute('aria-current', b.dataset.id === ad.id));
+  $('sh').textContent = `Script · ${ad.title}`;
+  const ol = $('script'); ol.textContent = '';
+  ad.scenes.forEach((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    const t = document.createElement('time'), d = document.createElement('div'), q = document.createElement('q'), sp = document.createElement('span');
+    t.textContent = fmt(s.t); q.textContent = s.vo; sp.textContent = s.screen ? `On screen: ${s.screen}` : '';
+    d.append(q, sp); b.append(t, d); li.append(b); ol.append(li);
+    b.addEventListener('click', () => { v.currentTime = s.t + 0.01; sync(true); if (!playing) play(); });
+  });
+  if (location.hash !== '#' + ad.id) history.replaceState(null, '', '#' + ad.id);
+}
+
+$('ads').innerHTML = '';
+ADS.forEach((ad, i) => {
+  const b = document.createElement('button'); b.className = 'ad'; b.dataset.id = ad.id;
+  const img = document.createElement('img'); img.src = `${ad.id}/poster.jpg`; img.alt = '';
+  const d = document.createElement('div'), t = document.createElement('b'), s = document.createElement('small');
+  t.textContent = `${i + 1}. ${ad.title}`; s.textContent = `“${ad.hook}” · ${ad.len} s`;
+  d.append(t, s); b.append(img, d); $('ads').append(b);
+  b.addEventListener('click', () => { load(ad.id); play(); });
+});
+
+$('pp').addEventListener('click', () => (playing ? pause() : play()));
+$('big').addEventListener('click', play);
+v.addEventListener('click', () => (playing ? pause() : play()));
+$('seek').addEventListener('input', (e) => { v.currentTime = +e.target.value; sync(true); });
+v.addEventListener('ended', () => { pause(); v.currentTime = 0; sync(true); });
+v.addEventListener('waiting', () => { for (const a of Object.values(A)) a.pause(); });
+v.addEventListener('playing', () => { if (playing) { sync(true); for (const a of Object.values(A)) a.play().catch(() => {}); } });
+v.addEventListener('timeupdate', () => {
+  if (!cur) return;
+  if (playing) sync(false);
+  $('seek').value = v.currentTime; $('tm').textContent = `${fmt(v.currentTime)} / ${fmt(cur.len)}`;
+  let k = 0; cur.scenes.forEach((s, i) => { if (v.currentTime >= s.t) k = i; });
+  document.querySelectorAll('#script li').forEach((li, i) => li.classList.toggle('now', i === k));
+});
+for (const k of ['vo', 'sfx', 'music']) $('sw-' + k).addEventListener('click', (e) => {
+  on[k] = !on[k]; e.currentTarget.setAttribute('aria-pressed', on[k]); mutes();
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (cur && id !== cur.id && ADS.some((a) => a.id === id)) load(id); });
+addEventListener('keydown', (e) => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); playing ? pause() : play(); } });
+load(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

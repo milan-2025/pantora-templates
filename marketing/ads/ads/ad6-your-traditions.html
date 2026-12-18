@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ad 6 · Your traditions, your plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../lib/ad.css">
+<style>
+  .flip { position: absolute; left: 0; right: 0; text-align: center; font: 400 150px/1 var(--serif); color: var(--cream); }
+  .flipin { animation: flipin 1.1s var(--ease) calc((var(--S,0) + var(--d,0)) * 1s) both; }
+  @keyframes flipin { 0% { opacity: 0; transform: translateY(80px) rotateX(70deg) } 18%, 72% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-80px) rotateX(-70deg) } }
+  .trad { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .tcard { background: #fff; border-radius: 34px; padding: 30px; box-shadow: 0 16px 40px rgba(59,31,74,.14); }
+  .tcard i { font-style: normal; font-size: 70px; }
+  .tcard b { display: block; font: 400 48px/1.1 var(--serif); color: var(--plum); margin: 8px 0 6px; }
+  .tcard small { display: block; font: 400 24px/1.35 var(--sans); color: var(--muted); }
+  .tcard.sel { outline: 8px solid var(--marigold); }
+  .fn { display: flex; justify-content: space-between; align-items: center; }
+  .fn b { font: 400 50px var(--serif); color: var(--plum); }
+  .fn span { font: 500 28px var(--sans); color: var(--muted); text-align: right; }
+  .plus { font: 400 160px/1 var(--serif); color: var(--marigold); }
+  .appcard { position: absolute; width: 440px; height: 700px; border-radius: 40px; overflow: hidden; box-shadow: 0 30px 70px rgba(42,23,53,.35); background-size: cover; background-position: center; }
+  .appcard .lab { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px; background: linear-gradient(transparent, rgba(42,23,53,.85)); color: var(--cream); font: 600 36px var(--sans); }
+  .appcard .lab small { display: block; font: 400 26px var(--sans); opacity: .85; }
+  .invtext { position: absolute; left: 60px; right: 60px; top: 220px; text-align: center; color: #7a3b14; font: 400 64px/1.15 var(--serif); }
+  .invtext small { display: block; font: 500 24px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: #a0522d; margin-bottom: 16px; }
+  .invtext em { display: block; font: 400 26px/1.4 var(--sans); font-style: normal; color: #8a5a3c; margin-top: 18px; }
+</style>
+</head>
+<body data-bpm="100" data-voice="af_bella" data-speed="1.0" data-music="tender" data-energy="2,3,3,3,3,3,3,3,4">
+<div class="stage">
+
+<!-- 1. HOOK -->
+<section class="scene dark t-cut" data-id="hook" data-min="5.6"
+  data-vo="Haldi or Pithi? Jaggo or Garba? Every family does it a little differently."
+  data-say="Haldi, or Peethi? Jaggo, or Garba? Every family does it a little differently."
+  data-sfx="dhol@0.15 dhol@1.05 dhol@1.95 dhol@2.85 bell@3.7">
+  <div class="photo kb" style="background-image:url(../assets/invite/haldi.webp); opacity:.6"></div>
+  <div class="flip flipin" style="top:520px; --d:.1">Haldi</div>
+  <div class="flip flipin" style="top:520px; --d:1.0">Pithi</div>
+  <div class="flip flipin" style="top:520px; --d:1.9">Jaggo</div>
+  <div class="flip flipin" style="top:520px; --d:2.8">Garba</div>
+  <div class="pad center" style="top:880px"><div class="h2 words" style="--d:3.6">Every family does it</div><div class="h2 words gold" style="--d:4.0">a little differently.</div></div>
+</section>
+
+<!-- 2. PICK YOUR TRADITION -->
+<section class="scene t-wipe" data-id="pick" data-min="6.2"
+  data-vo="So start with a plan for yours: North Indian, Punjabi, Marwari, Gujarati, Bengali, or South Indian."
+  data-sfx="bell@0">
+  <div class="pad center" style="top:140px"><div class="kicker in-up" style="--d:.15">🪔 Starter plans</div><div class="h2 words" style="--d:.3; margin-top:12px">Pick your tradition.</div></div>
+  <div class="abs trad" style="left:60px; right:60px; top:520px">
+    <div class="tcard in-pop" style="--d:.6" data-sfx="pop"><i>🪔</i><b>North Indian</b><small>Roka · Haldi · Mehndi · Sangeet · Pheras</small></div>
+    <div class="tcard in-pop" style="--d:.9" data-sfx="pop"><i>🥁</i><b>Punjabi</b><small>Chunni · Jaggo · Maiyan · Chooda · Anand Karaj</small></div>
+    <div class="tcard in-pop sel" style="--d:1.2" data-sfx="pop"><i>🐪</i><b>Marwari</b><small>Tilak · Pithi Dastoor · Mayra · Nikasi · Toran</small></div>
+    <div class="tcard in-pop" style="--d:1.5" data-sfx="pop"><i>🪘</i><b>Gujarati</b><small>Gol Dhana · Mandvo · Pithi · Garba · Mameru</small></div>
+    <div class="tcard in-pop" style="--d:1.8" data-sfx="pop"><i>🐟</i><b>Bengali</b><small>Ashirbad · Aiburobhaat · Gaye Holud · Subho Drishti</small></div>
+    <div class="tcard in-pop" style="--d:2.1" data-sfx="pop"><i>🌺</i><b>South Indian</b><small>Its own functions, rituals and tasks</small></div>
+  </div>
+</section>
+
+<!-- 3. FUNCTIONS -->
+<section class="scene t-left" data-id="functions" data-min="5.4"
+  data-vo="Each one sets up its own functions, with start times, dress codes, and menus."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🎊 Functions</div><div class="h2 words" style="--d:.3; margin-top:12px">Ready before you start.</div></div>
+  <div class="abs col" style="left:70px; right:70px; top:600px; gap:24px">
+    <div class="card m in-right" style="--d:.5"><div class="fn"><b>Tilak</b><span>11:00 am · Pastels<br>Lunch</span></div></div>
+    <div class="card t in-right" style="--d:.75"><div class="fn"><b>Mayra</b><span>4:00 pm · Bandhej<br>High tea</span></div></div>
+    <div class="card c in-right" style="--d:1.0"><div class="fn"><b>Pithi Dastoor</b><span>10:00 am · Yellow<br>Brunch</span></div></div>
+    <div class="card in-right" style="--d:1.25"><div class="fn"><b>Phere</b><span>9:30 pm · Traditional<br>Dinner</span></div></div>
+  </div>
+  <div class="abs in-up" style="left:70px; right:70px; top:1360px; height:420px; border-radius:40px; overflow:hidden; box-shadow:0 24px 60px rgba(59,31,74,.25); --d:1.6"><div class="photo kb" style="background-image:url(../assets/invite/haldi.webp)"></div><div class="abs" style="left:36px; bottom:30px; z-index:2; color:var(--cream); font:600 34px var(--sans)">Pithi Dastoor · 10:00 am · Yellow</div></div>
+</section>
+
+<!-- 4. RITUAL CHECKLIST -->
+<section class="scene t-left" data-id="rituals" data-min="5"
+  data-vo="Plus a ritual checklist, so nothing for the puja is forgotten."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🪔 Rituals &amp; puja</div><div class="h2 words" style="--d:.3; margin-top:12px">Roli, chawal, kumkum. ✓</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><div class="kb"><img src="../assets/screens/rituals.webp"></div></div></div>
+  <div class="abs in-pop" style="left:40px; top:1180px; --d:1.3" data-sfx="tick"><span class="chip t">✓ Packed</span></div>
+  <div class="abs in-pop" style="right:40px; top:1360px; --d:1.8" data-sfx="tick"><span class="chip m">👤 Arjun's mother</span></div>
+</section>
+
+<!-- 5. TWO TRADITIONS -->
+<section class="scene dark t-zoom" data-id="two" data-min="5.6"
+  data-vo="Two traditions in one wedding? Add the other side's functions in a tap. Nothing is doubled."
+  data-sfx="whoosh@0">
+  <div class="pad center" style="top:150px"><div class="kicker in-up" style="--d:.15">🪔 Add a tradition</div><div class="h2 words" style="--d:.3; margin-top:12px">Two families. Two traditions.</div></div>
+  <div class="abs row" style="left:0; right:0; top:640px; justify-content:center; gap:30px">
+    <div class="tcard in-left" style="--d:.6; width:390px"><i>🥁</i><b>Punjabi</b><small>Jaggo · Chooda · Anand Karaj</small></div>
+    <div class="plus in-pop" style="--d:1.1" data-sfx="pop">+</div>
+    <div class="tcard in-right" style="--d:.6; width:390px"><i>🐟</i><b>Bengali</b><small>Gaye Holud · Subho Drishti</small></div>
+  </div>
+  <div class="pad center" style="top:1120px"><div class="btn in-pop" style="--d:1.8" data-sfx="chime">🪔 Add a tradition</div></div>
+  <div class="pad center" style="top:1330px"><div class="body in-up" style="--d:2.5">Functions, rituals and tasks merged.<br>What you already have is skipped.</div></div>
+</section>
+
+<!-- 6. MILNI -->
+<section class="scene t-left" data-id="milni" data-min="5"
+  data-vo="Even the Milni list: who meets whom, with the gift for each pair."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🤝 Milni list</div><div class="h2 words" style="--d:.3; margin-top:12px">Every pair, every gift.</div></div>
+  <div class="phone in-up" style="left:400px; top:560px; --d:.3"><div class="scr"><img src="../assets/screens/milni.webp"></div></div>
+  <div class="abs card m in-left" style="left:50px; top:760px; width:420px; --d:.9" data-sfx="pop"><div class="lab">Milni pairs</div><div class="big" data-count="12" data-at="1">0</div></div>
+  <div class="abs card t in-left" style="left:50px; top:1060px; width:420px; --d:1.3" data-sfx="pop"><div class="lab">Shagun planned</div><div class="big">₹<span data-count="24500" data-at="1.4" data-fmt="inr">0</span></div></div>
+</section>
+
+<!-- 7. TASKS FIT -->
+<section class="scene t-left" data-id="tasks" data-min="5"
+  data-vo="And tasks that fit your functions, with deadlines from your wedding date."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">✅ Tasks &amp; timeline</div><div class="h2 words" style="--d:.3; margin-top:12px">Only what your wedding needs.</div></div>
+  <div class="rows" style="left:60px; right:60px; top:620px">
+    <div class="rowc in-right" style="--d:.5"><div class="sp">Book the Mayra function venue<small>3 months before</small></div><span class="tag soon">Due soon</span></div>
+    <div class="rowc in-right" style="--d:.7"><div class="sp">Order Pithi haldi and ubtan<small>2 weeks before</small></div><span class="tag ok">Planned</span></div>
+    <div class="rowc in-right" style="--d:.9"><div class="sp">Confirm the pandit and muhurat<small>4 months before</small></div><span class="tag ok in-pop" style="--d:1.6" data-sfx="tick">✓ Done</span></div>
+    <div class="rowc in-right" style="--d:1.1; opacity:.55"><div class="sp" style="text-decoration:line-through; color:var(--muted)">Plan the cocktail night<small>not in your plan</small></div></div>
+  </div>
+  <div class="pad center" style="top:1330px"><div class="card m in-pop" style="--d:2.2; display:inline-block; text-align:left" data-sfx="pop"><div class="lab">Deadlines follow</div><div class="big" style="font-size:64px">your wedding date</div></div></div>
+</section>
+
+<!-- 8. INVITE + GALLERY -->
+<section class="scene t-left" data-id="apps" data-min="6"
+  data-vo="Design your wedding invite, and start a free photo gallery for your guests, right from the planner."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">💌 📸 Wedding apps</div><div class="h2 words" style="--d:.3; margin-top:12px">Invite. Photos. Same place.</div></div>
+  <div class="appcard in-left" style="left:60px; top:620px; rotate:-4deg; --d:.5; background-image:url(../assets/invite/03-welcome-frame.webp)" data-sfx="whoosh:0.6">
+    <div class="invtext" style="top:170px; font-size:54px"><small>Together with their families</small>Ananya<br>&amp;<br>Arjun<em>Sunday, 21 February 2027<br>Jaipur</em></div>
+    <div class="lab">Wedding Invite<small>Design it free</small></div></div>
+  <div class="appcard in-right" style="left:580px; top:700px; rotate:4deg; --d:.9; background-image:url(../assets/invite/mehndi.webp)" data-sfx="shutter">
+    <div class="lab">Photo Gallery<small>Free with every planner</small></div></div>
+  <div class="abs in-pop" style="left:380px; top:1500px; --d:1.8" data-sfx="pop"><span class="chip">📷 Guests add their photos</span></div>
+</section>
+
+<!-- 9. CTA -->
+<section class="scene dark t-wipe" data-id="cta" data-min="6" data-fill-rest
+  data-vo="Your traditions. Your plan. Start your free trial at pandora templates dot com slash planner."
+  data-say="Your traditions. Your plan. Start your free trial, at pandora templates dot com, slash planner."
+  data-sfx="hit@0 bell@0.3:0.6 sparkle@0.5">
+  <div class="photo kb" style="background-image:url(../assets/invite/wedding.webp); opacity:.45"></div>
+  <div class="toran in-down" style="--d:.2"></div>
+  <div class="fx" data-fx="petals" data-n="34"></div>
+  <svg class="abs in-pop" style="left:390px; top:330px; width:300px; height:300px; --d:.3"><use href="#gift"/></svg>
+  <div class="pad center" style="top:700px"><div class="h1 words" style="--d:.6">Your traditions.</div><div class="h1 words gold" style="--d:1.2">Your plan.</div></div>
+  <div class="pad center" style="top:1120px"><div class="body in-up" style="--d:2.0">North Indian · Punjabi · Marwari · Gujarati · Bengali · South Indian</div></div>
+  <div class="pad center" style="top:1290px"><div class="btn in-pop pulse" style="--d:2.6" data-sfx="pop">Start your free trial →</div></div>
+  <div class="pad center" style="top:1500px"><div class="url in-up" style="--d:3.0">pandoratemplates.com/planner</div><div class="body in-up" style="--d:3.3; font-size:30px; margin-top:22px">Pandora Wedding Planner · Open the box. Everything's ready.</div></div>
+</section>
+
+</div>
+<div class="grain"></div>
+<script src="../lib/ad.js"></script>
+</body></html>

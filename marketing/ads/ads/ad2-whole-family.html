@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ad 2 · The whole family, one planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../lib/ad.css">
+<style>
+  .chatbg { position: absolute; left: 60px; right: 60px; top: 380px; bottom: 260px; border-radius: 50px; background: #EFE7DA; box-shadow: inset 0 0 0 2px rgba(59,31,74,.06); }
+  .chathead { position: absolute; left: 60px; right: 60px; top: 380px; height: 130px; border-radius: 50px 50px 0 0; background: var(--plum); color: var(--cream); display: flex; align-items: center; gap: 24px; padding: 0 40px; font: 600 36px var(--sans); }
+  .chathead small { display: block; font: 400 26px var(--sans); opacity: .75; }
+  .perm { display: inline-block; margin-top: 10px; padding: 8px 18px; border-radius: 999px; font: 600 22px var(--sans); background: #DFF1EE; color: var(--teal); }
+  .perm.v { background: #F3ECF5; color: var(--plum2); }
+  .synccard { width: 410px; }
+  .synccard .rowc { font-size: 30px; padding: 22px 24px; }
+  .box0 { width: 56px; height: 56px; border-radius: 16px; border: 5px solid #d8cbd9; flex: none; position: relative; }
+  .box0 .tk { position: absolute; inset: -5px; border-radius: 16px; background: var(--teal); color: #fff; display: grid; place-items: center; font: 700 34px var(--sans); }
+  .lockwrap { position: absolute; inset: 0; display: grid; place-items: center; backdrop-filter: blur(14px); background: rgba(251,245,234,.55); }
+  .lock { text-align: center; font: 600 34px/1.3 var(--sans); color: var(--plum); }
+  .lock i { display: block; font-style: normal; font-size: 120px; margin-bottom: 10px; }
+  .mic { width: 150px; height: 150px; border-radius: 50%; background: var(--coral); display: grid; place-items: center; font-size: 76px; box-shadow: 0 20px 50px rgba(224,103,90,.45); }
+</style>
+</head>
+<body data-bpm="104" data-voice="af_bella" data-speed="1.0" data-music="festive" data-energy="1,3,3,3,3,3,2,3,3,3,4">
+<div class="stage">
+
+<!-- 1. HOOK: family group chat -->
+<section class="scene t-cut" data-id="hook" data-min="5.2"
+  data-vo="Who booked the halwai? Everyone thinks someone else did."
+  data-sfx="notif@0.5 notif@1.3 notif@2.1 notif@2.9">
+  <div class="pad center" style="top:150px"><div class="h2 words" style="--d:.05">Who booked the halwai?</div></div>
+  <div class="chatbg in-fade" style="--d:.1"></div>
+  <div class="chathead in-fade" style="--d:.1"><span style="font-size:60px">👨‍👩‍👧‍👦</span><div>Family 🎉 Shaadi Prep<small>Mummy, Papa, Didi, Bhaiya, Mama ji</small></div></div>
+  <div class="chat" style="top:560px; left:100px; right:100px">
+    <div class="bub them in-up" style="--d:.5"><b style="color:var(--coral)">Mummy</b>Halwai book hua? 🤔</div>
+    <div class="bub them in-up" style="--d:1.3"><b style="color:var(--teal)">Papa</b>Kaunsa halwai?</div>
+    <div class="bub them in-up" style="--d:2.1"><b style="color:#9A5B00">Bhaiya</b>Mujhe laga Didi ne kar diya 😅</div>
+    <div class="bub me in-up" style="--d:2.9">Maine?? Nahi toh! 😳<small>Didi · seen by 4</small></div>
+  </div>
+</section>
+
+<!-- 2. ONE PLANNER -->
+<section class="scene dark t-wipe" data-id="one" data-min="4"
+  data-vo="Put the whole family on one wedding planner."
+  data-sfx="sparkle@0.2 whoosh@0">
+  <div class="fx" data-fx="petals" data-n="22"></div>
+  <svg class="abs in-pop" style="left:390px; top:380px; width:300px; height:300px; --d:.2"><use href="#gift"/></svg>
+  <div class="pad center" style="top:760px"><div class="h1 words" style="--d:.5">One planner.</div><div class="h1 words gold" style="--d:1.0">The whole family.</div></div>
+  <div class="abs row" style="left:0; right:0; top:1260px; justify-content:center; gap:30px">
+    <div class="in-pop" style="--d:1.5"><div class="avatar" style="background:var(--coral)">M</div><div class="who">Mummy</div></div>
+    <div class="in-pop" style="--d:1.65"><div class="avatar" style="background:var(--teal)">P</div><div class="who">Papa</div></div>
+    <div class="in-pop" style="--d:1.8"><div class="avatar" style="background:var(--marigold)">D</div><div class="who">Didi</div></div>
+    <div class="in-pop" style="--d:1.95"><div class="avatar" style="background:#7a4d8f">B</div><div class="who">Bhaiya</div></div>
+    <div class="in-pop" style="--d:2.1"><div class="avatar" style="background:#B0533F">M</div><div class="who">Mama ji</div></div>
+  </div>
+</section>
+
+<!-- 3. INVITE BY EMAIL, CHOOSE ROLE -->
+<section class="scene t-left" data-id="invite" data-min="5"
+  data-vo="Invite family by email. Choose who can edit, and who can only view."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Sharing</div><div class="h2 words" style="--d:.3; margin-top:12px">Everyone gets their own login.</div></div>
+  <div class="rows" style="left:70px; right:70px; top:620px">
+    <div class="rowc in-right" style="--d:.6" data-sfx="pop"><div class="av" style="background:var(--coral)">M</div><div class="sp">Mummy<small>mummy@…</small></div><span class="perm">✎ Can edit</span></div>
+    <div class="rowc in-right" style="--d:.9" data-sfx="pop"><div class="av" style="background:var(--teal)">P</div><div class="sp">Papa<small>papa@…</small></div><span class="perm">✎ Can edit</span></div>
+    <div class="rowc in-right" style="--d:1.2" data-sfx="pop"><div class="av" style="background:var(--marigold)">D</div><div class="sp">Didi<small>didi@…</small></div><span class="perm">✎ Can edit</span></div>
+    <div class="rowc in-right" style="--d:1.5" data-sfx="pop"><div class="av" style="background:#B0533F">M</div><div class="sp">Mama ji<small>mamaji@…</small></div><span class="perm v">👁 View only</span></div>
+  </div>
+  <div class="pad center" style="top:1420px"><div class="chip m in-pop" style="--d:2.2" data-sfx="ding">✉ Invite sent</div></div>
+</section>
+
+<!-- 4. LIVE SYNC -->
+<section class="scene t-left" data-id="sync" data-min="5"
+  data-vo="Every change shows up on everyone's phone, in seconds."
+  data-sfx="swipe@0 tick@1.6 sync@2.1">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Live sync</div><div class="h2 words" style="--d:.3; margin-top:12px">Didi ticks it. Mummy sees it.</div></div>
+  <div class="abs in-up" style="left:60px; top:640px; --d:.4"><div class="who" style="text-align:left; margin:0 0 16px 10px">Didi's phone</div>
+    <div class="synccard rows" style="position:relative">
+      <div class="rowc"><div class="box0"><div class="tk in-pop" style="--d:1.6">✓</div></div><div>Book the halwai<small>Catering · 4 months before</small></div></div>
+      <div class="rowc"><div class="box0"></div><div>Mehndi artist<small>Beauty · 3 months before</small></div></div>
+      <div class="rowc"><div class="box0"></div><div>Order shagun envelopes<small>Rituals · 6 weeks before</small></div></div>
+    </div></div>
+  <div class="abs in-up" style="right:60px; top:900px; --d:.6"><div class="who" style="text-align:left; margin:0 0 16px 10px">Mummy's phone</div>
+    <div class="synccard rows" style="position:relative">
+      <div class="rowc"><div class="box0"><div class="tk in-pop" style="--d:2.1">✓</div></div><div>Book the halwai<small>Catering · 4 months before</small></div></div>
+      <div class="rowc"><div class="box0"></div><div>Mehndi artist<small>Beauty · 3 months before</small></div></div>
+      <div class="rowc"><div class="box0"></div><div>Order shagun envelopes<small>Rituals · 6 weeks before</small></div></div>
+    </div></div>
+  <div class="abs in-pop" style="left:370px; top:1500px; --d:2.2"><div class="chip t" style="font-size:42px">⇄ synced in seconds</div></div>
+</section>
+
+<!-- 5. ASSIGN + NOTIFY -->
+<section class="scene t-left" data-id="assign" data-min="5"
+  data-vo="Assign a task to Mama ji, and he gets a notification right away."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">Tasks for everyone</div><div class="h2 words" style="--d:.3; margin-top:12px">Give every job a name.</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><div class="kb"><img src="../assets/screens/tasks.webp"></div></div></div>
+  <div class="abs card m in-right" style="left:120px; right:120px; top:700px; --d:.9"><div class="lab">Assign to</div><div class="row" style="margin-top:14px; gap:16px; flex-wrap:wrap"><span class="chip">Papa</span><span class="chip on in-pop" style="--d:1.5" data-sfx="pop">Mama ji ✓</span><span class="chip">Bhaiya</span></div><div class="sub" style="margin-top:14px">Book the dhol team for the baraat</div></div>
+  <div class="notif in-down" style="top:1330px; --d:2.3" data-sfx="ding"><div class="ic"><svg><use href="#gift"/></svg></div><div><b>New task for you, Mama ji</b><span>Book the dhol team for the baraat</span></div><small>now</small></div>
+</section>
+
+<!-- 6. WHATSAPP FOR ANYONE ELSE -->
+<section class="scene t-left" data-id="whatsapp" data-min="5"
+  data-vo="Not on the planner? Send it on WhatsApp in one tap, deadline included."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">💬 One tap to WhatsApp</div><div class="h2 words" style="--d:.3; margin-top:12px">Message ready. Just send.</div></div>
+  <div class="chatbg in-fade" style="top:560px; bottom:300px; --d:.3"></div>
+  <div class="chat" style="top:640px; left:100px; right:100px">
+    <div class="bub me in-up" style="--d:.8; max-width:92%" data-sfx="send">Namaste Chacha ji 🙏 A task for you:<br><b style="margin-top:8px">📌 Pick up the sehra from the market</b>Deadline: Sat 13 Feb · 5 days left<br>Priority: High · Function: Baraat<small>✓✓</small></div>
+    <div class="bub them in-up" style="--d:2.4" data-sfx="notif:0.6">Ho jayega beta 👍</div>
+  </div>
+</section>
+
+<!-- 7. PARENTS MODE -->
+<section class="scene t-zoom" data-id="parents" data-min="5"
+  data-vo="Parents mode keeps it simple, with big text, and Hindi in one tap."
+  data-sfx="whoosh@0 tick@1.9">
+  <div class="pad center" style="top:150px"><div class="kicker in-up" style="--d:.15">👵 Parents mode</div><div class="h2 words" style="--d:.3; margin-top:12px">Big text. Just the basics.</div></div>
+  <div class="phone in-up" style="left:230px; top:520px; --d:.3"><div class="scr"><img src="../assets/screens/parents.webp"><img class="abs in-fade" style="top:0; left:0; --d:1.9; --t:.35s" src="../assets/screens/parents_hi.webp"></div></div>
+  <div class="abs in-pop" style="right:40px; top:620px; --d:1.8"><div class="chip m" style="font-size:46px">English → हिंदी</div></div>
+</section>
+
+<!-- 8. QUICK ADD BY VOICE -->
+<section class="scene t-left" data-id="voice" data-min="5"
+  data-vo="Add a new guest just by saying it, in Hindi or English."
+  data-say="Add a new guest, just by saying it, in Hindi or English."
+  data-sfx="swipe@0 type@1.6">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">＋ Quick add</div><div class="h2 words" style="--d:.3; margin-top:12px">Say it. It's added.</div></div>
+  <div class="phone in-up" style="left:230px; top:560px; --d:.3"><div class="scr"><img src="../assets/screens/quickadd.webp"></div></div>
+  <div class="abs in-pop pulse" style="left:120px; top:1180px; --d:1.0; border-radius:50%"><div class="mic">🎤</div></div>
+  <div class="abs card t in-up" style="left:300px; right:60px; top:1190px; --d:1.3"><div class="lab">You said</div><div class="sub caret" style="font-size:38px; color:var(--ink); margin-top:8px" data-type="“Sharma uncle, 98290 12345”" data-at="1.6" data-cps="20"></div></div>
+  <div class="abs in-pop" style="left:300px; top:1450px; --d:3.2" data-sfx="chime"><div class="chip t">✓ Guest added</div></div>
+</section>
+
+<!-- 9. HIDE PAGES -->
+<section class="scene t-left" data-id="hide" data-min="5"
+  data-vo="Some things stay private. Hide the budget from anyone you like."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🙈 Hide pages</div><div class="h2 words" style="--d:.3; margin-top:12px">Some numbers stay between you two.</div></div>
+  <div class="phone in-up" style="left:230px; top:620px; --d:.3"><div class="scr"><img src="../assets/screens/budget.webp"><div class="lockwrap in-fade" style="--d:1.7; --t:.5s"><div class="lock in-pop" style="--d:1.9" data-sfx="stamp"><i>🔒</i>Budget is hidden<br>for Chacha ji</div></div></div></div>
+  <div class="abs in-right" style="right:40px; top:700px; --d:1.0"><div class="col" style="gap:14px; align-items:flex-end"><span class="chip on">☑ Budget</span><span class="chip">☐ Vendors</span><span class="chip">☐ Payments</span><span class="chip on">☑ Shagun</span></div></div>
+</section>
+
+<!-- 10. ACTIVITY & RESTORE -->
+<section class="scene t-left" data-id="activity" data-min="5"
+  data-vo="And see who changed what, with restore points if anything goes wrong."
+  data-sfx="swipe@0">
+  <div class="pad" style="top:150px"><div class="kicker in-up" style="--d:.15">🕘 Activity &amp; restore</div><div class="h2 words" style="--d:.3; margin-top:12px">No more “who changed this?”</div></div>
+  <div class="rows" style="left:70px; right:70px; top:640px">
+    <div class="rowc in-right" style="--d:.6" data-sfx="pop:0.6"><div class="av" style="background:var(--marigold)">D</div><div class="sp">Didi moved Mehndi to 4 pm<small>2 min ago</small></div></div>
+    <div class="rowc in-right" style="--d:.85" data-sfx="pop:0.6"><div class="av" style="background:var(--teal)">P</div><div class="sp">Papa marked the caterer advance paid<small>1 hr ago</small></div></div>
+    <div class="rowc in-right" style="--d:1.1" data-sfx="pop:0.6"><div class="av" style="background:var(--coral)">M</div><div class="sp">Mummy added 12 guests<small>Yesterday</small></div></div>
+    <div class="rowc in-right" style="--d:1.35" data-sfx="pop:0.6"><div class="av" style="background:#B0533F">B</div><div class="sp">Bhaiya deleted 6 rows<small>Yesterday</small></div></div>
+  </div>
+  <div class="pad center" style="top:1380px"><div class="btn in-pop" style="--d:2.2; background:var(--plum); color:var(--cream); box-shadow:none" data-sfx="chime">↺ Restore an earlier point</div></div>
+</section>
+
+<!-- 11. CTA -->
+<section class="scene dark t-wipe" data-id="cta" data-min="6" data-fill-rest
+  data-vo="Shaadi is a family affair. Plan it together. Start your free trial at pandora templates dot com slash planner."
+  data-say="Shaadi is a family affair. Plan it, together. Start your free trial, at pandora templates dot com, slash planner."
+  data-sfx="hit@0 sparkle@0.4">
+  <div class="toran in-down" style="--d:.2"></div>
+  <div class="fx" data-fx="confetti" data-n="70" data-at=".3"></div>
+  <div class="abs row" style="left:0; right:0; top:330px; justify-content:center; gap:22px">
+    <div class="in-pop" style="--d:.3"><div class="avatar" style="width:120px;height:120px;font-size:42px;background:var(--coral)">M</div></div>
+    <div class="in-pop" style="--d:.4"><div class="avatar" style="width:120px;height:120px;font-size:42px;background:var(--teal)">P</div></div>
+    <svg class="in-pop" style="width:200px; height:200px; --d:.2"><use href="#gift"/></svg>
+    <div class="in-pop" style="--d:.5"><div class="avatar" style="width:120px;height:120px;font-size:42px;background:var(--marigold)">D</div></div>
+    <div class="in-pop" style="--d:.6"><div class="avatar" style="width:120px;height:120px;font-size:42px;background:#B0533F">M</div></div>
+  </div>
+  <div class="pad center" style="top:640px"><div class="h1 words" style="--d:.6">Shaadi is a family affair.</div><div class="h1 words gold" style="--d:1.4; margin-top:10px">So is the planner.</div></div>
+  <div class="pad center" style="top:1290px"><div class="btn in-pop pulse" style="--d:2.8" data-sfx="pop">Start your free trial →</div></div>
+  <div class="pad center" style="top:1500px"><div class="url in-up" style="--d:3.2">pandoratemplates.com/planner</div><div class="body in-up" style="--d:3.5; font-size:30px; margin-top:22px">Pandora Wedding Planner · Open the box. Everything's ready.</div></div>
+</section>
+
+</div>
+<div class="grain"></div>
+<script src="../lib/ad.js"></script>
+</body></html>
