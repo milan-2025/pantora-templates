@@ -1282,6 +1282,10 @@ export interface GuestApp {
     | number
     | boolean
     | null;
+  /**
+   * The couple has started their one free 48-hour Royal trial.
+   */
+  trialUsed?: boolean | null;
   orderId?: string | null;
   orderPlan?: string | null;
   orderAmount?: number | null;
@@ -1293,7 +1297,7 @@ export interface GuestApp {
   createdAt: string;
 }
 /**
- * Chat, announcements, join requests and bingo cards from guest apps. Couples moderate these from the planner.
+ * Chat, announcements, join requests, bingo cards and other games from guest apps. Couples moderate these from the planner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "guest-app-posts".
@@ -1301,20 +1305,24 @@ export interface GuestApp {
 export interface GuestAppPost {
   id: string;
   app: string | GuestApp;
-  kind: 'chat' | 'news' | 'join' | 'bingo';
+  kind: 'chat' | 'news' | 'join' | 'bingo' | 'poll' | 'vote' | 'quiz' | 'react' | 'song' | 'stamp' | 'bless' | 'bid';
   /**
    * Chat room: all, bride, groom
    */
   room?: string | null;
   status?: ('shown' | 'hidden' | 'pending' | 'approved' | 'declined') | null;
   /**
-   * Function (bingo)
+   * Function (bingo), poll (vote), photo or post (reaction), stamp number
    */
   fn?: string | null;
   /**
    * Family link it came from, or 'host'
    */
   by?: string | null;
+  /**
+   * bride or groom (for the sides' score)
+   */
+  side?: string | null;
   name?: string | null;
   text?: string | null;
   data?:
@@ -3014,6 +3022,7 @@ export interface GuestAppsSelect<T extends boolean = true> {
   paymentStatus?: T;
   expiresAt?: T;
   settings?: T;
+  trialUsed?: T;
   orderId?: T;
   orderPlan?: T;
   orderAmount?: T;
@@ -3035,6 +3044,7 @@ export interface GuestAppPostsSelect<T extends boolean = true> {
   status?: T;
   fn?: T;
   by?: T;
+  side?: T;
   name?: T;
   text?: T;
   data?: T;

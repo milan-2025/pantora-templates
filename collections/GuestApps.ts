@@ -40,6 +40,7 @@ export const GuestApps: CollectionConfig = {
       ],
     },
     { name: "settings", type: "json", admin: { description: "The couple's settings (letter, camera shots, bingo, which parts are on)." } },
+    { name: "trialUsed", type: "checkbox", label: "Free trial used", admin: { description: "The couple has started their one free 48-hour Royal trial." } },
     {
       type: "collapsible",
       label: "Payment",

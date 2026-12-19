@@ -22,7 +22,9 @@ export const GET = route(async (req, { id }) => {
 
 /**
  * POST { op }: "start", "settings" { settings }, "news" { text }, "hide"/"show" { id }, "approve"/"decline" { id },
- * "photo" { id, status }, and paying for a plan: "checkout" { plan } then "verify" { …Razorpay's reply }.
+ * "photo" { id, status }, games: "poll" { q, type, o }, "pollClose"/"pollOpen" { id }, "pollAnswer" { id, answer },
+ * "pin" { id, on }, "winners" (post the leaderboard), "trial" (one free Royal trial), and paying for a plan:
+ * "checkout" { plan } then "verify" { …Razorpay's reply }.
  */
 export const POST = route(async (req, { id }) => {
   if (!rateLimit(`planner-guestapp:${clientIp(req)}`, 60, 60_000)) throw new PlannerError("Too many attempts. Please wait a moment.", 429);
