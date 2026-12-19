@@ -19,7 +19,24 @@
     "Everyone": "सब लोग", "Bride's side": "दुल्हन पक्ष", "Groom's side": "दूल्हा पक्ष", "Type a message": "संदेश लिखें", "Send": "भेजें", "Your name in chat": "चैट में आपका नाम", "No messages yet. Say hello!": "अभी कोई संदेश नहीं। नमस्ते कहिए!", "Loading…": "लोड हो रहा है…",
     "Wedding bingo": "शादी बिंगो", "Tap a square when you've done it. Three in a row is a bingo!": "काम पूरा होने पर खाने पर टैप करें। एक लाइन पूरी = बिंगो!", "Leaderboard": "लीडरबोर्ड", "line": "लाइन", "lines": "लाइन", "square": "खाना", "squares": "खाने", "Be the first on the board!": "बोर्ड पर पहले आप आइए!", "waiting for the couple's OK": "जोड़े की मंज़ूरी का इंतज़ार",
     "Add this app to your home screen": "इस ऐप को होम स्क्रीन पर जोड़ें", "Add to home screen": "होम स्क्रीन पर जोड़ें", "On iPhone: tap Share, then Add to Home Screen.": "iPhone पर: Share दबाएँ, फिर Add to Home Screen।",
-    "Function": "कार्यक्रम", "Dear": "प्रिय"
+    "Function": "कार्यक्रम", "Dear": "प्रिय",
+    "Live now": "अभी चल रहा है", "Photo challenge": "फ़ोटो चैलेंज", "Your score": "आपके अंक", "points": "अंक", "Rank": "रैंक", "Your badges": "आपके बैज",
+    "Bingo": "बिंगो", "Quiz": "क्विज़", "Polls": "पोल", "Hunt": "खोज", "Songs": "गाने", "Joota": "जूता", "Scores": "स्कोर",
+    "Swap a square": "खाना बदलें", "Tap a square you can't do to swap it for a new one.": "जो काम नहीं हो सकता, उस खाने पर टैप करें, नया मिलेगा।", "Cancel": "रद्द करें",
+    "Next swap in": "अगला बदलाव", "Swap ready": "बदलाव तैयार", "New square!": "नया खाना!", "Full house!": "पूरा कार्ड!",
+    "Prize": "इनाम", "How well do you know the couple?": "आप जोड़े को कितना जानते हैं?", "Right!": "सही!", "Not quite": "सही नहीं", "Top quiz scores": "क्विज़ में सबसे आगे",
+    "Live polls": "लाइव पोल", "Polls appear here when the couple starts one.": "जोड़ा पोल शुरू करेगा तो यहाँ दिखेगा।", "votes": "वोट", "Closed": "बंद", "Your guess": "आपका अनुमान", "Send guess": "अनुमान भेजें", "Answer": "जवाब", "Closest": "सबसे करीब", "You won!": "आप जीते!",
+    "Scavenger hunt": "खज़ाने की खोज", "Find the QR codes at the venue and scan them with your phone camera.": "वेन्यू पर QR कोड ढूँढिए और फ़ोन के कैमरे से स्कैन कीजिए।", "stamps": "स्टैम्प",
+    "Song requests": "गानों की फ़रमाइश", "Request a song": "गाना माँगें", "Add": "जोड़ें", "No requests yet. Add the first song!": "अभी कोई फ़रमाइश नहीं। पहला गाना जोड़िए!",
+    "Joota chupai": "जूता चुराई", "Bride's side asks": "दुल्हन पक्ष की माँग", "Groom's side offers": "दूल्हा पक्ष की पेशकश", "Your bid (₹)": "आपकी बोली (₹)", "Bid": "बोली लगाएँ", "Deal done!": "सौदा पक्का!",
+    "Bride's side vs groom's side": "दुल्हन पक्ष बनाम दूल्हा पक्ष", "Family leaderboard": "परिवार लीडरबोर्ड", "How to earn points": "अंक कैसे कमाएँ",
+    "Blessings wall": "आशीर्वाद की दीवार", "Write a blessing for the couple": "जोड़े के लिए आशीर्वाद लिखें", "Send blessing": "आशीर्वाद भेजें", "The couple will see it now, and everyone after the wedding.": "जोड़ा अभी देखेगा, बाकी सब शादी के बाद।",
+    "Question of the day": "आज का सवाल", "Pinned": "पिन किया", "Reply": "जवाब दें", "Replying to": "इसका जवाब",
+    "My family": "मेरा परिवार", "All": "सब", "Slideshow": "स्लाइड शो", "Download": "डाउनलोड", "Close": "बंद करें",
+    "Wedding recap": "शादी की यादें", "See the recap": "यादें देखें", "Save as PDF": "PDF में सेव करें", "Share": "शेयर करें", "photos": "फ़ोटो", "bingos": "बिंगो", "messages": "संदेश", "blessings": "आशीर्वाद", "families played": "परिवार खेले",
+    "Sounds": "आवाज़", "Snap a photo as proof?": "सबूत के लिए फ़ोटो लें?", "uses 1 camera shot": "1 कैमरा शॉट लगेगा", "Snap": "फ़ोटो लें", "Skip": "छोड़ें",
+    "1 square to bingo!": "बिंगो से 1 खाना दूर!", "A poll is live": "एक पोल चल रहा है", "The camera is open": "कैमरा खुला है", "Vote": "वोट करें",
+    "Free": "फ़्री", "Tap a square when you've done it. A full row, column or diagonal is a bingo!": "काम पूरा होने पर खाने पर टैप करें। पूरी लाइन (आड़ी, खड़ी या तिरछी) = बिंगो!"
   };
   var t = function (s) { return LANG === "hi" && HI[s] ? HI[s] : s; };
   var on = function (f) { return (D.features || []).indexOf(f) >= 0; };
@@ -28,12 +45,57 @@
   var FEED = {};
   var READY = false; // true once the first feed has arrived, so counts and lists are real, not empty defaults
   var TAB = "home";
+  if (KEY && D.mode === "app") ls.set("ga_key_" + D.slug, KEY);
+
+  /* ---------- sound, buzz and confetti (guests can switch sounds off) ---------- */
+  var FX = ls.get("ga_fx") !== "off";
+  var actx = null;
+  function chime(kind) {
+    if (!FX) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var notes = kind === "big" ? [523, 659, 784, 1047] : kind === "bad" ? [330, 262] : kind === "tap" ? [880] : [659, 880];
+      notes.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + i * 0.11;
+        o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(kind === "tap" ? 0.05 : 0.18, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + (kind === "tap" ? 0.08 : 0.3));
+        o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + 0.35);
+      });
+    } catch (e) {}
+  }
+  function buzz(p) { if (FX && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+  function confetti(n) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.createElement("canvas"), x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#7a1424", "#c99a3b", "#e8be68", "#f5dfe2", "#1f7a4f", "#fff"], ps = [];
+    c.className = "confetti"; document.body.appendChild(c);
+    for (var i = 0; i < (n || 160); i++) ps.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 15 - 4, s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] });
+    var t0 = Date.now();
+    (function step() {
+      x.clearRect(0, 0, W, H);
+      ps.forEach(function (p) { p.vy += 0.42; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+      if (Date.now() - t0 < 3200) requestAnimationFrame(step); else c.remove();
+    })();
+  }
+  /** A big moment (bingo, full card, a stamp): confetti, a chime, a buzz and a card guests can share. */
+  function celebrate(title, sub, shareText) {
+    confetti(200); chime("big"); buzz([60, 40, 120]);
+    var o = document.createElement("div"); o.className = "party";
+    o.innerHTML = '<div class="pcard"><div class="pt serif">' + esc(title) + "</div>" + (sub ? '<p>' + esc(sub) + "</p>" : "") + '<div class="row" style="justify-content:center;gap:8px;margin-top:14px">' +
+      (shareText ? '<button class="btn gold" data-share>📤 ' + esc(t("Share")) + "</button>" : "") + '<button class="btn ghost" data-x>' + esc(t("Close")) + "</button></div></div>";
+    document.body.appendChild(o);
+    o.onclick = function (ev) { if (ev.target === o || ev.target.hasAttribute("data-x")) o.remove(); };
+    var sh = $("[data-share]", o); if (sh) sh.onclick = function () { share(shareText); };
+    setTimeout(function () { if (o.parentNode) o.remove(); }, 9000);
+  }
+  function share(text) {
+    if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  }
 
   function toast(m) { var o = $(".toast"); if (o) o.remove(); o = document.createElement("div"); o.className = "toast"; o.textContent = m; document.body.appendChild(o); setTimeout(function () { o.remove(); }, 3200); }
   function api(body) {
     body.key = KEY;
     return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "Something went wrong. Please try again."); e.status = r.status; throw e; } return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "Something went wrong. Please try again."); e.status = r.status; e.retryIn = j.retryIn; throw e; } return j; });
     });
   }
 
@@ -70,15 +132,19 @@
   if (on("games")) TABS.push(["games", "🏆", "Games"]);
 
   function devBar() {
-    if (!D.devNotice) return;
-    var b = document.createElement("div"); b.className = "dev"; b.setAttribute("role", "status"); b.textContent = "🚧 " + D.devNotice;
+    var old = $(".dev"); if (old) old.remove();
+    // Guests can close the "being tested" notice; it comes back only if the notice text changes.
+    if (!D.devNotice || ls.get("ga_devx") === D.devNotice) return;
+    var b = document.createElement("div"); b.className = "dev"; b.setAttribute("role", "status"); b.innerHTML = "🚧 " + esc(D.devNotice) + ' <button aria-label="Close" data-devx>✕</button>';
     document.body.insertBefore(b, document.body.firstChild);
+    $("[data-devx]", b).onclick = function () { ls.set("ga_devx", D.devNotice); b.remove(); };
   }
   function shell() {
-    document.body.innerHTML = '<div class="top"><b class="serif">' + esc(D.couple) + '</b><button class="lang" data-lang>' + (LANG === "hi" ? "English" : "हिंदी") + '</button></div><div class="wrap" id="main"></div>' +
+    document.body.innerHTML = '<div class="top"><b class="serif">' + esc(D.couple) + '</b><span><button class="lang" data-fx title="' + esc(t("Sounds")) + '">' + (FX ? "🔊" : "🔇") + '</button> <button class="lang" data-lang>' + (LANG === "hi" ? "English" : "हिंदी") + '</button></span></div><div class="wrap" id="main"></div>' +
       '<nav class="tabs">' + TABS.map(function (x) { return '<button data-tab="' + x[0] + '"' + (x[0] === TAB ? ' class="on"' : "") + '><i>' + x[1] + "</i>" + esc(t(x[2])) + "</button>"; }).join("") + "</nav>";
     devBar();
     $("[data-lang]").onclick = function () { LANG = LANG === "hi" ? "en" : "hi"; ls.set("ga_lang", LANG); shell(); };
+    $("[data-fx]").onclick = function (ev) { FX = !FX; ls.set("ga_fx", FX ? "on" : "off"); ev.currentTarget.textContent = FX ? "🔊" : "🔇"; chime("tap"); };
     Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { b.onclick = function () { go(b.getAttribute("data-tab")); }; });
     draw();
   }
@@ -95,21 +161,125 @@
     var days = Math.floor(left / 864e5), hours = Math.floor((left % 864e5) / 36e5);
     return '<div class="cd"><div><b>' + days + "</b><span>" + esc(t("days to go")) + "</span></div><div><b>" + hours + "</b><span>" + esc(t("hours")) + "</span></div></div>";
   }
+  /** The function happening right now: from 30 minutes before it starts until 5 hours after. */
+  function liveEvent() { var now = Date.now(); return (D.events || []).filter(function (e) { var s = istMs(e.d); return !isNaN(s) && now >= s - 30 * 60000 && now < s + 5 * 3600000; })[0] || null; }
+  function challengeOf(e) { return e ? (D.prompts || {})[e.id] || D.prompt || "" : D.prompt || ""; }
+  function openPoll() { return (FEED.polls || []).filter(function (p) { return !p.closed && p.mine == null; })[0] || null; }
   function home(m) {
-    var h = '<div class="hero"><div class="k">' + esc(t("Dear")) + " " + esc(D.name || "guest") + '</div><h1 class="serif">' + esc(D.b) + ' <span class="amp">&amp;</span> ' + esc(D.g) + '</h1><div class="d">' + esc(nice(D.date).split(" · ")[0]) + "</div>" + countdown() + "</div>";
+    var live = liveEvent();
+    var h = '<div class="hero"><div class="k">' + esc(t("Dear")) + " " + esc(D.name || "guest") + '</div><h1 class="serif">' + esc(D.b) + ' <span class="amp">&amp;</span> ' + esc(D.g) + '</h1><div class="d">' + esc(nice(D.date).split(" · ")[0]) + "</div>" + (live ? '<div class="livepill">🔴 ' + esc(t("Live now")) + ": " + esc(live.n) + "</div>" : countdown()) + "</div>";
+    if (FEED.recap) h += '<div class="card recapcta"><h2>✨ ' + esc(t("Wedding recap")) + '</h2><p class="mut">' + FEED.recap.photos + " " + esc(t("photos")) + " · " + FEED.recap.bingos + " " + esc(t("bingos")) + " · " + FEED.recap.messages + " " + esc(t("messages")) + '</p><button class="btn gold wide" data-recap>' + esc(t("See the recap")) + "</button></div>";
+    if (live) h += liveCard(live);
+    h += nudges(live);
     if (D.letter) h += '<div class="card"><div class="letter serif">' + esc(D.letter) + "</div></div>";
-    var news = FEED.news || [];
-    if (news.length) h += '<div class="card"><h2>' + esc(t("Announcements")) + "</h2>" + news.slice(0, 5).map(function (n) { return '<div class="news"><div class="t">' + esc(n.text) + '</div><div class="mut">' + esc(ago(n.at)) + "</div></div>"; }).join("") + "</div>";
+    var news = (FEED.news || []).slice().sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0); });
+    if (news.length) h += '<div class="card"><h2>' + esc(t("Announcements")) + "</h2>" + news.slice(0, 5).map(function (n) { return '<div class="news' + (n.pin ? " pin" : "") + '">' + (n.pin ? '<div class="mut" style="font-size:12px">📌 ' + esc(t("Pinned")) + "</div>" : "") + '<div class="t">' + esc(n.text) + '</div><div class="mut">' + esc(ago(n.at)) + "</div>" + reactBar(n.id) + "</div>"; }).join("") + "</div>";
+    h += scoreCard();
     var nx = nextEvent();
-    if (nx) h += '<div class="card"><h2>' + esc(t("Next up")) + ": " + esc(nx.n) + '</h2><div class="mut">' + esc(nice(nx.d)) + (nx.v ? " · " + esc(nx.v) : "") + "</div>" + (nx.x ? "<p>" + esc(nx.x) + "</p>" : "") + '<div class="ev"><div class="acts" style="margin:0">' + evActs(nx) + "</div></div></div>";
+    if (nx && (!live || nx.id !== live.id)) h += '<div class="card"><h2>' + esc(t("Next up")) + ": " + esc(nx.n) + '</h2><div class="mut">' + esc(nice(nx.d)) + (nx.v ? " · " + esc(nx.v) : "") + "</div>" + (nx.x ? "<p>" + esc(nx.x) + "</p>" : "") + '<div class="ev"><div class="acts" style="margin:0">' + evActs(nx) + "</div></div></div>";
     if (D.stay) h += stayCard(D.stay);
     h += rsvpCard();
+    h += blessCard();
     h += '<div class="card"><a class="btn ghost wide" href="' + esc(D.invite) + '">💌 ' + esc(t("Open your invitation")) + "</a></div>";
     h += installCard();
     m.innerHTML = h;
     bindEvActs(m);
     bindRsvp(m);
     bindInstall(m);
+    bindReacts(m);
+    bindBless(m);
+    bindJump(m);
+    var rc = $("[data-recap]", m); if (rc) rc.onclick = recapView;
+  }
+  function liveCard(e) {
+    var ch = on("camera") ? challengeOf(e) : "", p = on("games") ? openPoll() : null;
+    var h = '<div class="card live"><h2>🔴 ' + esc(t("Live now")) + ": " + esc(e.ic ? e.ic + " " : "") + esc(e.n) + "</h2>";
+    if (ch) h += '<div class="chal"><b>📸 ' + esc(t("Photo challenge")) + ':</b> ' + esc(ch) + "</div>";
+    if (p) h += pollHtml(p, true);
+    var acts = "";
+    if (on("camera")) acts += '<button class="btn sm" data-jump="camera">📸 ' + esc(t("Camera")) + "</button>";
+    if (on("games")) acts += '<button class="btn sm ghost" data-jump="games">🎯 ' + esc(t("Bingo")) + "</button>";
+    if (FEED.me && FEED.me.rank) acts += '<span class="pill">🏆 ' + esc(t("Rank")) + " #" + FEED.me.rank + " · " + FEED.me.pts + " " + esc(t("points")) + "</span>";
+    return h + (acts ? '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">' + acts + "</div>" : "") + "</div>";
+  }
+  /** Gentle pushes toward the fun: the camera is open, one square from bingo, a poll to answer. */
+  function nudges(live) {
+    var out = [];
+    if (on("camera") && D.camOpen) {
+      var e = live || (D.events || []).filter(function (x) { return D.camOpen[x.id]; })[0];
+      if (e && D.camOpen[e.id] && READY && D.shots - ((FEED.used || {})[e.id] || 0) > 0) out.push(['camera', "📸", t("The camera is open") + " · " + (D.shots - ((FEED.used || {})[e.id] || 0)) + " " + t("shots left")]);
+    }
+    if (on("games") && READY) {
+      var close = (D.events || []).filter(function (x) { return nearBingo(x.id); })[0];
+      if (close) out.push(["games", "🎯", t("1 square to bingo!") + " · " + close.n]);
+      if (!live && openPoll()) out.push(["games:polls", "🗳️", t("A poll is live")]);
+    }
+    return out.length ? '<div class="nudges">' + out.map(function (x) { return '<button class="nudge" data-jump="' + x[0] + '"><i>' + x[1] + "</i>" + esc(x[2]) + " ›</button>"; }).join("") + "</div>" : "";
+  }
+  function bindJump(m) { Array.prototype.forEach.call(m.querySelectorAll("[data-jump]"), function (b) { b.onclick = function () { var j = b.getAttribute("data-jump").split(":"); if (j[1]) { GAME = j[1]; ls.set("ga_game", GAME); } go(j[0]); }; }); bindPolls(m); }
+  function scoreCard() {
+    if (!(on("games") || on("camera")) || !FEED.me || !FEED.me.pts) return "";
+    var me = FEED.me;
+    return '<div class="card score"><div class="row"><div class="sp"><h2 style="margin:0">🏆 ' + esc(t("Your score")) + '</h2><div class="mut">' + esc(t("Rank")) + " #" + me.rank + " / " + me.of + '</div></div><div class="big">' + me.pts + '<small> ' + esc(t("points")) + "</small></div></div>" +
+      (me.badges.length ? '<div class="badges">' + me.badges.map(function (b) { return '<span class="badge" title="' + esc(b.name) + '">' + b.icon + " " + esc(b.name) + "</span>"; }).join("") + "</div>" : "") +
+      (on("games") ? '<button class="btn sm ghost" style="margin-top:10px" data-jump="games:scores">' + esc(t("Family leaderboard")) + " ›</button>" : "") + "</div>";
+  }
+
+  /* ---------- reactions (announcements and photos) ---------- */
+  function reactBar(id) {
+    var r = (FEED.reacts || {})[id] || {}, mine = (FEED.myReacts || {})[id] || "";
+    return '<div class="reacts">' + (D.reactions || []).map(function (e) { var n = r[e] || 0; return '<button class="rx' + (mine === e ? " on" : "") + '" data-rx="' + esc(id) + '" data-e="' + e + '">' + e + (n ? "<b>" + n + "</b>" : "") + "</button>"; }).join("") + "</div>";
+  }
+  function bindReacts(m) {
+    Array.prototype.forEach.call(m.querySelectorAll("[data-rx]"), function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var id = b.getAttribute("data-rx"), e = b.getAttribute("data-e"), mine = (FEED.myReacts || {})[id] || "", next = mine === e ? "" : e;
+        // Show it at once; the server's count follows with the next feed.
+        FEED.myReacts = FEED.myReacts || {}; FEED.reacts = FEED.reacts || {}; var r = FEED.reacts[id] = FEED.reacts[id] || {};
+        if (mine) r[mine] = Math.max(0, (r[mine] || 1) - 1); if (next) r[next] = (r[next] || 0) + 1; FEED.myReacts[id] = next;
+        chime("tap"); buzz(15); draw(); var v = $(".view"); if (v && v.redraw) v.redraw();
+        api({ op: "react", id: id, e: next }).then(function () { return load(true); }).catch(function (err) { toast(err.message); load(true); });
+      };
+    });
+  }
+
+  /* ---------- blessings wall ---------- */
+  function blessCard() {
+    if (!on("chat")) return "";
+    var B = FEED.blessings || { open: false, list: [], mine: "", n: 0 };
+    var h = '<div class="card"><h2>💌 ' + esc(t("Blessings wall")) + (B.n ? ' <small class="mut">' + B.n + "</small>" : "") + "</h2>";
+    h += '<label class="field">' + esc(t("Write a blessing for the couple")) + '<textarea class="inp" maxlength="300" data-bless>' + esc(B.mine || "") + '</textarea></label><button class="btn sm" data-send-bless>' + esc(t("Send blessing")) + "</button>";
+    if (!B.open) h += '<p class="mut" style="margin-top:8px">' + esc(t("The couple will see it now, and everyone after the wedding.")) + "</p>";
+    else if (B.list.length) h += '<div class="wall">' + B.list.slice(0, 30).map(function (x) { return '<div class="bl"><div>' + esc(x.text) + '</div><div class="mut">— ' + esc(x.name) + "</div></div>"; }).join("") + "</div>";
+    return h + "</div>";
+  }
+  function bindBless(m) {
+    var b = $("[data-send-bless]", m); if (!b) return;
+    b.onclick = function () {
+      var text = $("[data-bless]", m).value.trim(); if (text.length < 2) { toast("Write your blessing first"); return; }
+      b.disabled = true;
+      api({ op: "bless", text: text, as: ls.get("ga_as") || "" }).then(function () { toast("💌 🙏"); chime(); return load(true); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; });
+    };
+  }
+
+  /* ---------- the after-wedding recap ---------- */
+  function recapView() {
+    var R = FEED.recap; if (!R) return;
+    var v = document.createElement("div"); v.className = "recap";
+    var tile = function (n, l) { return '<div><b>' + n + "</b><span>" + esc(t(l)) + "</span></div>"; };
+    var B = FEED.blessings || { list: [] };
+    v.innerHTML = '<div class="wrap"><div class="hero"><div class="k">' + esc(t("Wedding recap")) + '</div><h1 class="serif">' + esc(D.b) + ' <span class="amp">&amp;</span> ' + esc(D.g) + '</h1><div class="d">' + esc(nice(D.date).split(" · ")[0]) + "</div></div>" +
+      '<div class="tiles">' + tile(R.photos, "photos") + tile(R.bingos, "bingos") + tile(R.messages, "messages") + tile(R.blessings, "blessings") + tile(R.families, "families played") + "</div>" +
+      (R.top.length ? '<div class="card"><h2>🏆 ' + esc(t("Family leaderboard")) + "</h2>" + R.top.map(function (x, i) { return '<div class="row" style="padding:6px 0"><span>' + ["🥇", "🥈", "🥉"][i] + '</span><b class="sp">' + esc(x.name) + '</b><span class="mut">' + esc(x.title) + "</span><b>" + x.pts + "</b></div>"; }).join("") + "</div>" : "") +
+      (R.sides && (R.sides.bride || R.sides.groom) ? '<div class="card">' + sidesHtml(R.sides) + "</div>" : "") +
+      (R.best.length ? '<div class="card"><h2>📸 ' + esc(t("Everyone's photos")) + '</h2><div class="grid">' + R.best.map(function (p) { return '<img src="' + esc(p.t) + '" alt="">'; }).join("") + "</div></div>" : "") +
+      (B.list && B.list.length ? '<div class="card"><h2>💌 ' + esc(t("Blessings wall")) + '</h2><div class="wall">' + B.list.map(function (x) { return '<div class="bl"><div>' + esc(x.text) + '</div><div class="mut">— ' + esc(x.name) + "</div></div>"; }).join("") + "</div></div>" : "") +
+      '<div class="row noprint" style="gap:8px;justify-content:center;margin:10px 0 30px"><button class="btn" data-print>🖨️ ' + esc(t("Save as PDF")) + '</button><button class="btn ghost" data-sh>📤 ' + esc(t("Share")) + '</button><button class="btn ghost" data-x>' + esc(t("Close")) + "</button></div></div>";
+    document.body.appendChild(v); document.body.classList.add("inrecap"); window.scrollTo(0, 0);
+    $("[data-print]", v).onclick = function () { window.print(); };
+    $("[data-sh]", v).onclick = function () { share("What a wedding! " + D.couple + ": " + R.photos + " photos, " + R.bingos + " bingos and " + R.blessings + " blessings 💛"); };
+    $("[data-x]", v).onclick = function () { v.remove(); document.body.classList.remove("inrecap"); };
   }
   function ago(at) { var s = (Date.now() - Date.parse(at)) / 1000; if (!(s >= 0)) return ""; if (s < 60) return "just now"; if (s < 3600) return Math.round(s / 60) + " min ago"; if (s < 86400) return Math.round(s / 3600) + " h ago"; return Math.round(s / 86400) + " days ago"; }
   function nextEvent() { var now = Date.now() - 3 * 3600000; return (D.events || []).filter(function (e) { return istMs(e.d) >= now; })[0] || null; }
@@ -183,27 +353,52 @@
     var used = (FEED.used || {})[e.id] || 0, left = READY ? Math.max(0, D.shots - used) : 0, open = D.camOpen && D.camOpen[e.id];
     var dots = ""; for (var i = 0; i < D.shots; i++) dots += "<i" + (!READY || i < used ? ' class="used"' : "") + "></i>";
     var h = '<div class="card cam"><div class="chips" style="justify-content:center;margin-bottom:14px">' + D.events.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-fn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
+      (challengeOf(e) ? '<div class="chal" style="text-align:left">📸 <b>' + esc(t("Photo challenge")) + ":</b> " + esc(challengeOf(e)) + "</div>" : "") +
       '<div class="shots">' + (READY ? left : "…") + '</div><div class="mut">' + esc(t("shots left")) + " · " + esc(e.n) + '</div><div class="dots">' + dots + "</div>" +
       (open ? '<label><input type="file" accept="image/*" capture="environment" class="hide" data-shot' + (left ? "" : " disabled") + '><span class="shutter" role="button" style="display:inline-flex;align-items:center;justify-content:center"' + (left ? "" : ' aria-disabled="true"') + ">📸</span></label><p class=\"mut\">" + esc(t("Take a photo")) + "</p>" : '<p class="pill">' + esc(t("Opens on the day")) + "</p>") + (FEED.waiting ? '<p class="mut">⏳ ' + FEED.waiting + " " + esc(t("waiting for the couple's OK")) + "</p>" : "") + "</div>";
-    if (on("gallery")) h += '<div class="card"><h2>' + esc(t("Everyone's photos")) + "</h2>" + galleryHtml() + "</div>";
+    if (on("gallery")) h += '<div class="card"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">' + esc(t("Everyone's photos")) + "</h2>" + ((FEED.gallery || []).length ? '<button class="btn sm ghost" data-show>▶ ' + esc(t("Slideshow")) + "</button>" : "") + "</div>" +
+      '<div class="chips" style="margin-bottom:10px"><button class="chip' + (galMine ? "" : " on") + '" data-gal="all">' + esc(t("All")) + '</button><button class="chip' + (galMine ? " on" : "") + '" data-gal="mine">' + esc(t("My family")) + "</button></div>" + galleryHtml() + "</div>";
     m.innerHTML = h;
     Array.prototype.forEach.call(m.querySelectorAll("[data-fn]"), function (b) { b.onclick = function () { camFn = b.getAttribute("data-fn"); ls.set("ga_camfn_" + D.slug, camFn); draw(); }; });
     var inp = $("[data-shot]", m); if (inp) inp.onchange = function () { if (inp.files && inp.files[0]) shoot(e, inp.files[0]); inp.value = ""; };
+    Array.prototype.forEach.call(m.querySelectorAll("[data-gal]"), function (b) { b.onclick = function () { galMine = b.getAttribute("data-gal") === "mine"; draw(); }; });
+    var sh = $("[data-show]", m); if (sh) sh.onclick = slideshow;
     bindGallery(m);
+  }
+  var galMine = false;
+  function galList() { return (FEED.gallery || []).filter(function (p) { return !galMine || p.mine; }); }
+  function loves(id) { var r = (FEED.reacts || {})[id] || {}, n = 0; for (var k in r) n += r[k]; return n; }
+  function slideshow() {
+    var g = galList(); if (!g.length) return;
+    var i = 0, v = document.createElement("div"); v.className = "view show";
+    var paint = function () { var p = g[i % g.length]; v.innerHTML = '<img src="' + esc(p.d || p.t) + '" alt=""><p>' + esc(p.by) + "</p>"; };
+    paint(); document.body.appendChild(v);
+    var timer = setInterval(function () { i++; paint(); }, 4000);
+    v.onclick = function () { clearInterval(timer); v.remove(); };
   }
   function galleryHtml() {
     var g = FEED.gallery || [];
     if (!READY) return '<div class="empty">' + esc(t("Loading…")) + "</div>";
+    g = galList();
     if (!g.length) return '<div class="empty">' + esc(t("No photos yet. Be the first!")) + "</div>";
-    return '<div class="grid">' + g.map(function (p, i) { return '<img loading="lazy" src="' + esc(p.t) + '" alt="" data-pic="' + i + '">'; }).join("") + "</div>";
+    return '<div class="grid">' + g.map(function (p, i) { var n = loves(p.id); return '<div class="gi"><img loading="lazy" src="' + esc(p.t) + '" alt="" data-pic="' + i + '">' + (n ? "<span>❤️ " + n + "</span>" : "") + "</div>"; }).join("") + "</div>";
   }
   function bindGallery(m) {
     Array.prototype.forEach.call(m.querySelectorAll("[data-pic]"), function (img) {
       img.onclick = function () {
-        var p = (FEED.gallery || [])[+img.getAttribute("data-pic")]; if (!p) return;
-        var fn = (D.events || []).filter(function (e) { return e.id === p.fn; })[0];
-        var v = document.createElement("div"); v.className = "view"; v.innerHTML = '<img src="' + esc(p.d || p.t) + '" alt=""><p>' + esc(p.by) + (fn ? " · " + esc(fn.n) : "") + '</p><button class="btn ghost sm">Close</button>';
-        v.onclick = function () { v.remove(); }; document.body.appendChild(v);
+        var list = galList(), i = +img.getAttribute("data-pic"); if (!list[i]) return;
+        var v = document.createElement("div"); v.className = "view";
+        v.redraw = function () {
+          var p = list[i], fn = (D.events || []).filter(function (e) { return e.id === p.fn; })[0];
+          v.innerHTML = '<img src="' + esc(p.d || p.t) + '" alt=""><p>' + esc(p.by) + (fn ? " · " + esc(fn.n) : "") + "</p>" + reactBar(p.id) +
+            '<div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" data-prev>‹</button><a class="btn ghost sm" href="' + esc(p.d || p.t) + '" download target="_blank" rel="noopener">⬇️ ' + esc(t("Download")) + '</a><button class="btn ghost sm" data-x>' + esc(t("Close")) + '</button><button class="btn ghost sm" data-next>›</button></div>';
+          bindReacts(v);
+          $("[data-prev]", v).onclick = function (ev) { ev.stopPropagation(); i = (i - 1 + list.length) % list.length; v.redraw(); };
+          $("[data-next]", v).onclick = function (ev) { ev.stopPropagation(); i = (i + 1) % list.length; v.redraw(); };
+          $("[data-x]", v).onclick = function () { v.remove(); };
+        };
+        v.onclick = function (ev) { if (ev.target === v) v.remove(); };
+        v.redraw(); document.body.appendChild(v);
       };
     });
   }
@@ -219,61 +414,284 @@
   }
   function put(url, blob, type) { return fetch(url, { method: "PUT", headers: { "content-type": type }, body: blob }).then(function (r) { if (!r.ok) throw new Error("Upload failed. Please try again."); }); }
   var busy = false;
-  function shoot(e, file) {
+  function shoot(e, file, done) {
     if (busy) return; busy = true; toast(t("Uploading…"));
     var d, th;
     loadImg(file).then(function (bmp) { return shrink(bmp, 2048, 0.85).then(function (x) { d = x; return shrink(bmp, 520, 0.75); }); })
       .then(function (x) { th = x; return api({ op: "camStart", fn: e.id, files: [{ kind: "photo", name: "camera.jpg", d: d.blob.size, t: th.blob.size, w: d.w, h: d.h, takenAt: Date.now() }] }); })
       .then(function (r) { var it = r.items[0]; return Promise.all(it.puts.map(function (p) { return put(p.url, p.part === "t" ? th.blob : d.blob, p.type); })).then(function () { return api({ op: "camFinish", ids: [it.id], ticket: r.ticket }); }); })
-      .then(function (r) { if (!r.done || !r.done.length) throw new Error("The photo didn't arrive. Please try again."); busy = false; toast(t("Saved!") + " 📸"); return load(true); })
+      .then(function (r) { if (!r.done || !r.done.length) throw new Error("The photo didn't arrive. Please try again."); busy = false; toast(t("Saved!") + " 📸"); chime(); if (done) done(); return load(true); })
       .catch(function (err) { busy = false; toast(err.message); load(true); });
   }
 
   /* ---------- chat ---------- */
-  var room = "all";
+  var room = "all", replyTo = null;
   function chat(m) {
     var rooms = D.rooms || ["all"], names = { all: t("Everyone"), bride: t("Bride's side"), groom: t("Groom's side") };
     if (rooms.indexOf(room) < 0) room = "all";
     var msgs = (FEED.chat || []).filter(function (x) { return x.room === room; });
-    m.innerHTML = '<div class="card">' + (rooms.length > 1 ? '<div class="chips" style="margin-bottom:12px">' + rooms.map(function (r) { return '<button class="chip' + (r === room ? " on" : "") + '" data-room="' + r + '">' + esc(names[r] || r) + "</button>"; }).join("") + "</div>" : "") +
-      '<div class="msgs">' + (msgs.length ? msgs.map(function (x) { return '<div class="msg' + (x.mine ? " me" : "") + '"><div class="n">' + esc(x.name) + '</div><div class="t">' + esc(x.text) + '</div><div class="mut" style="font-size:11px">' + esc(ago(x.at)) + "</div></div>"; }).join("") : '<div class="empty">' + esc(t(READY ? "No messages yet. Say hello!" : "Loading…")) + "</div>") + "</div>" +
+    var pins = (FEED.pinned || []).filter(function (x) { return x.room === room; });
+    m.innerHTML = (D.qotd ? '<div class="card qotd"><div class="k">💭 ' + esc(t("Question of the day")) + '</div><div class="serif" style="font-size:20px">' + esc(D.qotd) + "</div></div>" : "") +
+      (pins.length ? '<div class="card pins">' + pins.map(function (x) { return '<div><span class="mut">📌 ' + esc(x.name) + ":</span> " + esc(x.text) + "</div>"; }).join("") + "</div>" : "") +
+      '<div class="card">' + (rooms.length > 1 ? '<div class="chips" style="margin-bottom:12px">' + rooms.map(function (r) { return '<button class="chip' + (r === room ? " on" : "") + '" data-room="' + r + '">' + esc(names[r] || r) + "</button>"; }).join("") + "</div>" : "") +
+      '<div class="msgs">' + (msgs.length ? msgs.map(function (x) { return '<div class="msg' + (x.mine ? " me" : "") + '" data-msg="' + esc(x.id) + '"><div class="n">' + esc(x.name) + (x.pin ? " 📌" : "") + "</div>" + (x.re ? '<div class="quote">' + esc(x.re.name) + ": " + esc(x.re.text) + "</div>" : "") + '<div class="t">' + esc(x.text) + '</div><div class="mut" style="font-size:11px">' + esc(ago(x.at)) + ' · <button class="lnk" data-re="' + esc(x.id) + '">' + esc(t("Reply")) + "</button></div></div>"; }).join("") : '<div class="empty">' + esc(t(READY ? "No messages yet. Say hello!" : "Loading…")) + "</div>") + "</div>" +
+      (replyTo ? '<div class="replying">' + esc(t("Replying to")) + " <b>" + esc(replyTo.name) + "</b>: " + esc(replyTo.text.slice(0, 60)) + ' <button class="lnk" data-unre>✕</button></div>' : "") +
       '<div class="send"><input class="inp" maxlength="500" placeholder="' + esc(t("Type a message")) + '" data-text><button class="btn" data-post>' + esc(t("Send")) + "</button></div>" +
       '<label class="field" style="margin-top:12px">' + esc(t("Your name in chat")) + '<input class="inp" maxlength="40" data-as value="' + esc(ls.get("ga_as") || "") + '" placeholder="' + esc(D.name) + '"></label></div>';
     var box = $(".msgs", m); box.scrollTop = box.scrollHeight;
-    Array.prototype.forEach.call(m.querySelectorAll("[data-room]"), function (b) { b.onclick = function () { room = b.getAttribute("data-room"); draw(); }; });
+    Array.prototype.forEach.call(m.querySelectorAll("[data-room]"), function (b) { b.onclick = function () { room = b.getAttribute("data-room"); replyTo = null; draw(); }; });
+    Array.prototype.forEach.call(m.querySelectorAll("[data-re]"), function (b) { b.onclick = function () { var x = (FEED.chat || []).filter(function (y) { return y.id === b.getAttribute("data-re"); })[0]; if (x) { replyTo = { id: x.id, name: x.name, text: x.text }; draw(); var i = $("[data-text]"); if (i) i.focus(); } }; });
+    var un = $("[data-unre]", m); if (un) un.onclick = function () { replyTo = null; draw(); };
     $("[data-as]", m).onchange = function (ev) { ls.set("ga_as", ev.target.value.trim()); };
     var send = function () {
       var inp = $("[data-text]", m), text = inp.value.trim(); if (!text) return;
       $("[data-post]", m).disabled = true;
-      api({ op: "chat", room: room, text: text, as: ls.get("ga_as") || "" }).then(function () { inp.value = ""; return load(true); }).catch(function (e) { toast(e.message); }).then(function () { var b = $("[data-post]"); if (b) b.disabled = false; });
+      api({ op: "chat", room: room, text: text, as: ls.get("ga_as") || "", re: replyTo ? replyTo.id : "" }).then(function () { inp.value = ""; replyTo = null; chime("tap"); return load(true); }).catch(function (e) { toast(e.message); }).then(function () { var b = $("[data-post]"); if (b) b.disabled = false; });
     };
     $("[data-post]", m).onclick = send;
     $("[data-text]", m).onkeydown = function (ev) { if (ev.key === "Enter") send(); };
   }
 
-  /* ---------- games (bingo) ---------- */
-  var gameFn = "";
+  /* ---------- games: bingo, quiz, polls, scavenger hunt, song requests, joota chupai and the scores ---------- */
+  var gameFn = ls.get("ga_gfn_" + D.slug) || "";
+  var GAME = ls.get("ga_game") || "bingo";
+  var swapMode = false, justSwapped = -1, SWAP_AT = {}, PREV_RANK = null;
+  var GAMES = [["bingo", "🎯", "Bingo"], ["quiz", "🧠", "Quiz"], ["polls", "🗳️", "Polls"], ["hunt", "🗺️", "Hunt"], ["songs", "🎶", "Songs"], ["joota", "👟", "Joota"], ["scores", "🏆", "Scores"]];
+  function gamesOn() {
+    return GAMES.filter(function (g) { var k = g[0]; return k === "quiz" ? (D.quiz || []).length : k === "hunt" ? (D.hunt || []).length : k === "songs" ? D.songs : k === "joota" ? D.joota : true; });
+  }
   function games(m) {
+    var list = gamesOn();
+    if (!list.some(function (g) { return g[0] === GAME; })) GAME = "bingo";
+    var open = (FEED.polls || []).filter(function (p) { return !p.closed && p.mine == null; }).length;
+    m.innerHTML = '<div class="gtabs">' + list.map(function (g) { return '<button class="chip' + (g[0] === GAME ? " on" : "") + '" data-game="' + g[0] + '">' + g[1] + " " + esc(t(g[2])) + (g[0] === "polls" && open ? ' <i class="dot"></i>' : "") + "</button>"; }).join("") + '</div><div id="g"></div>';
+    Array.prototype.forEach.call(m.querySelectorAll("[data-game]"), function (b) { b.onclick = function () { GAME = b.getAttribute("data-game"); ls.set("ga_game", GAME); swapMode = false; chime("tap"); draw(); }; });
+    ({ bingo: bingo, quiz: quiz, polls: polls, hunt: hunt, songs: songs, joota: joota, scores: scoresTab }[GAME] || bingo)($("#g", m));
+  }
+  function prize(k) { var p = (D.prizes || {})[k]; return p ? '<div class="prize">🎁 <b>' + esc(t("Prize")) + ":</b> " + esc(p) + "</div>" : ""; }
+
+  /* ----- bingo ----- */
+  function sizeN() { return D.bingoSize || 3; }
+  function freeN() { return D.freeCell == null ? -1 : D.freeCell; }
+  function winLines() {
+    var n = sizeN(), out = [], r, c, a, b;
+    for (r = 0; r < n; r++) { a = []; for (c = 0; c < n; c++) a.push(r * n + c); out.push(a); }
+    for (c = 0; c < n; c++) { a = []; for (r = 0; r < n; r++) a.push(r * n + c); out.push(a); }
+    a = []; b = []; for (r = 0; r < n; r++) { a.push(r * n + r); b.push(r * n + (n - 1 - r)); } out.push(a, b);
+    return out;
+  }
+  function countLines(mk) { var f = freeN(); return winLines().filter(function (l) { return l.every(function (i) { return i === f || mk.indexOf(i) >= 0; }); }).length; }
+  function fullOf(mk) { var f = freeN(), n = sizeN() * sizeN(); for (var i = 0; i < n; i++) if (i !== f && mk.indexOf(i) < 0) return false; return true; }
+  /** One square away from a first line. */
+  function nearBingo(fn) {
+    var mk = (FEED.marks || {})[fn] || [], f = freeN();
+    if (!mk.length || countLines(mk)) return false;
+    return winLines().some(function (l) { return l.filter(function (i) { return i !== f && mk.indexOf(i) < 0; }).length === 1; });
+  }
+  function swapLeft(fn) {
+    if (!D.swapMins) return 0;
+    var at = Math.max(SWAP_AT[fn] || 0, (FEED.swapAt || {})[fn] || 0);
+    return at ? Math.max(0, at + D.swapMins * 60000 - Date.now()) : 0;
+  }
+  function mmss(ms) { var s = Math.ceil(ms / 1000), m = Math.floor(s / 60); s = s % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+  /** Every second: the swap countdown ticks, and the swap button comes back when it reaches zero. */
+  function swapTick() {
+    var el = $("[data-swapt]"); if (!el) return;
+    var left = swapLeft(gameFn);
+    if (left > 0) el.textContent = mmss(left); else if (TAB === "games" && GAME === "bingo") draw();
+  }
+  function bingo(m) {
     var list = D.events || [];
-    if (!list.length) { m.innerHTML = '<div class="card empty">Games start once the couple adds the functions.</div>'; return; }
-    var e = list.filter(function (x) { return x.id === gameFn; })[0] || nextEvent() || list[0]; gameFn = e.id;
-    var board = (D.bingo || {})[e.id] || [], marks = ((FEED.marks || {})[e.id] || []).slice();
-    var lines = countLines(marks);
-    var h = '<div class="card"><h2>🎯 ' + esc(t("Wedding bingo")) + '</h2><p class="mut">' + esc(t("Tap a square when you've done it. Three in a row is a bingo!")) + '</p><div class="chips" style="margin-bottom:12px">' + list.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-gfn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
-      '<div class="board">' + board.map(function (s, i) { return '<button class="sq' + (marks.indexOf(i) >= 0 ? " on" : "") + '" data-sq="' + i + '">' + esc(s) + "</button>"; }).join("") + "</div>" + (lines ? '<div class="bingo">BINGO! ×' + lines + "</div>" : "") + "</div>";
+    if (!list.length) { m.innerHTML = '<div class="card empty">🎯 Bingo starts once the couple adds the functions. Check back soon!</div>'; return; }
+    var e = list.filter(function (x) { return x.id === gameFn; })[0] || liveEvent() || nextEvent() || list[0]; gameFn = e.id;
+    var size = sizeN(), free = freeN(), board = (D.bingo || {})[e.id] || [], marks = ((FEED.marks || {})[e.id] || []).slice();
+    var lines = countLines(marks), full = marks.length > 0 && fullOf(marks), left = swapLeft(e.id);
+    var hint = swapMode ? t("Tap a square you can't do to swap it for a new one.") : size === 3 ? t("Tap a square when you've done it. Three in a row is a bingo!") : t("Tap a square when you've done it. A full row, column or diagonal is a bingo!");
+    var swapUi = !D.swapMins ? "" : swapMode ? '<button class="btn sm" data-swap>' + esc(t("Cancel")) + "</button>" : left > 0 ? '<span class="pill">🔄 ' + esc(t("Next swap in")) + ' <b data-swapt>' + mmss(left) + "</b></span>" : '<button class="btn sm ghost" data-swap>🔄 ' + esc(t("Swap a square")) + "</button>";
+    var h = '<div class="card"><h2>🎯 ' + esc(t("Wedding bingo")) + '</h2><p class="mut">' + esc(hint) + "</p>" + prize("bingo") +
+      '<div class="chips" style="margin-bottom:12px">' + list.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-gfn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
+      '<div class="board s' + size + (swapMode ? " swapping" : "") + '">' + board.map(function (sq, i) {
+        if (i === free) return '<div class="sq on free">★<small>' + esc(t("Free")) + "</small></div>";
+        return '<button class="sq' + (marks.indexOf(i) >= 0 ? " on" : "") + (i === justSwapped ? " new" : "") + '" data-sq="' + i + '">' + esc(sq) + "</button>";
+      }).join("") + "</div>" +
+      (full ? '<div class="bingo">🃏 ' + esc(t("Full house!")) + "</div>" : lines ? '<div class="bingo">BINGO! ×' + lines + "</div>" : "") +
+      (swapUi ? '<div class="row" style="justify-content:center;margin-top:12px">' + swapUi + "</div>" : "") + "</div>";
+    justSwapped = -1;
     var lb = FEED.leaders || [];
-    h += '<div class="card"><h2>🏆 ' + esc(t("Leaderboard")) + "</h2>" + (lb.length ? '<table class="lb">' + lb.map(function (x, i) { return "<tr" + (x.me ? ' class="me"' : "") + "><td>" + (i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1) + "</td><td>" + esc(x.name) + '</td><td style="text-align:right">' + x.lines + " " + esc(t(x.lines === 1 ? "line" : "lines")) + " · " + x.marks + " " + esc(t(x.marks === 1 ? "square" : "squares")) + "</td></tr>"; }).join("") + "</table>" : '<div class="empty">' + esc(t(READY ? "Be the first on the board!" : "Loading…")) + "</div>") + "</div>";
+    h += '<div class="card"><h2>🏆 ' + esc(t("Leaderboard")) + "</h2>" + (lb.length ? '<table class="lb">' + lb.map(function (x, i) { return "<tr" + (x.me ? ' class="me"' : "") + "><td>" + medal(i) + "</td><td>" + esc(x.name) + '</td><td style="text-align:right">' + x.lines + " " + esc(t(x.lines === 1 ? "line" : "lines")) + " · " + x.marks + " " + esc(t(x.marks === 1 ? "square" : "squares")) + "</td></tr>"; }).join("") + "</table>" : '<div class="empty">' + esc(t(READY ? "Be the first on the board!" : "Loading…")) + "</div>") + "</div>";
     m.innerHTML = h;
-    Array.prototype.forEach.call(m.querySelectorAll("[data-gfn]"), function (b) { b.onclick = function () { gameFn = b.getAttribute("data-gfn"); draw(); }; });
+    Array.prototype.forEach.call(m.querySelectorAll("[data-gfn]"), function (b) { b.onclick = function () { gameFn = b.getAttribute("data-gfn"); ls.set("ga_gfn_" + D.slug, gameFn); swapMode = false; draw(); }; });
+    var sw = $("[data-swap]", m); if (sw) sw.onclick = function () { swapMode = !swapMode; chime("tap"); draw(); };
     Array.prototype.forEach.call(m.querySelectorAll("[data-sq]"), function (b) {
       b.onclick = function () {
-        var i = +b.getAttribute("data-sq"), k = marks.indexOf(i); if (k >= 0) marks.splice(k, 1); else marks.push(i);
-        FEED.marks = FEED.marks || {}; FEED.marks[e.id] = marks.slice(); draw();
-        api({ op: "bingo", fn: e.id, marks: marks, as: ls.get("ga_as") || "" }).then(function (r) { if (r.lines > lines) toast("🎉 BINGO!"); return load(true); }).catch(function (err) { toast(err.message); });
+        var i = +b.getAttribute("data-sq");
+        if (swapMode) { if (marks.indexOf(i) >= 0) { toast("You've done that one! Swap a square you haven't done yet."); return; } doSwap(e, i); return; }
+        var prev = marks.slice(), k = marks.indexOf(i), adding = k < 0;
+        if (adding) marks.push(i); else marks.splice(k, 1);
+        FEED.marks = FEED.marks || {}; FEED.marks[e.id] = marks.slice(); chime("tap"); buzz(12); draw();
+        api({ op: "bingo", fn: e.id, marks: marks, as: ls.get("ga_as") || "" }).then(function (r) {
+          if (r.full && !full) celebrate("🃏 " + t("Full house!"), e.n, "Full house at " + D.couple + "'s " + e.n + "! Every bingo square done 🃏🎉");
+          else if (r.lines > lines) celebrate("🎉 BINGO!", e.n + " · ×" + r.lines, "BINGO! 🎉 I just got a line at " + D.couple + "'s " + e.n + "!");
+          else if (adding) proofSheet(e, board[i]);
+          return load(true);
+        }).catch(function (err) {
+          // The save failed, so the square goes back to how it was: the board never shows a mark the server lacks.
+          FEED.marks[e.id] = prev; chime("bad"); draw(); toast(err.message);
+        });
       };
     });
   }
-  function countLines(mk) { var L = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]; return L.filter(function (l) { return l.every(function (i) { return mk.indexOf(i) >= 0; }); }).length; }
+  function medal(i) { return i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1; }
+  function doSwap(e, i) {
+    if (swapLeft(e.id) > 0) { toast(t("Next swap in") + " " + mmss(swapLeft(e.id))); return; }
+    api({ op: "swap", fn: e.id, cell: i }).then(function (r) {
+      D.bingo[e.id] = r.board; SWAP_AT[e.id] = Date.now(); swapMode = false; justSwapped = i; chime(); buzz(30);
+      toast("🔄 " + t("New square!") + " " + r.square); draw(); return load(true);
+    }).catch(function (err) {
+      if (err.retryIn) SWAP_AT[e.id] = Date.now() - (D.swapMins * 60000 - err.retryIn);
+      swapMode = false; chime("bad"); toast(err.message); draw();
+    });
+  }
+  /** After marking a square: offer a camera shot as proof (it goes to the gallery like any camera photo). */
+  function proofSheet(e, sq) {
+    var used = (FEED.used || {})[e.id] || 0;
+    if (!on("camera") || !(D.camOpen && D.camOpen[e.id]) || D.shots - used <= 0 || $(".sheet")) return;
+    var o = document.createElement("div"); o.className = "sheet";
+    o.innerHTML = '<div class="pcard"><b>📸 ' + esc(t("Snap a photo as proof?")) + '</b><p class="mut">“' + esc(sq) + "” · " + esc(t("uses 1 camera shot")) + '</p><div class="row" style="gap:8px;justify-content:center"><label class="btn"><input type="file" accept="image/*" capture="environment" class="hide" data-proof>' + esc(t("Snap")) + '</label><button class="btn ghost" data-x>' + esc(t("Skip")) + "</button></div></div>";
+    document.body.appendChild(o);
+    var close = function () { if (o.parentNode) o.remove(); }, timer = setTimeout(close, 9000);
+    $("[data-x]", o).onclick = close;
+    var inp = $("[data-proof]", o);
+    inp.onclick = function () { clearTimeout(timer); };
+    inp.onchange = function () { if (inp.files && inp.files[0]) shoot(e, inp.files[0]); close(); };
+  }
+
+  /* ----- quiz: how well do you know the couple? ----- */
+  function quiz(m) {
+    var Q = D.quiz || [], F = FEED.quiz || { ans: [], right: [] }, A = F.ans || [], R = F.right || [];
+    var score = Q.filter(function (q, i) { return A[i] >= 0 && A[i] === R[i]; }).length, done = A.filter(function (a) { return a >= 0; }).length;
+    var h = '<div class="card"><h2>🧠 ' + esc(t("How well do you know the couple?")) + '</h2><p class="mut">' + score + " / " + Q.length + (done < Q.length ? " · " + (Q.length - done) + " to go" : "") + "</p>" + prize("quiz") +
+      Q.map(function (q, i) {
+        var a = A[i] == null ? -1 : A[i];
+        return '<div class="qq"><b>' + (i + 1) + ". " + esc(q.q) + '</b><div class="opts">' + q.o.map(function (o, k) {
+          if (a < 0) return '<button class="opt" data-q="' + i + '" data-c="' + k + '">' + esc(o) + "</button>";
+          return '<div class="opt' + (k === R[i] ? " right" : k === a ? " wrong" : "") + '">' + (k === R[i] ? "✅ " : k === a ? "❌ " : "") + esc(o) + "</div>";
+        }).join("") + "</div></div>";
+      }).join("") + "</div>";
+    var qb = FEED.quizBoard || [];
+    if (qb.length) h += '<div class="card"><h2>🏅 ' + esc(t("Top quiz scores")) + '</h2><table class="lb">' + qb.map(function (x, i) { return "<tr" + (x.me ? ' class="me"' : "") + "><td>" + medal(i) + "</td><td>" + esc(x.name) + '</td><td style="text-align:right">' + x.n + " / " + Q.length + "</td></tr>"; }).join("") + "</table></div>";
+    m.innerHTML = h;
+    Array.prototype.forEach.call(m.querySelectorAll("[data-q]"), function (b) {
+      b.onclick = function () {
+        var i = +b.getAttribute("data-q"), c = +b.getAttribute("data-c");
+        Array.prototype.forEach.call(m.querySelectorAll('[data-q="' + i + '"]'), function (x) { x.disabled = true; });
+        api({ op: "quiz", i: i, c: c, as: ls.get("ga_as") || "" }).then(function (r) {
+          FEED.quiz = FEED.quiz || { ans: [], right: [] }; FEED.quiz.ans[i] = c; FEED.quiz.right[i] = r.a;
+          if (r.right) { chime(); buzz(25); toast("✅ " + t("Right!")); } else { chime("bad"); toast("❌ " + t("Not quite")); }
+          draw();
+          if (r.score === Q.length && FEED.quiz.ans.filter(function (x) { return x >= 0; }).length === Q.length) celebrate("🧠 " + r.score + " / " + Q.length, t("How well do you know the couple?"), "I got " + r.score + "/" + Q.length + " in the couple quiz at " + D.couple + "'s wedding! 🧠");
+          return load(true);
+        }).catch(function (err) { toast(err.message); load(true); });
+      };
+    });
+  }
+
+  /* ----- live polls and predictions ----- */
+  function pollHtml(p) {
+    var h = '<div class="poll" data-poll="' + esc(p.id) + '"><div class="pq">' + (p.type === "guess" ? "🔮 " : "🗳️ ") + esc(p.q) + "</div>";
+    if (p.type === "guess") {
+      if (p.answer != null) h += '<p><b>' + esc(t("Answer")) + ":</b> " + esc(p.answer) + (p.winners.length ? "<br><b>" + esc(t("Closest")) + ":</b> " + p.winners.map(esc).join(", ") : "") + "</p>" + (p.won ? '<div class="bingo" style="font-size:20px">🎉 ' + esc(t("You won!")) + " +10</div>" : "") + (p.mine != null ? '<p class="mut">' + esc(t("Your guess")) + ": " + esc(p.mine) + "</p>" : "");
+      else if (p.closed) h += '<p class="mut">' + esc(t("Closed")) + (p.mine != null ? " · " + esc(t("Your guess")) + ": " + esc(p.mine) : "") + "</p>";
+      else h += '<div class="send"><input class="inp" maxlength="30" data-guess placeholder="e.g. 7:45 pm, or 120" value="' + esc(p.mine == null ? "" : p.mine) + '"><button class="btn" data-g>' + esc(t("Send guess")) + "</button></div>";
+    } else {
+      h += '<div class="opts">' + p.o.map(function (o, k) {
+        if (!p.counts) return '<button class="opt" data-v="' + k + '"' + (p.closed ? " disabled" : "") + ">" + esc(o) + "</button>";
+        var pct = p.total ? Math.round((p.counts[k] / p.total) * 100) : 0;
+        return '<button class="bar' + (p.mine === k ? " on" : "") + '" data-v="' + k + '"' + (p.closed ? " disabled" : "") + '><span style="width:' + pct + '%"></span><em>' + (p.mine === k ? "✓ " : "") + esc(o) + "</em><b>" + pct + "%</b></button>";
+      }).join("") + "</div>";
+    }
+    return h + '<div class="mut" style="font-size:12px;margin-top:6px">' + p.total + " " + esc(t("votes")) + (p.closed ? " · " + esc(t("Closed")) : "") + "</div></div>";
+  }
+  function bindPolls(m) {
+    Array.prototype.forEach.call(m.querySelectorAll("[data-poll]"), function (box) {
+      var id = box.getAttribute("data-poll");
+      Array.prototype.forEach.call(box.querySelectorAll("[data-v]"), function (b) {
+        b.onclick = function () {
+          var c = +b.getAttribute("data-v"); chime("tap"); buzz(12);
+          api({ op: "vote", poll: id, c: c, as: ls.get("ga_as") || "" }).then(function () { return load(true); }).catch(function (err) { toast(err.message); });
+        };
+      });
+      var g = $("[data-g]", box); if (g) g.onclick = function () {
+        var v = $("[data-guess]", box).value.trim(); if (!v) return;
+        g.disabled = true;
+        api({ op: "vote", poll: id, g: v, as: ls.get("ga_as") || "" }).then(function () { toast("🔮 " + v); chime(); return load(true); }).catch(function (err) { toast(err.message); g.disabled = false; });
+      };
+    });
+  }
+  function polls(m) {
+    var P = FEED.polls || [];
+    m.innerHTML = '<div class="card"><h2>🗳️ ' + esc(t("Live polls")) + "</h2>" + (P.length ? P.map(function (p) { return pollHtml(p); }).join("") : '<div class="empty">' + esc(t(READY ? "Polls appear here when the couple starts one." : "Loading…")) + "</div>") + "</div>";
+    bindPolls(m);
+  }
+
+  /* ----- scavenger hunt ----- */
+  function hunt(m) {
+    var names = D.hunt || [], have = FEED.stamps || [], n = names.filter(function (x, i) { return have.indexOf(i) >= 0; }).length;
+    m.innerHTML = '<div class="card"><h2>🗺️ ' + esc(t("Scavenger hunt")) + '</h2><p class="mut">' + esc(t("Find the QR codes at the venue and scan them with your phone camera.")) + "</p>" +
+      '<div class="prog"><span style="width:' + (names.length ? Math.round((n / names.length) * 100) : 0) + '%"></span></div><p><b>' + n + " / " + names.length + "</b> " + esc(t("stamps")) + (n === names.length && n ? " · 🗺️ Explorer!" : "") + "</p>" +
+      '<div class="stamps">' + names.map(function (x, i) { var ok = have.indexOf(i) >= 0; return '<div class="stamp' + (ok ? " on" : "") + '"><i>' + (ok ? "✅" : "❔") + "</i>" + esc(x) + "</div>"; }).join("") + "</div></div>";
+  }
+
+  /* ----- song requests ----- */
+  function songs(m) {
+    var S = FEED.songs || [];
+    m.innerHTML = '<div class="card"><h2>🎶 ' + esc(t("Song requests")) + '</h2><div class="send"><input class="inp" maxlength="80" data-song placeholder="' + esc(t("Request a song")) + '"><button class="btn" data-add>' + esc(t("Add")) + "</button></div>" +
+      (S.length ? '<div class="songs">' + S.map(function (x) { return '<div class="song"><button class="up' + (x.mine ? " on" : "") + '" data-up="' + esc(x.id) + '">▲<b>' + x.votes + '</b></button><div class="sp"><b>' + esc(x.text) + '</b><div class="mut" style="font-size:12px">' + esc(x.name) + "</div></div></div>"; }).join("") + "</div>" : '<div class="empty">' + esc(t(READY ? "No requests yet. Add the first song!" : "Loading…")) + "</div>") + "</div>";
+    var add = function () {
+      var i = $("[data-song]", m), v = i.value.trim(); if (v.length < 2) return;
+      api({ op: "song", text: v, as: ls.get("ga_as") || "" }).then(function () { i.value = ""; chime(); return load(true); }).catch(function (e) { toast(e.message); });
+    };
+    $("[data-add]", m).onclick = add;
+    $("[data-song]", m).onkeydown = function (ev) { if (ev.key === "Enter") add(); };
+    Array.prototype.forEach.call(m.querySelectorAll("[data-up]"), function (b) { b.onclick = function () { chime("tap"); buzz(10); api({ op: "song", id: b.getAttribute("data-up") }).then(function () { return load(true); }).catch(function (e) { toast(e.message); }); }; });
+  }
+
+  /* ----- joota chupai ----- */
+  var bidSide = "";
+  function joota(m) {
+    var J = FEED.joota || { bride: 0, groom: 0, deal: 0, mine: 0, n: 0 }, inr = function (n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); };
+    var h = '<div class="card"><h2>👟 ' + esc(t("Joota chupai")) + '</h2><p class="mut">The bride\'s side has hidden the groom\'s shoes! Bid what it should cost to get them back.</p>' +
+      '<div class="joota"><div><span>' + esc(t("Bride's side asks")) + "</span><b>" + inr(J.bride) + '</b></div><div class="vs">⚔️</div><div><span>' + esc(t("Groom's side offers")) + "</span><b>" + inr(J.groom) + "</b></div></div>";
+    if (J.deal) h += '<div class="bingo">🤝 ' + esc(t("Deal done!")) + " " + inr(J.deal) + "</div>";
+    else {
+      if (!D.side) h += '<div class="chips" style="margin:10px 0"><button class="chip' + (bidSide === "bride" ? " on" : "") + '" data-bs="bride">' + esc(t("Bride's side")) + '</button><button class="chip' + (bidSide === "groom" ? " on" : "") + '" data-bs="groom">' + esc(t("Groom's side")) + "</button></div>";
+      h += '<div class="send"><input class="inp" type="number" min="1" inputmode="numeric" data-amt placeholder="' + esc(t("Your bid (₹)")) + '" value="' + (J.mine || "") + '"><button class="btn" data-bid>' + esc(t("Bid")) + "</button></div>";
+    }
+    m.innerHTML = h + "</div>";
+    Array.prototype.forEach.call(m.querySelectorAll("[data-bs]"), function (b) { b.onclick = function () { bidSide = b.getAttribute("data-bs"); draw(); }; });
+    var b = $("[data-bid]", m); if (b) b.onclick = function () {
+      var amt = parseInt($("[data-amt]", m).value, 10); if (!(amt > 0)) return;
+      api({ op: "bid", amt: amt, side: bidSide, as: ls.get("ga_as") || "" }).then(function () { chime(); buzz(20); toast("👟 " + inr(amt)); return load(true); }).catch(function (e) { toast(e.message); });
+    };
+  }
+
+  /* ----- scores: the two sides and every family ----- */
+  function sidesHtml(sd) {
+    var tot = (sd.bride || 0) + (sd.groom || 0), pct = tot ? Math.round((sd.bride / tot) * 100) : 50;
+    return '<h2>⚔️ ' + esc(t("Bride's side vs groom's side")) + '</h2><div class="tug"><span style="width:' + pct + '%"></span></div><div class="row"><b class="sp">' + esc(t("Bride's side")) + " · " + (sd.bride || 0) + '</b><b>' + (sd.groom || 0) + " · " + esc(t("Groom's side")) + "</b></div>";
+  }
+  function scoresTab(m) {
+    var B = FEED.board || [], me = FEED.me;
+    var h = FEED.sides ? '<div class="card">' + sidesHtml(FEED.sides) + "</div>" : "";
+    if (me && me.pts) h += scoreCard().replace(/<button[^]*?<\/button>/, "");
+    h += '<div class="card"><h2>🏆 ' + esc(t("Family leaderboard")) + "</h2>" + prize("overall") + (B.length ? '<table class="lb">' + B.map(function (x, i) {
+      var up = PREV_RANK && PREV_RANK[x.name] != null && i < PREV_RANK[x.name];
+      return "<tr class=\"" + (x.me ? "me " : "") + (up ? "up" : "") + "\"><td>" + medal(i) + "</td><td>" + esc(x.name) + (x.title ? '<div class="mut" style="font-size:12px">' + esc(x.title) + "</div>" : "") + '</td><td style="text-align:right"><b>' + x.pts + "</b> " + esc(t("points")) + "</td></tr>";
+    }).join("") + "</table>" : '<div class="empty">' + esc(t(READY ? "Be the first on the board!" : "Loading…")) + "</div>") + "</div>";
+    PREV_RANK = {}; B.forEach(function (x, i) { PREV_RANK[x.name] = i; });
+    h += '<div class="card"><h3>' + esc(t("How to earn points")) + '</h3><div class="kv" style="font-size:14px"><span>🎯 Bingo</span><div>1 a square · 5 a line · 10 a full card</div><span>🧠 Quiz</span><div>3 a right answer</div><span>📸 Camera</span><div>1 a photo</div><span>🗺️ Hunt</span><div>3 a stamp</div><span>🗳️ Polls</span><div>1 a vote · 10 for the closest guess</div><span>💌 Blessing</span><div>2</div><span>🎶 Songs</span><div>1 a request (up to 3)</div></div></div>';
+    m.innerHTML = h;
+  }
 
   /* ---------- the feed ---------- */
   var loading = null;
@@ -288,14 +706,22 @@
     }).catch(function () {}).then(function () { loading = null; });
     return loading;
   }
+  /** Every 12 seconds, or every 5 while a function is live or a poll is open, so races and polls feel live. */
+  function tick() {
+    var fast = liveEvent() || (FEED.polls || []).some(function (p) { return !p.closed; });
+    setTimeout(function () { if (!document.hidden) load(); tick(); }, fast ? 5000 : 12000);
+  }
 
   /* ---------- the join page (/w/<link>): people without a family link ---------- */
   function joinPage() {
     document.body.className = "join";
+    var stamp = /^#s=([\w.-]+)$/.exec(location.hash || ""), mine = ls.get("ga_key_" + D.slug);
+    if (stamp && mine) { location.replace("/w/" + encodeURIComponent(D.slug) + "/" + encodeURIComponent(mine) + "#s=" + stamp[1]); return; }
     var saved = ls.get("ga_join_" + D.slug);
     var m = document.createElement("div"); m.className = "wrap";
     m.innerHTML = '<div class="hero"><div class="k">Wedding app</div><h1 class="serif">' + esc(D.b) + ' <span class="amp">&amp;</span> ' + esc(D.g) + '</h1><div class="d">' + esc(nice(D.date).split(" · ")[0]) + "</div></div>" +
-      '<div class="card"><h2>Open your wedding app</h2><p>The couple sends each family its own link on WhatsApp. Open that link to see your schedule, stay and camera.</p>' +
+      (stamp ? '<div class="card"><h2>🗺️ ' + esc(t("Scavenger hunt")) + "</h2><p>Open your family's wedding app link first (from WhatsApp), then scan this code again to collect the stamp.</p></div>" : "") +
+      '<div class="card"><h2>Open your wedding app</h2><p>The couple sends each family its own link on WhatsApp. Open it for your schedule, stay, the disposable camera, wedding bingo, polls and more.</p>' +
       (D.joins ? '<p class="mut">No link? Ask to join and the couple will let you in.</p></div><div class="card" id="j"></div>' : "</div>");
     document.body.innerHTML = ""; document.body.appendChild(m); devBar();
     var box = $("#j"); if (!box) return;
@@ -326,12 +752,80 @@
     check();
   }
 
+  /* ---------- the venue screen (/w/<link>/<screen key>): a projector or TV cycles through photos, scores, polls and blessings ---------- */
+  function screenPage() {
+    document.body.className = "screen";
+    document.body.innerHTML = '<div class="scr"><div class="scrtop"><b class="serif">' + esc(D.couple) + '</b><span data-clock></span></div><div class="scrmain" id="sm"><div class="scrhello serif">' + esc(D.b) + " &amp; " + esc(D.g) + '</div></div><div class="scrfoot" data-foot></div></div>';
+    var S = {}, slide = 0, pic = 0, bl = 0;
+    var kinds = function () {
+      var k = [];
+      if ((S.gallery || []).length) k.push("photos");
+      if ((S.board || []).length) k.push("scores");
+      if ((S.polls || []).length) k.push("poll");
+      if ((S.blessings || []).length) k.push("bless");
+      if ((S.gallery || []).length > 6) k.push("photos");
+      if ((S.songs || []).length) k.push("songs");
+      if (S.joota && (S.joota.bride || S.joota.groom || S.joota.deal)) k.push("joota");
+      return k.length ? k : ["hello"];
+    };
+    var inr = function (n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); };
+    function paint() {
+      var ks = kinds(), k = ks[slide % ks.length], el = $("#sm"), h = "";
+      if (k === "photos") {
+        var g = S.gallery, few = [];
+        for (var i = 0; i < Math.min(5, g.length); i++) few.push(g[(pic + i) % g.length]);
+        pic += few.length;
+        h = '<div class="collage">' + few.map(function (p, i) { return '<figure class="c' + i + '"><img src="' + esc(p.d || p.t) + '" alt=""><figcaption>' + esc(p.by) + "</figcaption></figure>"; }).join("") + "</div>";
+      } else if (k === "scores") {
+        h = '<h2 class="serif">🏆 Family leaderboard</h2>' + (S.sides ? '<div class="tug big"><span style="width:' + ((S.sides.bride + S.sides.groom) ? Math.round((S.sides.bride / (S.sides.bride + S.sides.groom)) * 100) : 50) + '%"></span></div><div class="row"><b class="sp">Bride\'s side · ' + S.sides.bride + "</b><b>" + S.sides.groom + " · Groom's side</b></div>" : "") +
+          '<ol class="sboard">' + S.board.map(function (x) { return "<li><b>" + esc(x.name) + "</b><span>" + esc(x.title) + "</span><em>" + x.pts + "</em></li>"; }).join("") + "</ol>";
+      } else if (k === "poll") {
+        var p = S.polls[0];
+        h = '<h2 class="serif">' + (p.type === "guess" ? "🔮 " : "🗳️ ") + esc(p.q) + "</h2>" + (p.type === "guess" ? (p.answer != null ? '<p class="huge">' + esc(p.answer) + "</p><p>Closest: " + p.winners.map(esc).join(", ") + "</p>" : '<p class="huge">' + p.total + " guesses</p><p>Make yours in the wedding app!</p>") :
+          '<div class="sbars">' + p.o.map(function (o, i) { var pct = p.total ? Math.round((p.counts[i] / p.total) * 100) : 0; return '<div class="sbar"><span style="width:' + pct + '%"></span><em>' + esc(o) + "</em><b>" + pct + "%</b></div>"; }).join("") + "</div><p>" + p.total + " votes · vote in the wedding app</p>");
+      } else if (k === "bless") {
+        var B = S.blessings, few2 = [];
+        for (var j = 0; j < Math.min(3, B.length); j++) few2.push(B[(bl + j) % B.length]);
+        bl += few2.length;
+        h = '<h2 class="serif">💌 Blessings</h2>' + few2.map(function (x) { return '<blockquote>“' + esc(x.text) + "”<cite>— " + esc(x.name) + "</cite></blockquote>"; }).join("");
+      } else if (k === "songs") {
+        h = '<h2 class="serif">🎶 Most-wanted songs</h2><ol class="sboard">' + S.songs.map(function (x) { return "<li><b>" + esc(x.text) + "</b><span>" + esc(x.name) + "</span><em>▲ " + x.votes + "</em></li>"; }).join("") + "</ol>";
+      } else if (k === "joota") {
+        h = '<h2 class="serif">👟 Joota chupai</h2>' + (S.joota.deal ? '<p class="huge">🤝 ' + inr(S.joota.deal) + "</p><p>Deal done!</p>" : '<div class="joota big"><div><span>Bride\'s side asks</span><b>' + inr(S.joota.bride) + '</b></div><div class="vs">⚔️</div><div><span>Groom\'s side offers</span><b>' + inr(S.joota.groom) + "</b></div></div>");
+      } else h = '<div class="scrhello serif">' + esc(D.b) + " &amp; " + esc(D.g) + '</div><p>Open your family\'s wedding app to play bingo, vote in polls and share photos. They show up here!</p>';
+      el.innerHTML = h; el.className = "scrmain"; void el.offsetWidth; el.className = "scrmain fade";
+    }
+    function feedS() {
+      return api({ op: "screen" }).then(function (j) {
+        var first = !S.board; S = j;
+        var n = (S.news || [])[0]; $("[data-foot]").textContent = n ? "📣 " + n.text : "";
+        if (first) paint();
+      }).catch(function (e) { $("#sm").innerHTML = '<p>' + esc(e.message) + "</p>"; });
+    }
+    var clock = function () { var d = new Date(); $("[data-clock]").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+    clock(); setInterval(clock, 20000);
+    feedS(); setInterval(feedS, 10000);
+    setInterval(function () { slide++; paint(); }, 9000);
+    document.body.onclick = function () { var r = document.documentElement; if (!document.fullscreenElement && r.requestFullscreen) r.requestFullscreen().catch(function () {}); };
+  }
+
+
   /* ---------- start ---------- */
   if (D.mode === "join") { joinPage(); return; }
-  var h = (location.hash || "").slice(1);
+  if (D.mode === "screen") { screenPage(); return; }
+  var h = (location.hash || "").slice(1), stampCode = /^s=([\w.-]+)$/.exec(h);
   if (TABS.some(function (x) { return x[0] === h; })) TAB = h;
+  if (stampCode) { history.replaceState(null, "", location.pathname); if (on("games")) { TAB = "games"; GAME = "hunt"; } }
   shell();
-  load();
-  setInterval(function () { if (!document.hidden) load(); }, 12000);
+  load().then(function () {
+    if (!stampCode || !on("games")) return;
+    api({ op: "stamp", s: stampCode[1] }).then(function (r) {
+      if (r.already) toast("✅ " + r.name + " · " + r.have + "/" + r.total);
+      else celebrate("🗺️ " + r.name, r.have + " / " + r.total + " " + t("stamps"), "I found the " + r.name + " stamp at " + D.couple + "'s wedding! 🗺️");
+      return load(true);
+    }).catch(function (e) { toast(e.message); });
+  });
+  tick();
+  setInterval(swapTick, 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();

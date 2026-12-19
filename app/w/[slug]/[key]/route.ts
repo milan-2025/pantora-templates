@@ -1,5 +1,6 @@
 import { getPayloadClient } from "@/lib/cms/queries";
-import { GuestAppError, getGuestAppConfig, openAsGuest, startView } from "@/lib/guestApp/server";
+import { coupleNames } from "@/lib/invites";
+import { GuestAppError, getGuestAppConfig, openAsGuest, openScreen, startView } from "@/lib/guestApp/server";
 import { guestAppHtml, guestAppMessageHtml, htmlResponse } from "@/lib/guestApp/page";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const payload = await getPayloadClient();
   const dev = (await getGuestAppConfig(payload)).devNotice;
   try {
+    // The venue screen (projector or TV) has its own link from the planner.
+    const scr = await openScreen(payload, slug, decodeURIComponent(key));
+    if (scr) {
+      const couple = coupleNames(scr.state);
+      return htmlResponse(
+        guestAppHtml(
+          { title: `${couple} · Wedding screen`, description: "Photos, scores and the live poll for the venue screen." },
+          { mode: "screen", slug: scr.invite.slug, key: decodeURIComponent(key), couple, b: String(scr.state.b ?? ""), g: String(scr.state.g ?? ""), events: scr.events, features: scr.features },
+        ),
+      );
+    }
     const ctx = await openAsGuest(payload, slug, decodeURIComponent(key));
     const view = await startView(payload, ctx);
     const base = `/w/${encodeURIComponent(ctx.invite.slug)}/${encodeURIComponent(decodeURIComponent(key))}`;
