@@ -1,0 +1,71 @@
+1
+00:00:00,500 --> 00:00:02,629
+9 AM. Your ads ran all night.
+
+2
+00:00:02,629 --> 00:00:05,051
+Thirty-two new leads are waiting.
+
+3
+00:00:05,951 --> 00:00:10,382
+LeadFlow has already pulled them in from
+your Google Sheet, and shared them out.
+
+4
+00:00:11,451 --> 00:00:14,231
+9:15. Priya opens her Today screen.
+
+5
+00:00:14,231 --> 00:00:16,931
+Only her leads, most urgent first.
+
+6
+00:00:17,831 --> 00:00:19,181
+One tap to call Rahul.
+
+7
+00:00:19,181 --> 00:00:22,618
+The call is logged, and a follow-up is set
+for Thursday.
+
+8
+00:00:23,518 --> 00:00:25,867
+11:30. A new Diwali offer lead.
+
+9
+00:00:25,867 --> 00:00:29,430
+Her phone buzzes, and one tap sends a
+WhatsApp.
+
+10
+00:00:30,330 --> 00:00:34,415
+2 PM. A follow-up is due, and LeadFlow
+reminds her.
+
+11
+00:00:34,415 --> 00:00:35,856
+No more notebooks.
+
+12
+00:00:36,756 --> 00:00:43,305
+5 PM. The owner checks the team report:
+calls, first response time and wins, for
+every caller.
+
+13
+00:00:44,205 --> 00:00:48,303
+The campaign report shows which ad brought
+buyers, not just clicks.
+
+14
+00:00:49,205 --> 00:00:51,311
+6 PM. Everyone goes home.
+
+15
+00:00:51,311 --> 00:00:53,164
+Every lead was called.
+
+16
+00:00:54,064 --> 00:01:01,511
+LeadFlow CRM. Free for 14 days, then ₹499
+a month for your whole team.

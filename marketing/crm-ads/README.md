@@ -20,7 +20,7 @@ Every frame is rendered from the HTML scenes in `src/`, so the text, timing and 
 | `<ad>.srt` | Captions of the voiceover. Upload with the video on Meta/YouTube: most feed views start muted |
 | `stems/voiceover.mp3`, `stems/music.mp3`, `stems/sfx.mp3` | Separate tracks, in sync with the video, to re-mix in any editor (e.g. voice only, or your own music under the voice). For a fully silent ad, mute the track in the ad tool or editor |
 
-Video: 1920×1080, 30 fps, H.264. Audio: AAC 192 kb/s, loudness normalised to −14 LUFS (the usual target for social video).
+Video: 1920×1080, 30 fps, H.264. Audio: AAC 192 kb/s, loudness normalised to about −14 to −15 LUFS (the usual range for social video).
 
 Scenes that show numbers say *demo data* (or *app screen · demo data* for real app screenshots), like the sales page. The names, leads and amounts are made up.
 
