@@ -1,0 +1,70 @@
+1
+00:00:00,300 --> 00:00:02,646
+Someone just filled in your lead form.
+
+2
+00:00:02,646 --> 00:00:04,498
+Right now, they're interested.
+
+3
+00:00:05,398 --> 00:00:08,258
+In five minutes, they're scrolling
+something else.
+
+4
+00:00:08,258 --> 00:00:10,718
+In five hours, they've forgotten your
+name.
+
+5
+00:00:11,618 --> 00:00:13,578
+So how fast does your team call back?
+
+6
+00:00:15,218 --> 00:00:19,215
+With LeadFlow, your Meta lead form sends
+leads to a Google Sheet.
+
+7
+00:00:19,215 --> 00:00:22,105
+LeadFlow reads it every few minutes, by
+itself.
+
+8
+00:00:23,005 --> 00:00:26,377
+The lead is shared out to the next caller,
+and their phone gets an alert.
+
+9
+00:00:28,005 --> 00:00:32,328
+One tap to call. One tap to WhatsApp, with
+your message ready.
+
+10
+00:00:33,228 --> 00:00:36,146
+The call is logged. The next follow-up is
+set.
+
+11
+00:00:36,146 --> 00:00:39,508
+And the owner sees response times for the
+whole team.
+
+12
+00:00:40,407 --> 00:00:44,561
+Works on any phone. Install it on your
+home screen, like an app.
+
+13
+00:00:45,461 --> 00:00:48,413
+Call your next lead in five minutes, not
+five hours.
+
+14
+00:00:49,661 --> 00:00:53,276
+Start your free 14-day trial of LeadFlow
+CRM.
+
+15
+00:00:53,276 --> 00:00:56,489
+No card, no setup fee, no long contract.
