@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ad 2 · A day with LeadFlow</title>
+<link rel="stylesheet" href="ads.css">
+<style>
+.dawn{background:radial-gradient(1200px 800px at 85% 0%,#ffd9b0 0%,transparent 60%),radial-gradient(1000px 800px at 0% 100%,#dbe6ff 0%,transparent 60%),#fdf3ea}
+.noon{background:radial-gradient(1200px 800px at 80% 0%,#fff1c9 0%,transparent 60%),radial-gradient(1000px 800px at 0% 100%,#e4ecff 0%,transparent 60%),#fffaf0}
+.after{background:radial-gradient(1200px 800px at 90% 10%,#ffe0b8 0%,transparent 60%),radial-gradient(900px 700px at 0% 100%,#f7e1ff 0%,transparent 60%),#fdf1e3}
+.golden{background:radial-gradient(1200px 900px at 90% 20%,#ffc98a 0%,transparent 60%),radial-gradient(900px 700px at 0% 100%,#ffe3c4 0%,transparent 60%),#fbe6cf}
+.dusk{background:radial-gradient(1200px 800px at 85% 10%,#e07a6a 0%,transparent 55%),radial-gradient(1100px 800px at 10% 100%,#3b1f4a 0%,transparent 70%),#5a2d55;color:#fff}
+.dusk .kicker{color:var(--mari)}
+.time-chip{background:#fff;color:var(--plum);box-shadow:var(--sh)}
+.dusk .time-chip{background:rgb(255 255 255/.12);color:#fff;box-shadow:none;border:1px solid rgb(255 255 255/.25)}
+.mini{width:420px;padding:18px 22px 18px 28px;font-size:19px}
+.mini .name{font-size:24px}
+.stack{position:relative;width:460px;height:560px}
+.stack .lead{position:absolute;left:0}
+.call{width:520px;padding:34px;border-radius:30px;background:linear-gradient(160deg,#1b2c4a,#0f1a2e);color:#fff;text-align:center;box-shadow:var(--sh-lg);font-family:var(--ui)}
+.call .av{width:110px;height:110px;margin:0 auto 18px;font-size:42px}
+.call h5{font:600 36px/1.2 var(--ui)}
+.call p{font:400 24px/1.4 var(--ui);opacity:.7;margin-top:6px}
+.call .end{width:84px;height:84px;margin:26px auto 0;border-radius:50%;background:#ef4444;display:grid;place-items:center;font-size:38px}
+.adpost{width:470px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:var(--sh-lg);font-family:var(--ui);text-align:left}
+.adpost .hd{display:flex;align-items:center;gap:14px;padding:18px 20px;font:600 22px/1.2 var(--ui);color:#111}
+.adpost .hd small{display:block;font:400 17px/1.2 var(--ui);color:#888}
+.adpost .img{height:330px;background:radial-gradient(circle at 30% 30%,#ffd36e,#f2a93b 40%,#e0675a 75%,#9c2f5a);display:grid;place-items:center;color:#fff;text-align:center;font:400 62px/1.05 var(--serif);text-shadow:0 4px 20px rgb(0 0 0/.25)}
+.adpost .img small{display:block;font:600 24px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-top:10px}
+.adpost .ft{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;font:500 20px/1 var(--ui);color:#444}
+.adpost .ft span:last-child{padding:12px 20px;border-radius:10px;background:#e8eefc;color:var(--blue);font-weight:600}
+.notebook{width:560px;height:420px;border-radius:14px;background:repeating-linear-gradient(#fffef6 0 54px,#cfe0f3 54px 56px);box-shadow:var(--sh-lg);padding:70px 40px 0 90px;position:relative;transform:rotate(-4deg)}
+.notebook::before{content:"";position:absolute;left:64px;top:0;bottom:0;width:3px;background:#f3a6a6}
+.notebook p{font:italic 400 38px/56px Georgia,serif;color:#2c3e7a}
+.hbar{display:grid;grid-template-columns:230px 1fr;align-items:center;gap:24px;font:600 26px/1 var(--ui);color:var(--ink)}
+.hbar .tr{height:56px;position:relative}
+.hbar .b{position:absolute;left:0;height:24px;border-radius:12px;background:var(--c);width:var(--w);transform-origin:left;animation:grow-x .9s cubic-bezier(.2,.8,.2,1) var(--d,0s) both;display:flex;align-items:center}
+.hbar .b span{position:absolute;left:calc(100% + 14px);font:700 24px/1 var(--ui);color:var(--ink);white-space:nowrap}
+@keyframes grow-x{from{transform:scaleX(0)}to{transform:none}}
+.window{position:absolute;width:120px;height:150px;border-radius:10px;background:#ffd98a;box-shadow:0 0 40px #ffcf6e;animation:lightsoff .3s ease var(--d) both}
+@keyframes lightsoff{to{background:#3a2048;box-shadow:none}}
+.demo{position:absolute;right:40px;bottom:30px;font:500 18px/1 var(--ui);color:rgb(59 31 74/.45);letter-spacing:.04em}
+</style>
+</head>
+<body data-voice="en_US-ljspeech-high" data-ls="0.88" data-bpm="100" data-key="60" data-drop="0" data-intro="soft" data-seed="5">
+<div id="stage">
+
+<!-- 1 · 9 AM, leads waiting -->
+<section class="scene dawn" data-min="5" data-vo-at="0.5"
+  data-vo="9 AM. Your ads ran all night. Thirty-two new leads are waiting."
+  data-sfx="chime@0.2*0.7; pops@1.4:5:0.18*0.8; ding@3.2*0.6">
+  <div class="blob" style="width:520px;height:520px;right:120px;top:-200px;background:#ffc36e;opacity:.7"></div>
+  <div class="time-chip a-down" style="--d:.1s"><i>🌅</i>9:00 AM</div>
+  <div class="abs col" style="left:140px;top:290px;width:880px">
+    <div class="kicker a-fade" style="--d:.2s">A day with LeadFlow</div>
+    <div class="h1 a-up" style="--d:.4s"><span data-count="32" data-at="1.4" data-d="1.6" class="blue">0</span> new leads<br>are waiting.</div>
+    <div class="lead-in a-up" style="--d:2.2s">From last night's Facebook and Instagram ads.</div>
+  </div>
+  <div class="abs" style="left:1250px;top:250px">
+    <div class="stack">
+      <div class="lead mini a-drop" style="--c:#2563eb;top:0;--d:1.4s"><div class="top"><span class="name">Sneha Rao</span><span class="badge b-new">New</span></div>Diwali offer · 11:48 PM</div>
+      <div class="lead mini a-drop" style="--c:#2563eb;top:110px;left:20px;--d:1.58s"><div class="top"><span class="name">Dev Patel</span><span class="badge b-new">New</span></div>Data course · 1:12 AM</div>
+      <div class="lead mini a-drop" style="--c:#2563eb;top:220px;--d:1.76s"><div class="top"><span class="name">Kavya Nair</span><span class="badge b-new">New</span></div>Diwali offer · 6:05 AM</div>
+      <div class="lead mini a-drop" style="--c:#2563eb;top:330px;left:20px;--d:1.94s"><div class="top"><span class="name">Imran Qureshi</span><span class="badge b-new">New</span></div>Retargeting · 7:30 AM</div>
+      <div class="a-pop" style="position:absolute;top:460px;left:120px;--d:3.1s"><span class="chip">+ 28 more</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Pulled in and shared out -->
+<section class="scene dawn" data-min="5.5"
+  data-vo="LeadFlow has already pulled them in from your Google Sheet, and shared them out."
+  data-sfx="whoosh@0.5*0.6; pop@1.3; whoosh@2.2*0.5; pops@3.0:3:0.22">
+  <div class="time-chip" style="animation:none"><i>🌅</i>9:00 AM</div>
+  <div class="abs" style="left:140px;top:120px"><div class="kicker a-fade" style="--d:.1s">Automatic</div>
+    <div class="h3 a-up" style="--d:.2s;margin-top:20px">Pulled in. <span class="blue">Shared out.</span></div></div>
+  <svg class="wires" viewBox="0 0 1920 1080">
+    <path pathLength="1" d="M 560 620 L 800 620" style="--d:.6s"/>
+    <path pathLength="1" d="M 1040 620 C 1180 620 1200 410 1380 410" style="--d:1.9s"/>
+    <path pathLength="1" d="M 1040 620 L 1380 620" style="--d:2s"/>
+    <path pathLength="1" d="M 1040 620 C 1180 620 1200 830 1380 830" style="--d:2.1s"/>
+  </svg>
+  <div class="abs a-left" style="left:130px;top:430px;--d:.3s">
+    <div class="sheet"><div class="sh-top">▦ Meta leads sheet</div>
+      <div class="sh-grid"><span class="hd">full_name</span><span class="hd">phone</span><span class="hd">campaign</span>
+        <span>Sneha Rao</span><span>98100 55555</span><span>Diwali</span><span>Dev Patel</span><span>98100 12121</span><span>Data</span><span>Kavya Nair</span><span>98100 77777</span><span>Diwali</span><span>Imran Q.</span><span>98100 88888</span><span>Retarg.</span></div></div>
+  </div>
+  <div class="abs node a-pop" style="left:825px;top:505px;--d:1.1s"><div class="ic" style="width:230px;height:230px"><img src="../../../public/CRM/icon-192.png" style="width:150px;height:150px"></div></div>
+  <div class="pk dot" style="offset-path:path('M 560 620 L 800 620');--d:1.0s"></div>
+  <div class="pk dot" style="offset-path:path('M 560 620 L 800 620');--d:1.25s"></div>
+  <div class="pk dot" style="offset-path:path('M 1040 620 C 1180 620 1200 410 1380 410');--d:2.6s"></div>
+  <div class="pk dot" style="offset-path:path('M 1040 620 L 1380 620');--d:2.75s"></div>
+  <div class="pk dot" style="offset-path:path('M 1040 620 C 1180 620 1200 830 1380 830');--d:2.9s"></div>
+  <div class="abs col" style="left:1400px;top:350px;gap:90px">
+    <div class="row a-left" style="--d:2.2s"><div class="av" style="--c:#f2a93b;width:110px;height:110px;font-size:40px">P</div><div style="font:600 30px/1.3 var(--ui);color:var(--ink)">Priya<br><span class="pill ok a-pop" style="--d:3.0s">+11 leads</span></div></div>
+    <div class="row a-left" style="--d:2.3s"><div class="av" style="--c:#e0675a;width:110px;height:110px;font-size:40px">R</div><div style="font:600 30px/1.3 var(--ui);color:var(--ink)">Rohit<br><span class="pill ok a-pop" style="--d:3.22s">+11 leads</span></div></div>
+    <div class="row a-left" style="--d:2.4s"><div class="av" style="--c:#1f7a74;width:110px;height:110px;font-size:40px">F</div><div style="font:600 30px/1.3 var(--ui);color:var(--ink)">Fatima<br><span class="pill ok a-pop" style="--d:3.44s">+10 leads</span></div></div>
+  </div>
+</section>
+
+<!-- 3 · 9:15 Priya's Today screen -->
+<section class="scene noon" data-min="5.5"
+  data-vo="9:15. Priya opens her Today screen. Only her leads, most urgent first."
+  data-sfx="whoosh@0.1*0.6; click@1.4; pop@2.9; pop@3.5">
+  <div class="time-chip" style="--d:.1s"><i>☀️</i><span class="swap" style="--d:.3s"><span class="s1">9:00 AM</span><span class="s2">9:15 AM</span></span></div>
+  <div class="abs a-up" style="left:300px;top:80px;--d:.1s">
+    <div class="phone" style="height:960px;width:460px"><div class="screen"><div class="notch"></div>
+      <div class="status"><span>9:15</span><span>●●● 5G</span></div>
+      <div class="scroll cam" style="--s0:1;--s1:1;--y0:0;--y1:-240px;--cd:1.4s"><img src="../../../public/home/crm-phone.webp"></div>
+    </div></div>
+  </div>
+  <div class="abs col" style="left:960px;top:270px;width:860px">
+    <div class="kicker a-fade" style="--d:.3s">Priya · Caller</div>
+    <div class="h2 a-up" style="--d:.4s">Only her leads.<br><span class="blue">Most urgent first.</span></div>
+    <div class="row" style="margin-top:20px"><span class="chip a-pop" style="--d:2.8s"><span class="dot" style="--c:#dc2626"></span>Overdue · 2</span><span class="chip a-pop" style="--d:3.4s"><span class="dot" style="--c:#ea580c"></span>Due today · 1</span><span class="chip a-pop" style="--d:4s"><span class="dot" style="--c:#2563eb"></span>New · 11</span></div>
+  </div>
+  <div class="demo">App screen · demo data</div>
+</section>
+
+<!-- 4 · Call, log, follow-up -->
+<section class="scene noon" data-min="5.5"
+  data-vo="One tap to call Rahul. The call is logged, and a follow-up is set for Thursday."
+  data-sfx="tap@0.75; whoosh@1.0*0.4; pop@2.5; ding@3.5*0.7">
+  <div class="time-chip" style="animation:none"><i>☀️</i>9:15 AM</div>
+  <div class="abs a-up" style="left:140px;top:300px;--d:.1s">
+    <div class="lead" style="--c:#7c3aed">
+      <div class="top"><span class="name">Rahul Mehta</span><span class="badge b-contacted">Contacted</span></div>
+      <div>Phone: <b>98100 22222</b></div>
+      <div>Campaign: <b>Diwali offer</b> · Owner: <b>Priya</b></div>
+      <div>Follow-up: <span class="pill red">Overdue 11:00</span></div>
+      <div class="btns"><span class="ubtn press tap" style="--t:.75s">📞 Call</span><span class="ubtn wa">💬 WhatsApp</span></div>
+      <div class="finger" style="left:110px;top:265px;--t:.15s"></div>
+    </div>
+  </div>
+  <div class="abs a-zoom" style="left:800px;top:250px;--d:1s"><div class="call"><div class="av" style="--c:#7c3aed">RM</div><h5>Rahul Mehta</h5><p>Calling… <span data-count="42" data-at="1.2" data-d="1.4" data-pre="00:">0</span></p><div class="end">📞</div></div></div>
+  <div class="abs col" style="left:1380px;top:320px;gap:26px">
+    <span class="chip a-left" style="--d:2.4s;font-size:30px;padding:20px 30px">✅ Call logged · Priya</span>
+    <span class="chip a-left" style="--d:3.4s;font-size:30px;padding:20px 30px">📅 Follow-up: Thu, 11:00 AM</span>
+    <span class="chip a-left" style="--d:3.9s;font-size:30px;padding:20px 30px">📝 “Wants the EMI plan”</span>
+  </div>
+</section>
+
+<!-- 5 · 11:30 new lead + WhatsApp -->
+<section class="scene noon" data-min="6"
+  data-vo="11:30. A new Diwali offer lead. Her phone buzzes, and one tap sends a WhatsApp."
+  data-sfx="whoosh@0.1*0.5; buzz@2.2; ding@2.25*0.8; tap@3.95; swoosh@4.2; pop@5.4">
+  <div class="time-chip" style="--d:.1s"><i>☀️</i><span class="swap" style="--d:.3s"><span class="s1">9:15 AM</span><span class="s2">11:30 AM</span></span></div>
+  <div class="abs a-left" style="left:120px;top:210px;--d:.2s">
+    <div class="adpost"><div class="hd"><div class="av" style="--c:#2563eb;width:54px;height:54px;font-size:22px">Y</div><div>Your Business<small>Sponsored</small></div></div>
+      <div class="img"><div>Diwali offer<small>Book this week</small></div></div>
+      <div class="ft"><span>Instant form</span><span>Sign up</span></div></div>
+  </div>
+  <svg class="wires" viewBox="0 0 1920 1080"><path pathLength="1" d="M 620 540 C 700 540 720 420 800 420" class="dash" style="--d:1.2s"/></svg>
+  <div class="abs a-up" style="left:820px;top:90px;--d:.6s">
+    <div class="phone" style="transform:scale(.92);transform-origin:top center"><div class="screen"><div class="notch"></div>
+      <div class="status"><span>11:30</span><span>●●● 5G</span></div>
+      <div class="chat-head"><div class="av" style="--c:#0f766e;width:52px;height:52px;font-size:22px">KN</div>Kavya Nair</div>
+      <div class="chat" style="padding-top:150px">
+        <div class="bubble out a-pop" style="--d:4.2s;transform-origin:bottom right">Hi Kavya 🎉 Thanks for your interest in our <b>Diwali offer</b>! Can I share the details here?<small>11:31 ✓✓</small></div>
+      </div>
+      <div class="notif a-drop" style="position:absolute;left:14px;right:14px;top:80px;width:auto;--d:2.2s;font-size:21px"><img src="../../../public/CRM/icon-192.png" style="width:56px;height:56px"><div><div class="t"><span>LeadFlow</span><span>now</span></div><b>New lead: Kavya Nair</b><br>Diwali offer · Tap to open</div></div>
+    </div></div>
+  </div>
+  <div class="abs col" style="left:1340px;top:300px;width:520px">
+    <div class="kicker a-fade" style="--d:.3s">New lead</div>
+    <div class="h3 a-up" style="--d:.4s">Buzz. Tap. <span class="blue">WhatsApp sent.</span></div>
+    <span class="chip a-pop" style="--d:5.3s;align-self:flex-start;font-size:30px">⚡ Replied in <b>&nbsp;<span data-count="38" data-at="5.3" data-d=".8">0</span> seconds</b></span>
+  </div>
+</section>
+
+<!-- 6 · 2 PM reminder -->
+<section class="scene after" data-min="5.5"
+  data-vo="2 PM. A follow-up is due, and LeadFlow reminds her. No more notebooks."
+  data-sfx="buzz@1.2*0.7; ding@1.25; whoosh@3.6*0.4; bonk@4.0*0.5">
+  <div class="time-chip" style="--d:.1s"><i>🌤️</i><span class="swap" style="--d:.3s"><span class="s1">11:30 AM</span><span class="s2">2:00 PM</span></span></div>
+  <div class="abs col" style="left:140px;top:260px;width:760px">
+    <div class="kicker a-fade" style="--d:.2s">Reminders</div>
+    <div class="h2 a-up" style="--d:.3s">LeadFlow remembers,<br><span class="blue">so she doesn't have to.</span></div>
+  </div>
+  <div class="abs a-drop" style="left:1060px;top:200px;--d:1.2s"><div class="notif" style="width:700px;font-size:27px"><img src="../../../public/CRM/icon-192.png"><div><div class="t"><span>LeadFlow</span><span>2:00 PM</span></div><b>Follow-up due: Rahul Mehta</b><br>Diwali offer · “Wants the EMI plan”</div></div></div>
+  <div class="abs a-up" style="left:1120px;top:520px;--d:3.3s"><div class="notebook"><p><span class="strike" style="--k:4.0s">call Rahul back?? Thu?</span></p><p style="color:#8a8fb0"><span class="strike" style="--k:4.2s">Sneha – which ad??</span></p></div></div>
+</section>
+
+<!-- 7 · 5 PM team report -->
+<section class="scene golden" data-min="6"
+  data-vo="5 PM. The owner checks the team report: calls, first response time and wins, for every caller."
+  data-sfx="whoosh@0.2*0.5; pops@1.1:3:0.2; ding@4.1*0.6">
+  <div class="time-chip" style="--d:.1s"><i>🌇</i><span class="swap" style="--d:.3s"><span class="s1">2:00 PM</span><span class="s2">5:00 PM</span></span></div>
+  <div class="abs" style="left:140px;top:120px"><div class="kicker a-fade" style="--d:.2s">For the owner</div><div class="h2 a-up" style="--d:.3s;margin-top:16px">The team report.</div></div>
+  <div class="abs a-up" style="left:140px;top:400px;width:1640px;--d:.6s">
+    <table class="table">
+      <tr><th>Caller</th><th>Leads</th><th>Calls logged</th><th style="position:relative">Avg first response</th><th>Qualified</th><th>Won</th></tr>
+      <tr class="a-left" style="--d:1.1s"><td><b>Priya</b></td><td>11</td><td><b>46</b></td><td><span class="pill ok">6 min</span></td><td>5</td><td><b class="green">3</b></td></tr>
+      <tr class="a-left" style="--d:1.3s"><td><b>Rohit</b></td><td>11</td><td><b>39</b></td><td><span class="pill amber">9 min</span></td><td>4</td><td><b class="green">2</b></td></tr>
+      <tr class="a-left" style="--d:1.5s"><td><b>Fatima</b></td><td>10</td><td><b>41</b></td><td><span class="pill ok">7 min</span></td><td>4</td><td><b class="green">2</b></td></tr>
+    </table>
+    <div class="abs a-pop" style="right:40px;top:-110px;--d:4s"><span class="chip" style="background:var(--plum);color:#fff;font-size:30px">32 leads · 32 called ✓</span></div>
+  </div>
+  <div class="demo">Demo data</div>
+</section>
+
+<!-- 8 · campaigns -->
+<section class="scene golden" data-min="5"
+  data-vo="The campaign report shows which ad brought buyers, not just clicks."
+  data-sfx="pops@0.6:3:0.25*0.7; coin@2.6">
+  <div class="time-chip" style="animation:none"><i>🌇</i>5:00 PM</div>
+  <div class="abs col" style="left:140px;top:250px;width:680px">
+    <div class="kicker a-fade" style="--d:.2s">Campaign report</div>
+    <div class="h2 a-up" style="--d:.3s"><span class="mark" style="--m:2.2s">Buyers</span>,<br>not just clicks.</div>
+  </div>
+  <div class="abs col" style="left:900px;top:300px;width:900px;gap:40px">
+    <div class="legend a-fade" style="--d:.4s"><span style="--c:#93b4fb">Leads today</span><span style="--c:#f2a93b">Won</span></div>
+    <div class="hbar"><span>Diwali offer</span><div class="tr"><div class="b" style="--c:#93b4fb;--w:100%;--d:.6s;top:0"><span>18</span></div><div class="b" style="--c:#f2a93b;--w:33%;--d:1.6s;top:30px"><span>4 won 🏆</span></div></div></div>
+    <div class="hbar"><span>Data course</span><div class="tr"><div class="b" style="--c:#93b4fb;--w:50%;--d:.85s;top:0"><span>9</span></div><div class="b" style="--c:#f2a93b;--w:8%;--d:1.8s;top:30px"><span>1</span></div></div></div>
+    <div class="hbar"><span>Retargeting</span><div class="tr"><div class="b" style="--c:#93b4fb;--w:28%;--d:1.1s;top:0"><span>5</span></div><div class="b" style="--c:#f2a93b;--w:8%;--d:2s;top:30px"><span>1</span></div></div></div>
+  </div>
+  <div class="demo">Demo data</div>
+</section>
+
+<!-- 9 · 6 PM -->
+<section class="scene dusk" data-min="4.4"
+  data-vo="6 PM. Everyone goes home. Every lead was called."
+  data-sfx="click@0.8*0.5; click@1.0*0.5; click@1.2*0.5; stamp@2.0; chime@2.1*0.8">
+  <div class="time-chip" style="--d:.1s"><i>🌆</i><span class="swap" style="--d:.3s"><span class="s1">5:00 PM</span><span class="s2">6:00 PM</span></span></div>
+  <div class="window" style="left:1500px;top:640px;--d:.8s"></div><div class="window" style="left:1650px;top:640px;--d:1s"></div><div class="window" style="left:1500px;top:820px;--d:1.2s"></div><div class="window" style="left:1650px;top:820px;--d:.9s"></div>
+  <div class="abs col" style="left:140px;top:280px;width:1200px">
+    <div class="kicker a-fade" style="--d:.2s">End of the day</div>
+    <div class="h1 a-up" style="--d:1.3s">Every lead<br><span class="mari">was called.</span></div>
+  </div>
+  <div class="abs" style="left:1280px;top:250px;color:#7ee2a8"><div class="stamp" style="--d:2s">32 / 32 ✓</div></div>
+</section>
+
+<!-- 10 · CTA -->
+<section class="scene bg-plum" data-min="7.5"
+  data-vo="LeadFlow CRM. Free for 14 days, then ₹499 a month for your whole team."
+  data-sfx="hit@0.1*0.8; sparkle@0.3*0.7; coin@3.0*0.7">
+  <div class="blob" style="width:700px;height:700px;right:-200px;top:-250px;background:#2563eb;opacity:.45"></div>
+  <div class="blob" style="width:600px;height:600px;left:-200px;bottom:-250px;background:#f2a93b;opacity:.35"></div>
+  <div class="center" style="gap:40px">
+    <div class="logo a-blur" style="--d:.15s;font-size:80px;gap:28px"><img src="../../../public/CRM/icon-192.png" style="width:110px;height:110px;border-radius:26px"><span>Lead<b style="color:#9cc0ff">Flow</b> CRM</span></div>
+    <div class="h1 a-up" style="--d:1.2s;font-size:120px">Free for <span class="mari">14 days.</span></div>
+    <div class="h3 a-up" style="--d:2.6s;color:rgb(255 255 255/.85)">Then ₹499/month for your whole team.</div>
+    <div class="col a-up" style="--d:3.4s;align-items:center;gap:24px;margin-top:16px">
+      <span class="cta-btn pulse" style="--d:4.2s">Start your free trial →</span>
+      <div class="url">pandoratemplates.com/crm-software</div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="engine.js"></script>
+</body>
+</html>

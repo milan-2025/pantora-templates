@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ad 3 · LeadFlow for Real Estate</title>
+<link rel="stylesheet" href="ads.css">
+<style>
+.big-unit{width:520px;height:300px;padding:40px 44px 34px 56px;border-radius:30px;font-size:28px}
+.big-unit::before{width:14px}
+.big-unit b{font-size:84px}
+.big-unit em{font-size:30px}
+.bc{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.bc .who{font:600 22px/1 var(--ui);color:rgb(255 255 255/.7);letter-spacing:.04em}
+.ugrid{display:grid;grid-template-columns:repeat(6,150px);gap:16px}
+.ugrid .unit{height:118px;padding:14px 14px 12px 20px;font-size:15px}
+.ugrid .unit b{font-size:24px}
+.ugrid .unit em{font-size:16px}
+.legend-v{display:flex;flex-direction:column;gap:22px}
+.legend-v .chip{font-size:34px;padding:20px 32px;width:330px}
+.legend-v .chip .dot{width:22px;height:22px}
+.stepper{display:flex;align-items:center;gap:0}
+.stp{display:flex;flex-direction:column;align-items:center;gap:22px;width:300px;text-align:center;font:600 28px/1.25 var(--ui);color:var(--ink)}
+.stp .o{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:54px;background:#fff;box-shadow:var(--sh);border:6px solid #e6e1ea;position:relative}
+.stp .o::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:6px solid var(--c);opacity:0;animation:a-fade .3s ease var(--d) both}
+.link{width:90px;height:8px;border-radius:4px;background:#e6e1ea;margin-bottom:70px;position:relative;overflow:hidden}
+.link::after{content:"";position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:left;animation:grow-x .5s ease var(--d) both}
+@keyframes grow-x{from{transform:scaleX(0)}to{transform:none}}
+.pubpage{height:100%;background:#fff;font-family:var(--ui)}
+.pubpage .hero{height:330px;background:linear-gradient(160deg,rgb(20 40 30/.2),rgb(10 20 15/.65)),linear-gradient(135deg,#7fb69a,#2f6d57 60%,#1f4d3e);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:26px}
+.pubpage .hero h6{font:400 46px/1 var(--serif)}
+.pubpage .hero p{font:500 20px/1.3 var(--ui);opacity:.9;margin-top:8px}
+.pubpage .form{padding:24px;display:flex;flex-direction:column;gap:14px}
+.pubpage .fld{height:62px;border-radius:12px;border:2px solid #e3e6ee;padding:0 18px;display:flex;align-items:center;font:400 22px/1 var(--ui);color:#222}
+.pubpage .fld label{color:#999;font-size:17px;margin-right:12px;width:70px}
+.pubpage .go{height:66px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center;font:600 24px/1 var(--ui)}
+.typing::after{content:"|";margin-left:2px;color:var(--blue)}
+.partner{width:560px;padding:36px 40px;border-radius:28px;background:#fff;box-shadow:var(--sh-lg);text-align:left;font:400 24px/1.4 var(--ui);color:#555}
+.partner .hd{display:flex;align-items:center;gap:20px;margin-bottom:24px}
+.partner .hd b{font:600 32px/1.1 var(--ui);color:var(--ink);display:block}
+.partner .money{font:700 62px/1 var(--ui);color:var(--teal);margin-top:6px}
+.docs{position:relative;width:900px;height:640px}
+.demo{position:absolute;right:40px;bottom:30px;font:500 18px/1 var(--ui);color:rgb(59 31 74/.45);letter-spacing:.04em}
+.bg-night .demo{color:rgb(255 255 255/.35)}
+</style>
+</head>
+<body data-voice="en_US-joe-medium" data-ls="0.9" data-bpm="96" data-key="57" data-drop="2" data-intro="tense" data-seed="11">
+<div id="stage">
+
+<!-- 1 · Double booking -->
+<section class="scene bg-night" data-min="4.3" data-vo-at="0.3"
+  data-vo="Two brokers. One flat. Both just promised it to a buyer."
+  data-sfx="pop@0.4*0.8; pop@1.1*0.8; whoosh@1.5*0.4; bonk@2.7; buzz@2.75*0.5">
+  <div class="flash" style="--d:2.7s"></div>
+  <div class="abs bc a-left" style="left:150px;top:300px;--d:.3s"><span class="who">BROKER · AMIT</span><div class="bubble in" style="font-size:32px">B-302 is yours! ✅<small>11:02</small></div></div>
+  <div class="abs bc a-right" style="left:1350px;top:300px;--d:1s"><span class="who">BROKER · POOJA</span><div class="bubble out" style="font-size:32px">B-302 is yours! ✅<small>11:04</small></div></div>
+  <div class="abs a-zoom" style="left:700px;top:520px;--d:.1s"><div class="shake" style="--d:2.7s"><div class="unit big-unit u-av"><div><b>B-302</b></div><div>2 BHK · 1080 sq ft · Floor 3</div><em>Available?</em></div></div></div>
+  <div class="abs a-pop" style="left:820px;top:880px;--d:2.75s"><span class="chip" style="background:#e0675a;color:#fff;border:0;font-size:32px">Sold twice? 😬</span></div>
+</section>
+
+<!-- 2 · Sound familiar -->
+<section class="scene bg-night" data-min="4"
+  data-vo="Sound familiar? It's time your CRM knew your inventory."
+  data-sfx="whoosh@0.1*0.5; riser@2.5*0.8">
+  <div class="center" style="gap:30px">
+    <div class="kicker a-fade" style="--d:.1s">Sound familiar?</div>
+    <div class="h1 a-blur" style="--d:1.1s;max-width:1500px">It's time your CRM<br>knew your <span class="mari">inventory.</span></div>
+  </div>
+</section>
+
+<!-- 3 · Real estate mode -->
+<section class="scene bg-cream" data-min="6.5"
+  data-vo="Meet LeadFlow for Real Estate. Switch on real estate mode, and your CRM gets projects and a colour-coded unit grid."
+  data-sfx="hit@0.1*0.9; click@2.75; pops@3.3:8:0.09*0.6; pops@4.1:8:0.09*0.5">
+  <div class="abs col" style="left:120px;top:220px;width:700px">
+    <div class="logo a-blur" style="--d:.15s;font-size:62px"><img src="../../../public/CRM/icon-192.png" style="width:90px;height:90px;border-radius:22px"><span>Lead<b>Flow</b></span></div>
+    <div class="h2 a-up" style="--d:.5s">for <span class="teal">Real Estate.</span></div>
+    <div class="row a-up" style="--d:1.9s;margin-top:40px;padding:28px 34px;border-radius:26px;background:#fff;box-shadow:var(--sh);gap:30px;align-self:flex-start">
+      <div style="font:600 32px/1.2 var(--ui);color:var(--ink)">🏢 Real estate mode</div><div class="toggle" style="--t:2.75s"></div>
+    </div>
+  </div>
+  <div class="abs" style="left:900px;top:150px">
+    <div class="a-fade" style="--d:3s;font:600 30px/1 var(--ui);color:var(--ink);margin-bottom:26px">PR-001 · Green Meadows · Pune</div>
+    <div class="ugrid" id="ugrid"></div>
+  </div>
+  <div class="demo">Demo data</div>
+</section>
+
+<!-- 4 · Statuses -->
+<section class="scene bg-cream" data-min="5"
+  data-vo="Available, on hold, blocked, booked, sold. Everyone sees the same truth, live."
+  data-sfx="pop@0.35; pop@1.05; pop@1.65; pop@2.2; pop@2.8; ding@3.6*0.6">
+  <div class="abs" style="left:120px;top:200px">
+    <div class="legend-v">
+      <span class="chip a-left" style="--d:.3s"><span class="dot" style="--c:#16a34a"></span>Available</span>
+      <span class="chip a-left" style="--d:1s"><span class="dot" style="--c:#ea580c"></span>On hold</span>
+      <span class="chip a-left" style="--d:1.6s"><span class="dot" style="--c:#7c3aed"></span>Blocked</span>
+      <span class="chip a-left" style="--d:2.15s"><span class="dot" style="--c:#2563eb"></span>Booked</span>
+      <span class="chip a-left" style="--d:2.75s"><span class="dot" style="--c:#6b7280"></span>Sold</span>
+    </div>
+  </div>
+  <div class="abs a-right" style="left:580px;top:120px;width:1240px;--d:.1s">
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span>pandoratemplates.com/CRM · Properties</span></div>
+      <div class="view" style="height:700px"><div class="cam" style="transform-origin:0 0;--s0:1.24;--s1:1.29;--y0:-90px;--y1:-140px;--x0:0;--x1:-30px"><img src="../../../public/crm-shots/units.webp" style="width:1000px"></div></div>
+    </div>
+  </div>
+  <div class="abs a-pop" style="left:1120px;top:920px;--d:3.5s"><span class="chip" style="background:var(--plum);color:#fff;font-size:30px;white-space:nowrap">👥 Same truth for the whole team, live</span></div>
+  <div class="demo">App screen · demo data</div>
+</section>
+
+<!-- 5 · Holds -->
+<section class="scene bg-cream" data-min="6.5"
+  data-vo="Hold a unit for a lead, and the hold expires on its own. So two people can never sell the same flat."
+  data-sfx="click@0.9; pop@1.0; tick@2.0*0.5; tick@2.5*0.5; tick@3.0*0.5; pop@3.9*0.7; bonk@4.6*0.7; stamp@4.65*0.6">
+  <div class="abs col" style="left:120px;top:240px;width:820px">
+    <div class="kicker a-fade" style="--d:.2s">Unit holds</div>
+    <div class="h2 a-up" style="--d:.3s;font-size:88px">Hold it.<br><span class="teal">Never double&#8209;sell.</span></div>
+    <div class="lead-in a-up" style="--d:2s">Holds expire on their own, so stock never gets stuck.</div>
+  </div>
+  <div class="abs" style="left:980px;top:200px">
+    <div class="shake" style="--d:4.6s">
+      <div class="swap" style="--d:1s">
+        <div class="s1"><div class="unit big-unit u-av"><div><b>A-202</b></div><div>2 BHK · 1080 sq ft · 86 L</div><em>Available</em></div></div>
+        <div class="s2"><div class="unit big-unit u-hold"><div><b>A-202</b></div><div>Held for <b style="font:600 28px var(--ui)">Shalini Verma</b></div><em>On hold · expires in 48h</em></div></div>
+      </div>
+    </div>
+    <div class="row a-up" style="--d:3.8s;margin-top:50px"><div class="bubble in" style="font-size:28px;box-shadow:var(--sh)">Amit: Book A-202 for my client?<small>11:20</small></div></div>
+    <div class="a-pop" style="--d:4.6s;margin-top:24px"><span class="chip" style="background:#ea580c;color:#fff;font-size:30px">🔒 On hold for Shalini · can't be booked twice</span></div>
+  </div>
+</section>
+
+<!-- 6 · Site visits to booked -->
+<section class="scene bg-cream" data-min="5.5"
+  data-vo="Schedule site visits, mark them done, and move buyers through negotiation to booked."
+  data-sfx="pop@0.5; pop@1.5; pop@2.6; pop@3.6; stamp@4.0; coin@4.1*0.7">
+  <div class="abs" style="left:120px;top:150px"><div class="kicker a-fade" style="--d:.1s">Site visits &amp; stages</div><div class="h2 a-up" style="--d:.2s;margin-top:18px">From visit to <span class="blue">booked.</span></div></div>
+  <div class="abs" style="left:140px;top:470px">
+    <div class="stepper">
+      <div class="stp a-up" style="--d:.4s"><div class="o" style="--c:#ea580c;--d:.5s">📅</div>Site visit<br>scheduled</div>
+      <div class="link" style="--d:1.2s"></div>
+      <div class="stp a-up" style="--d:1.3s"><div class="o" style="--c:#c2410c;--d:1.5s">🏗️</div>Site visit<br>done</div>
+      <div class="link" style="--d:2.2s"></div>
+      <div class="stp a-up" style="--d:2.4s"><div class="o" style="--c:#a21caf;--d:2.6s">🤝</div>Negotiation</div>
+      <div class="link" style="--d:3.3s"></div>
+      <div class="stp a-up" style="--d:3.4s"><div class="o" style="--c:#2563eb;--d:3.6s">🔑</div>Booked</div>
+    </div>
+  </div>
+  <div class="abs" style="left:1420px;top:330px;color:#2563eb"><div class="stamp" style="--d:4s;font-size:56px">Booked!</div></div>
+  <div class="abs a-up" style="left:380px;top:850px;--d:.9s"><span class="chip" style="font-size:28px">📅 Sat, 11:00 AM · Site visit · Green Meadows · with Nikhil</span></div>
+</section>
+
+<!-- 7 · Shareable pages -->
+<section class="scene bg-cream" data-min="6"
+  data-vo="Share a project, unit or catalogue page. Every enquiry becomes a lead automatically."
+  data-sfx="whoosh@0.1*0.5; typing@1.0:1.1*0.8; tap@2.45; whoosh@2.7*0.6; ding@3.6">
+  <div class="abs a-up" style="left:140px;top:100px;--d:.1s">
+    <div class="phone" style="transform:scale(.92);transform-origin:top left"><div class="screen"><div class="notch"></div>
+      <div class="status"><span>11:45</span><span>●●● 5G</span></div>
+      <div class="pubpage"><div class="hero"><h6>Green Meadows</h6><p>2 &amp; 3 BHK · Baner, Pune · from 86 L</p></div>
+        <div class="form"><div style="font:600 24px/1 var(--ui);color:#222;margin:6px 0">Enquire about this project</div>
+          <div class="fld"><label>Name</label><span data-type="16" data-at="1.0">Rohan Iyer</span></div>
+          <div class="fld"><label>Phone</label><span data-type="16" data-at="1.65">98200 45678</span></div>
+          <div class="go press tap" style="--t:2.45s">Send enquiry</div>
+          <div class="finger" style="left:150px;top:300px;--t:1.85s"></div>
+        </div></div>
+    </div></div>
+  </div>
+  <svg class="wires" viewBox="0 0 1920 1080"><path pathLength="1" d="M 560 700 C 760 700 820 520 1040 520" class="dash" style="--d:2.5s"/></svg>
+  <div class="pk card" style="offset-path:path('M 560 700 C 760 700 820 520 1040 520');--d:2.6s;--tv:1s">📩 New enquiry</div>
+  <div class="abs col" style="left:1060px;top:150px;width:780px;gap:26px">
+    <div class="kicker a-fade" style="--d:.3s">Shareable pages</div>
+    <div class="h3 a-up" style="--d:.4s">Every enquiry<br>becomes <span class="blue">a lead.</span></div>
+    <div class="row a-up" style="--d:1s"><span class="chip">🏢 Project</span><span class="chip">🚪 Unit</span><span class="chip">📚 Catalogue</span></div>
+    <div class="lead a-pop" style="--c:#2563eb;--d:3.55s;margin-top:20px"><div class="top"><span class="name">Rohan Iyer</span><span class="badge b-new">New</span></div><div>Phone: <b>98200 45678</b></div><div>Source: <b>Green Meadows page</b> · PR-001</div></div>
+  </div>
+</section>
+
+<!-- 8 · Channel partners -->
+<section class="scene bg-cream" data-min="4.6"
+  data-vo="Give channel partners their own logins, and track their commission."
+  data-sfx="pop@0.6; pop@1.0; coin@2.0; coin@2.4*0.7">
+  <div class="abs" style="left:120px;top:170px"><div class="kicker a-fade" style="--d:.1s">Channel partners</div><div class="h2 a-up" style="--d:.2s;margin-top:18px">Partners log in. <span class="teal">Commission tracked.</span></div></div>
+  <div class="abs row" style="left:120px;top:470px;gap:44px">
+    <div class="partner a-up" style="--d:.6s"><div class="hd"><div class="av" style="--c:#1f7a74;width:80px;height:80px">SR</div><div><b>Sharma Realty</b>🔑 Own login · 3 bookings</div></div>Commission owed<div class="money" data-count="240000" data-at="1.6" data-d="1.4" data-fmt="inr" data-pre="₹">₹0</div></div>
+    <div class="partner a-up" style="--d:1s"><div class="hd"><div class="av" style="--c:#a8651a;width:80px;height:80px">NH</div><div><b>Nest Homes</b>🔑 Own login · 1 booking</div></div>Commission owed<div class="money" data-count="85000" data-at="2" data-d="1.2" data-fmt="inr" data-pre="₹">₹0</div></div>
+  </div>
+  <div class="demo">Demo data</div>
+</section>
+
+<!-- 9 · Documents -->
+<section class="scene bg-cream" data-min="4.6"
+  data-vo="Keep agreements, KYC, floor plans and receipts with each unit."
+  data-sfx="whoosh@0.4*0.4; swoosh@0.8; swoosh@1.4; swoosh@2.0; swoosh@2.6">
+  <div class="abs col" style="left:120px;top:300px;width:640px">
+    <div class="kicker a-fade" style="--d:.1s">Documents per unit</div>
+    <div class="h2 a-up" style="--d:.2s">Every paper, <span class="blue">in its place.</span></div>
+  </div>
+  <div class="abs" style="left:900px;top:220px">
+    <div class="docs">
+      <div style="position:absolute;left:325px;top:160px;transform:translate(-330px,-60px) rotate(-10deg)"><div class="doc a-pop" style="--d:.8s"><span class="tag">Agreement</span>Sale agreement<i></i><i></i><i></i><i></i></div></div>
+      <div style="position:absolute;left:325px;top:160px;transform:translate(-110px,-150px) rotate(-3deg)"><div class="doc a-pop" style="--d:1.4s"><span class="tag" style="--bb:#fae8ff;--bt:#a21caf">KYC</span>PAN &amp; Aadhaar<i></i><i></i><i></i><i></i></div></div>
+      <div style="position:absolute;left:325px;top:160px;transform:translate(110px,-150px) rotate(3deg)"><div class="doc a-pop" style="--d:2s"><span class="tag" style="--bb:#d6f2ec;--bt:#0f766e">Floor plan</span>A-202 · 2 BHK<i></i><i></i><i></i><i></i></div></div>
+      <div style="position:absolute;left:325px;top:160px;transform:translate(330px,-60px) rotate(10deg)"><div class="doc a-pop" style="--d:2.6s"><span class="tag" style="--bb:#fef3c7;--bt:#b45309">Receipt</span>Booking amount<i></i><i></i><i></i><i></i></div></div>
+      <div class="a-zoom" style="position:absolute;left:250px;top:390px;--d:.2s"><div class="unit big-unit u-book" style="width:400px;height:220px"><div><b style="font-size:64px">A-202</b></div><div>4 documents</div><em>Booked</em></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · CTA -->
+<section class="scene bg-plum" data-min="8.5"
+  data-vo="LeadFlow for Real Estate. Included in every plan, from ₹499 a month. Start your free trial today."
+  data-sfx="hit@0.1*0.8; sparkle@0.3*0.7; coin@2.3*0.7; chime@4.2*0.7">
+  <div class="blob" style="width:700px;height:700px;right:-200px;top:-250px;background:#1f7a74;opacity:.55"></div>
+  <div class="blob" style="width:600px;height:600px;left:-200px;bottom:-250px;background:#2563eb;opacity:.4"></div>
+  <div class="center" style="gap:36px">
+    <div class="logo a-blur" style="--d:.15s;font-size:76px;gap:26px"><img src="../../../public/CRM/icon-192.png" style="width:104px;height:104px;border-radius:24px"><span>Lead<b style="color:#9cc0ff">Flow</b> <span style="font-weight:400;opacity:.85">for Real Estate</span></span></div>
+    <div class="h1 a-up" style="--d:1.5s;font-size:110px">In every plan, from <span class="mari">₹499/month.</span></div>
+    <div class="row a-up" style="--d:2.6s"><span class="chip" style="background:rgb(255 255 255/.12);color:#fff;box-shadow:none">Inventory &amp; holds</span><span class="chip" style="background:rgb(255 255 255/.12);color:#fff;box-shadow:none">Site visits</span><span class="chip" style="background:rgb(255 255 255/.12);color:#fff;box-shadow:none">Partners</span><span class="chip" style="background:rgb(255 255 255/.12);color:#fff;box-shadow:none">Documents</span></div>
+    <div class="col a-up" style="--d:4.1s;align-items:center;gap:24px;margin-top:10px">
+      <span class="cta-btn pulse" style="--d:4.8s">Start your free 14-day trial →</span>
+      <div class="url">pandoratemplates.com/real-estate-crm</div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+// Unit grid for scene 3: 24 units, statuses like the real app's colours.
+(function () {
+  const st = "av av sold av book av hold av sold blk av av book av av sold av hold av av sold av book av".split(" ");
+  const name = { av: "Available", hold: "On hold", blk: "Blocked", book: "Booked", sold: "Sold" };
+  const g = document.getElementById("ugrid");
+  st.forEach((s, i) => {
+    const fl = Math.floor(i / 6) + 1, n = (i % 6) + 1;
+    const el = document.createElement("div");
+    el.className = "unit a-pop u-" + s;
+    el.style.setProperty("--d", (3.3 + i * 0.045).toFixed(2) + "s");
+    el.innerHTML = `<div><b>${"AB"[n > 3 ? 1 : 0]}-${fl}0${((n - 1) % 3) + 1}</b></div><div>${n % 3 === 0 ? "3" : "2"} BHK</div><em>${name[s]}</em>`;
+    g.appendChild(el);
+  });
+})();
+</script>
+<script src="engine.js"></script>
+</body>
+</html>
