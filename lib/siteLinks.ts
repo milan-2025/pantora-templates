@@ -74,7 +74,7 @@ export const categoryByKey = (key: string | null | undefined): Category | undefi
 
 export type LandingPage = {
   /** Stable id, used by the homepage block to pick and order cards. */
-  key: "planner" | "invites" | "pdf-invites" | "function-invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
+  key: "planner" | "planner-pro" | "invites" | "pdf-invites" | "function-invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
   label: string;
   url: string;
   /** One or two sentences for cards and link titles. */
@@ -190,6 +190,17 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     category: "business",
     offer: "Free trial, then ₹499/month for the team",
     shot: "/og/real-estate-crm.jpg",
+  },
+  {
+    key: "planner-pro",
+    label: "Planner Pro",
+    url: "/planner-pro",
+    description: "For wedding planners: every wedding in one login, what's late and due across all of them, a team login, and your own logo on each couple's planner.",
+    cta: "Start free trial",
+    icon: "CalendarHeart",
+    category: "business",
+    offer: "Free trial, no card needed",
+    shot: "/planner/lp/pro-og.jpg",
   },
   {
     key: "hostbook",
@@ -407,6 +418,7 @@ export const SITEMAP_LANDING_PAGES: readonly { url: string; priority: number; ch
   { url: "/business", priority: 0.7, changeFrequency: "weekly" },
   { url: "/hospitality", priority: 0.7, changeFrequency: "weekly" },
   { url: "/planner", priority: 0.9, changeFrequency: "weekly" },
+  { url: "/planner-pro", priority: 0.8, changeFrequency: "monthly" },
   { url: "/shaadi", priority: 0.8, changeFrequency: "monthly" },
   { url: "/pdf-invites", priority: 0.8, changeFrequency: "monthly" },
   { url: "/function-invites", priority: 0.8, changeFrequency: "monthly" },

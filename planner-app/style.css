@@ -682,3 +682,24 @@ body:has(.pickbar.on) .qa-fab{display:none}
 .awpack{cursor:pointer;text-align:center;display:grid;gap:2px}.awpack b{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--plum)}.awpack:hover{border-color:var(--marigold)}.awpack:disabled{opacity:.5}
 @media (max-width:760px){.awsoon{grid-template-columns:1fr;padding:20px;gap:22px}.awsoon h2{font-size:26px}}
 .soon.big{font-family:var(--sans)}.plist2 .pill{flex:none;width:auto}
+
+/* Planner Pro: a wedding planner's list of weddings */
+#gate.prog{background:var(--cream);padding:0}#gate.prog:before{display:none}
+.prow{max-width:1080px;margin:0 auto;padding:22px 20px 70px}
+.proh{display:flex;align-items:center;gap:14px}.proh h1{font-size:28px;line-height:1.1;margin:0}.proh small{color:var(--muted);font-size:12.5px}.proh .sp{flex:1;min-width:0;overflow-wrap:anywhere}
+.prologo{width:auto;max-width:150px;object-fit:contain;border-radius:8px;flex:none}.proini{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;font-family:var(--serif);font-size:24px;flex:none}
+.protabs{display:flex;gap:4px;margin:18px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}.protabs button{border:0;background:none;font:600 14.5px var(--sans);color:var(--muted);padding:9px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}.protabs button[aria-current=true]{color:var(--plum);border-color:var(--marigold)}
+.proa{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}.proa h2{font-size:22px;margin:0}
+.late{color:#B3261E;font-weight:600}
+.proneed{margin:0 0 20px}.proneed h3{font-size:16px;margin:0 0 6px}.proneed ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.proneed li{border-bottom:1px solid var(--line)}
+.proneed li button{display:grid;grid-template-columns:104px 1fr;gap:10px;width:100%;text-align:left;border:0;background:none;font:14px/1.4 var(--sans);color:var(--ink);padding:9px 2px;cursor:pointer}.proneed li button:hover{background:#fff}.proneed li span:first-child{font-size:13px;color:var(--muted);padding-top:1px}.proneed li span.late:first-child{color:#B3261E}.proneed li b{font-weight:600;display:block;overflow-wrap:anywhere}.proneed li small{color:var(--muted);font-size:12.5px}
+.progrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:14px}
+.prow-c{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px 10px;display:flex;flex-direction:column}.prow-c:hover{border-color:var(--marigold)}
+.procard{display:flex;gap:14px;align-items:center;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.prod{min-width:62px;text-align:center}.prod b{display:block;font:400 30px/1 var(--serif);color:var(--plum)}.prod small{font-size:11px;color:var(--muted)}
+.prot{min-width:0}.prot b{display:block;font-size:16.5px;font-weight:600;color:var(--plum);overflow-wrap:anywhere}.prot small{color:var(--muted);font-size:13px}
+.prol{margin:9px 0 0;font-size:13.5px}.prof{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px}.prof small{color:var(--muted);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prodone{margin-top:26px}.prodone summary{cursor:pointer;font-weight:600;color:var(--plum)}.prodone ul{list-style:none;margin:8px 0 0;padding:0}.prodone li{display:flex;gap:12px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}.prodone li .lnk{flex:1;text-align:left}.prodone li small{color:var(--muted)}
+.brand .pron{font-size:19px;line-height:1.15;overflow-wrap:anywhere}.brand .proini{box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}.brand .prologo{background:#fff;padding:4px}.prophone{display:block;color:inherit;opacity:.8;font-size:12px;text-decoration:none;margin-top:3px}
+.modal form .field{margin-bottom:10px}
+@media (max-width:900px){.brand[data-pro]:not([data-pro=""]){padding-right:44px}}

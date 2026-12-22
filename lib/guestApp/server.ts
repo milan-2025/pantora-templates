@@ -1,5 +1,6 @@
 import "server-only";
 import type { Payload } from "payload";
+import { brandOf } from "@/lib/planner/pro";
 import { coupleNames, findInvite, guestSlugs, isLive, liveState, publicView, slugify, type InviteState } from "@/lib/invites";
 import { PlannerError } from "@/lib/planner/core";
 import { ensurePlannerGallery } from "@/lib/plannerPhotos";
@@ -132,7 +133,7 @@ export async function startView(payload: Payload, ctx: GuestCtx) {
     if (on("stay")) {
       stay = stayOf(ps?.state, ctx.family);
       const set = idSettings(ps?.state?.guestIds);
-      if (ps && set.on) ids = { note: set.note, days: set.days, types: ID_TYPES, list: await idsOfFamily(payload, ps.planner, ctx.who) };
+      if (ps && set.on) ids = { note: set.note, days: set.days, types: ID_TYPES, list: await idsOfFamily(payload, ps.planner, ctx.who), ...(ps.planner.studio ? { by: (await brandOf(payload, ps.planner))?.name ?? "" } : {}) };
     }
     table = tablesOf(ps?.state, ctx.family);
   }

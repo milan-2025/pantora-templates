@@ -71,7 +71,7 @@ describe("categories", () => {
     }
   });
   it("sells LeadFlow as two products: the CRM and LeadFlow for Real Estate", () => {
-    expect(LANDING_PAGES.filter((p) => p.category === "business").map((p) => [p.key, p.url])).toEqual([
+    expect(LANDING_PAGES.filter((p) => p.key.startsWith("crm")).map((p) => [p.key, p.url])).toEqual([
       ["crm", "/crm-software"],
       ["crm-real-estate", "/real-estate-crm"],
     ]);

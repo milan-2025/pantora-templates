@@ -75,6 +75,7 @@ export interface Config {
     'guest-app-posts': GuestAppPost;
     planners: Planner;
     'planner-plans': PlannerPlan;
+    'planner-studios': PlannerStudio;
     'planner-history': PlannerHistory;
     'planner-logins': PlannerLogin;
     'planner-notify': PlannerNotify;
@@ -121,6 +122,7 @@ export interface Config {
     'guest-app-posts': GuestAppPostsSelect<false> | GuestAppPostsSelect<true>;
     planners: PlannersSelect<false> | PlannersSelect<true>;
     'planner-plans': PlannerPlansSelect<false> | PlannerPlansSelect<true>;
+    'planner-studios': PlannerStudiosSelect<false> | PlannerStudiosSelect<true>;
     'planner-history': PlannerHistorySelect<false> | PlannerHistorySelect<true>;
     'planner-logins': PlannerLoginsSelect<false> | PlannerLoginsSelect<true>;
     'planner-notify': PlannerNotifySelect<false> | PlannerNotifySelect<true>;
@@ -166,6 +168,7 @@ export interface Config {
     'invite-plans': InvitePlan;
     'guest-app-plans': GuestAppPlan;
     'planner-landing': PlannerLanding;
+    'pro-plans': ProPlan;
     'wa-settings': WaSetting;
     'workout-settings': WorkoutSetting;
     'photo-plans': PhotoPlan;
@@ -177,6 +180,7 @@ export interface Config {
     'invite-plans': InvitePlansSelect<false> | InvitePlansSelect<true>;
     'guest-app-plans': GuestAppPlansSelect<false> | GuestAppPlansSelect<true>;
     'planner-landing': PlannerLandingSelect<false> | PlannerLandingSelect<true>;
+    'pro-plans': ProPlansSelect<false> | ProPlansSelect<true>;
     'wa-settings': WaSettingsSelect<false> | WaSettingsSelect<true>;
     'workout-settings': WorkoutSettingsSelect<false> | WorkoutSettingsSelect<true>;
     'photo-plans': PhotoPlansSelect<false> | PhotoPlansSelect<true>;
@@ -1146,6 +1150,11 @@ export interface Planner {
    */
   source?: string | null;
   /**
+   * Set when a wedding planner runs this wedding in Planner Pro. It ends when their plan does.
+   */
+  studio?: string | null;
+  studioDone?: boolean | null;
+  /**
    * Only you see this. E.g. “Paid ₹1,499 by UPI”.
    */
   adminNote?: string | null;
@@ -1359,6 +1368,47 @@ export interface GuestAppPost {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Wedding planners running many weddings in one login. To extend or change a plan here, set the plan, status and date, then save: their open weddings follow the new date the next time they open their list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planner-studios".
+ */
+export interface PlannerStudio {
+  id: string;
+  name: string;
+  ownerEmail: string;
+  /**
+   * Prices and limits: Planner Pro plans
+   */
+  plan?: ('solo' | 'studio' | 'agency') | null;
+  status: 'trial' | 'paid' | 'suspended';
+  expiresAt?: string | null;
+  team?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  phone?: string | null;
+  website?: string | null;
+  color?: string | null;
+  logo?: string | null;
+  logoAt?: string | null;
+  paidAt?: string | null;
+  amount?: number | null;
+  orderId?: string | null;
+  orderPlan?: string | null;
+  orderAmount?: number | null;
+  orderPaid?: boolean | null;
+  paymentId?: string | null;
+  /**
+   * Only you see this.
+   */
+  adminNote?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2645,6 +2695,10 @@ export interface PayloadLockedDocument {
         value: string | PlannerPlan;
       } | null)
     | ({
+        relationTo: 'planner-studios';
+        value: string | PlannerStudio;
+      } | null)
+    | ({
         relationTo: 'planner-history';
         value: string | PlannerHistory;
       } | null)
@@ -3195,6 +3249,8 @@ export interface PlannersSelect<T extends boolean = true> {
   amount?: T;
   promoCode?: T;
   source?: T;
+  studio?: T;
+  studioDone?: T;
   adminNote?: T;
   notifyEmail?: T;
   collaborators?:
@@ -3272,6 +3328,38 @@ export interface PlannerPlansSelect<T extends boolean = true> {
         rituals?: T;
         milni?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planner-studios_select".
+ */
+export interface PlannerStudiosSelect<T extends boolean = true> {
+  name?: T;
+  ownerEmail?: T;
+  plan?: T;
+  status?: T;
+  expiresAt?: T;
+  team?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  phone?: T;
+  website?: T;
+  color?: T;
+  logo?: T;
+  logoAt?: T;
+  paidAt?: T;
+  amount?: T;
+  orderId?: T;
+  orderPlan?: T;
+  orderAmount?: T;
+  orderPaid?: T;
+  paymentId?: T;
+  adminNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4402,6 +4490,36 @@ export interface PlannerLanding {
   createdAt?: string | null;
 }
 /**
+ * For wedding planners who run many weddings (/planner-pro). Changes apply to new payments; weddings and team limits apply straight away.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-plans".
+ */
+export interface ProPlan {
+  id: string;
+  trialDays?: number | null;
+  trialWeddings?: number | null;
+  plans?:
+    | {
+        /**
+         * Leave as it is
+         */
+        planId: 'solo' | 'studio' | 'agency';
+        name: string;
+        price: number;
+        days: number;
+        weddings: number;
+        team: number;
+        tagline?: string | null;
+        badge?: string | null;
+        on?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Invitations, reminders and updates sent by WhatsApp itself, with one-tap RSVP buttons. Set it up first with docs/planner/AUTOMATIC_WHATSAPP.md, try it with your own planner in Testing, then switch it on.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4768,6 +4886,31 @@ export interface PlannerLandingSelect<T extends boolean = true> {
   seededAt?: T;
   vapidPublic?: T;
   vapidPrivate?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-plans_select".
+ */
+export interface ProPlansSelect<T extends boolean = true> {
+  trialDays?: T;
+  trialWeddings?: T;
+  plans?:
+    | T
+    | {
+        planId?: T;
+        name?: T;
+        price?: T;
+        days?: T;
+        weddings?: T;
+        team?: T;
+        tagline?: T;
+        badge?: T;
+        on?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

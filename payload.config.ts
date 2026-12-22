@@ -22,6 +22,8 @@ import { GuestApps } from "./collections/GuestApps";
 import { GuestAppPosts } from "./collections/GuestAppPosts";
 import { GuestIds } from "./collections/GuestIds";
 import { WaOptOuts, WaSends } from "./collections/WaMessages";
+import { ProPlans } from "./globals/ProPlans";
+import { PlannerStudios } from "./collections/PlannerStudios";
 import { WaSettings } from "./globals/WaSettings";
 import { ContactSubmissions } from "./collections/ContactSubmissions";
 import { Reviews } from "./collections/Reviews";
@@ -89,8 +91,8 @@ export default buildConfig({
       },
     },
   },
-  collections: [Products, Orders, Invites, InviteRsvps, GuestApps, GuestAppPosts, Planners, PlannerPlans, PlannerHistory, PlannerLogins, PlannerNotify, GuestIds, WaSends, WaOptOuts, AppPasswords, PhotoGalleries, PhotoItems, PhotoFaces, PhotoPeople, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
-  globals: [SiteSettings, InvitePlans, GuestAppPlans, PlannerLanding, WaSettings, WorkoutSettings, PhotoPlans, HostBookSettings, BuyerOffers],
+  collections: [Products, Orders, Invites, InviteRsvps, GuestApps, GuestAppPosts, Planners, PlannerPlans, PlannerStudios, PlannerHistory, PlannerLogins, PlannerNotify, GuestIds, WaSends, WaOptOuts, AppPasswords, PhotoGalleries, PhotoItems, PhotoFaces, PhotoPeople, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
+  globals: [SiteSettings, InvitePlans, GuestAppPlans, PlannerLanding, ProPlans, WaSettings, WorkoutSettings, PhotoPlans, HostBookSettings, BuyerOffers],
   editor: lexicalEditor(),
   // Admin emails (e.g. "forgot password") go through Brevo, like the rest of the site's email.
   email: brevoAdapter,

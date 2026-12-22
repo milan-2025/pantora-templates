@@ -150,6 +150,8 @@ export type SharedRunSheet = {
   names: string; date: string; city: string;
   functions: { name: string; date: string; time: string; venue: string; dress: string; items: { time: string; activity: string; who: string; vendor: string; loc: string; done: boolean }[] }[];
   contacts: SharedContact[];
+  /** The wedding planner running it (Planner Pro). */
+  brand?: { name: string; phone: string; logo: string };
 };
 
 const str = (v: unknown, max = 200) => (v == null ? "" : String(v)).slice(0, max);

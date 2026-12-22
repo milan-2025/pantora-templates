@@ -121,6 +121,10 @@ First-time visitors to `/planner` (and every ad click) see a landing page: hero,
 20. **Who can edit photos and the invite**: the couple (the planner owner) always can. Under **Sharing**, each family member has two ticks, "📸 Can edit photos" and "💌 Can edit the invite". Unset, editors get both and viewers neither. Others see a read-only summary.
 21. **When a gallery ends**: guests can't open it, and the photos are kept **14 days on Free, 31 days on a paid plan**, then deleted for good. The planner shows a red alert on the dashboard and the Photo Gallery page with the deletion date, and the couple gets an email when it goes offline and a last reminder 3 days before deletion. Upgrading or renewing in that time keeps everything.
 22. **Shaadi Pack**: one payment unlocks the planner plan, publishes the invite and upgrades the photo gallery (the free one they already started, or a new one).
+23. **Seating** (`planner-app/seating.js`): tables per function, "Seat everyone for me" (families together, people who declined left out), drag and drop on a computer, a printed table list, and a WhatsApp message with each guest's table. Guests with the guest app see their own table.
+24. **Sangeet** (`planner-app/sangeet.js`): performances in stage order with songs and timings, a suggested order (nobody dances twice in a row where that can be avoided), rehearsals, "Put on Run Sheet", and an "On the night" screen for the anchor and DJ.
+25. **Guest IDs** (`planner-app/guestids.js`, `lib/guestIds/`): families send the photo IDs hotels ask for from the guest app, and the couple downloads one PDF per hotel. Pictures are encrypted before they are stored, only the owner (and people ticked "🪪 Can see guest IDs" in Sharing) can open them, support and admins can't, and the daily job deletes them a few days after the wedding. It needs the photo storage bucket, and a guest app plan with *Stay*. Keep `PAYLOAD_SECRET` as it is: changing it makes stored IDs unreadable.
+26. **Auto WhatsApp** (`planner-app/autowa.js`, `lib/waAuto/`): built, and shown as *Coming soon* until you switch it on. Setup steps: `docs/planner/AUTOMATIC_WHATSAPP.md`.
 
 The photo gallery and the invite each keep their own validity: they keep working when the planner's trial or plan ends, and the planner's pages for them keep working too.
 
@@ -163,6 +167,22 @@ No new environment variables: the planner uses `PAYLOAD_SECRET`, `BREVO_API_KEY`
 - Tests: `tests/planner.test.ts`, `tests/planner-apps.test.ts` (`npm test`).
 
 ---
+
+## Planner Pro (`/planner-pro`)
+
+For wedding planners: all their weddings in one login. They start at `/planner/signup?pro=1` (21-day trial, 2 weddings), then see every wedding with days to go, replies, and what is late or due this week. Each one opens as an ordinary planner with no limits.
+
+- **Plans and prices**: **Wedding planner → Planner Pro plans** (Solo ₹9,999, Studio ₹19,999, Agency ₹39,999 a year to start with), by open weddings and team size. **Planner Pro businesses** lists the accounts; their weddings are ordinary *Customer planners* with *Planner Pro business* filled in.
+- **What couples see**: the business's logo, name and phone in the menu instead of ours, and on shared run sheets. Invites come "from" the business. They never see other weddings.
+- **Done** frees a place and makes the wedding read-only. **Hand over** makes the couple the owner for good (editing stays open until the business's end date).
+- **Team members** can open, edit and add weddings; only the owner changes the team, business details and plan.
+- When a plan ends, every wedding becomes read-only until it is renewed. Nothing is deleted.
+- Guests sending a photo ID for one of these weddings are told that the wedding planner sees it too.
+- Code: `lib/planner/proCore.ts` (rules), `lib/planner/pro.ts`, `/api/planner/pro`, `planner-app/pro.js`.
+
+## Invites for other functions (`/function-invites`)
+
+The invite maker also does roka, engagement, godh bharai, naamkaran, griha pravesh, birthday, anniversary and puja invites, at the same plans and prices. `/shaadi/create?occasion=engagement` opens one with its own sample and wording. The words for each function are in `lib/shaadi/occasions.json` (run `npm run build-studio` after changing it). These invites can't be connected to a wedding planner, which would overwrite their names and date.
 
 ## PDF invites (`/pdf-invites`)
 
@@ -221,7 +241,7 @@ To link the homepage and menu to every product (the "Our products" section, Onli
 Content packs in `lib/content/` publish themselves once (so far: the homepage, Workout Challenge page and first ten blog posts; the four categories; fifteen category blog posts and covers; landing-page fixes; the December 2026 plans and prices; Workout free months; and the apps-first homepage hero), the first time the production site starts after deploying (`lib/content/autoPublish.ts`; a marker in the `content_releases` collection stops it running twice, so later admin edits are never overwritten). Preview deployments and local development skip it; set `AUTO_PUBLISH_CONTENT=1` to allow it or `0` to switch it off. `npm run publish-content` shows what it would change, and `npm run publish-content:apply` publishes it by hand, e.g. to another database.
 
 ### Addresses
-- Landing pages outside the admin: `/planner` (online planner), `/shaadi` (invite maker), `/pdf-invites` (PDF invite maker), `/photos`, `/workout`, `/hostbook`, `/stays`, `/crm-software` (LeadFlow CRM) and `/real-estate-crm` (LeadFlow for Real Estate). Free tools and bundles with their own pages: `/wedding-budget-calculator`, `/airbnb-profit-calculator` and `/shaadi-pack`. `/CRM` and `/crm` open the CRM app itself; Next.js rewrites ignore letter case, so the sales pages need their own addresses.
+- Landing pages outside the admin: `/planner` (online planner), `/planner-pro`, `/function-invites`, `/shaadi` (invite maker), `/pdf-invites` (PDF invite maker), `/photos`, `/workout`, `/hostbook`, `/stays`, `/crm-software` (LeadFlow CRM) and `/real-estate-crm` (LeadFlow for Real Estate). Free tools and bundles with their own pages: `/wedding-budget-calculator`, `/airbnb-profit-calculator` and `/shaadi-pack`. `/CRM` and `/crm` open the CRM app itself; Next.js rewrites ignore letter case, so the sales pages need their own addresses.
 - LeadFlow plans are self-serve: a company admin opens **Menu → Plan & billing** in the CRM (or arrives there from "Choose Starter/Growth" on the sales pages), picks Starter (₹499/month, 3 users) or Growth (₹999/month, 10 users) for 1, 3, 6 or 12 months and pays with Razorpay. The plan switches on at once, the Razorpay webhook confirms it even if the tab was closed, paying again extends from the current end date, and the admin gets a receipt email. Prices live in `lib/crm/billing.ts`. The platform admin screen (`/CRM/admin.html`) can still change a plan by hand.
 - LeadFlow reads Meta lead form leads from a Google Sheet by itself: a company admin opens **Menu → Meta leads & Google Sheet**, shares the sheet with the server's Google service account and pastes its link; new rows become leads every few minutes. Server setup (one Google key, one cron job): `docs/crm/META_TO_SHEET_TO_CRM.md`.
 - LeadFlow is sold as two products on one app: sign-ups from `/real-estate-crm` go to `/CRM/signup.html?for=real-estate` and start with real estate mode on; everyone else starts as a normal CRM. Either can switch the mode in the menu.

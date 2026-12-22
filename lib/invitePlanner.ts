@@ -389,7 +389,7 @@ export async function sendCrossSells(payload: Payload, now = Date.now()) {
 
   const pl = await payload.find({
     collection: "planners",
-    where: { and: [{ status: { equals: "paid" } }, { paidAt: { less_than: before } }, { paidAt: { greater_than: after } }, { invite: { exists: false } }, { crossSellAt: { exists: false } }] },
+    where: { and: [{ status: { equals: "paid" } }, { paidAt: { less_than: before } }, { paidAt: { greater_than: after } }, { invite: { exists: false } }, { crossSellAt: { exists: false } }, { or: [{ studio: { exists: false } }, { studio: { equals: null } }] }] },
     limit: 40, depth: 0, overrideAccess: true,
   });
   for (const p of pl.docs as Doc[]) {

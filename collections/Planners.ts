@@ -87,6 +87,8 @@ export const Planners: CollectionConfig = {
           ],
         },
         { name: "source", type: "text", label: "Came from", admin: { readOnly: true, description: "The ad or link that brought them (utm_source / campaign / content), when known." } },
+        { name: "studio", type: "text", index: true, label: "Planner Pro business (id)", admin: { readOnly: true, description: "Set when a wedding planner runs this wedding in Planner Pro. It ends when their plan does." } },
+        { name: "studioDone", type: "checkbox", defaultValue: false, label: "Marked done in Planner Pro", admin: { readOnly: true } },
         { name: "adminNote", type: "textarea", label: "Admin note", admin: { description: "Only you see this. E.g. “Paid ₹1,499 by UPI”." } },
         {
           name: "notifyEmail", type: "checkbox", defaultValue: false, label: "Also send notifications by email",

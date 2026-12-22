@@ -194,7 +194,8 @@ function ungate() { document.body.classList.remove('gated'); $('#gate').style.di
 const SIGN_PAGE = () => (location.pathname.match(/^\/planner\/(signup|login)\/?$/) || [])[1] || '';
 function signInScreen(msg) {
   const page = SIGN_PAGE(), login = page === 'login';
-  const head = login ? '<h1>Welcome back</h1><p class="note">Sign in with a code we email you, or with your password if you have set one.</p>'
+  const pro = !login && page && PRO_WANT();
+  const head = pro ? '<h1>Every wedding,<br><em class="gem">in one place.</em></h1><ul class="gperks"><li>Free trial, no card needed</li><li>Your logo on each couple’s planner</li><li>What’s late and due, across all of them</li></ul>' : login ? '<h1>Welcome back</h1><p class="note">Sign in with a code we email you, or with your password if you have set one.</p>'
     : '<h1>Start planning,<br><em class="gem">free for <span data-trial-days>14</span> days.</em></h1><ul class="gperks"><li>Every screen unlocked</li><li>No card needed</li><li>Your guests, budget and vendors saved to the cloud</li></ul>';
   const g = gate((page ? '<a class="gx" href="/planner" aria-label="Back to the planner page">←</a>' : '') + head + (msg ? '<div class="banner">' + esc(msg) + '</div>' : '') +
     '<form data-f1><label class="field">Your email<input class="inp" type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label><label class="field" data-pwf style="display:none">Password<span class="pwrow"><input class="inp" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="pweye" data-eye aria-label="Show password">Show</button></span></label><button class="btn pri wide" data-go1>Send me a sign-in code</button><button type="button" class="btn ghost wide sm" data-mode>Sign in with a password instead</button></form>' +
@@ -290,9 +291,10 @@ async function startCloud(noAuto) {
   try {
     const me = await api('/me');
     if (me.token) store.set(TOKEN_KEY, me.token); // still using the planner: stay signed in
-    CLOUD.email = me.email; CLOUD.list = me.planners || []; CLOUD.hasPassword = !!me.hasPassword;
+    CLOUD.email = me.email; CLOUD.list = me.planners || []; CLOUD.hasPassword = !!me.hasPassword; CLOUD.studio = me.studio || null;
     if (me.support) return openPlanner(CLOUD.list[0].id);
     const last = store.get('pp_last');
+    if (proRoute(noAuto, last)) return; // a wedding planner's list of weddings (pro.js)
     if (!noAuto && last && CLOUD.list.some(p => p.id === last)) return openPlanner(last);
     if (CLOUD.list.length === 1 && !noAuto) return openPlanner(CLOUD.list[0].id);
     if (CLOUD.list.length) return pickScreen(CLOUD.list);
@@ -315,7 +317,7 @@ function signOut(expired) {
   clearInterval(CLOUD.pollT); clearTimeout(CLOUD.pushT);
   if (CLOUD.on && CLOUD.id) store.del('pp_cache_' + CLOUD.id);
   store.del(TOKEN_KEY); store.del('pp_last'); try { sessionStorage.removeItem('pp_support'); } catch (e) { /* ignore */ }
-  CLOUD.on = false; CLOUD.meta = null; CLOUD.readOnly = false; document.body.classList.remove('ro');
+  CLOUD.on = false; CLOUD.meta = null; CLOUD.studio = null; PRO = null; CLOUD.readOnly = false; document.body.classList.remove('ro');
   signInScreen(expired ? 'Please sign in again.' : '');
 }
 
