@@ -292,6 +292,9 @@
         justify-content: center;
         gap: 4px;
       }
+      .cv-in > * {
+        flex-shrink: 0;
+      }
       .dear {
         font-style: italic;
         font-size: 18px;
@@ -312,7 +315,6 @@
         flex-direction: column;
         align-items: center;
         margin: 8px 0 6px;
-        word-break: break-word;
       }
       html[lang="hi"] .names {
         line-height: 1.2;
@@ -1240,7 +1242,7 @@
         <div class="cv-in">
           <p class="dear" id="dear"></p>
           <p class="eyebrow" data-t="weddingOf"></p>
-          <h1 class="names"><span id="nB"></span><span class="amp">&amp;</span><span id="nG"></span></h1>
+          <h1 class="names" data-fit><span id="nB"></span><span class="amp">&amp;</span><span id="nG"></span></h1>
           <p class="cv-date" id="cvDate"></p>
           <p class="cv-place" id="cvPlace"></p>
         </div>
@@ -1258,12 +1260,12 @@
         <p class="lead rv" data-t="invitesYou"></p>
         <div class="couple">
           <div class="rv">
-            <h2 class="nm" data-c="brideName"></h2>
+            <h2 class="nm" data-fit data-c="brideName"></h2>
             <p class="parents"><span data-t="dOf"></span> <b data-c="brideParents"></b></p>
           </div>
           <div class="amp2 rv">&amp;</div>
           <div class="rv">
-            <h2 class="nm" data-c="groomName"></h2>
+            <h2 class="nm" data-fit data-c="groomName"></h2>
             <p class="parents"><span data-t="sOf"></span> <b data-c="groomParents"></b></p>
           </div>
         </div>
@@ -1830,6 +1832,23 @@
       $$("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
       if (!CONFIG.closingLine) $(".closing").textContent = t("closing");
       document.title = `${CONFIG.brideName} & ${CONFIG.groomName} · Wedding invitation`;
+      /* a long name gets smaller until its longest word fits, instead of breaking mid-word or running off the page */
+      function fitNames() {
+        document.querySelectorAll("[data-fit]").forEach((el) => {
+          el.style.fontSize = "";
+          el.style.overflowWrap = "";
+          const base = parseFloat(getComputedStyle(el).fontSize);
+          let fs = base;
+          for (let i = 0; i < 30 && el.clientWidth && el.scrollWidth > el.clientWidth + 1 && fs > base * 0.45; i++) {
+            fs *= 0.94;
+            el.style.fontSize = fs + "px";
+          }
+          if (el.scrollWidth > el.clientWidth + 1) el.style.overflowWrap = "anywhere";
+        });
+      }
+      requestAnimationFrame(fitNames);
+      document.fonts && document.fonts.ready.then(fitNames);
+      addEventListener("resize", fitNames);
       put($("#nB"), CONFIG.brideName);
       put($("#nG"), CONFIG.groomName);
       if (CONFIG.guestName) $("#dear").textContent = `${t("dear")} ${CONFIG.guestName},`;
