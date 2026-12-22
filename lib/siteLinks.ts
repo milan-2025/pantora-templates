@@ -74,7 +74,7 @@ export const categoryByKey = (key: string | null | undefined): Category | undefi
 
 export type LandingPage = {
   /** Stable id, used by the homepage block to pick and order cards. */
-  key: "planner" | "invites" | "pdf-invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
+  key: "planner" | "invites" | "pdf-invites" | "function-invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
   label: string;
   url: string;
   /** One or two sentences for cards and link titles. */
@@ -124,6 +124,17 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     category: "weddings",
     offer: "Design free, pay only to share",
     shot: "/pdf-invites/lp/og.jpg",
+  },
+  {
+    key: "function-invites",
+    label: "Roka, Baby Shower & Griha Pravesh Invites",
+    url: "/function-invites",
+    description: "WhatsApp invites for the smaller functions: roka, engagement, godh bharai, naamkaran, griha pravesh, birthdays, anniversaries and pujas, with RSVP and map.",
+    cta: "Pick a function",
+    icon: "Gift",
+    category: "weddings",
+    offer: "Design free, pay only to share",
+    shot: "/shaadi/occasions/og.jpg",
   },
   {
     key: "photos",
@@ -398,6 +409,7 @@ export const SITEMAP_LANDING_PAGES: readonly { url: string; priority: number; ch
   { url: "/planner", priority: 0.9, changeFrequency: "weekly" },
   { url: "/shaadi", priority: 0.8, changeFrequency: "monthly" },
   { url: "/pdf-invites", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/function-invites", priority: 0.8, changeFrequency: "monthly" },
   { url: "/photos", priority: 0.8, changeFrequency: "monthly" },
   { url: "/workout", priority: 0.8, changeFrequency: "weekly" },
   { url: "/crm-software", priority: 0.7, changeFrequency: "monthly" },

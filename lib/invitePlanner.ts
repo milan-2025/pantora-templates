@@ -1,4 +1,5 @@
 import "server-only";
+import { isOccasion } from "@/lib/shaadi/occasions";
 import { randomBytes, timingSafeEqual } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
@@ -157,6 +158,8 @@ export async function linkInvite(payload: Payload, planner: Doc, by: string, rol
   const theirs = idOf(invite.planner);
   if (theirs && theirs !== String(planner.id)) throw new PlannerError("That invite is already connected to another planner.", 409);
   if (mine === String(invite.id)) return invite;
+  // The planner keeps its invite's names, date and functions in step with the wedding, which would overwrite these.
+  if (isOccasion((invite.state as Doc | undefined)?.occ)) throw new PlannerError("That invite is for another function. Only a wedding invite can be connected to the planner.", 409);
 
   const st = (invite.state ?? {}) as Doc;
   let n = 0;

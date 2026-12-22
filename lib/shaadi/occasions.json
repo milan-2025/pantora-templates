@@ -1,0 +1,50 @@
+{
+  "roka": {
+    "label": "Roka", "who": "two", "one": "Bride-to-be", "two": "Groom-to-be", "f": "roka", "wi": "Roka Invitation",
+    "inv": "request the pleasure of your company at the roka of",
+    "n": { "hi": "रोका", "gu": "રોકા", "mr": "रोका", "ta": "ரோகா", "te": "రోకా", "bn": "রোকা", "pa": "ਰੋਕਾ", "kn": "ರೋಕಾ", "ml": "റോക്ക" },
+    "s": { "b": "Meher", "g": "Arjun", "fam": "the Bedi and Kapoor families", "story": "Two families say yes. Come bless the beginning.", "hs": [{ "t": "Parents of Meher", "l": "Mr. Harpreet Bedi\nMrs. Simran Bedi" }, { "t": "Parents of Arjun", "l": "Mr. Vikas Kapoor\nMrs. Neelam Kapoor" }], "ev": [{ "n": "Roka", "v": "The Bedi residence, Panchkula", "x": "Lunch follows the ceremony", "ic": "ring" }] }
+  },
+  "engagement": {
+    "label": "Engagement", "who": "two", "one": "Bride-to-be", "two": "Groom-to-be", "f": "engagement", "wi": "Engagement Invitation",
+    "inv": "request the pleasure of your company at the engagement of",
+    "n": { "hi": "सगाई", "gu": "સગાઈ", "mr": "साखरपुडा", "ta": "நிச்சயதார்த்த", "te": "నిశ్చితార్థ", "bn": "বাগদান", "pa": "ਮੰਗਣੀ", "kn": "ನಿಶ್ಚಿತಾರ್ಥ", "ml": "വിവാഹനിശ്ചയ" },
+    "s": { "b": "Ishita", "g": "Kunal", "fam": "the Mehra and Joshi families", "story": "Two rings, one promise, and all our favourite people in one room.", "hs": [{ "t": "Parents of Ishita", "l": "Mr. Sanjay Mehra\nMrs. Ritu Mehra" }, { "t": "Parents of Kunal", "l": "Mr. Deepak Joshi\nMrs. Alka Joshi" }], "ev": [{ "n": "Ring ceremony", "v": "The Orchid Hall, Pune", "x": "Dress code: pastels", "ic": "ring" }] }
+  },
+  "babyshower": {
+    "label": "Baby shower (godh bharai)", "who": "opt", "one": "Mother-to-be", "two": "Father-to-be (optional)", "f": "baby shower", "wi": "Baby Shower Invitation",
+    "inv": "invite you to shower your blessings at the godh bharai of",
+    "n": { "hi": "गोद भराई", "gu": "સીમંત", "mr": "डोहाळे जेवण", "ta": "வளைகாப்பு", "te": "సీమంత", "bn": "সাধ", "pa": "ਗੋਦ ਭਰਾਈ", "kn": "ಸೀಮಂತ", "ml": "സീമന്ത" },
+    "s": { "b": "Priya", "g": "", "fam": "the Nair and Menon families", "story": "A little one is on the way, and we would love your blessings.", "hs": [{ "t": "Hosted by", "l": "Mrs. Latha Menon\nMrs. Sudha Nair" }], "ev": [{ "n": "Godh bharai", "v": "Lotus Banquets, Kochi", "x": "Dress code: yellow and green", "ic": "baby" }] }
+  },
+  "naming": {
+    "label": "Naming ceremony (naamkaran)", "who": "one", "one": "Baby’s name, or “our baby girl”", "f": "naming ceremony", "wi": "Naamkaran Invitation",
+    "inv": "invite you to bless the little one at the naming ceremony of",
+    "n": { "hi": "नामकरण", "gu": "નામકરણ", "mr": "बारसे", "ta": "பெயர் சூட்டு", "te": "నామకరణ", "bn": "নামকরণ", "pa": "ਨਾਮਕਰਨ", "kn": "ನಾಮಕರಣ", "ml": "നാമകരണ" },
+    "s": { "b": "Our baby girl", "g": "", "fam": "her grandparents", "story": "Ten tiny fingers, one big celebration. Come and hear her name for the first time.", "hs": [{ "t": "Proud parents", "l": "Neha and Aditya Rao" }], "ev": [{ "n": "Naamkaran", "v": "The Rao residence, Bengaluru", "x": "Lunch follows the puja", "ic": "baby" }] }
+  },
+  "housewarming": {
+    "label": "House-warming (griha pravesh)", "who": "one", "one": "Family name", "f": "house-warming", "wi": "Griha Pravesh Invitation",
+    "inv": "invite you to the griha pravesh of",
+    "n": { "hi": "गृह प्रवेश", "gu": "ગૃહ પ્રવેશ", "mr": "गृहप्रवेश", "ta": "கிரகப்பிரவேச", "te": "గృహప్రవేశ", "bn": "গৃহপ্রবেশ", "pa": "ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼", "kn": "ಗೃಹಪ್ರವೇಶ", "ml": "ഗൃഹപ്രവേശ" },
+    "s": { "b": "The Desai Family", "g": "", "fam": "our elders", "story": "New walls, same open door. Come home with us.", "hs": [{ "t": "Hosted by", "l": "Manish and Kavita Desai" }], "ev": [{ "n": "Griha pravesh puja", "v": "B-1204, Palm Heights, Ahmedabad", "x": "Lunch follows the puja", "ic": "home" }] }
+  },
+  "birthday": {
+    "label": "Birthday", "who": "one", "one": "Whose birthday?", "f": "birthday", "wi": "Birthday Invitation",
+    "inv": "invite you to celebrate the birthday of",
+    "n": { "hi": "जन्मदिन", "gu": "જન્મદિવસ", "mr": "वाढदिवस", "ta": "பிறந்தநாள்", "te": "పుట్టినరోజు", "bn": "জন্মদিন", "pa": "ਜਨਮਦਿਨ", "kn": "ಜನ್ಮದಿನ", "ml": "ജന്മദിന" },
+    "s": { "b": "Vihaan", "g": "", "fam": "Mumma and Papa", "story": "One year of giggles. Come for the cake, stay for the chaos.", "hs": [{ "t": "Hosted by", "l": "Pooja and Rahul Malhotra" }], "ev": [{ "n": "Birthday party", "v": "Clubhouse, Green Meadows, Zirakpur", "x": "Kids welcome", "ic": "cake" }] }
+  },
+  "anniversary": {
+    "label": "Anniversary", "who": "two", "one": "Her name", "two": "His name", "f": "wedding anniversary", "wi": "Anniversary Invitation",
+    "inv": "invite you to celebrate the wedding anniversary of",
+    "n": { "hi": "विवाह वर्षगाँठ", "gu": "લગ્ન વર્ષગાંઠ", "mr": "लग्न वर्धापनदिन", "ta": "திருமண நாள்", "te": "పెళ్లిరోజు", "bn": "বিবাহবার্ষিকী", "pa": "ਵਿਆਹ ਦੀ ਵਰ੍ਹੇਗੰਢ", "kn": "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ", "ml": "വിവാഹ വാർഷിക" },
+    "s": { "b": "Sudha", "g": "Mohan", "fam": "our children and grandchildren", "story": "Twenty-five years, and still sharing the last piece of barfi.", "hs": [{ "t": "Hosted by", "l": "Their children\nRohit and Anjali" }], "ev": [{ "n": "Anniversary dinner", "v": "The Grand Terrace, Jaipur", "x": "No gifts, please. Only blessings.", "ic": "dinner" }] }
+  },
+  "puja": {
+    "label": "Puja, katha or jagran", "who": "one", "one": "Host family", "f": "puja", "wi": "Puja Invitation",
+    "inv": "invite you to join the puja at the home of",
+    "n": { "hi": "पूजा", "gu": "પૂજા", "mr": "पूजा", "ta": "பூஜை", "te": "పూజా", "bn": "পূজা", "pa": "ਪੂਜਾ", "kn": "ಪೂಜಾ", "ml": "പൂജാ" },
+    "s": { "b": "The Agarwal Family", "g": "", "fam": "our elders", "story": "Join us for the katha, the aarti and prasad.", "hs": [{ "t": "Hosted by", "l": "Suresh and Meena Agarwal" }], "ev": [{ "n": "Satyanarayan katha", "v": "The Agarwal residence, Lucknow", "x": "Prasad follows the aarti", "ic": "puja" }] }
+  }
+}

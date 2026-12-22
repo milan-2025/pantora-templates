@@ -47,6 +47,7 @@ export const APP_BADGES: Partial<Record<AppKey, string>> = {
   planner: "Free trial",
   invites: "Free to design",
   "pdf-invites": "Free to design",
+  "function-invites": "Free to design",
   photos: "Free to start",
   "shaadi-pack": "Best value",
 };
@@ -85,6 +86,7 @@ export const STAGES: { key: string; title: string; when: string; text: string; i
     items: [
       { kind: "app", key: "invites", why: "A digital invite with RSVPs, maps and music, sent on WhatsApp" },
       { kind: "app", key: "pdf-invites", why: "A PDF card for every function, with buttons for directions, calendar and RSVP" },
+      { kind: "app", key: "function-invites", why: "The roka, engagement or godh bharai, with its own invite and link" },
       { kind: "tool", key: "wedding-message", why: "The words to send with it, in English, Hindi or Hinglish" },
       { kind: "tool", key: "wedding-hashtag", why: "One hashtag for every guest's photos" },
       { kind: "tool", key: "wedding-catering", why: "Plates to book and food to order from your headcount" },
