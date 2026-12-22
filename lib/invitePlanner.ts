@@ -115,7 +115,8 @@ const sameToken = (a: string, b: string) => {
 /** "https://…/i/<link>/edit#k=<key>" (or just the two parts) → { slug, token }. */
 export function parseEditLink(link: unknown, slug?: unknown, token?: unknown) {
   if (typeof slug === "string" && typeof token === "string" && slug && token) return { slug: slug.trim(), token: token.trim() };
-  const m = /\/i\/([^/#?\s]+)\/edit\/?(?:\?[^#]*)?#(?:.*&)?k=([A-Za-z0-9]+)/.exec(String(link ?? ""));
+  const m = /\/i\/([^/#?\s]+)\/edit\/?(?:\?[^#]*)?#(?:.*&)?k=([A-Za-z0-9]+)/.exec(String(link ?? ""))
+    ?? /\/pdf-invites\/edit\/([^/#?\s]+)\/?(?:\?[^#]*)?#(?:.*&)?k=([A-Za-z0-9]+)/.exec(String(link ?? ""));
   return m ? { slug: decodeURIComponent(m[1]), token: m[2] } : null;
 }
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { APIError } from "payload";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { authorize, checkSlugShape, cleanState, coupleNames, editSession, isLive, lockAge, lockFree } from "@/lib/invites";
+import { keepPdf } from "@/lib/pdfInvite/edit";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
 type Ctx = { params: Promise<{ slug: string }> };
@@ -41,7 +42,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   const body = (await req.json().catch(() => null)) as { state?: unknown; psa?: unknown } | null;
   const raw = cleanState(body?.state);
   if (!raw) return NextResponse.json({ error: "Invalid invite" }, { status: 400 });
-  const { state, reload } = withPlanner(invite, raw, body?.psa);
+  const { state, reload } = withPlanner(invite, keepPdf((invite.state ?? {}) as Record<string, unknown>, raw), body?.psa);
 
   await payload.update({ collection: "invites", id: invite.id, data: { state, names: coupleNames(state) }, overrideAccess: true });
   return NextResponse.json({ ok: true, paid: isLive(invite), plan: invite.plan ?? null, ...(reload ? { reload: true } : {}) });
@@ -103,7 +104,7 @@ export async function POST(req: Request, { params }: Ctx) {
     if (!lockFree(invite, sid)) return NextResponse.json({ error: "locked" }, { status: 409 });
     const raw = cleanState(body.state);
     if (!raw) return NextResponse.json({ error: "Invalid invite" }, { status: 400 });
-    const { state, reload } = withPlanner(invite, raw, body.psa);
+    const { state, reload } = withPlanner(invite, keepPdf((invite.state ?? {}) as Record<string, unknown>, raw), body.psa);
     const publishedAt = new Date().toISOString();
     await payload.update({ collection: "invites", id: invite.id, data: { state, published: state, publishedAt, names: coupleNames(state) }, overrideAccess: true });
     return NextResponse.json({ ok: true, publishedAt, live: isLive(invite), ...(reload ? { reload: true } : {}) });

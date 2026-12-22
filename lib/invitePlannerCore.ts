@@ -261,7 +261,7 @@ export function importGuestOps(ps: PState, gu: InvGuest[], ev: InvEvent[], mkId:
     const fn: Record<string, string> = {};
     for (const e of ev) {
       const a = Array.isArray(e.a) ? (e.a as string[]) : [];
-      if (a.length && !a.includes(g.g)) continue;
+      if (Array.isArray(g.en) ? !g.en.includes(low(e.n)) : a.length && !a.includes(g.g)) continue;
       const f = fns.find((x) => low(x.name) === low(e.n));
       if (f) fn[s(f.name)] = "Y";
     }

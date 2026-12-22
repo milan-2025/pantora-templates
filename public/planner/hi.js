@@ -1,6 +1,20 @@
 /* Hindi wording for the planner (English → हिंदी). Keys are the English text as it appears on screen; # stands for any
    number and {} for a name or other text that stays as it is. Loaded only for people who pick Hindi. */
 window.PP_HI = {
+"PDF Invites": "PDF निमंत्रण",
+"PDF invites": "PDF निमंत्रण",
+"Your invite as a PDF, with a card for every function. Guests tap it for directions, to add it to their calendar and to RSVP. Each family gets only the functions they’re invited to, and replies come back to the Guest List.": "आपका निमंत्रण PDF में, हर फ़ंक्शन का अलग कार्ड। मेहमान उस पर टैप करके रास्ता देख सकते हैं, कैलेंडर में जोड़ सकते हैं और RSVP कर सकते हैं। हर परिवार को सिर्फ़ वही फ़ंक्शन दिखते हैं जिनमें वे बुलाए गए हैं, और जवाब मेहमान सूची में आ जाते हैं।",
+"Your invite as a PDF with a card for every function. Guests tap it for directions, their calendar and to RSVP, and each family gets only the functions they’re invited to.": "आपका निमंत्रण PDF में, हर फ़ंक्शन का अलग कार्ड। मेहमान टैप करके रास्ता, कैलेंडर और RSVP खोल सकते हैं, और हर परिवार को सिर्फ़ अपने फ़ंक्शन दिखते हैं।",
+"📄 Make your PDF invites": "📄 अपने PDF निमंत्रण बनाएँ",
+"Make my PDF invites": "मेरे PDF निमंत्रण बनाएँ",
+"Your names, functions, venues and families are filled in from this planner. Designing is free; sending needs an invite plan, which also includes your invite website.": "आपके नाम, फ़ंक्शन, जगहें और परिवार इसी प्लानर से भर जाते हैं। डिज़ाइन करना मुफ़्त है; भेजने के लिए निमंत्रण प्लान चाहिए, जिसमें आपकी निमंत्रण वेबसाइट भी शामिल है।",
+"# RSVP to review": "# RSVP देखना बाकी है",
+"# RSVPs to review": "# RSVP देखने बाकी हैं",
+"Save for guests": "मेहमानों के लिए सेव करें",
+"Press": "दबाएँ:",
+"after a change, then send from the": "(बदलाव के बाद), फिर भेजें इस टैब से:",
+"tab.": "।",
+"When the design is ready, choose a plan in the": "डिज़ाइन तैयार होने पर प्लान यहाँ चुनें:",
 "Menu": "मेन्यू",
 "Pandora Wedding Planner": "पैंडोरा वेडिंग प्लानर",
 "Undo": "पहले जैसा करें",
