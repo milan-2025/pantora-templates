@@ -53,7 +53,6 @@ export default async function Page() {
           </div>
           <picture>
             <source media="(max-width: 640px)" srcSet="/planner/lp/pro-weddings-phone.webp" width={780} height={1600} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/planner/lp/pro-weddings.webp" alt="Planner Pro showing six open weddings, with late payments and tasks due this week listed first" width={1400} height={981} fetchPriority="high" className="mx-auto mt-12 h-auto w-full rounded-2xl border border-plum/10 shadow-soft max-sm:max-w-[320px]" />
           </picture>
         </div>
