@@ -162,7 +162,7 @@ const subjectFor = (doc: Doc, role: Role, subject = "") => subject || (role === 
 
 /** How a family member is shown to the owner in Sharing, with what they may edit on the Photos and Invite pages. */
 export const collabOut = (c: Doc, madeHere?: Set<string>) => ({
-  email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite"), hide: hideList(c.hide),
+  email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite"), ids: sectionAccess(c, "ids"), hide: hideList(c.hide),
   /** Their password was made on this planner (Sharing), so the owner or admin may change it. */
   ...(madeHere ? { login: madeHere.has(normEmail(c.email)) } : {}),
 });
@@ -173,7 +173,7 @@ async function collabList(payload: Payload, doc: Doc, list: Doc[] = (doc.collabo
 }
 const madeBy = (doc: Doc) => `planner:${doc.id}`;
 /** What a family member keeps when the list is saved again. */
-const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null, hide: c.hide ?? null });
+const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null, ids: c.ids ?? null, hide: c.hide ?? null });
 
 export async function meta(payload: Payload, doc: Doc, role: Role, subject = "") {
   const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
@@ -195,7 +195,7 @@ export async function meta(payload: Payload, doc: Doc, role: Role, subject = "")
     hidden: hiddenFor(doc, subjectFor(doc, role, subject)),
     collaborators: role === "owner" || role === "support" ? await collabList(payload, doc) : [],
     /** May the signed-in person edit the photo gallery / the invite (Photos and Invite pages)? */
-    sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite") },
+    sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite"), ids: !subjectFor(doc, role, subject).startsWith("admin:") && canEditSection(doc, subjectFor(doc, role, subject), "ids") },
     shareToken: role === "owner" || role === "editor" ? doc.shareToken || null : null,
     /** Unread notifications for the signed-in person (the 🔔 badge). */
     ...(role === "support" ? { unread: 0, me: "" } : await import("./notifyServer").then((m) => m.notifyMeta(payload, String(doc.id), subjectFor(doc, role, subject))).catch(() => ({ unread: 0, me: "" }))),
@@ -374,7 +374,7 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
   }
   const loginMade = wantsLogin && !(await usesPlanner(payload, email, doc.id));
   const role = rawRole === "viewer" ? "viewer" : "editor";
-  const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null, hide: null }];
+  const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null, ids: null, hide: null }];
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
   if (loginMade) await setPassword(payload, "planner", email, opts.password, madeBy(doc));
   const who = doc.names || "a wedding";
@@ -438,7 +438,7 @@ export async function removeCollaborator(payload: Payload, doc: Doc, rawEmail: u
 }
 
 /** The owner chooses who may edit the photo gallery and the invite (Sharing). Passes already handed out run out within hours. */
-export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail: unknown, b: { photos?: unknown; invite?: unknown; hide?: unknown }) {
+export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail: unknown, b: { photos?: unknown; invite?: unknown; ids?: unknown; hide?: unknown }) {
   const email = normEmail(rawEmail);
   const list = (doc.collaborators ?? []) as Doc[];
   if (!list.some((c) => normEmail(c.email) === email)) throw new PlannerError("That person isn't on this planner", 404);
@@ -446,7 +446,7 @@ export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail
   const collaborators = list.map((c) => {
     const k = collabKeep(c);
     const hide = Array.isArray(b.hide) ? hideList(b.hide.join(",")).join(",") || null : k.hide;
-    return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite), hide } : k;
+    return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite), ids: yn(b.ids, k.ids), hide } : k;
   });
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
   return collabList(payload, doc, collaborators);

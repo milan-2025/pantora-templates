@@ -13,7 +13,7 @@ export const COLLS = [
 export type Coll = (typeof COLLS)[number];
 
 /** Single-value settings stored beside the rows. */
-export const TOP_KEYS = ["settings", "totalBudget", "cat", "team", "msg", "lists", "cols", "features", "msgs", "sangeet"] as const;
+export const TOP_KEYS = ["settings", "totalBudget", "cat", "team", "msg", "lists", "cols", "features", "msgs", "sangeet", "guestIds"] as const;
 export type TopKey = (typeof TOP_KEYS)[number];
 
 /** Collections a plan can cap, with the label shown to customers and in /admin. */
@@ -192,11 +192,11 @@ export const normEmail = (e: unknown) => String(e ?? "").trim().toLowerCase();
 
 /* ---------- Photos and Invite pages: who may edit ---------- */
 
-/** Planner pages that open another app (the photo gallery dashboard, the invite editor). */
-export const SECTIONS = ["photos", "invite"] as const;
+/** Planner pages with their own permission: the photo gallery dashboard, the invite editor, and guests' photo IDs. */
+export const SECTIONS = ["photos", "invite", "ids"] as const;
 export type Section = (typeof SECTIONS)[number];
 /** photos / invite: "yes" or "no" once the couple has chosen (stored as text, so an untouched person stays "not chosen"). */
-export type Collaborator = { email?: string | null; role?: string | null; photos?: string | boolean | null; invite?: string | boolean | null; hide?: string | null };
+export type Collaborator = { email?: string | null; role?: string | null; photos?: string | boolean | null; invite?: string | boolean | null; ids?: string | boolean | null; hide?: string | null };
 
 /**
  * May this family member edit the photos / the invite? The couple chooses per person in Sharing. Until they do,
@@ -207,6 +207,8 @@ export function sectionAccess(c: Collaborator | null | undefined, section: Secti
   const v = c[section];
   if (v === "yes" || v === true) return true;
   if (v === "no" || v === false) return false;
+  // Photo IDs are private: nobody but the couple sees them until the couple says so.
+  if (section === "ids") return false;
   return c.role !== "viewer";
 }
 

@@ -1,3 +1,4 @@
+import { idsCron } from "@/lib/guestIds/server";
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { getPaymentProvider } from "@/lib/payments";
@@ -85,7 +86,9 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
   if (path === "cron" && (m === "GET" || m === "POST")) {
     const want = process.env.CRON_SECRET;
     if (!want || req.headers.get("authorization") !== `Bearer ${want}`) throw new PhotosError("Not allowed", 401);
-    return json(await dailyCron(payload));
+    // Guests' photo IDs are deleted by the same daily job, a few days after each wedding.
+    const ids = await idsCron(payload).catch((e) => { console.error("[guest-ids] cron", e); return -1; });
+    return json({ ...(await dailyCron(payload)), guestIdsDeleted: ids });
   }
 
   /* ----- guests: /public/<slug>[/…] ----- */

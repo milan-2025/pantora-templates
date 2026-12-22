@@ -401,3 +401,16 @@ export function sideOf(ps: Row | null | undefined, family: string): "bride" | "g
   }
   return "";
 }
+
+/** Where a family sits, by function id: "Table 4", or "Table 4 and Table 5" (from the planner's Seating page). */
+export function tablesOf(ps: Row | null | undefined, family: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!ps || !family || ps.features?.seating === false) return out;
+  const mine = new Set(rows(ps, "guests").filter((g) => String(g.group || g.name || "") === family && g.rsvp !== "Declined").map((g) => String(g.id)));
+  for (const t of rows(ps, "tables")) {
+    if (!rows(ps, "seats").some((s) => s.table === t.id && mine.has(String(s.guest)))) continue;
+    const fn = String(t.fn ?? ""), name = String(t.name || "Table").slice(0, 40);
+    out[fn] = out[fn] ? `${out[fn]} and ${name}` : name;
+  }
+  return out;
+}

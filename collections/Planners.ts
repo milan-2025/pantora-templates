@@ -125,6 +125,13 @@ export const Planners: CollectionConfig = {
               options: [{ label: "Yes", value: "yes" }, { label: "No", value: "no" }],
               admin: { width: "50%", description: "The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'." },
             },
+            {
+              name: "ids",
+              type: "select",
+              label: "Can see guest IDs",
+              options: [{ label: "Yes", value: "yes" }, { label: "No", value: "no" }],
+              admin: { width: "50%", description: "The couple sets this in Sharing. Empty = no." },
+            },
           ],
         },
         {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/cms/queries";
 import {
-  GuestAppError, answerQuiz, askToJoin, bid, bless, cameraFinish, cameraStart, collectStamp, feed, openAsGuest, openScreen, postChat, react, saveBingo, screenFeed, song, swapSquare, vote,
+  GuestAppError, answerQuiz, askToJoin, bid, bless, cameraFinish, cameraStart, collectStamp, dropId, feed, openAsGuest, openScreen, postChat, react, saveBingo, screenFeed, sendId, song, swapSquare, vote,
 } from "@/lib/guestApp/server";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
@@ -12,6 +12,7 @@ const json = (b: unknown, status = 200) => NextResponse.json(b, { status, header
  * feed (news, chat, gallery, shots used, scores, games), chat { room, text, as, re }, bingo { fn, marks, as },
  * swap { fn, cell } (a new bingo square, once per few minutes), vote { poll, c | g }, quiz { i, c }, react { id, e },
  * song { text } or { id } (upvote), stamp { s } (scavenger hunt QR), bless { text, as }, bid { amt, side },
+ * idAdd { name, type, image, consent } / idDrop { id } (a photo ID for the hotel),
  * camStart { fn, files } / camFinish { ids, ticket } (the disposable camera), join { name, side, phone, note } (no key),
  * screen (the venue screen's feed; its key is the screen link's).
  */
@@ -56,6 +57,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         return json(await bless(payload, ctx, b));
       case "bid":
         return json(await bid(payload, ctx, b));
+      case "idAdd":
+        return json(await sendId(payload, ctx, b));
+      case "idDrop":
+        return json(await dropId(payload, ctx, b));
       case "camStart":
         return json(await cameraStart(payload, ctx, b));
       case "camFinish":

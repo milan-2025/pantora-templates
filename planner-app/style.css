@@ -670,3 +670,4 @@ body:has(.pickbar.on) .qa-fab{display:none}
   .toast{display:none}.seatprint{display:block}.sgprint{display:block;text-align:center}.sgprint h1{font-size:34px}.sglist{border:0}.sglist li{break-inside:avoid}
   .seatcols{columns:3;column-gap:18px}.seatbox{break-inside:avoid;margin-bottom:14px;font-size:12.5px}.seatbox ul{margin:3px 0 0;padding-left:16px}
 }
+.idrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.idrow .chip{padding:5px 12px;min-height:34px}.idrow small{color:var(--muted);display:inline}

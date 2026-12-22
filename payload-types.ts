@@ -78,6 +78,7 @@ export interface Config {
     'planner-history': PlannerHistory;
     'planner-logins': PlannerLogin;
     'planner-notify': PlannerNotify;
+    'guest-ids': GuestId;
     'app-passwords': AppPassword;
     'photo-galleries': PhotoGallery;
     'photo-items': PhotoItem;
@@ -121,6 +122,7 @@ export interface Config {
     'planner-history': PlannerHistorySelect<false> | PlannerHistorySelect<true>;
     'planner-logins': PlannerLoginsSelect<false> | PlannerLoginsSelect<true>;
     'planner-notify': PlannerNotifySelect<false> | PlannerNotifySelect<true>;
+    'guest-ids': GuestIdsSelect<false> | GuestIdsSelect<true>;
     'app-passwords': AppPasswordsSelect<false> | AppPasswordsSelect<true>;
     'photo-galleries': PhotoGalleriesSelect<false> | PhotoGalleriesSelect<true>;
     'photo-items': PhotoItemsSelect<false> | PhotoItemsSelect<true>;
@@ -1162,6 +1164,10 @@ export interface Planner {
          */
         invite?: ('yes' | 'no') | null;
         /**
+         * The couple sets this in Sharing. Empty = no.
+         */
+        ids?: ('yes' | 'no') | null;
+        /**
          * The couple sets this in Sharing. Comma-separated: budget, vendors, payments, shagun. The server leaves those pages' data out for this person.
          */
         hide?: string | null;
@@ -1421,6 +1427,31 @@ export interface PlannerNotify {
     | null;
   lastDaily?: string | null;
   calToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Photo IDs guests sent for hotel check-in. For privacy, pictures can only be opened by the couple in their planner. They delete themselves a few days after the wedding.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-ids".
+ */
+export interface GuestId {
+  id: string;
+  planner: string | Planner;
+  family?: string | null;
+  name?: string | null;
+  type?: string | null;
+  /**
+   * The guest app link it came from, or 'planner' when the couple added it
+   */
+  by?: string | null;
+  /**
+   * When the sender agreed to it being shared with the hotel
+   */
+  consentAt?: string | null;
+  ref?: string | null;
+  size?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2539,6 +2570,10 @@ export interface PayloadLockedDocument {
         value: string | PlannerNotify;
       } | null)
     | ({
+        relationTo: 'guest-ids';
+        value: string | GuestId;
+      } | null)
+    | ({
         relationTo: 'app-passwords';
         value: string | AppPassword;
       } | null)
@@ -3075,6 +3110,7 @@ export interface PlannersSelect<T extends boolean = true> {
         addedAt?: T;
         photos?: T;
         invite?: T;
+        ids?: T;
         hide?: T;
         id?: T;
       };
@@ -3176,6 +3212,22 @@ export interface PlannerNotifySelect<T extends boolean = true> {
   inbox?: T;
   lastDaily?: T;
   calToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-ids_select".
+ */
+export interface GuestIdsSelect<T extends boolean = true> {
+  planner?: T;
+  family?: T;
+  name?: T;
+  type?: T;
+  by?: T;
+  consentAt?: T;
+  ref?: T;
+  size?: T;
   updatedAt?: T;
   createdAt?: T;
 }
