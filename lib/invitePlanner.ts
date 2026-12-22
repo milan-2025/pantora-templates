@@ -313,7 +313,7 @@ export const editUrlOf = (invite: Doc) => editLink(invite as never);
 
 /* ---------- bundle ---------- */
 
-/** Planner + Invite bundle paid: the planner's invite (made now if needed) goes live on Premium. */
+/** Planner + Invite bundle paid: the planner's invite (made now if needed) goes live on Premium, as a website (/i) and as PDFs (/pdf). */
 export async function grantBundleInvite(payload: Payload, planner: Doc, note = "Planner + Invite bundle") {
   const invite = await createInviteFor(payload, planner);
   if (isLive(invite as never) && planRank(invite.plan) >= planRank("premium")) return invite;
@@ -391,7 +391,7 @@ export async function sendCrossSells(payload: Payload, now = Date.now()) {
         subject: "Send your guests a beautiful invite, straight from your planner 💌",
         html: shell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Your guest list is ready. Time to invite them!</h2>
           <p>Make a digital wedding invite from your planner in one tap: names, date, functions and families are filled in for you.</p>
-          <ul style="padding-left:18px;line-height:1.6"><li>A personal link for every family, showing only their functions</li><li>Send it from the planner's WhatsApp button</li><li>RSVPs and blessings come back into your guest list by themselves</li></ul>
+          <ul style="padding-left:18px;line-height:1.6"><li>A personal link for every family, showing only their functions</li><li>Send it as a website, a PDF or both: every invite plan includes the two</li><li>Send it from the planner's WhatsApp button</li><li>RSVPs and blessings come back into your guest list by themselves</li></ul>
           <p>${btn(`${siteUrl()}/planner#invite`, "Make my invite")}</p>`),
       });
       planners++;

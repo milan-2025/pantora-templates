@@ -44,9 +44,9 @@ export const POST = route(async (req, { id }) => {
     currency: "INR",
     customer: { name: doc.names || "Wedding planner", email: doc.ownerEmail, phone: "", city: "" } as never,
     description: isPack
-      ? "Shaadi pack: wedding planner Family + wedding invite Premium + photo gallery"
+      ? "Shaadi pack: wedding planner Family + wedding invite Premium (website + PDF) + photo gallery"
       : isBundle
-        ? "Wedding planner Family + wedding invite Premium"
+        ? "Wedding planner Family + wedding invite Premium (website + PDF)"
         : `Wedding planner – ${plan.name} plan`,
   });
   await payload.update({

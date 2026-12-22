@@ -4193,7 +4193,7 @@ export interface PlannerLanding {
    */
   bundleOn?: boolean | null;
   /**
-   * Planner Family plan + Wedding invite Premium. Planner promo codes work on it too.
+   * Planner Family plan + Wedding invite Premium (website and PDF). Planner promo codes work on it too.
    */
   bundlePrice?: number | null;
   /**
@@ -4201,7 +4201,7 @@ export interface PlannerLanding {
    */
   packOn?: boolean | null;
   /**
-   * Planner Family plan + Invite Premium + the photo plan below. Coupon codes can target "Shaadi pack".
+   * Planner Family plan + Invite Premium (website and PDF) + the photo plan below. Coupon codes can target "Shaadi pack".
    */
   packPrice?: number | null;
   packPhotoPlan?: ('basic' | 'premium' | 'royal') | null;

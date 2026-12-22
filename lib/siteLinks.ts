@@ -140,7 +140,7 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     key: "shaadi-pack",
     label: "Shaadi Pack",
     url: "/shaadi-pack",
-    description: "The planner, the digital invite and the photo gallery together, for one price: plan it, invite everyone, then share every photo.",
+    description: "The planner, the wedding invite (website and PDF) and the photo gallery together, for one price: plan it, invite everyone, then share every photo.",
     cta: "See the pack",
     icon: "Gift",
     category: "weddings",

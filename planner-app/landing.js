@@ -138,6 +138,7 @@ function lpMarkup(brand, variant, year) {
     '<section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2>' +
       '<p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks">' +
       '<li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li>' +
+      '<li>Prefer a card? <b>PDF invites are included</b> in every invite plan: send the website, the PDF or both</li>' +
       '<li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li>' +
       '<li>Blessings from guests are saved, with a thank-you message ready to send</li>' +
       '<li>Change a function’s date or venue in the planner, and the invite updates too</li></ul>' +
@@ -290,18 +291,18 @@ function lpFill(root, c) {
   const bb = $('[data-lp-bundle]', root);
   if (bundle && bb) {
     const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;
-    bb.innerHTML = lpI('ring', 18) + ' <b>Planner + Invite bundle: ' + inr(bundle.price) + '</b> one-time' + (save > 0 ? ' · save ' + inr(save) : '') + '. Family plan and the invite on Premium, together.';
+    bb.innerHTML = lpI('ring', 18) + ' <b>Planner + Invite bundle: ' + inr(bundle.price) + '</b> one-time' + (save > 0 ? ' · save ' + inr(save) : '') + '. Family plan and the invite on Premium (website and PDF), together.';
     bb.hidden = false;
   }
   // Shaadi pack: Planner + Invite + Photo gallery (price and photo plan from the admin)
   const pack = c.pack && c.pack.on ? c.pack : null;
   if (pack) {
     const worth = (fam ? fam.price : 0) + (c.bundle && c.bundle.invitePremium || 0) + (pack.photoPrice || 0);
-    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('afterbegin', '<div class="lp-plan hot"><span class="lp-badge">Best value · all three</span><h3>Shaadi Pack: Planner + Invite + Photos</h3><div class="lp-pp">' + inr(pack.price) + '</div><div class="lp-pn">one-time' + (worth > pack.price ? ' · worth ' + inr(worth) : '') + '</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Wedding photo gallery ' + esc(pack.photoPlanName || '') + '</li><li>RSVPs land in your Guest List</li></ul><a class="lp-btn wide" href="/shaadi-pack" data-cta="plan pack">See the Shaadi Pack</a></div>');
+    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('afterbegin', '<div class="lp-plan hot"><span class="lp-badge">Best value · all three</span><h3>Shaadi Pack: Planner + Invite + Photos</h3><div class="lp-pp">' + inr(pack.price) + '</div><div class="lp-pn">one-time' + (worth > pack.price ? ' · worth ' + inr(worth) : '') + '</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Wedding invite website on Premium</li><li>PDF wedding invites included</li><li>Wedding photo gallery ' + esc(pack.photoPlanName || '') + '</li><li>RSVPs land in your Guest List</li></ul><a class="lp-btn wide" href="/shaadi-pack" data-cta="plan pack">See the Shaadi Pack</a></div>');
   }
   if (bundle) {
     const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;
-    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('beforeend', '<div class="lp-plan"><span class="lp-badge">Planner + invite</span><h3>Planner + Invite</h3><div class="lp-pp">' + inr(bundle.price) + '</div><div class="lp-pn">one-time' + (save > 0 ? ' · save ' + inr(save) : '') + ' · ' + esc(fam ? fam.name : 'Family') + ' plan + digital invite Premium</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Each family’s own invite link</li><li>RSVPs and blessings land in your Guest List</li></ul>' + lpCta('Start free, upgrade later', 'ghost wide', 'plan bundle') + '</div>');
+    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('beforeend', '<div class="lp-plan"><span class="lp-badge">Planner + invite</span><h3>Planner + Invite</h3><div class="lp-pp">' + inr(bundle.price) + '</div><div class="lp-pn">one-time' + (save > 0 ? ' · save ' + inr(save) : '') + ' · ' + esc(fam ? fam.name : 'Family') + ' plan + digital invite Premium</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Wedding invite website on Premium, a link for every family</li><li>PDF wedding invites included, a PDF for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' + lpCta('Start free, upgrade later', 'ghost wide', 'plan bundle') + '</div>');
   }
   if (pack || bundle) $('.lp-bundles', root).hidden = false;
   if (c.offerText) {
@@ -329,7 +330,7 @@ function lpFill(root, c) {
     ['I’ve already started my guest list in Excel. Do I type it all again?', 'No. Copy the rows from your Excel or Google Sheet and paste them into Import contacts on the Guest List: names, numbers, families, cities and sides land in the right columns. You can also upload your phone’s contacts (a .vcf file), or pick them straight from your phone on Android. You check the list before anything is added, and people already on it are skipped. Import works on every plan, the free trial included.'],
     ['Will my family know what they have to do?', 'Yes. Assign a task to someone and they get a notification on their phone right away, then reminders as the deadline comes close and if it’s overdue. Payments due soon or overdue are reminded too. Everyone chooses for themselves which notifications they get. For family who aren’t on the planner, one tap opens WhatsApp with the task, deadline and priority already written.'],
     ['Do I need an app, or internet at the venue?', 'No app to download: it runs in the browser on any phone or laptop. Tap “Add to Home screen” and it opens like an app, and keeps working without internet, syncing when you’re back online.'],
-    ['Can I send invites and share photos from it?', 'Yes. Design your digital invite inside the planner (editing is free; publish it on an invite plan' + (c.bundle && c.bundle.on ? ' or the Planner + Invite bundle at ' + inr(c.bundle.price) : '') + '), and RSVPs fill in your Guest List. Every planner also includes a free photo gallery for up to ' + photoFreeMax + ' photos.'],
+    ['Can I send invites and share photos from it?', 'Yes. Design your digital invite inside the planner (editing is free; publish it on an invite plan' + (c.bundle && c.bundle.on ? ' or the Planner + Invite bundle at ' + inr(c.bundle.price) : '') + '), and RSVPs fill in your Guest List. Every invite plan and bundle includes both the invite website and PDF invites, so you can send either one. Every planner also includes a free photo gallery for up to ' + photoFreeMax + ' photos.'],
   ];
   $('.lp-faq', root).innerHTML = faq.map((f, i) => '<details' + (i ? '' : ' open') + '><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join('');
 

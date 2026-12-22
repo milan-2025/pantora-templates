@@ -271,6 +271,27 @@ describe("planner ↔ invite through the server", () => {
     expect(fakePayload.db["photo-galleries"]).toHaveLength(1);
   });
 
+  it.each([["Planner + Invite bundle", {}], ["Shaadi pack", { orderPack: true }]])("%s includes the invite website and the PDF invites", async (_name, order) => {
+    const { loadGuestPdf, makePdf } = await import("@/lib/pdfInvite/server");
+    const p = await server.createPlanner(fakePayload, "both@x.in", PS);
+    const slug = String((await ip.createInviteFor(fakePayload, p)).slug);
+    expect(await loadGuestPdf(fakePayload, slug)).toBeNull(); // not before paying
+    const fam = (await server.getPlans(fakePayload)).find((x) => x.planId === "family")!;
+    await fakePayload.update({ collection: "planners", id: p.id, data: { orderId: "ord_both", orderPlan: fam.id, orderAmount: 2499, orderBundle: true, ...order } });
+    await server.markPlannerPaid(fakePayload, "ord_both");
+    // The website, with a link per family…
+    expect(await ip.inviteSummary(fakePayload, planner(p.id))).toMatchObject({ live: true, premium: true, links: { Priya: expect.stringMatching(/\/priya$/) } });
+    // …and the PDF, for everyone and per family, without designing anything first.
+    expect((await makePdf((await loadGuestPdf(fakePayload, slug))!))!.bytes.length).toBeGreaterThan(1000);
+    const priya = (await loadGuestPdf(fakePayload, slug, "priya"))!;
+    expect(priya.events.map((e) => e.n)).toEqual(["Sangeet", "Wedding"]);
+    expect((await makePdf(priya))!.bytes.length).toBeGreaterThan(1000);
+    // The payment email offers both.
+    const mail = vi.mocked(sendWithBrevo).mock.calls.map((c) => c[0]).find((m) => /plan is active/.test(m.subject))!;
+    expect(String(mail.html)).toContain(`/i/${slug}`);
+    expect(String(mail.html)).toContain("/planner#pdfinvite");
+  });
+
   it("Shaadi pack makes a new gallery when the couple has none", async () => {
     const p = await server.createPlanner(fakePayload, "new@x.in", PS);
     const fam = (await server.getPlans(fakePayload)).find((x) => x.planId === "family")!;
