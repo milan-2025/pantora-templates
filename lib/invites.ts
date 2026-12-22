@@ -1,11 +1,12 @@
 import "server-only";
-import { randomBytes, timingSafeEqual } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { passValid } from "@/lib/embedPass";
 import { quoteWithCode } from "@/lib/pricing";
 import type { Invite } from "@/payload-types";
 
+import { cleanEventPdf, cleanPdf, invitedTo } from "@/lib/pdfInvite/design";
 import { DEFAULT_PLANS, PLAN_ORDER, type PlanId } from "@/lib/invitePlanDefaults";
 
 export type { PlanId };
@@ -150,11 +151,14 @@ export function cleanState(input: unknown): InviteState | null {
   // Events: photo must be our own upload, map link must be Google Maps, icon is a short key.
   // evm = the couple set their own event order; otherwise events show by date and time.
   if (o.evm !== true) delete o.evm;
+  // The PDF invite's settings (/pdf-invites): kept by the invite editor, which doesn't show them.
+  if (o.pdf !== undefined) o.pdf = cleanPdf(o.pdf);
   if (Array.isArray(o.ev)) {
     o.ev = (o.ev as Record<string, unknown>[]).slice(0, 30).map((raw) => {
       const e = { ...raw };
       if (e.im !== undefined && !mediaOk(e.im)) delete e.im;
       if (e.mp !== undefined && !mapsOk(e.mp)) delete e.mp;
+      if (e.pdf !== undefined) e.pdf = cleanEventPdf(e.pdf);
       if (e.ic !== undefined && !(typeof e.ic === "string" && /^[a-z]{2,12}$/.test(e.ic))) delete e.ic;
       return e;
     });
@@ -188,24 +192,25 @@ export function guestSlugs(gu: { n: string }[]) {
   });
 }
 
+type StateEvent = Record<string, unknown> & { a?: string[]; pk?: string; n?: string; pdf?: unknown };
+/** The family behind a guest link (null for the plain link) and the events it is invited to. */
+export function guestEvents(state: InviteState, guestSlug?: string | null) {
+  const gu = (Array.isArray(state.gu) ? state.gu : []) as Guest[];
+  const idx = guestSlug ? guestSlugs(gu).indexOf(guestSlug) : -1;
+  const guest = idx >= 0 ? gu[idx] : null;
+  const events = ((Array.isArray(state.ev) ? state.ev : []) as StateEvent[]).filter((e) => invitedTo(e, guest));
+  return { guest, events };
+}
+
 /**
  * What guests may see: no guest list, no phone numbers, and only the events they are invited to.
  * A guest link shows that guest's events and greets them; the plain link shows events open to everyone.
  */
 /** What a guest receives. Uploaded songs are a Premium/Royal feature; Basic invites play the built-in Raga track. */
 export function publicView(state: InviteState, guestSlug?: string | null, plan?: string | null) {
-  const gu = (Array.isArray(state.gu) ? state.gu : []) as Guest[];
-  const idx = guestSlug ? guestSlugs(gu).indexOf(guestSlug) : -1;
-  const guest = idx >= 0 ? gu[idx] : null;
-  const events = ((Array.isArray(state.ev) ? state.ev : []) as { a?: string[]; pk?: string; n?: string }[]).filter((e) => {
-    // A family from the wedding planner sees exactly the functions the planner invites it to: none when it is ticked
-    // only for functions that are switched off (e is then an empty list; no list at all means nothing was ticked).
-    if (guest && Array.isArray(guest.e)) return guest.e.length > 0 && (e.pk ? guest.e.includes(String(e.pk)) : (guest.en ?? []).includes(String(e.n ?? "").trim().toLowerCase()));
-    const a = Array.isArray(e.a) ? e.a : [];
-    return a.length === 0 || (guest !== null && a.includes(guest.g));
-  });
-  const out: InviteState = { ...state, ev: events };
-  for (const k of ["gu", "gl", "grp", "gst", "dom", "wm"]) delete out[k];
+  const { guest, events } = guestEvents(state, guestSlug);
+  const out: InviteState = { ...state, ev: events.map(({ pdf: _pdf, ...e }) => e) };
+  for (const k of ["gu", "gl", "grp", "gst", "dom", "wm", "pdf"]) delete out[k];
   if (plan !== "premium" && plan !== "royal") delete out.au;
   if (out.pk === "custom" && !out.au) out.pk = "raga";
   if (guest) out.gst = guest.n;
@@ -268,6 +273,28 @@ export async function findInvite(payload: Payload, slug: string) {
 export const isLive = (i: Pick<Invite, "paymentStatus" | "expiresAt"> | null | undefined) =>
   Boolean(i && i.paymentStatus === "paid" && (!i.expiresAt || new Date(i.expiresAt) > new Date()));
 
+/* ---------- free preview link ---------- */
+
+/**
+ * The code in an unpaid invite's preview link (?preview=<code>). Made from the edit token but never reveals it, so the
+ * couple can share a preview without sharing the right to edit, and nobody can guess the address of an unpaid invite.
+ */
+export const previewCode = (i: Pick<Invite, "editToken">) =>
+  i.editToken ? createHmac("sha256", i.editToken).update("invite-preview").digest("hex").slice(0, 16) : "";
+
+/** May this link show the watermarked preview? Never for a paid invite: its links show the real one (or have ended). */
+export function previewOk(i: Pick<Invite, "paymentStatus" | "editToken"> | null | undefined, code: string | null | undefined) {
+  if (!i || !code || i.paymentStatus === "paid") return false;
+  const want = Buffer.from(previewCode(i)), got = Buffer.from(code);
+  return want.length > 0 && want.length === got.length && timingSafeEqual(want, got);
+}
+
+/** What a preview shows: the latest draft, with every event, including those kept for some guests only. */
+export function previewState(invite: Versioned): InviteState {
+  const st = (invite.state ?? {}) as InviteState;
+  return { ...st, ev: ((Array.isArray(st.ev) ? st.ev : []) as StateEvent[]).map(({ a: _a, ...e }) => e) };
+}
+
 /**
  * The invite, if the request carries its private edit token, or a short-lived pass from the wedding planner
  * (lib/embedPass), which shows the editor inside its Invite page.
@@ -314,6 +341,7 @@ export async function sendInviteLiveEmail(invite: Invite, months: number) {
       <p><a href="${live}" style="font-weight:600">${live}</a></p>
       <p>Need to change something? Edit anytime, the link stays the same. Keep this private link safe, anyone with it can edit your invite:</p>
       <p><a href="${edit}" style="display:inline-block;padding:12px 20px;background:#3B1F4A;color:#fff;border-radius:999px;text-decoration:none;font-weight:600">Edit my invite</a></p>
+      <p>Your plan also includes <b>PDF invites</b> with buttons for directions, calendar and RSVP: <a href="${siteUrl()}/pdf-invites/edit/${invite.slug}#k=${invite.editToken}">make or send your PDFs</a> (this link is private too).</p>
       <p style="font-size:13px;color:#666">Your plan is valid for ${months} months.</p></div></div></body></html>`,
   });
 }

@@ -7,6 +7,7 @@
  * RSVPs on the invite flow back into the planner's guest rows.
  */
 import { guestSlugs } from "@/lib/invites";
+import { heads } from "@/lib/planner/core";
 
 // The planner's JSON state has no fixed TypeScript shape.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -211,9 +212,10 @@ export function replyOps(ps: PState, key: string, reply: Reply) {
   const coming = new Set(fns.filter((f) => said.includes(low(f.name))).map((f) => s(f.name)));
   const attending = reply.guests > 0 && coming.size > 0;
   const diet = dietOf(reply.meal);
+  const listed = fam.members.reduce((t, m) => t + heads(m), 0);
   const ir = {
     n: attending ? reply.guests : 0, ev: [...coming], meal: s(reply.meal, 40), msg: s(reply.message, 500), name: s(reply.name, 80),
-    at: reply.at || new Date().toISOString(), listed: fam.members.length,
+    at: reply.at || new Date().toISOString(), listed,
   };
   const ops = fam.members.map((m, i) => {
     const r: Row = { ...m, fn: { ...(m.fn ?? {}) } };
@@ -230,10 +232,10 @@ export function replyOps(ps: PState, key: string, reply: Reply) {
     return { c: "guests" as const, id: m.id, r };
   });
   const summary = `RSVP from your invite: ${fam.k} (${attending ? `${reply.guests} coming` : "not coming"})`;
-  return { ops, summary, check: attending && reply.guests !== fam.members.length ? { said: reply.guests, listed: fam.members.length } : null };
+  return { ops, summary, check: attending && reply.guests !== listed ? { said: reply.guests, listed } : null };
 }
 
-/** A reply nobody could match, added to the planner as a new family (one guest row; the headcount is kept on it). */
+/** A reply nobody could match, added to the planner as a new family (one guest row, with the rest of the headcount as the people coming with them). */
 export function newGuestOps(ps: PState, reply: Reply, id: string) {
   const fns = activeFunctions(ps);
   const said = reply.events.split(",").map((x) => low(x)).filter(Boolean);
@@ -244,8 +246,9 @@ export function newGuestOps(ps: PState, reply: Reply, id: string) {
   const row: Row = {
     id, name, group: name, side: reply.side === "bride" ? "Bride" : reply.side === "groom" ? "Groom" : "", cat: "Family", age: "Adult",
     invited: "No", rsvp: attending ? "Confirmed" : "Declined", stay: "No", transport: "No", fn, diet: dietOf(reply.meal),
+    ...(attending && reply.guests > 1 ? { plus: Math.min(49, reply.guests - 1) } : {}),
     notes: reply.guests > 1 ? `Replied on the invite for ${reply.guests} people` : "",
-    ir: { n: attending ? reply.guests : 0, ev: Object.keys(fn), meal: s(reply.meal, 40), msg: s(reply.message, 500), name, at: reply.at || new Date().toISOString(), listed: 1 },
+    ir: { n: attending ? reply.guests : 0, ev: Object.keys(fn), meal: s(reply.meal, 40), msg: s(reply.message, 500), name, at: reply.at || new Date().toISOString(), listed: attending ? Math.max(1, reply.guests) : 1 },
   };
   return { ops: [{ c: "guests" as const, id, r: row }], summary: `Added ${name} from an invite RSVP` };
 }
@@ -261,7 +264,7 @@ export function importGuestOps(ps: PState, gu: InvGuest[], ev: InvEvent[], mkId:
     const fn: Record<string, string> = {};
     for (const e of ev) {
       const a = Array.isArray(e.a) ? (e.a as string[]) : [];
-      if (a.length && !a.includes(g.g)) continue;
+      if (Array.isArray(g.en) ? !g.en.includes(low(e.n)) : a.length && !a.includes(g.g)) continue;
       const f = fns.find((x) => low(x.name) === low(e.n));
       if (f) fn[s(f.name)] = "Y";
     }

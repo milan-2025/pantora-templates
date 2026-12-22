@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowLeft, BedDouble, Check, Copy, MessageCircle, Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BedDouble, Check, Copy, MessageCircle, Pencil, Plus, Search, Trash2, UserPlus, Zap } from "lucide-react";
 import { BOOKING_SOURCES } from "@/lib/hostbook/features";
 import { ID_FIELDS, ID_GUEST_OPTIONS, addDays, bookingIncome, fillTemplate, idGuestsLabel, istDay, nights, overlaps, waLink, type Rec } from "@/lib/hostbook/core";
 import { api } from "../api";
@@ -8,6 +8,7 @@ import { useLookups, useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay, money } from "../ui";
 import { go } from "../App";
 import { SyncButton } from "../SyncButton";
+import { NeedsDetails, QuickCheckin } from "./QuickCheckin";
 
 export const statusBadge = (b: Rec) => {
   if (b.status === "cancelled") return <Badge tone="bad">Cancelled</Badge>;
@@ -211,7 +212,7 @@ export function BookingDetail({ id }: { id: string }) {
   const s = useStore();
   const { listingName, guestName } = useLookups();
   const b = s.byId.get(id);
-  const [edit, setEdit] = useState(false), [wa, setWa] = useState(false), [damage, setDamage] = useState(false), [fix, setFix] = useState(false);
+  const [edit, setEdit] = useState(false), [wa, setWa] = useState(false), [damage, setDamage] = useState(false), [fix, setFix] = useState(false), [quick, setQuick] = useState(false);
   if (!b) return <Empty title="Booking not found" action={<Button onClick={() => go("bookings")}>All bookings</Button>} />;
   const people = (b.guestIds?.length ? b.guestIds : b.guestId ? [b.guestId] : []).map((g: string) => s.byId.get(g)).filter(Boolean) as Rec[];
   const link = checkinUrl(b);
@@ -244,7 +245,7 @@ export function BookingDetail({ id }: { id: string }) {
           {people.length ? people.map((g) => (
             <a key={g.id} href={`#guest/${g.id}`} className="mb-1 flex items-center justify-between rounded-xl bg-sand px-3 py-2 text-sm">
               <span><b>{g.name}</b><span className="text-muted"> {g.phone}</span></span>
-              <span className="flex gap-1">{g.flag === "blocked" && <Badge tone="bad">Do not host</Badge>}{g.idPhotos?.length ? <Badge tone="ok">ID</Badge> : <Badge tone="warn">No ID</Badge>}</span>
+              <span className="flex gap-1"><NeedsDetails g={g} />{g.flag === "blocked" && <Badge tone="bad">Do not host</Badge>}{g.idPhotos?.length ? <Badge tone="ok">ID</Badge> : <Badge tone="warn">No ID</Badge>}</span>
             </a>
           )) : <p className="text-sm text-muted">No guest details yet.</p>}
           {s.has("checkin") && link ? (
@@ -264,7 +265,10 @@ export function BookingDetail({ id }: { id: string }) {
               {b.checkinStatus === "approved" && <p className="mt-2 text-[11px] text-muted">Approved, so the guest can no longer change their details. &ldquo;Ask guest to fix&rdquo; opens the form again.</p>}
             </div>
           ) : !s.has("checkin") ? <div className="mt-3"><Locked feature="checkin" compact /> <span className="text-xs text-muted">Online check-in</span></div> : null}
-          {s.can("guests") && <Button size="sm" tone="ghost" className="mt-2" onClick={() => go(`guests?add=${b.id}`)}><UserPlus className="size-3.5" /> Add guest by hand</Button>}
+          {s.can("guests") && <div className="mt-2 flex flex-wrap gap-2">
+            {b.status !== "cancelled" && <Button size="sm" tone="soft" onClick={() => setQuick(true)}><Zap className="size-3.5" /> Quick check-in</Button>}
+            <Button size="sm" tone="ghost" onClick={() => go(`guests?add=${b.id}`)}><UserPlus className="size-3.5" /> Add guest by hand</Button>
+          </div>}
         </Card>}
 
         {s.can("money") && b.status !== "blocked" && <Card>
@@ -290,6 +294,7 @@ export function BookingDetail({ id }: { id: string }) {
       {edit && <BookingEditor booking={b} onClose={() => setEdit(false)} />}
       {wa && <SendWhatsApp b={b} onClose={() => setWa(false)} />}
       {damage && <DamageEditor b={b} onClose={() => setDamage(false)} />}
+      {quick && <QuickCheckin bookingId={b.id} onClose={() => setQuick(false)} onSaved={() => setQuick(false)} />}
       {fix && <AskFix b={b} onClose={() => setFix(false)} />}
     </div>
   );

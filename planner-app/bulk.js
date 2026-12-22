@@ -39,6 +39,12 @@ function bulkHead(h) {
   h = String(h || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!h) return '';
   if (/^(s ?no|sr ?no|sl ?no|no|#|serial|sr)$/.test(h)) return 'skip';
+  // How many people a row is for: 'pax' is the whole family with its head ("No. of guests"), 'plus' only the others ("Extra guests").
+  if (!/phone|mobile|contact|whatsapp|name|room|table|card|gift|address|note|remark/.test(h)) {
+    if (/with (them|him|her)\b|companion|accompany|\b(extra|additional) (guest|person|people|pax|member)|\bplus ?ones?\b/.test(h)) return 'plus';
+    if (/^(pax|count|head ?count|members|people|persons)$|\bfamily (size|count|members)\b|\b(guests?|members?|persons?|people) count\b|\bkitne (log|mehmaa?n)\b/.test(h) ||
+      /\b(no|nos|num|number|total|how many)\b.*\b(guests?|persons?|people|pax|members?|heads?|log|mehmaa?n)\b/.test(h)) return 'pax';
+  }
   if (/label|type|prefix|suffix|nick|phonetic|file as|e ?mail|count|pax|members|no of|number of|qty|total|rsvp|invited|sent/.test(h)) return 'skip';
   if (/(first|given|middle) ?name/.test(h)) return 'first';
   if (/(last|sur|family) ?name|surname/.test(h)) return 'last';
@@ -55,6 +61,21 @@ function bulkHead(h) {
 const bulkPhoneLike = v => { const s = String(v || ''); return s.replace(/\D/g, '').length >= 7 && !/[a-z]{3}/i.test(s); };
 
 /**
+ * People in a "No. of guests" cell, the head included: "4", "4 persons", "2+2", "2 adults 1 kid", "4 (2 kids)"; "4-5" is 5, and
+ * "+3" is the head and three more. 0 when it can't be read as 1 to 50 people.
+ */
+function bulkPax(v) {
+  const t = String(v == null ? '' : v).replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)).replace(/\([^)]*\)/g, ' ').trim();
+  const ns = (t.match(/\d+(?:\.\d+)?/g) || []).map(x => Math.floor(+x)); if (!ns.length) return 0;
+  const n = /^\d+\s*(?:-|–|to)\s*\d+\b/i.test(t) ? Math.max(ns[0], ns[1]) : ns.reduce((a, b) => a + b, 0) + (/^\+/.test(t) ? 1 : 0);
+  return n >= 1 && n <= 50 ? n : 0;
+}
+/** A cell from a column that counts only the others ("Extra guests: 3") written the way bulkPax reads it: "+3". */
+const bulkPlus = v => /^\s*[\d०-९]/.test(v) ? '+' + String(v).trim() : v;
+/** Does this column really hold counts? "Members" can also be a list of names. */
+const bulkCounts = vals => { const v = vals.filter(Boolean); return v.length > 0 && v.filter(x => bulkPax(x) || /^0+$/.test(x)).length / v.length > 0.5; };
+
+/**
  * Pasted or uploaded rows → contacts. A header row (Name, Mobile, City…) sets the columns; without one,
  * the column that holds phone numbers is the phone and the first column with words is the name.
  * cols: the import table's own column order, used when pasting into a cell that isn't the first one.
@@ -69,6 +90,8 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
     if (map.indexOf('name') < 0 && map.indexOf('first') < 0) { const i = map.indexOf(''); if (i >= 0) map[i] = 'name'; }
     // "Guest name | Family name" in an Indian guest list: the family is the group, not a surname.
     if (map.indexOf('name') >= 0) map = map.map((k, i) => k === 'last' && /family/i.test(cells[0][i]) ? 'group' : k);
+    const pc = cols.indexOf('pax') < 0 ? -1 : map.findIndex((k, i) => (k === 'pax' || k === 'plus') && bulkCounts(body.map(r => r[i])));
+    map = map.map((k, i) => (k === 'pax' || k === 'plus') && i !== pc ? 'skip' : k);
   } else if (startCol > 0) {
     map = []; for (let i = 0; i < width; i++) map.push(cols[startCol + i] || '');
   } else {
@@ -78,8 +101,11 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
     const words = i => cells.some(r => /[^\d\s+()\-.]/.test(r[i] || ''));
     const nm = [...Array(width).keys()].find(i => i !== ph && words(i));
     map = [];
-    const rest = cols.filter(k => k !== 'name' && k !== 'phone' && k !== 'side');
-    for (let i = 0; i < width; i++) map.push(i === ph ? 'phone' : i === nm ? 'name' : (rest.shift() || ''));
+    const rest = cols.filter(k => k !== 'name' && k !== 'phone' && k !== 'side' && k !== 'pax');
+    // A later column of small numbers is how many people; 1, 2, 3… is only the row number.
+    const small = i => { const v = cells.map(r => r[i]).filter(Boolean); return i > 0 && v.length > 0 && v.every(x => /^\+?\d{1,2}$/.test(x)) && !(v.length > 1 && v.every((x, j) => +x === +v[0] + j)); };
+    const pc = cols.indexOf('pax') < 0 ? -1 : [...Array(width).keys()].findIndex(i => i !== ph && i !== nm && small(i));
+    for (let i = 0; i < width; i++) map.push(i === ph ? 'phone' : i === nm ? 'name' : i === pc ? 'pax' : (rest.shift() || ''));
   }
   const res = body.map(r => {
     const o = {}; const first = [], last = [];
@@ -87,12 +113,13 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
       const v = (r[i] || '').trim(); if (!v || !k || k === 'skip') return;
       if (k === 'first') first.push(v); else if (k === 'last') last.push(v);
       else if (k === 'phone' && o.phone) o.notes = [o.notes, 'Also: ' + v].filter(Boolean).join(' · ');
+      else if (k === 'plus') o.pax = bulkPlus(v);
       else o[k] = o[k] ? o[k] + ' ' + v : v;
     });
     if (!o.name && (first.length || last.length)) o.name = first.concat(last).join(' ');
     return o;
   }).filter(o => keepAll || o.name || o.phone);
-  Object.defineProperty(res, 'keys', { value: [...new Set(map.map(k => k === 'first' || k === 'last' ? 'name' : k).filter(k => k && k !== 'skip'))] }); // which fields the paste covers
+  Object.defineProperty(res, 'keys', { value: [...new Set(map.map(k => k === 'first' || k === 'last' ? 'name' : k === 'plus' ? 'pax' : k).filter(k => k && k !== 'skip'))] }); // which fields the paste covers
   return res;
 }
 
@@ -122,6 +149,7 @@ function bulkGuess(aoa, hr, fields) {
     if (phones[0] != null) g.phone = phones[0];
     if (phones[1] != null && 'phone2' in g) g.phone2 = phones[1];
     ['group', 'role', 'city', 'side', 'notes'].forEach(k => { if (k in g && g[k] < 0 && at(k) >= 0) g[k] = at(k); });
+    if ('pax' in g) g.pax = hk.findIndex((k, i) => (k === 'pax' || k === 'plus') && bulkCounts(aoa.slice(hr + 1).map(r => r[i])));
   }
   const body = aoa.slice(hr + 1);
   if (g.phone === -1) {
@@ -135,8 +163,9 @@ function bulkGuess(aoa, hr, fields) {
 /** Rows of a sheet → contacts, by the chosen columns. Rows with nothing in the chosen columns are left out; nothing moves between rows. */
 function bulkMapRows(aoa, hr, map) {
   const cell = (r, v) => { v = String(v); if (v.indexOf('fl:') === 0) { const p = v.split(':'); return ((r[+p[1]] || '') + ' ' + (r[+p[2]] || '')).trim(); } return +v >= 0 ? String(r[+v] == null ? '' : r[+v]).trim() : ''; };
+  const others = hr >= 0 && +map.pax >= 0 && bulkHead(aoa[hr][+map.pax]) === 'plus';
   return aoa.slice(hr + 1).map(r => {
-    const o = {}; Object.keys(map).forEach(k => { const v = cell(r, map[k]); if (v && k !== 'phone2') o[k] = v; });
+    const o = {}; Object.keys(map).forEach(k => { const v = cell(r, map[k]); if (v && k !== 'phone2') o[k] = k === 'pax' && others ? bulkPlus(v) : v; });
     const p2 = cell(r, map.phone2 == null ? -1 : map.phone2);
     if (p2) { if (!o.phone) o.phone = p2; else o.notes = [o.notes, 'Also: ' + p2].filter(Boolean).join(' · '); }
     return o;
@@ -217,11 +246,13 @@ function bulkSide(v) {
 function bulkImport(coll) {
   if (RO()) { toast('This planner is view only.'); return; }
   const B = BULK[coll];
-  const cols = ['name', 'phone', B.x[0]].concat(B.city ? ['city'] : []).concat(['side', 'notes']);
-  const label = { name: 'Name', phone: 'Phone', group: 'Family / group', role: 'Role / relation', city: 'City', side: 'Side', notes: 'Notes' };
-  const holder = { name: coll === 'guests' ? 'Guest name' : 'Name', phone: '98765 43210', group: B.x[2], role: B.x[2], city: 'City', side: '', notes: '' };
+  const guests = coll === 'guests', cols = ['name', 'phone'].concat(guests ? ['pax'] : []).concat([B.x[0]]).concat(B.city ? ['city'] : []).concat(['side', 'notes']);
+  const label = { name: 'Name', phone: 'Phone', pax: 'No. of guests', group: 'Family / group', role: 'Role / relation', city: 'City', side: 'Side', notes: 'Notes' };
+  const holder = { name: coll === 'guests' ? 'Guest name' : 'Name', phone: '98765 43210', pax: 'e.g. 4', group: B.x[2], role: B.x[2], city: 'City', side: '', notes: '' };
   let rows = [], q = '';
-  const blank = () => ({ name: '', phone: '', group: '', role: '', city: '', side: '', notes: '', on: true });
+  const blank = () => ({ name: '', phone: '', pax: '', group: '', role: '', city: '', side: '', notes: '', on: true });
+  const paxOf = r => (guests && bulkPax(r.pax)) || 1; // people this row adds, the head included
+  const tidyPax = v => { const n = bulkPax(v); return n ? String(n) : String(v || '').trim(); };
   const pad = () => { let n = 0; for (let i = rows.length - 1; i >= 0 && bulkEmpty(rows[i]); i--) n++; const want = rows.length - n < 6 ? 6 - (rows.length - n) : 1; for (; n < Math.max(1, want); n++) rows.push(blank()); };
   const bulkEmpty = r => !cols.some(k => k !== 'side' && String(r[k] || '').trim());
   pad();
@@ -230,6 +261,7 @@ function bulkImport(coll) {
   const m = modal(
     '<h2>Import ' + B.many + '</h2>' +
     '<p class="note" style="margin-top:0"><b>Upload your Excel</b> and pick which column is the name, the number and so on. Or copy rows from Excel or Google Sheets and paste them into the first cell below (copy the header row too). Blank cells stay blank, so names and numbers stay together. Check the list, then add.</p>' +
+    (guests ? '<p class="note" style="margin-top:-6px">One row per family is fine: “No. of guests” is everyone who comes, with the head. 4 becomes the head +3.</p>' : '') +
     '<div class="bar bi-src">' +
     (pick ? '<button class="btn" data-pick>📱 Pick from phone contacts</button>' : '') +
     '<label class="btn dark" style="cursor:pointer">📊 Upload Excel / CSV<input type="file" data-x1 accept=".xlsx,.xls,.ods,.csv,.tsv,.txt,text/csv" hidden></label>' +
@@ -269,19 +301,21 @@ function bulkImport(coll) {
       if (p && have.bare.get(key) && phoneOk(r.phone) && !claimed.has(key)) { claimed.add(key); return { s: 'fill', t: 'Adds the number', k: 'ok', row: have.bare.get(key) }; }
       if (p && have.nm.has(key)) return { s: 'add', t: 'Same name, new number', k: 'warn' };
       if (r.phone && !phoneOk(r.phone)) return { s: 'add', t: 'Check number', k: 'warn' };
+      if (guests && String(r.pax || '').trim() && !bulkPax(r.pax)) return { s: 'add', t: 'Check no. of guests', k: 'warn' };
       if (!p) return { s: 'add', t: 'No number', k: '' };
       return { s: 'add', t: 'Ready', k: 'ok' };
     });
     const n = ST.filter(x => x.s === 'add').length, cnt = s => ST.filter(x => x.s === s).length, nf = cnt('fill');
-    ok.textContent = n || nf ? [n && 'Add ' + n + ' ' + (n === 1 ? B.one : B.many), nf && (n ? 'update ' : 'Update ') + nf].filter(Boolean).join(', ') : 'Add';
+    const ppl = rows.reduce((t, r, i) => t + (ST[i].s === 'add' ? paxOf(r) : 0), 0);
+    ok.textContent = n || nf ? [n && 'Add ' + ppl + ' ' + (ppl === 1 ? B.one : B.many), nf && (n ? 'update ' : 'Update ') + nf].filter(Boolean).join(', ') : 'Add';
     ok.disabled = !n && !nf;
-    sum.innerHTML = [nf && nf + ' already listed without a number get one', cnt('have') && cnt('have') + ' already in your list', cnt('rep') && cnt('rep') + ' repeated', cnt('noname') && cnt('noname') + ' without a name', cnt('off') && cnt('off') + ' unticked'].filter(Boolean).join(' · ') + (ST.some(x => ['have', 'rep', 'noname', 'off'].indexOf(x.s) >= 0) ? ' (skipped)' : '');
+    sum.innerHTML = [ppl > n && n + ' row' + (n === 1 ? '' : 's') + ', ' + ppl + ' people', nf && nf + ' already listed without a number get one', cnt('have') && cnt('have') + ' already in your list', cnt('rep') && cnt('rep') + ' repeated', cnt('noname') && cnt('noname') + ' without a name', cnt('off') && cnt('off') + ' unticked'].filter(Boolean).join(' · ') + (ST.some(x => ['have', 'rep', 'noname', 'off'].indexOf(x.s) >= 0) ? ' (skipped)' : '');
   };
   const stCell = i => { const s = ST[i] || {}; return s.t ? pill(s.t, s.k) : ''; };
   const trHtml = (r, i) => '<tr data-i="' + i + '"><td class="x"><input type="checkbox" data-on' + (r.on ? ' checked' : '') + ' title="Add this one"></td><td class="idx">' + (i + 1) + '</td>' +
     cols.map(k => k === 'side'
-      ? '<td><select data-k="side" style="min-width:110px"><option value=""></option>' + L('Side').map(s => '<option' + (r.side === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></td>'
-      : '<td><input data-k="' + k + '"' + (k === 'phone' ? ' type="tel" inputmode="tel"' : '') + ' value="' + esc(r[k] || '') + '" placeholder="' + (i ? '' : esc(holder[k])) + '" style="min-width:' + (k === 'name' ? 150 : k === 'notes' ? 150 : 110) + 'px"></td>').join('') +
+      ? '<td><select data-k="side" style="min-width:100px"><option value=""></option>' + L('Side').map(s => '<option' + (r.side === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></td>'
+      : '<td><input data-k="' + k + '"' + (k === 'phone' ? ' type="tel" inputmode="tel"' : k === 'pax' ? ' inputmode="numeric"' : '') + ' value="' + esc(r[k] || '') + '" placeholder="' + (i ? '' : esc(holder[k])) + '" style="min-width:' + (k === 'name' ? (guests ? 130 : 150) : k === 'notes' ? (guests ? 90 : 150) : k === 'pax' ? 60 : k === 'city' ? 80 : 110) + 'px"></td>').join('') +
     '<td class="c bi-st">' + stCell(i) + '</td><td class="x"><button data-del title="Remove this row">×</button></td></tr>';
   const visible = () => { const s = q.trim().toLowerCase(); return rows.map((r, i) => i).filter(i => !s || bulkEmpty(rows[i]) || cols.some(k => String(rows[i][k] || '').toLowerCase().indexOf(s) >= 0)); };
   const draw = () => {
@@ -296,7 +330,8 @@ function bulkImport(coll) {
   /** Put contacts into the table: into the empty rows first, else at the end. */
   const fill = (list, at) => {
     if (!list.some(o => o.name || o.phone)) { toast('No names or numbers found there.'); return; }
-    list = list.map(o => Object.assign(blank(), o, { side: bulkSide(o.side) }));
+    // a "Total" line at the bottom of the sheet isn't a guest: shown, but not ticked
+    list = list.map(o => Object.assign(blank(), o, { side: bulkSide(o.side), pax: tidyPax(o.pax), on: !(guests && !o.phone && /^(grand |sub ?)?total\b[\s:]*$/i.test(o.name || '')) }));
     if (at == null) { at = rows.findIndex(bulkEmpty); if (at < 0) at = rows.length; }
     let k = 0; while (at + k < rows.length && k < list.length && bulkEmpty(rows[at + k])) k++;
     rows.splice(at, k, ...list);
@@ -322,7 +357,7 @@ function bulkImport(coll) {
     const i = +inp.closest('tr').dataset.i, c = cols.indexOf(inp.dataset.k);
     const list = bulkFromTable(bulkTable(text), cols, c, true);
     if (c > 0) { // into an existing column: fill down from this row, keep what's in the other columns
-      list.forEach((o, j) => { const r = rows[i + j] || (rows[i + j] = blank()); list.keys.forEach(k => { r[k] = k === 'side' ? bulkSide(o[k]) : (o[k] || ''); }); });
+      list.forEach((o, j) => { const r = rows[i + j] || (rows[i + j] = blank()); list.keys.forEach(k => { r[k] = k === 'side' ? bulkSide(o[k]) : k === 'pax' ? tidyPax(o[k]) : (o[k] || ''); }); });
       draw(); return;
     }
     fill(list, bulkEmpty(rows[i]) ? i : i + 1);
@@ -389,11 +424,12 @@ function bulkImport(coll) {
     if (!take.length && !fills.length) return;
     const lim = typeof limitOf === 'function' ? limitOf(coll) : null;
     if (lim != null) {
-      const n = coll === 'guests' ? S.guests.filter(g => g.name || g.group).length : (S[coll] || []).length, room = Math.max(0, lim - n);
-      if (take.length > room) {
-        if (!room && !fills.length) { canAdd(coll); return; }
-        take = take.slice(0, room);
-        setTimeout(() => upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + lim + ' ' + (LIMIT_LABEL[coll] || coll) + ', so the first ' + room + ' were added. Upgrade to add the rest.'), 300);
+      const n = coll === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[coll] || []).length, room = Math.max(0, lim - n);
+      let fit = 0, used = 0; while (fit < take.length && used + paxOf(take[fit]) <= room) used += paxOf(take[fit++]); // whole families, in order
+      if (fit < take.length) {
+        if (!fit && !fills.length) { canAdd(coll, paxOf(take[0])); return; }
+        take = take.slice(0, fit);
+        setTimeout(() => upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + lim + ' ' + (LIMIT_LABEL[coll] || coll) + ', so the first ' + (guests ? used : fit) + ' were added. Upgrade to add the rest.'), 300);
       }
     }
     const tidy = p => on('phonecheck') ? phoneFmt(p) : String(p || '').trim();
@@ -402,14 +438,18 @@ function bulkImport(coll) {
         ? { name: '', group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, city: '', phone: '', notes: '' }
         : { name: '', role: '', phone: '', side: '', star: 'No', notes: '' };
       const o = Object.assign(base, { id: uid(), name: r.name.trim(), phone: tidy(r.phone), side: r.side || '', notes: String(r.notes || '').trim() });
-      if (coll === 'guests') { o.group = String(r.group || '').trim(); o.city = String(r.city || '').trim(); } else o.role = String(r.role || '').trim();
+      if (coll === 'guests') { o.group = String(r.group || '').trim(); o.city = String(r.city || '').trim();
+        o.plus = paxOf(r) > 1 ? paxOf(r) - 1 : '';
+        const raw = String(r.pax || '').trim(); if (raw && !bulkPax(raw)) o.notes = [o.notes, 'No. of guests: ' + raw].filter(Boolean).join(' · '); // not a number we can use: kept, not lost
+      } else o.role = String(r.role || '').trim();
       return o;
     });
     const ids = new Set(added.map(o => o.id));
     const before = fills.map(([ex]) => [ex.id, ex.phone, ex.side]);
     fills.forEach(([ex, r]) => { ex.phone = tidy(r.phone); if (!ex.side && r.side) ex.side = r.side; });
     S[coll] = (S[coll] || []).concat(added);
-    const what = [added.length && added.length + ' ' + (added.length === 1 ? B.one : B.many), fills.length && fills.length + ' number' + (fills.length === 1 ? '' : 's')].filter(Boolean).join(' and ');
+    const ppl = guests ? headsOf(added) : added.length;
+    const what = [added.length && ppl + ' ' + (ppl === 1 ? B.one : B.many), fills.length && fills.length + ' number' + (fills.length === 1 ? '' : 's')].filter(Boolean).join(' and ');
     undoFn('Imported ' + what, () => {
       S[coll] = S[coll].filter(r => !ids.has(r.id));
       before.forEach(([id, phone, side]) => { const ex = S[coll].find(r => r.id === id); if (ex) { ex.phone = phone; ex.side = side; } });
@@ -428,7 +468,7 @@ function bulkImport(coll) {
  */
 function bulkMapper(sheets, fname, coll, done) {
   const B = BULK[coll];
-  const F = [['name', 'Name'], ['phone', 'Phone'], ['phone2', 'Second number (goes to notes)'], [B.x[0], B.x[1]]].concat(B.city ? [['city', 'City']] : []).concat([['side', 'Side'], ['notes', 'Notes']]);
+  const F = [['name', 'Name'], ['phone', 'Phone'], ['phone2', 'Second number (goes to notes)']].concat(coll === 'guests' ? [['pax', 'No. of guests (with the head)']] : []).concat([[B.x[0], B.x[1]]]).concat(B.city ? [['city', 'City']] : []).concat([['side', 'Side'], ['notes', 'Notes']]);
   const fields = F.map(f => f[0]);
   // Start on the sheet with the most filled rows.
   let si = sheets.reduce((b, x, i) => (x.aoa.filter(r => r.some(Boolean)).length > sheets[b].aoa.filter(r => r.some(Boolean)).length ? i : b), 0);

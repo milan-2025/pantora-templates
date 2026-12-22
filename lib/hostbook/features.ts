@@ -89,6 +89,8 @@ export const KINDS = {
       name: "text", phone: "phone", phone2: "phone", email: "text", address: "long", city: "text", nationality: "text", idType: "text", idNumber: "text",
       flag: "text", rating: "num", notes: "long", gender: "text", age: "num",
       passport: "text", passportIssued: "date", passportExpiry: "date", visa: "text", visaType: "text", visaExpiry: "date", arrivedFrom: "text", nextDestination: "text", arrivalInIndia: "date",
+      // Saved by quick check-in without a name or an ID number; cleared once both are in.
+      needsDetails: "bool",
     },
   },
   expense: { feature: null, fields: { date: "date", listingId: "ref", category: "text", amount: "num", method: "text", note: "long", recurringId: "ref", vendor: "text" } },

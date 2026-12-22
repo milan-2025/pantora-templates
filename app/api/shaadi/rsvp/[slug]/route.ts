@@ -7,7 +7,7 @@ import { clientIp, rateLimit } from "@/lib/rateLimit";
 const bodySchema = z.object({
   name: z.string().trim().min(1).max(120),
   guests: z.coerce.number().int().min(1).max(50).default(1),
-  events: z.string().trim().max(250).optional().default(""),
+  events: z.string().trim().max(800).optional().default(""),
   meal: z.string().trim().max(30).optional().default(""),
   side: z.enum(["bride", "groom", ""]).optional().default(""),
   guest: z.string().trim().max(90).optional().default(""),

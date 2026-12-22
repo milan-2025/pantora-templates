@@ -43,6 +43,7 @@ const LANGUAGES = ["English", "Hindi", "Gujarati", "Marathi", "Tamil", "Telugu",
 
 const FAQ: [string, string][] = [
   ["Do I pay before I start?", "No. Design the whole invite for free and see exactly how guests will see it. You pay only when you want to publish it on your own link."],
+  ["Can I try the link before I pay?", "Yes. The editor makes a free preview link you can open on your phone or send to close family to check. It has a Pandora Templates watermark and does not save replies. When you pay, the watermark goes and your final link is ready."],
   ["How do guests open it?", "It is a link, like pandoratemplates.com/i/aditi-kabir. Send it on WhatsApp, Instagram or SMS. Guests don't need an app or an account."],
   ["Can I change things after sending it?", "Yes. Change a venue, a time or a photo whenever you like. Everyone who opens the link sees the latest version."],
   ["Can some guests see only some functions?", "On Premium and Royal, yes. Keep the Haldi for family only and send everyone else the Sangeet and the wedding."],
@@ -331,7 +332,7 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
   <h2>Pay once, when you publish</h2>
   <p class="intro">Design as long as you like for free. Your invite stays live for ${opts.months} months after you publish. Upgrade later and pay only the difference.</p>
   <div class="plans">${plans}</div>
-  ${opts.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, this invite on Premium and a photo gallery for ${inr(opts.pack.price)}, in one payment. Your guest list fills the invite, and RSVPs come back into it. <span>See the Shaadi Pack →</span></a>` : ""}
+  ${opts.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, this invite on Premium (website and PDF) and a photo gallery for ${inr(opts.pack.price)}, in one payment. Your guest list fills the invite, and RSVPs come back into it. <span>See the Shaadi Pack →</span></a>` : ""}
 </div></section>
 
 ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}

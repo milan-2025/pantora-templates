@@ -638,6 +638,14 @@ body:has(.pickbar.on) .qa-fab{display:none}
 .trad:hover,.trad:focus-visible{border-color:var(--marigold);box-shadow:0 0 0 3px rgba(242,169,59,.2)}
 .mask.trad-m{z-index:80}
 .trad .ti{font-size:24px}.trad small{color:var(--muted);line-height:1.35}
+/* a family in one row (party.js) */
+.pty{display:inline-flex;gap:4px;white-space:nowrap}
+.pty .btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pty .btn.off{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
+.afam .row2{gap:0 14px}.afam .row2 .field{flex:1 1 200px;min-width:0}.afam .inp{width:100%;min-width:0;box-sizing:border-box}.afam .field{margin-bottom:12px}.afam .inp{font-size:16px}
+.afam .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.afam .chip{font-size:14px;padding:7px 14px;color:var(--ink)}.afam .chip.on{color:var(--cream)}
+.afam [data-m]{width:80px}
 
 /* ===== landing page (/planner before sign-in) ===== */
 #lp{display:none}
@@ -1274,7 +1282,7 @@ a.lp-link{font-weight:600}
 </div>
 <div id="lp" data-pre="main"><div class="lp-offerbar" hidden></div><header class="lp-nav"><div class="lp-w"><a class="lp-logo" href="/planner" aria-label="Pandora Wedding Planner">
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="12" width="34" height="25" rx="5" fill="#FBF5EA"/><rect x="3" y="12" width="34" height="8" rx="3" fill="#F2A93B"/><rect x="17.5" y="12" width="5" height="25" fill="#E0675A"/><path d="M20 12c-3-7-11-5-8 0 2 2 6 1 8 0zm0 0c3-7 11-5 8 0-2 2-6 1-8 0z" fill="none" stroke="#F2A93B" stroke-width="2.2" stroke-linejoin="round"/><text x="10" y="32" font-family="DM Serif Display,Georgia,serif" font-size="13" fill="#3B1F4A">P</text></svg>
-      <div><b>Pandora</b><small>TEMPLATES</small></div></a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a><a class="lp-btn sm" href="/planner/signup" data-cta="nav">Start free trial</a></div></header><section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt"><p class="lp-eyebrow">Online Indian Wedding Planner</p><h1>Your whole wedding, planned <em>in one place.</em></h1><p class="lp-lead">Guests, functions, budget, vendors, payments and shagun, from Roka to Vidaai. One planner the whole family can open, live on every phone.</p><div class="lp-ctas"><a class="lp-btn big" href="/planner/signup" data-cta="hero">Start your <span data-trial-days>31</span>-day free trial →</a><button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div><p class="lp-micro">✓ No card needed &nbsp; ✓ Free for <span data-trial-days>31</span> days &nbsp; ✓ Ready in 2 minutes</p><p class="lp-proof" hidden></p></div><div class="lp-hero-vis"><div class="lp-phone"><img src="/planner/lp/dash.webp" alt="Wedding dashboard: days to go, guests, budget and payments" width="300" height="649" fetchpriority="high" decoding="async"></div><div class="lp-float f1"><b>286</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg> 2 payments due this week</div></div></div><div class="lp-w"><div class="lp-stats"><div><b>90+</b><span>tasks with deadlines, ready</span></div><div><b>10</b><span>functions set up, Roka to Vidaai</span></div><div><b>18</b><span>planning screens in one place</span></div><div><b>1</b><span>planner for the whole family</span></div></div></div></section><section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section><section class="lp-sec lp-how" id="lp-how"><div class="lp-w"><p class="lp-eyebrow c">How it works</p><h2 class="c">Your wedding plan, <em>in half a minute.</em></h2><div class="lp-how-x" data-cta-href="/planner/signup"></div></div></section><section class="lp-sec lp-vs"><div class="lp-w"><p class="lp-eyebrow c">Sound familiar?</p><h2 class="c">Wedding planning, <em>before and after.</em></h2><div class="lp-vsgrid"><div class="lp-vscol bad"><h3>Without Pandora</h3><ul><li><b>5 WhatsApp groups, 3 Excel sheets, 1 diary.</b> The latest guest list is… somewhere.</li><li><b>“Beta, kitne guests final hue?”</b> Asked every evening, answered from memory.</li><li><b>“Caterer ko advance kitna diya tha?”</b> Receipts in one place, promises in another.</li><li><b>Rooms and cars on paper.</b> Someone’s Mausi still has no room on the wedding night.</li></ul></div><div class="lp-vscol good"><h3>With Pandora</h3><ul class="lp-ticks"><li><b>One guest list</b> with RSVP for every function, always up to date</li><li><b>Live counts</b> everyone in the family can check on their phone</li><li><b>Every payment</b> with its due date, and alerts before it’s due</li><li><b>Rooms and cars allocated</b>, with a list of who still needs one</li></ul></div></div></div></section><section class="lp-sec lp-featsec" id="lp-features"><div class="lp-w"><p class="lp-eyebrow c">Everything inside</p><h2 class="c">Built for Indian weddings, <em>not adapted to them.</em></h2><div class="lp-tabs" role="tablist"><button role="tab" data-ft="0" aria-selected="true">Guests &amp; RSVP</button><button role="tab" data-ft="1">Every function</button><button role="tab" data-ft="2">Budget</button><button role="tab" data-ft="3">Vendors &amp; quotes</button><button role="tab" data-ft="4">Payments</button><button role="tab" data-ft="5">Stay, travel &amp; food</button><button role="tab" data-ft="6">Shagun &amp; len-den</button><button role="tab" data-ft="7">Tasks &amp; timeline</button></div><div class="lp-feat"><div class="lp-feat-vis"><div class="lp-phone"><img src="/planner/lp/guests.webp" alt="Guests &amp; RSVP" width="300" height="649" loading="lazy" decoding="async"></div></div><div class="lp-feat-txt" aria-live="polite"></div></div><div class="lp-also"><b>Also inside:</b> works offline at the venue · wedding-day mode with arrivals check-in · ready WhatsApp messages · phone notifications for tasks, deadlines & payments · a morning summary as the day gets close · functions and deadlines in Google Calendar or on your iPhone · import guests from Excel or phone contacts · milni list · shopping & outfits · printable family handout · import & export to Excel · activity log & restore · search everything (Ctrl+K) & undo · tick many rows and change them at once · quick add with voice, in Hindi or English · switch off the pages you don’t need</div></div></section><section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2><p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks"><li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li><li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li><li>Blessings from guests are saved, with a thank-you message ready to send</li><li>Change a function’s date or venue in the planner, and the invite updates too</li></ul><div class="lp-bundle" data-lp-bundle hidden></div><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="invite">Plan & invite, free</a><a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div><div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family</em></div><div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg></i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div></div></section><section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2><p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks"><li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. The gallery has its own <span data-photo-free-days>30</span> free days, separate from the planner trial, and they start when you add your <b>first photo</b></li><li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li><li>Guests can add their own photos (you approve them), with an optional PIN</li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="photos">Start planning, free</a><a class="lp-link" href="/photos" target="_blank" rel="noopener">See the photo gallery →</a></div></div><div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div></div></section><section class="lp-sec lp-fam"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Plan together</p><h2>Mummy, Papa, Didi… <em>everyone on one plan.</em></h2><p>Invite your family with their email. Each person signs in on their own phone and sees the same planner, live.</p><ul class="lp-ticks"><li><b>Can edit</b> or <b>view only</b>: you decide for each person</li><li>Keep the budget, payments or shagun private: hide any page from any one person</li><li><b>Parents mode</b>: big text, just guests, tasks and contacts, in Hindi or English</li><li>Changes show on everyone’s phone within seconds</li><li>Activity log shows who changed what, and you can restore an earlier version</li><li data-fam-count></li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="family">Start planning together</a></div></div><div class="lp-famcard" aria-hidden="true"><div class="lp-act"><i style="background:#F2A93B">M</i><div><b>Mummy</b> marked 4 guests as confirmed<small>Sangeet · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">P</i><div><b>Papa</b> added a payment of ₹50,000<small>Caterer advance · 3 min ago</small></div></div><div class="lp-act"><i style="background:#E0675A">D</i><div><b>Didi</b> finished “Book mehndi artist”<small>Tasks · 10 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">A</i><div><b>You</b> invited Chacha ji as view only<small>Sharing · 1 hr ago</small></div></div></div></div></section><section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-bundles" hidden><h3 class="c">Everything for the wedding, one payment</h3><div class="lp-plans two"></div><h3 class="c lp-or">Or start with the planner on its own</h3></div><div class="lp-plans lp-main"><div class="lp-empty">Loading plans…</div></div><p class="c lp-paynote"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section><section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div></div></section><section class="lp-final"><div class="lp-w lp-narrow c"><h2>When is the shaadi?</h2><p>Pick the date and see how much time you have.</p><div class="lp-date"><input type="date" class="inp" data-lp-date aria-label="Wedding date"><div class="lp-left" data-lp-left></div></div><a class="lp-btn big" href="/planner/signup" data-cta="final">Start your free trial →</a><p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section><footer class="lp-foot"><div class="lp-w">© <span data-lp-year></span> Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding-planner-spreadsheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer><div class="lp-sticky"><a class="lp-btn " href="/planner/signup" data-cta="sticky">Start free trial</a></div><a class="lp-wa" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.5-.4z"/></svg></a></div>
+      <div><b>Pandora</b><small>TEMPLATES</small></div></a><span class="sp"></span><nav class="lp-links"><a href="#lp-how">How it works</a><a href="#lp-features">Features</a><a href="#lp-pricing">Pricing</a><a href="#lp-faq">FAQ</a></nav><a class="lp-link" href="/planner/login">Sign in</a><a class="lp-btn sm" href="/planner/signup" data-cta="nav">Start free trial</a></div></header><section class="lp-hero"><div class="lp-toran" aria-hidden="true"></div><div class="lp-w lp-hero-in"><div class="lp-hero-txt"><p class="lp-eyebrow">Online Indian Wedding Planner</p><h1>Your whole wedding, planned <em>in one place.</em></h1><p class="lp-lead">Guests, functions, budget, vendors, payments and shagun, from Roka to Vidaai. One planner the whole family can open, live on every phone.</p><div class="lp-ctas"><a class="lp-btn big" href="/planner/signup" data-cta="hero">Start your <span data-trial-days>31</span>-day free trial →</a><button class="lp-btn ghost big" data-lp-demo>See a sample wedding</button></div><p class="lp-micro">✓ No card needed &nbsp; ✓ Free for <span data-trial-days>31</span> days &nbsp; ✓ Ready in 2 minutes</p><p class="lp-proof" hidden></p></div><div class="lp-hero-vis"><div class="lp-phone"><img src="/planner/lp/dash.webp" alt="Wedding dashboard: days to go, guests, budget and payments" width="300" height="649" fetchpriority="high" decoding="async"></div><div class="lp-float f1"><b>286</b> confirmed for Sangeet</div><div class="lp-float f2"><b>₹5.79 L</b> paid · ₹10.9 L to go</div><div class="lp-float f3"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg> 2 payments due this week</div></div></div><div class="lp-w"><div class="lp-stats"><div><b>90+</b><span>tasks with deadlines, ready</span></div><div><b>10</b><span>functions set up, Roka to Vidaai</span></div><div><b>18</b><span>planning screens in one place</span></div><div><b>1</b><span>planner for the whole family</span></div></div></div></section><section class="lp-sec lp-tst" hidden><div class="lp-w"><h2 class="c">Families planning with Pandora</h2><div class="lp-g3 lp-quotes"></div></div></section><section class="lp-sec lp-how" id="lp-how"><div class="lp-w"><p class="lp-eyebrow c">How it works</p><h2 class="c">Your wedding plan, <em>in half a minute.</em></h2><div class="lp-how-x" data-cta-href="/planner/signup"></div></div></section><section class="lp-sec lp-vs"><div class="lp-w"><p class="lp-eyebrow c">Sound familiar?</p><h2 class="c">Wedding planning, <em>before and after.</em></h2><div class="lp-vsgrid"><div class="lp-vscol bad"><h3>Without Pandora</h3><ul><li><b>5 WhatsApp groups, 3 Excel sheets, 1 diary.</b> The latest guest list is… somewhere.</li><li><b>“Beta, kitne guests final hue?”</b> Asked every evening, answered from memory.</li><li><b>“Caterer ko advance kitna diya tha?”</b> Receipts in one place, promises in another.</li><li><b>Rooms and cars on paper.</b> Someone’s Mausi still has no room on the wedding night.</li></ul></div><div class="lp-vscol good"><h3>With Pandora</h3><ul class="lp-ticks"><li><b>One guest list</b> with RSVP for every function, always up to date</li><li><b>Live counts</b> everyone in the family can check on their phone</li><li><b>Every payment</b> with its due date, and alerts before it’s due</li><li><b>Rooms and cars allocated</b>, with a list of who still needs one</li></ul></div></div></div></section><section class="lp-sec lp-featsec" id="lp-features"><div class="lp-w"><p class="lp-eyebrow c">Everything inside</p><h2 class="c">Built for Indian weddings, <em>not adapted to them.</em></h2><div class="lp-tabs" role="tablist"><button role="tab" data-ft="0" aria-selected="true">Guests &amp; RSVP</button><button role="tab" data-ft="1">Every function</button><button role="tab" data-ft="2">Budget</button><button role="tab" data-ft="3">Vendors &amp; quotes</button><button role="tab" data-ft="4">Payments</button><button role="tab" data-ft="5">Stay, travel &amp; food</button><button role="tab" data-ft="6">Shagun &amp; len-den</button><button role="tab" data-ft="7">Tasks &amp; timeline</button></div><div class="lp-feat"><div class="lp-feat-vis"><div class="lp-phone"><img src="/planner/lp/guests.webp" alt="Guests &amp; RSVP" width="300" height="649" loading="lazy" decoding="async"></div></div><div class="lp-feat-txt" aria-live="polite"></div></div><div class="lp-also"><b>Also inside:</b> works offline at the venue · wedding-day mode with arrivals check-in · ready WhatsApp messages · phone notifications for tasks, deadlines & payments · a morning summary as the day gets close · functions and deadlines in Google Calendar or on your iPhone · import guests from Excel or phone contacts · milni list · shopping & outfits · printable family handout · import & export to Excel · activity log & restore · search everything (Ctrl+K) & undo · tick many rows and change them at once · quick add with voice, in Hindi or English · switch off the pages you don’t need</div></div></section><section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2><p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks"><li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li><li>Prefer a card? <b>PDF invites are included</b> in every invite plan: send the website, the PDF or both</li><li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li><li>Blessings from guests are saved, with a thank-you message ready to send</li><li>Change a function’s date or venue in the planner, and the invite updates too</li></ul><div class="lp-bundle" data-lp-bundle hidden></div><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="invite">Plan & invite, free</a><a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div><div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family</em></div><div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg></i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div></div></section><section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2><p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks"><li><b>Free to start:</b> up to <span data-photo-free-max>300</span> photos. The gallery has its own <span data-photo-free-days>30</span> free days, separate from the planner trial, and they start when you add your <b>first photo</b></li><li><b>Upgrade any time</b> for thousands of photos, wedding videos, guest uploads and years online</li><li>Guests can add their own photos (you approve them), with an optional PIN</li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="photos">Start planning, free</a><a class="lp-link" href="/photos" target="_blank" rel="noopener">See the photo gallery →</a></div></div><div class="lp-famcard lp-invfeed" aria-hidden="true"><div class="lp-act"><i style="background:#E0675A"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></i><div><b>Haldi album</b>: 86 photos added<small>From the planner · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><div><b>Riya</b> added 12 photos from the Sangeet<small>Approved by Mummy · 1 h ago</small></div></div><div class="lp-act"><i style="background:#552C69"><svg class="lp-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></i><div><b>Gallery link</b> shared on WhatsApp<small>QR code printed for the venue</small></div></div></div></div></section><section class="lp-sec lp-fam"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Plan together</p><h2>Mummy, Papa, Didi… <em>everyone on one plan.</em></h2><p>Invite your family with their email. Each person signs in on their own phone and sees the same planner, live.</p><ul class="lp-ticks"><li><b>Can edit</b> or <b>view only</b>: you decide for each person</li><li>Keep the budget, payments or shagun private: hide any page from any one person</li><li><b>Parents mode</b>: big text, just guests, tasks and contacts, in Hindi or English</li><li>Changes show on everyone’s phone within seconds</li><li>Activity log shows who changed what, and you can restore an earlier version</li><li data-fam-count></li></ul><div class="lp-ctas"><a class="lp-btn " href="/planner/signup" data-cta="family">Start planning together</a></div></div><div class="lp-famcard" aria-hidden="true"><div class="lp-act"><i style="background:#F2A93B">M</i><div><b>Mummy</b> marked 4 guests as confirmed<small>Sangeet · just now</small></div></div><div class="lp-act"><i style="background:#1F7A74">P</i><div><b>Papa</b> added a payment of ₹50,000<small>Caterer advance · 3 min ago</small></div></div><div class="lp-act"><i style="background:#E0675A">D</i><div><b>Didi</b> finished “Book mehndi artist”<small>Tasks · 10 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">A</i><div><b>You</b> invited Chacha ji as view only<small>Sharing · 1 hr ago</small></div></div></div></div></section><section class="lp-sec lp-price" id="lp-pricing"><div class="lp-w"><p class="lp-eyebrow c">Simple pricing</p><h2 class="c">Try it free. <em>Pay once</em> if you love it.</h2><p class="c lp-sub">One payment covers the whole wedding: a tiny slice of the wedding budget. No subscription, no auto-renewal.</p><div class="lp-bundles" hidden><h3 class="c">Everything for the wedding, one payment</h3><div class="lp-plans two"></div><h3 class="c lp-or">Or start with the planner on its own</h3></div><div class="lp-plans lp-main"><div class="lp-empty">Loading plans…</div></div><p class="c lp-paynote"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay: UPI, cards, netbanking. Upgrade any time from inside the planner.</p></div></section><section class="lp-sec" id="lp-faq"><div class="lp-w lp-narrow"><h2 class="c">Questions</h2><div class="lp-faq"></div></div></section><section class="lp-final"><div class="lp-w lp-narrow c"><h2>When is the shaadi?</h2><p>Pick the date and see how much time you have.</p><div class="lp-date"><input type="date" class="inp" data-lp-date aria-label="Wedding date"><div class="lp-left" data-lp-left></div></div><a class="lp-btn big" href="/planner/signup" data-cta="final">Start your free trial →</a><p class="lp-micro">No card needed · <span data-trial-days>31</span> days free · Your date carries into your planner</p></div></section><footer class="lp-foot"><div class="lp-w">© <span data-lp-year></span> Pandora Templates · <a href="/">pandoratemplates.com</a> · <a href="/planner/login">Sign in</a> · Open the box. Everything’s ready.<div class="lp-more">More for your wedding: <a href="/shaadi">Wedding invite maker</a> · <a href="/wedding-planner-spreadsheet">Wedding planner spreadsheet</a> · <a href="/stays">Stays for your guests</a> · <a href="/contact">Contact</a></div></div></footer><div class="lp-sticky"><a class="lp-btn " href="/planner/signup" data-cta="sticky">Start free trial</a></div><a class="lp-wa" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.5-.4z"/></svg></a></div>
 <div id="gate"></div>
 <datalist id="dl-groups"></datalist><datalist id="dl-vendors"></datalist>
 <script>
@@ -1387,8 +1395,8 @@ function defaultMsgs() {
   };
 }
 const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}', task: '{name} {task} {deadline} {daysleft} {priority} {function} {category} {notes} {bride} {groom} {date} {city}', tasklist: '{name} {count} {tasks} {bride} {groom} {date} {city}' };
-/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link}. */
-function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
+/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link} or {pdf}. */
+function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 && t.indexOf('{pdf}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
 const msgText = k => k === 'invite' ? inviteText() : ((S.msgs || {})[k] || defaultMsgs()[k] || '');
 function fillMsg(tpl, vals) {
   const s = S.settings, all = Object.assign({ bride: s.bride || '', groom: s.groom || '', date: dlong(s.date), city: s.city || '' }, vals || {});
@@ -1480,6 +1488,18 @@ function dirty() { if (typeof CLOUD !== 'undefined' && CLOUD.readOnly) return; s
 /* ---------- derived numbers (the "formulas" of the Excel) ---------- */
 const d = () => D || (D = compute());
 
+/* A guest row can stand for a whole party: the head's name and number, and `plus`, how many come with them (not named). */
+const PLUS_MAX = 49;
+const plusOf = g => Math.min(PLUS_MAX, Math.max(0, Math.floor(num(g && g.plus))));
+/** People on one guest row, and on several. */
+const heads = g => 1 + plusOf(g);
+const headsOf = gs => gs.reduce((t, g) => t + heads(g), 0);
+/** One answer for the whole party: v is 'C' (coming) or 'N' (not coming), for every function they are invited to. */
+function partyAnswer(g, v) {
+  g.rsvp = v === 'C' ? 'Confirmed' : 'Declined';
+  Object.keys(g.fn || {}).forEach(f => { if (g.fn[f]) g.fn[f] = v; });
+}
+
 function fnState(g, fn) {
   const c = (g.fn || {})[fn];
   if (!c) return null;
@@ -1514,22 +1534,23 @@ function compute() {
   /* groups */
   o.groups = new Map();
   G.forEach(g => { const k = gk(g); if (!o.groups.has(k)) o.groups.set(k, []); o.groups.get(k).push(g); });
-  o.nGuests = G.length; o.nGroups = o.groups.size;
-  o.sent = G.filter(g => g.invited === 'Yes').length;
-  o.conf = G.filter(g => g.rsvp === 'Confirmed').length;
-  o.decl = G.filter(g => g.rsvp === 'Declined').length;
+  o.nGuests = headsOf(G); o.nGroups = o.groups.size;
+  /* invitations go to rows (one message for a whole party); everything else counts people */
+  o.nInvites = G.length; o.sent = G.filter(g => g.invited === 'Yes').length;
+  o.conf = headsOf(G.filter(g => g.rsvp === 'Confirmed'));
+  o.decl = headsOf(G.filter(g => g.rsvp === 'Declined'));
   o.await = o.nGuests - o.conf - o.decl;
   /* functions */
   const fns = S.functions.filter(f => f.active !== 'No' && f.name);
   o.fns = fns.map(f => {
     const r = { f, inv: 0, conf: 0, pend: 0, decl: 0, a: { Confirmed: 0, Pending: 0 }, k: { Confirmed: 0, Pending: 0 }, diet: {} };
     G.forEach(g => {
-      const s = fnState(g, f.name); if (!s) return;
-      r.inv++; if (s === 'Confirmed') r.conf++; else if (s === 'Pending') r.pend++; else r.decl++;
+      const s = fnState(g, f.name), n = heads(g); if (!s) return;
+      r.inv += n; if (s === 'Confirmed') r.conf += n; else if (s === 'Pending') r.pend += n; else r.decl += n;
       if (s !== 'Declined') {
         const age = g.age || 'Adult';
-        if (age === 'Adult') r.a[s]++; else if (age === 'Child') r.k[s]++;
-        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : 1);
+        if (age === 'Adult') r.a[s] += n; else if (age === 'Child') r.k[s] += n;
+        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : n);
       }
     });
     const c = S.cat, pf = c.perFn[f.name] || { meal: 'Dinner', cost: 0 };
@@ -1543,7 +1564,7 @@ function compute() {
   const hk = h => h.hotel + ' - ' + h.type;
   o.hotelKey = hk;
   o.stayNeed = new Map();
-  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + heads(g)); });
   o.stayNeedN = Array.from(o.stayNeed.values()).reduce((a, b) => a + b, 0);
   o.roomCalc = {};
   /* beds per family per night, added up across all its rows (a family can be split across room types or hotels) */
@@ -1597,7 +1618,7 @@ function compute() {
   const vk = v => v.operator + ' - ' + v.type;
   o.vehKey = vk;
   o.trNeed = new Map();
-  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + heads(g)); });
   o.trNeedN = Array.from(o.trNeed.values()).reduce((a, b) => a + b, 0);
   o.trCalc = {};
   /* seats per family per day, added up across its rows */
@@ -1702,7 +1723,7 @@ const GROUPS = () => Array.from(d().groups.keys()).sort();
 // t: s=text n=number d=date t=time p=percent
 const SPEC = [
   { coll: 'functions', sheet: 'Functions', hdr: 5, stop: 'name', cols: [['name',2,'s','Function'],['active',3,'s','Active?'],['date',4,'d','Date'],['time',5,'t','Start Time'],['venue',6,'s','Venue'],['dress',7,'s','Dress Code / Theme']] },
-  { coll: 'guests', sheet: 'Guests', hdr: 5, stop: 'name', fnCols: [12, 21], cols: [['name',2,'s','Guest Name'],['group',3,'s','Family / Group'],['side',4,'s','Side'],['cat',5,'s','Category'],['age',6,'s','Age Group'],['city',7,'s','City'],['phone',8,'s','Phone'],['diet',9,'s','Diet'],['invited',10,'s','Invite Sent?'],['rsvp',11,'s','RSVP'],['stay',22,'s','Needs Stay?'],['room',23,'s','Room No.'],['transport',24,'s','Needs Transport?'],['travel',25,'s','Travel Details'],['notes',26,'s','Notes']] },
+  { coll: 'guests', sheet: 'Guests', hdr: 5, stop: 'name', fnCols: [12, 21], cols: [['name',2,'s','Guest Name'],['group',3,'s','Family / Group'],['side',4,'s','Side'],['cat',5,'s','Category'],['age',6,'s','Age Group'],['city',7,'s','City'],['phone',8,'s','Phone'],['diet',9,'s','Diet'],['invited',10,'s','Invite Sent?'],['rsvp',11,'s','RSVP'],['stay',22,'s','Needs Stay?'],['room',23,'s','Room No.'],['transport',24,'s','Needs Transport?'],['travel',25,'s','Travel Details'],['notes',26,'s','Notes'],['plus',27,'n','Coming with them (+)',1]] },
   { coll: 'hotels', sheet: 'Hotels', hdr: 5, stop: 'hotel', cols: [['hotel',1,'s','Hotel / Venue Name'],['type',2,'s','Room Type'],['rooms',3,'n','Rooms Available'],['pax',4,'n','Persons per Room'],['rate',5,'n','Rate per Night']] },
   { coll: 'vehicles', sheet: 'Vehicles', hdr: 5, stop: 'operator', cols: [['operator',1,'s','Operator / Vendor'],['type',2,'s','Vehicle Type'],['count',3,'n','Vehicles Available'],['seats',4,'n','Seats per Vehicle'],['rate',5,'n','Rate per Trip']] },
   { coll: 'roomAlloc', sheet: 'Room Allocation', hdr: 5, stop: 'group', cols: [['group',1,'s','Family / Group'],['hotelType',2,'s','Hotel & Room Type'],['rooms',3,'n','Rooms Booked'],['in',4,'d','Check-in'],['out',5,'d','Check-out']] },
@@ -1746,7 +1767,8 @@ function readTable(wb, sp) {
     if (!sv) { if (r > hdr + 1 || true) break; }
     if (sp.skip && sv === sp.skip) continue;
     const row = { id: uid() };
-    sp.cols.forEach(c => { const v = cellVal(ws, r, c[1], c[2]); if (v != null) row[c[0]] = v; });
+    // a column marked 1 was added later: older files may have something else there, so its header has to match
+    sp.cols.forEach(c => { if (c[4] && cellVal(ws, hdr, c[1], 's') !== c[3]) return; const v = cellVal(ws, r, c[1], c[2]); if (v != null) row[c[0]] = v; });
     if (sp.fnCols) {
       row.fn = {};
       for (let c = sp.fnCols[0]; c <= sp.fnCols[1]; c++) {
@@ -1980,6 +2002,10 @@ function grid(cfg) {
         if (cur && opts.indexOf(cur) < 0) opts = opts.concat([cur]);
         return ['', '<select' + a + '><option value=""></option>' + opts.map(o => '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'];
       }
+      case 'plus': { // how many come with this guest
+        const n = plusOf(r), opts = [...Array(20)].map((x, k) => k + 1); if (n > 20) opts.push(n);
+        return ['', '<select' + a + '><option value=""></option>' + opts.map(k => '<option value="' + k + '"' + (k === n ? ' selected' : '') + '>+' + k + '</option>').join('') + '</select>'];
+      }
       case 'num': case 'money': return ['', '<input type="number" step="any" inputmode="decimal"' + a + ' value="' + esc(v == null ? '' : v) + '">'];
       case 'pct': return ['', '<input type="number" step="any" inputmode="decimal"' + a + ' value="' + (v === '' || v == null ? '' : Math.round(num(v) * 10000) / 100) + '" title="Percent">'];
       case 'date': return ['', '<input type="date"' + a + ' value="' + esc(v || '') + '">'];
@@ -1998,6 +2024,7 @@ function grid(cfg) {
     if (c.t === 'calc') { const v = c.calc(r, i); return c.fmt === moneyCell ? moneyCell(v) : v == null ? '' : String(v); }
     if (c.t === 'date') return dshow(r[c.k]);
     if (c.t === 'chk' || c.t === 'fn' || c.t === 'html') return '';
+    if (c.t === 'plus') return ''; // shown next to the name
     return r[c.k] == null ? '' : String(r[c.k]);
   };
   const titleCol = () => cols.find(c => c.t === 'text') || cols.find(c => c.t === 'sel' || c.t === 'calc') || cols[0];
@@ -2057,7 +2084,7 @@ function grid(cfg) {
     const rowEl = t.closest('[data-id]'), r = byId().get(rowEl.dataset.id), c = cols[+t.dataset.c]; if (!r || !c) return;
     let v = t.value;
     if (c.t === 'chk') v = t.checked ? c.on : c.off;
-    else if (c.t === 'num' || c.t === 'money' || c.t === 'rating') v = v === '' ? '' : +v;
+    else if (c.t === 'num' || c.t === 'money' || c.t === 'rating' || c.t === 'plus') v = v === '' ? '' : +v;
     else if (c.t === 'pct') v = v === '' ? '' : +v / 100;
     else if (c.t === 'tel') { v = on('phonecheck') ? phoneFmt(v) : String(v).trim(); t.value = v; }
     undoRow(coll, r, 'Changed ' + c.label.toLowerCase() + (rowName(r) ? ' of “' + String(rowName(r)).slice(0, 30) + '”' : ''));
@@ -2072,7 +2099,7 @@ function grid(cfg) {
     if (e.target.closest('[data-prof]')) return; // opens the details panel (handled for the whole page)
     const pk = e.target.closest('[data-pick]');
     if (pk) { e.stopPropagation(); togglePick(pk.closest('[data-id]').dataset.id, pk.checked, e.shiftKey); return; }
-    const tog = e.target.closest('[data-tog]');
+    const tog = !e.target.closest('[data-act]') && e.target.closest('[data-tog]');
     if (tog && picking && canPick()) { const id = tog.closest('[data-id]').dataset.id; togglePick(id, !pick.has(id)); return; }
     if (tog) { const rowEl = tog.closest('[data-id]'), id = rowEl.dataset.id, r = byId().get(id); if (open.has(id)) { open.delete(id); rowEl.classList.remove('on'); const b = $('.cb', rowEl); if (b) b.remove(); } else if (r) { open.add(id); rowEl.classList.add('on'); rowEl.insertAdjacentHTML('beforeend', cardBody(r, visible().indexOf(r))); } return; }
     const b = e.target.closest('[data-act]'); if (!b || RO()) return;
@@ -2397,7 +2424,7 @@ function loadHindi() {
   if (HI_LOADING) return HI_LOADING;
   HI_LOADING = new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = '/planner/hi.js?v=92d4b4022351';
+    s.src = '/planner/hi.js?v=9a91d4f04f09';
     s.onload = () => { Object.assign(HI, window.PP_HI || {}); TR_PATS = null; TR_MEMO.clear(); HI_READY = Object.keys(HI).length > 0; if (HI_READY) ok(); else { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); } };
     s.onerror = () => { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); };
     document.head.appendChild(s);
@@ -2602,10 +2629,11 @@ function applyMeta(m) {
 const LIMIT_LABEL = { guests: 'guests', vendors: 'vendor quotes', payments: 'payments', tasks: 'tasks', functions: 'functions', hotels: 'hotel room types', vehicles: 'vehicles', shopping: 'shopping items', shagun: 'shagun entries', runsheet: 'run sheet activities', rituals: 'ritual items', milni: 'milni pairs' };
 const limitOf = k => CLOUD.on && CLOUD.meta && CLOUD.meta.limits ? CLOUD.meta.limits[k] : null;
 function limitNote(k, n) { const l = limitOf(k); return l == null ? '' : '<b>' + n + ' / ' + l + '</b> on your ' + esc(CLOUD.meta.plan.name) + ' plan'; }
-function canAdd(k) {
+/** Is there room for `more` on this plan? Guests are counted as people, so a head with +3 is 4. */
+function canAdd(k, more) {
   const l = limitOf(k); if (l == null) return true;
-  const n = k === 'guests' ? S.guests.filter(g => g.name || g.group).length : (S[k] || []).length;
-  if (n < l) return true;
+  const n = k === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[k] || []).length;
+  if (n + (more || 1) <= l) return true;
   upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + l + ' ' + (LIMIT_LABEL[k] || k) + '. Upgrade to add more.');
   return false;
 }
@@ -3313,6 +3341,7 @@ function lpMarkup(brand, variant, year) {
     '<section class="lp-sec lp-inv"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Digital wedding invite</p><h2>Send the invite, <em>and the RSVPs come back by themselves.</em></h2>' +
       '<p>Make a beautiful digital invite right inside your planner. Names, date, functions and venues are already filled in from your plan. Designing and editing it is free; you choose an invite plan when you’re ready to publish.</p><ul class="lp-ticks">' +
       '<li>Every family gets <b>its own invite link</b>, showing only the functions they’re invited to</li>' +
+      '<li>Prefer a card? <b>PDF invites are included</b> in every invite plan: send the website, the PDF or both</li>' +
       '<li>Replies land in your Guest List <b>by themselves</b>: who’s coming to which function, how many, veg or non-veg</li>' +
       '<li>Blessings from guests are saved, with a thank-you message ready to send</li>' +
       '<li>Change a function’s date or venue in the planner, and the invite updates too</li></ul>' +
@@ -3465,18 +3494,18 @@ function lpFill(root, c) {
   const bb = $('[data-lp-bundle]', root);
   if (bundle && bb) {
     const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;
-    bb.innerHTML = lpI('ring', 18) + ' <b>Planner + Invite bundle: ' + inr(bundle.price) + '</b> one-time' + (save > 0 ? ' · save ' + inr(save) : '') + '. Family plan and the invite on Premium, together.';
+    bb.innerHTML = lpI('ring', 18) + ' <b>Planner + Invite bundle: ' + inr(bundle.price) + '</b> one-time' + (save > 0 ? ' · save ' + inr(save) : '') + '. Family plan and the invite on Premium (website and PDF), together.';
     bb.hidden = false;
   }
   // Shaadi pack: Planner + Invite + Photo gallery (price and photo plan from the admin)
   const pack = c.pack && c.pack.on ? c.pack : null;
   if (pack) {
     const worth = (fam ? fam.price : 0) + (c.bundle && c.bundle.invitePremium || 0) + (pack.photoPrice || 0);
-    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('afterbegin', '<div class="lp-plan hot"><span class="lp-badge">Best value · all three</span><h3>Shaadi Pack: Planner + Invite + Photos</h3><div class="lp-pp">' + inr(pack.price) + '</div><div class="lp-pn">one-time' + (worth > pack.price ? ' · worth ' + inr(worth) : '') + '</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Wedding photo gallery ' + esc(pack.photoPlanName || '') + '</li><li>RSVPs land in your Guest List</li></ul><a class="lp-btn wide" href="/shaadi-pack" data-cta="plan pack">See the Shaadi Pack</a></div>');
+    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('afterbegin', '<div class="lp-plan hot"><span class="lp-badge">Best value · all three</span><h3>Shaadi Pack: Planner + Invite + Photos</h3><div class="lp-pp">' + inr(pack.price) + '</div><div class="lp-pn">one-time' + (worth > pack.price ? ' · worth ' + inr(worth) : '') + '</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Wedding invite website on Premium</li><li>PDF wedding invites included</li><li>Wedding photo gallery ' + esc(pack.photoPlanName || '') + '</li><li>RSVPs land in your Guest List</li></ul><a class="lp-btn wide" href="/shaadi-pack" data-cta="plan pack">See the Shaadi Pack</a></div>');
   }
   if (bundle) {
     const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;
-    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('beforeend', '<div class="lp-plan"><span class="lp-badge">Planner + invite</span><h3>Planner + Invite</h3><div class="lp-pp">' + inr(bundle.price) + '</div><div class="lp-pn">one-time' + (save > 0 ? ' · save ' + inr(save) : '') + ' · ' + esc(fam ? fam.name : 'Family') + ' plan + digital invite Premium</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Digital wedding invite on Premium</li><li>Each family’s own invite link</li><li>RSVPs and blessings land in your Guest List</li></ul>' + lpCta('Start free, upgrade later', 'ghost wide', 'plan bundle') + '</div>');
+    $('.lp-bundles .lp-plans', root).insertAdjacentHTML('beforeend', '<div class="lp-plan"><span class="lp-badge">Planner + invite</span><h3>Planner + Invite</h3><div class="lp-pp">' + inr(bundle.price) + '</div><div class="lp-pn">one-time' + (save > 0 ? ' · save ' + inr(save) : '') + ' · ' + esc(fam ? fam.name : 'Family') + ' plan + digital invite Premium</div><ul class="lp-ticks"><li>Everything in ' + esc(fam ? fam.name : 'Family') + '</li><li>Wedding invite website on Premium, a link for every family</li><li>PDF wedding invites included, a PDF for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' + lpCta('Start free, upgrade later', 'ghost wide', 'plan bundle') + '</div>');
   }
   if (pack || bundle) $('.lp-bundles', root).hidden = false;
   if (c.offerText) {
@@ -3504,7 +3533,7 @@ function lpFill(root, c) {
     ['I’ve already started my guest list in Excel. Do I type it all again?', 'No. Copy the rows from your Excel or Google Sheet and paste them into Import contacts on the Guest List: names, numbers, families, cities and sides land in the right columns. You can also upload your phone’s contacts (a .vcf file), or pick them straight from your phone on Android. You check the list before anything is added, and people already on it are skipped. Import works on every plan, the free trial included.'],
     ['Will my family know what they have to do?', 'Yes. Assign a task to someone and they get a notification on their phone right away, then reminders as the deadline comes close and if it’s overdue. Payments due soon or overdue are reminded too. Everyone chooses for themselves which notifications they get. For family who aren’t on the planner, one tap opens WhatsApp with the task, deadline and priority already written.'],
     ['Do I need an app, or internet at the venue?', 'No app to download: it runs in the browser on any phone or laptop. Tap “Add to Home screen” and it opens like an app, and keeps working without internet, syncing when you’re back online.'],
-    ['Can I send invites and share photos from it?', 'Yes. Design your digital invite inside the planner (editing is free; publish it on an invite plan' + (c.bundle && c.bundle.on ? ' or the Planner + Invite bundle at ' + inr(c.bundle.price) : '') + '), and RSVPs fill in your Guest List. Every planner also includes a free photo gallery for up to ' + photoFreeMax + ' photos.'],
+    ['Can I send invites and share photos from it?', 'Yes. Design your digital invite inside the planner (editing is free; publish it on an invite plan' + (c.bundle && c.bundle.on ? ' or the Planner + Invite bundle at ' + inr(c.bundle.price) : '') + '), and RSVPs fill in your Guest List. Every invite plan and bundle includes both the invite website and PDF invites, so you can send either one. Every planner also includes a free photo gallery for up to ' + photoFreeMax + ' photos.'],
   ];
   $('.lp-faq', root).innerHTML = faq.map((f, i) => '<details' + (i ? '' : ' open') + '><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join('');
 
@@ -3542,7 +3571,7 @@ VIEWS.dash = function () {
   if (o.tOver) add('r', o.tOver + ' task' + (o.tOver > 1 ? 's are' : ' is') + ' overdue', 'Open Tasks to catch up.', 'tasks');
   if (o.payOver.length) add('r', o.payOver.length + ' payment' + (o.payOver.length > 1 ? 's' : '') + ' overdue', inr(o.payOver.reduce((a, p) => a + num(p.amount), 0)) + ' to settle.', 'payments');
   if (o.paySoon.length) add('', o.paySoon.length + ' payment' + (o.paySoon.length > 1 ? 's' : '') + ' due in 14 days', inr(o.paySoon.reduce((a, p) => a + num(p.amount), 0)) + ' coming up.', 'payments');
-  if (o.nGuests - o.sent > 0) add('', o.nGuests - o.sent + ' invitations not sent yet', 'Send them from the Guest List with one tap on WhatsApp.', 'guests');
+  if (o.nInvites - o.sent > 0) add('', o.nInvites - o.sent + ' invitations not sent yet', 'Send them from the Guest List with one tap on WhatsApp.', 'guests');
   if (o.await > 0 && o.sent) add('', o.await + ' guests have not replied', 'Follow up on RSVPs.', 'guests');
   if (o.stayAwait.length) add('', o.stayAwait.length + ' group' + (o.stayAwait.length > 1 ? 's' : '') + ' need a room', o.stayAwait.slice(0, 3).map(x => x[0]).join(', ') + (o.stayAwait.length > 3 ? '…' : ''), 'stay');
   if (o.trAwait.length) add('', o.trAwait.length + ' group' + (o.trAwait.length > 1 ? 's' : '') + ' need transport', o.trAwait.slice(0, 3).map(x => x[0]).join(', '), 'transport');
@@ -3558,7 +3587,7 @@ VIEWS.dash = function () {
   const row1 = el('<div class="grid ' + (on('budget') ? 'g32' : 'g2') + '"></div>'); if (on('budget')) row1.appendChild(bud); row1.appendChild(attn);
   /* rsvp donut */
   const rs = [{ v: o.conf, c: '#1F7A74', l: 'Confirmed' }, { v: o.await, c: '#F2A93B', l: 'Awaiting' }, { v: o.decl, c: '#E0675A', l: 'Declined' }];
-  const rsvp = el('<div class="card"><h3>RSVP status</h3><div class="donutwrap">' + donut(rs, 150, o.nGuests ? pct(o.conf, o.nGuests) + '%' : '–', 'confirmed') + '<div>' + legend(rs) + '<div class="note" style="margin-top:8px">' + o.sent + ' of ' + o.nGuests + ' invitations sent</div></div></div></div>');
+  const rsvp = el('<div class="card"><h3>RSVP status</h3><div class="donutwrap">' + donut(rs, 150, o.nGuests ? pct(o.conf, o.nGuests) + '%' : '–', 'confirmed') + '<div>' + legend(rs) + '<div class="note" style="margin-top:8px">' + o.sent + ' of ' + o.nInvites + ' invitations sent</div></div></div></div>');
   const fx = Math.max.apply(null, o.fns.map(f => f.inv).concat([1]));
   const fnc = el('<div class="card"><h3>Guests by function</h3>' + (o.fns.length ? o.fns.map(f => hbar(f.f.name, [{ v: f.inv, c: '#EFE6F3' }, { v: f.conf, c: '#1F7A74', top: 1 }], fx, f.conf + ' / ' + f.inv)).join('') : '<div class="empty">No functions.</div>') + '</div>');
   /* upcoming */
@@ -3709,17 +3738,24 @@ VIEWS.guests = function () {
   };
   issues();
   chk.onclick = e => { if (e.target.closest('[data-merge]')) return mergeDupes(() => { const y = window.scrollY; renderAll(); window.scrollTo(0, y); }); const b = e.target.closest('[data-chk]'); if (!b) return; f.chk = f.chk === b.dataset.chk ? '' : b.dataset.chk; issues(); g.build(); };
-  const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nGuests - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
+  const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nInvites - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
   const fcols = S.functions.filter(x => x.name && x.active !== 'No').map(x => ({ id: 'fn:' + x.name, k: x.name, label: x.name.slice(0, 4), tip: x.name, t: 'fn', th: 'f', w: 34 }));
   const g = grid({
     coll: 'guests', after: upd, limit: 300, empty: 'No guests yet. Add your first guest, or tap ⬆ Import contacts to paste your list from Excel or bring in your phone contacts.',
     blank: () => ({ name: '', group: '', side: f.side || '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {} }),
-    full: ['group'],
+    full: ['group', 'plus'], title: r => (r.name || 'New row') + (plusOf(r) ? ' +' + plusOf(r) : ''),
+    /* phones: one tap on the closed card answers for everyone */
+    pill: r => r.rsvp === 'Confirmed' ? pill('✓ ' + heads(r), 'ok') : r.rsvp === 'Declined' ? pill('Declined', 'bad') : r.name && !RO() ? '<button class="btn sm" data-act="yes" title="Everyone is coming, to every function they are invited to">✓ ' + heads(r) + '</button>' : '',
+    onChange: (r, k, old) => {
+      if (k !== 'plus') return;
+      const now = r.plus, more = heads(r) - heads({ plus: old }); if (more <= 0 || !(r.name || r.group)) return;
+      r.plus = old; if (canAdd('guests', more)) r.plus = now; else { UNDO.pop(); undoBtn(); }
+    },
     filter: r => (!f.chk || ISS[f.chk].has(r.id)) && matchQ(r, ['name', 'group', 'city', 'phone', 'notes'], f.q) && (!f.side || r.side === f.side) && (!f.rsvp || r.rsvp === f.rsvp) && (!f.inv || (f.inv === 'Not sent' ? r.invited !== 'Yes' : r.invited === 'Yes')) && (!f.fn || (r.fn || {})[f.fn]) && (!f.stay || (f.stay === 'Needs stay' ? r.stay === 'Yes' : r.transport === 'Yes')),
     bulk: [{ label: '✉ Mark invite sent', done: 'Marked invite sent', fn: r => { r.invited = 'Yes'; } }],
-    act: { wa: r => { r.invited = 'Yes'; }, msg: r => { msgPicker({ phone: r.phone, title: 'Message ' + (r.name || 'guest'), choices: guestChoices(r, () => { g.build(); upd(); }) }); return false; } },
+    act: { yes: r => partyRsvp(r, 'C'), no: r => partyRsvp(r, 'N'), wa: r => { r.invited = 'Yes'; }, msg: r => { msgPicker({ phone: r.phone, title: 'Message ' + (r.name || 'guest'), choices: guestChoices(r, () => { g.build(); upd(); }) }); return false; } },
     quick: r => r.phone, quickWa: false, prof: 'guest',
-    cols: [T('name', 'Guest name', { w: 190, sticky: true, prof: 'guest' }), T('group', 'Family / group', { w: 140, list: 'dl-groups' }), SEL('side', 'Side', () => L('Side'), { w: 100 }), SEL('cat', 'Category', () => L('Guest Category'), { w: 100 }), SEL('age', 'Age', () => L('Age Group'), { w: 80 }), T('city', 'City', { w: 100 }), TEL('phone', 'Phone', { wa: false }), SEL('diet', 'Diet', () => L('Diet'), { w: 130 }),
+    cols: [T('name', 'Guest name', { w: 190, sticky: true, prof: 'guest' }), { k: 'plus', label: 'With them', t: 'plus', w: 84 }, { k: 'party', label: 'RSVP for all', t: 'html', th: 'a', html: partyBtns }, T('group', 'Family / group', { w: 140, list: 'dl-groups' }), SEL('side', 'Side', () => L('Side'), { w: 100 }), SEL('cat', 'Category', () => L('Guest Category'), { w: 100 }), SEL('age', 'Age', () => L('Age Group'), { w: 80 }), T('city', 'City', { w: 100 }), TEL('phone', 'Phone', { wa: false }), SEL('diet', 'Diet', () => L('Diet'), { w: 130 }),
       { k: 'wa', label: 'WhatsApp', t: 'html', th: 'a', html: r => { const l = waLink(r); if (r.invited === 'Yes' && on('templates')) return '<button data-act="msg" class="btn sm">💬 Message</button>'; return l ? '<a data-act="wa" href="' + esc(l) + '" target="_blank" rel="noopener" class="btn sm" style="text-decoration:none;display:inline-block">💬 Invite</a>' : phoneDigits(r.phone) ? '<span class="note">check number</span>' : '<span class="note">add phone</span>'; } },
       SEL('invited', 'Sent?', YN, { w: 70 }), SEL('rsvp', 'RSVP', () => L('RSVP'), { w: 100 })]
       .concat(fcols).concat([SEL('stay', 'Stay?', YN, { w: 70 }), T('room', 'Room', { w: 70 }), SEL('transport', 'Transport?', YN, { w: 90 }), T('travel', 'Travel details', { w: 170 }), T('notes', 'Notes', { w: 170 })])
@@ -3732,15 +3768,16 @@ VIEWS.guests = function () {
     { type: 'sel', label: 'Any function', opts: FNS(), get: () => f.fn, set: v => { f.fn = v; g.build(); } },
     { type: 'sel', label: 'Stay / travel', opts: ['Needs stay', 'Needs transport'], get: () => f.stay, set: v => { f.stay = v; g.build(); } }
   ]);
-  const add = el('<button class="btn pri">+ Add guest</button>'); add.onclick = () => g.add();
+  const add = el('<button class="btn">+ Add guest</button>'); add.onclick = () => g.add();
+  const fam = el('<button class="btn pri" title="Only the head’s name and number, and how many come with them">+ Add family</button>'); fam.onclick = () => addFamily(f.side);
   const imp = el('<button class="btn" title="Paste names and numbers from Excel, upload a .vcf contacts file, or pick from your phone">⬆ Import contacts</button>'); imp.onclick = () => bulkImport('guests');
   const msgBtn = el('<button class="btn">✎ ' + (on('templates') ? 'Messages' : 'Invite message') + '</button>');
   msgBtn.onclick = () => { UI.tab.msg = 'invite'; go('setup'); setTimeout(() => { const t = $('#msgbox'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } }, 50); };
-  const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '</div>');
+  const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '<p class="note" style="margin:-8px 0 12px">Coming as a family? Add only the head and pick how many come with them. One tap on ✓ answers for everyone.</p></div>');
   const qBtn = el('<button class="btn" title="Send invitations, reminders or thank-yous on WhatsApp, one person after another">📨 Send one by one</button>'); qBtn.onclick = () => sendQueue(() => { g.build(); upd(); });
-  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add);
+  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add); if (!RO()) head.querySelector('.page-h').appendChild(fam);
   upd();
-  return [head.firstChild, kp, chk, bar, g.root];
+  return [head.firstChild, head.lastChild, kp, chk, bar, g.root];
 };
 
 /* ---------- Catering ---------- */
@@ -4086,6 +4123,12 @@ function bulkHead(h) {
   h = String(h || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!h) return '';
   if (/^(s ?no|sr ?no|sl ?no|no|#|serial|sr)$/.test(h)) return 'skip';
+  // How many people a row is for: 'pax' is the whole family with its head ("No. of guests"), 'plus' only the others ("Extra guests").
+  if (!/phone|mobile|contact|whatsapp|name|room|table|card|gift|address|note|remark/.test(h)) {
+    if (/with (them|him|her)\b|companion|accompany|\b(extra|additional) (guest|person|people|pax|member)|\bplus ?ones?\b/.test(h)) return 'plus';
+    if (/^(pax|count|head ?count|members|people|persons)$|\bfamily (size|count|members)\b|\b(guests?|members?|persons?|people) count\b|\bkitne (log|mehmaa?n)\b/.test(h) ||
+      /\b(no|nos|num|number|total|how many)\b.*\b(guests?|persons?|people|pax|members?|heads?|log|mehmaa?n)\b/.test(h)) return 'pax';
+  }
   if (/label|type|prefix|suffix|nick|phonetic|file as|e ?mail|count|pax|members|no of|number of|qty|total|rsvp|invited|sent/.test(h)) return 'skip';
   if (/(first|given|middle) ?name/.test(h)) return 'first';
   if (/(last|sur|family) ?name|surname/.test(h)) return 'last';
@@ -4102,6 +4145,21 @@ function bulkHead(h) {
 const bulkPhoneLike = v => { const s = String(v || ''); return s.replace(/\D/g, '').length >= 7 && !/[a-z]{3}/i.test(s); };
 
 /**
+ * People in a "No. of guests" cell, the head included: "4", "4 persons", "2+2", "2 adults 1 kid", "4 (2 kids)"; "4-5" is 5, and
+ * "+3" is the head and three more. 0 when it can't be read as 1 to 50 people.
+ */
+function bulkPax(v) {
+  const t = String(v == null ? '' : v).replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)).replace(/\([^)]*\)/g, ' ').trim();
+  const ns = (t.match(/\d+(?:\.\d+)?/g) || []).map(x => Math.floor(+x)); if (!ns.length) return 0;
+  const n = /^\d+\s*(?:-|–|to)\s*\d+\b/i.test(t) ? Math.max(ns[0], ns[1]) : ns.reduce((a, b) => a + b, 0) + (/^\+/.test(t) ? 1 : 0);
+  return n >= 1 && n <= 50 ? n : 0;
+}
+/** A cell from a column that counts only the others ("Extra guests: 3") written the way bulkPax reads it: "+3". */
+const bulkPlus = v => /^\s*[\d०-९]/.test(v) ? '+' + String(v).trim() : v;
+/** Does this column really hold counts? "Members" can also be a list of names. */
+const bulkCounts = vals => { const v = vals.filter(Boolean); return v.length > 0 && v.filter(x => bulkPax(x) || /^0+$/.test(x)).length / v.length > 0.5; };
+
+/**
  * Pasted or uploaded rows → contacts. A header row (Name, Mobile, City…) sets the columns; without one,
  * the column that holds phone numbers is the phone and the first column with words is the name.
  * cols: the import table's own column order, used when pasting into a cell that isn't the first one.
@@ -4116,6 +4174,8 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
     if (map.indexOf('name') < 0 && map.indexOf('first') < 0) { const i = map.indexOf(''); if (i >= 0) map[i] = 'name'; }
     // "Guest name | Family name" in an Indian guest list: the family is the group, not a surname.
     if (map.indexOf('name') >= 0) map = map.map((k, i) => k === 'last' && /family/i.test(cells[0][i]) ? 'group' : k);
+    const pc = cols.indexOf('pax') < 0 ? -1 : map.findIndex((k, i) => (k === 'pax' || k === 'plus') && bulkCounts(body.map(r => r[i])));
+    map = map.map((k, i) => (k === 'pax' || k === 'plus') && i !== pc ? 'skip' : k);
   } else if (startCol > 0) {
     map = []; for (let i = 0; i < width; i++) map.push(cols[startCol + i] || '');
   } else {
@@ -4125,8 +4185,11 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
     const words = i => cells.some(r => /[^\d\s+()\-.]/.test(r[i] || ''));
     const nm = [...Array(width).keys()].find(i => i !== ph && words(i));
     map = [];
-    const rest = cols.filter(k => k !== 'name' && k !== 'phone' && k !== 'side');
-    for (let i = 0; i < width; i++) map.push(i === ph ? 'phone' : i === nm ? 'name' : (rest.shift() || ''));
+    const rest = cols.filter(k => k !== 'name' && k !== 'phone' && k !== 'side' && k !== 'pax');
+    // A later column of small numbers is how many people; 1, 2, 3… is only the row number.
+    const small = i => { const v = cells.map(r => r[i]).filter(Boolean); return i > 0 && v.length > 0 && v.every(x => /^\+?\d{1,2}$/.test(x)) && !(v.length > 1 && v.every((x, j) => +x === +v[0] + j)); };
+    const pc = cols.indexOf('pax') < 0 ? -1 : [...Array(width).keys()].findIndex(i => i !== ph && i !== nm && small(i));
+    for (let i = 0; i < width; i++) map.push(i === ph ? 'phone' : i === nm ? 'name' : i === pc ? 'pax' : (rest.shift() || ''));
   }
   const res = body.map(r => {
     const o = {}; const first = [], last = [];
@@ -4134,12 +4197,13 @@ function bulkFromTable(cells, cols, startCol, keepAll) {
       const v = (r[i] || '').trim(); if (!v || !k || k === 'skip') return;
       if (k === 'first') first.push(v); else if (k === 'last') last.push(v);
       else if (k === 'phone' && o.phone) o.notes = [o.notes, 'Also: ' + v].filter(Boolean).join(' · ');
+      else if (k === 'plus') o.pax = bulkPlus(v);
       else o[k] = o[k] ? o[k] + ' ' + v : v;
     });
     if (!o.name && (first.length || last.length)) o.name = first.concat(last).join(' ');
     return o;
   }).filter(o => keepAll || o.name || o.phone);
-  Object.defineProperty(res, 'keys', { value: [...new Set(map.map(k => k === 'first' || k === 'last' ? 'name' : k).filter(k => k && k !== 'skip'))] }); // which fields the paste covers
+  Object.defineProperty(res, 'keys', { value: [...new Set(map.map(k => k === 'first' || k === 'last' ? 'name' : k === 'plus' ? 'pax' : k).filter(k => k && k !== 'skip'))] }); // which fields the paste covers
   return res;
 }
 
@@ -4169,6 +4233,7 @@ function bulkGuess(aoa, hr, fields) {
     if (phones[0] != null) g.phone = phones[0];
     if (phones[1] != null && 'phone2' in g) g.phone2 = phones[1];
     ['group', 'role', 'city', 'side', 'notes'].forEach(k => { if (k in g && g[k] < 0 && at(k) >= 0) g[k] = at(k); });
+    if ('pax' in g) g.pax = hk.findIndex((k, i) => (k === 'pax' || k === 'plus') && bulkCounts(aoa.slice(hr + 1).map(r => r[i])));
   }
   const body = aoa.slice(hr + 1);
   if (g.phone === -1) {
@@ -4182,8 +4247,9 @@ function bulkGuess(aoa, hr, fields) {
 /** Rows of a sheet → contacts, by the chosen columns. Rows with nothing in the chosen columns are left out; nothing moves between rows. */
 function bulkMapRows(aoa, hr, map) {
   const cell = (r, v) => { v = String(v); if (v.indexOf('fl:') === 0) { const p = v.split(':'); return ((r[+p[1]] || '') + ' ' + (r[+p[2]] || '')).trim(); } return +v >= 0 ? String(r[+v] == null ? '' : r[+v]).trim() : ''; };
+  const others = hr >= 0 && +map.pax >= 0 && bulkHead(aoa[hr][+map.pax]) === 'plus';
   return aoa.slice(hr + 1).map(r => {
-    const o = {}; Object.keys(map).forEach(k => { const v = cell(r, map[k]); if (v && k !== 'phone2') o[k] = v; });
+    const o = {}; Object.keys(map).forEach(k => { const v = cell(r, map[k]); if (v && k !== 'phone2') o[k] = k === 'pax' && others ? bulkPlus(v) : v; });
     const p2 = cell(r, map.phone2 == null ? -1 : map.phone2);
     if (p2) { if (!o.phone) o.phone = p2; else o.notes = [o.notes, 'Also: ' + p2].filter(Boolean).join(' · '); }
     return o;
@@ -4264,11 +4330,13 @@ function bulkSide(v) {
 function bulkImport(coll) {
   if (RO()) { toast('This planner is view only.'); return; }
   const B = BULK[coll];
-  const cols = ['name', 'phone', B.x[0]].concat(B.city ? ['city'] : []).concat(['side', 'notes']);
-  const label = { name: 'Name', phone: 'Phone', group: 'Family / group', role: 'Role / relation', city: 'City', side: 'Side', notes: 'Notes' };
-  const holder = { name: coll === 'guests' ? 'Guest name' : 'Name', phone: '98765 43210', group: B.x[2], role: B.x[2], city: 'City', side: '', notes: '' };
+  const guests = coll === 'guests', cols = ['name', 'phone'].concat(guests ? ['pax'] : []).concat([B.x[0]]).concat(B.city ? ['city'] : []).concat(['side', 'notes']);
+  const label = { name: 'Name', phone: 'Phone', pax: 'No. of guests', group: 'Family / group', role: 'Role / relation', city: 'City', side: 'Side', notes: 'Notes' };
+  const holder = { name: coll === 'guests' ? 'Guest name' : 'Name', phone: '98765 43210', pax: 'e.g. 4', group: B.x[2], role: B.x[2], city: 'City', side: '', notes: '' };
   let rows = [], q = '';
-  const blank = () => ({ name: '', phone: '', group: '', role: '', city: '', side: '', notes: '', on: true });
+  const blank = () => ({ name: '', phone: '', pax: '', group: '', role: '', city: '', side: '', notes: '', on: true });
+  const paxOf = r => (guests && bulkPax(r.pax)) || 1; // people this row adds, the head included
+  const tidyPax = v => { const n = bulkPax(v); return n ? String(n) : String(v || '').trim(); };
   const pad = () => { let n = 0; for (let i = rows.length - 1; i >= 0 && bulkEmpty(rows[i]); i--) n++; const want = rows.length - n < 6 ? 6 - (rows.length - n) : 1; for (; n < Math.max(1, want); n++) rows.push(blank()); };
   const bulkEmpty = r => !cols.some(k => k !== 'side' && String(r[k] || '').trim());
   pad();
@@ -4277,6 +4345,7 @@ function bulkImport(coll) {
   const m = modal(
     '<h2>Import ' + B.many + '</h2>' +
     '<p class="note" style="margin-top:0"><b>Upload your Excel</b> and pick which column is the name, the number and so on. Or copy rows from Excel or Google Sheets and paste them into the first cell below (copy the header row too). Blank cells stay blank, so names and numbers stay together. Check the list, then add.</p>' +
+    (guests ? '<p class="note" style="margin-top:-6px">One row per family is fine: “No. of guests” is everyone who comes, with the head. 4 becomes the head +3.</p>' : '') +
     '<div class="bar bi-src">' +
     (pick ? '<button class="btn" data-pick>📱 Pick from phone contacts</button>' : '') +
     '<label class="btn dark" style="cursor:pointer">📊 Upload Excel / CSV<input type="file" data-x1 accept=".xlsx,.xls,.ods,.csv,.tsv,.txt,text/csv" hidden></label>' +
@@ -4316,19 +4385,21 @@ function bulkImport(coll) {
       if (p && have.bare.get(key) && phoneOk(r.phone) && !claimed.has(key)) { claimed.add(key); return { s: 'fill', t: 'Adds the number', k: 'ok', row: have.bare.get(key) }; }
       if (p && have.nm.has(key)) return { s: 'add', t: 'Same name, new number', k: 'warn' };
       if (r.phone && !phoneOk(r.phone)) return { s: 'add', t: 'Check number', k: 'warn' };
+      if (guests && String(r.pax || '').trim() && !bulkPax(r.pax)) return { s: 'add', t: 'Check no. of guests', k: 'warn' };
       if (!p) return { s: 'add', t: 'No number', k: '' };
       return { s: 'add', t: 'Ready', k: 'ok' };
     });
     const n = ST.filter(x => x.s === 'add').length, cnt = s => ST.filter(x => x.s === s).length, nf = cnt('fill');
-    ok.textContent = n || nf ? [n && 'Add ' + n + ' ' + (n === 1 ? B.one : B.many), nf && (n ? 'update ' : 'Update ') + nf].filter(Boolean).join(', ') : 'Add';
+    const ppl = rows.reduce((t, r, i) => t + (ST[i].s === 'add' ? paxOf(r) : 0), 0);
+    ok.textContent = n || nf ? [n && 'Add ' + ppl + ' ' + (ppl === 1 ? B.one : B.many), nf && (n ? 'update ' : 'Update ') + nf].filter(Boolean).join(', ') : 'Add';
     ok.disabled = !n && !nf;
-    sum.innerHTML = [nf && nf + ' already listed without a number get one', cnt('have') && cnt('have') + ' already in your list', cnt('rep') && cnt('rep') + ' repeated', cnt('noname') && cnt('noname') + ' without a name', cnt('off') && cnt('off') + ' unticked'].filter(Boolean).join(' · ') + (ST.some(x => ['have', 'rep', 'noname', 'off'].indexOf(x.s) >= 0) ? ' (skipped)' : '');
+    sum.innerHTML = [ppl > n && n + ' row' + (n === 1 ? '' : 's') + ', ' + ppl + ' people', nf && nf + ' already listed without a number get one', cnt('have') && cnt('have') + ' already in your list', cnt('rep') && cnt('rep') + ' repeated', cnt('noname') && cnt('noname') + ' without a name', cnt('off') && cnt('off') + ' unticked'].filter(Boolean).join(' · ') + (ST.some(x => ['have', 'rep', 'noname', 'off'].indexOf(x.s) >= 0) ? ' (skipped)' : '');
   };
   const stCell = i => { const s = ST[i] || {}; return s.t ? pill(s.t, s.k) : ''; };
   const trHtml = (r, i) => '<tr data-i="' + i + '"><td class="x"><input type="checkbox" data-on' + (r.on ? ' checked' : '') + ' title="Add this one"></td><td class="idx">' + (i + 1) + '</td>' +
     cols.map(k => k === 'side'
-      ? '<td><select data-k="side" style="min-width:110px"><option value=""></option>' + L('Side').map(s => '<option' + (r.side === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></td>'
-      : '<td><input data-k="' + k + '"' + (k === 'phone' ? ' type="tel" inputmode="tel"' : '') + ' value="' + esc(r[k] || '') + '" placeholder="' + (i ? '' : esc(holder[k])) + '" style="min-width:' + (k === 'name' ? 150 : k === 'notes' ? 150 : 110) + 'px"></td>').join('') +
+      ? '<td><select data-k="side" style="min-width:100px"><option value=""></option>' + L('Side').map(s => '<option' + (r.side === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></td>'
+      : '<td><input data-k="' + k + '"' + (k === 'phone' ? ' type="tel" inputmode="tel"' : k === 'pax' ? ' inputmode="numeric"' : '') + ' value="' + esc(r[k] || '') + '" placeholder="' + (i ? '' : esc(holder[k])) + '" style="min-width:' + (k === 'name' ? (guests ? 130 : 150) : k === 'notes' ? (guests ? 90 : 150) : k === 'pax' ? 60 : k === 'city' ? 80 : 110) + 'px"></td>').join('') +
     '<td class="c bi-st">' + stCell(i) + '</td><td class="x"><button data-del title="Remove this row">×</button></td></tr>';
   const visible = () => { const s = q.trim().toLowerCase(); return rows.map((r, i) => i).filter(i => !s || bulkEmpty(rows[i]) || cols.some(k => String(rows[i][k] || '').toLowerCase().indexOf(s) >= 0)); };
   const draw = () => {
@@ -4343,7 +4414,8 @@ function bulkImport(coll) {
   /** Put contacts into the table: into the empty rows first, else at the end. */
   const fill = (list, at) => {
     if (!list.some(o => o.name || o.phone)) { toast('No names or numbers found there.'); return; }
-    list = list.map(o => Object.assign(blank(), o, { side: bulkSide(o.side) }));
+    // a "Total" line at the bottom of the sheet isn't a guest: shown, but not ticked
+    list = list.map(o => Object.assign(blank(), o, { side: bulkSide(o.side), pax: tidyPax(o.pax), on: !(guests && !o.phone && /^(grand |sub ?)?total\b[\s:]*$/i.test(o.name || '')) }));
     if (at == null) { at = rows.findIndex(bulkEmpty); if (at < 0) at = rows.length; }
     let k = 0; while (at + k < rows.length && k < list.length && bulkEmpty(rows[at + k])) k++;
     rows.splice(at, k, ...list);
@@ -4369,7 +4441,7 @@ function bulkImport(coll) {
     const i = +inp.closest('tr').dataset.i, c = cols.indexOf(inp.dataset.k);
     const list = bulkFromTable(bulkTable(text), cols, c, true);
     if (c > 0) { // into an existing column: fill down from this row, keep what's in the other columns
-      list.forEach((o, j) => { const r = rows[i + j] || (rows[i + j] = blank()); list.keys.forEach(k => { r[k] = k === 'side' ? bulkSide(o[k]) : (o[k] || ''); }); });
+      list.forEach((o, j) => { const r = rows[i + j] || (rows[i + j] = blank()); list.keys.forEach(k => { r[k] = k === 'side' ? bulkSide(o[k]) : k === 'pax' ? tidyPax(o[k]) : (o[k] || ''); }); });
       draw(); return;
     }
     fill(list, bulkEmpty(rows[i]) ? i : i + 1);
@@ -4436,11 +4508,12 @@ function bulkImport(coll) {
     if (!take.length && !fills.length) return;
     const lim = typeof limitOf === 'function' ? limitOf(coll) : null;
     if (lim != null) {
-      const n = coll === 'guests' ? S.guests.filter(g => g.name || g.group).length : (S[coll] || []).length, room = Math.max(0, lim - n);
-      if (take.length > room) {
-        if (!room && !fills.length) { canAdd(coll); return; }
-        take = take.slice(0, room);
-        setTimeout(() => upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + lim + ' ' + (LIMIT_LABEL[coll] || coll) + ', so the first ' + room + ' were added. Upgrade to add the rest.'), 300);
+      const n = coll === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[coll] || []).length, room = Math.max(0, lim - n);
+      let fit = 0, used = 0; while (fit < take.length && used + paxOf(take[fit]) <= room) used += paxOf(take[fit++]); // whole families, in order
+      if (fit < take.length) {
+        if (!fit && !fills.length) { canAdd(coll, paxOf(take[0])); return; }
+        take = take.slice(0, fit);
+        setTimeout(() => upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + lim + ' ' + (LIMIT_LABEL[coll] || coll) + ', so the first ' + (guests ? used : fit) + ' were added. Upgrade to add the rest.'), 300);
       }
     }
     const tidy = p => on('phonecheck') ? phoneFmt(p) : String(p || '').trim();
@@ -4449,14 +4522,18 @@ function bulkImport(coll) {
         ? { name: '', group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, city: '', phone: '', notes: '' }
         : { name: '', role: '', phone: '', side: '', star: 'No', notes: '' };
       const o = Object.assign(base, { id: uid(), name: r.name.trim(), phone: tidy(r.phone), side: r.side || '', notes: String(r.notes || '').trim() });
-      if (coll === 'guests') { o.group = String(r.group || '').trim(); o.city = String(r.city || '').trim(); } else o.role = String(r.role || '').trim();
+      if (coll === 'guests') { o.group = String(r.group || '').trim(); o.city = String(r.city || '').trim();
+        o.plus = paxOf(r) > 1 ? paxOf(r) - 1 : '';
+        const raw = String(r.pax || '').trim(); if (raw && !bulkPax(raw)) o.notes = [o.notes, 'No. of guests: ' + raw].filter(Boolean).join(' · '); // not a number we can use: kept, not lost
+      } else o.role = String(r.role || '').trim();
       return o;
     });
     const ids = new Set(added.map(o => o.id));
     const before = fills.map(([ex]) => [ex.id, ex.phone, ex.side]);
     fills.forEach(([ex, r]) => { ex.phone = tidy(r.phone); if (!ex.side && r.side) ex.side = r.side; });
     S[coll] = (S[coll] || []).concat(added);
-    const what = [added.length && added.length + ' ' + (added.length === 1 ? B.one : B.many), fills.length && fills.length + ' number' + (fills.length === 1 ? '' : 's')].filter(Boolean).join(' and ');
+    const ppl = guests ? headsOf(added) : added.length;
+    const what = [added.length && ppl + ' ' + (ppl === 1 ? B.one : B.many), fills.length && fills.length + ' number' + (fills.length === 1 ? '' : 's')].filter(Boolean).join(' and ');
     undoFn('Imported ' + what, () => {
       S[coll] = S[coll].filter(r => !ids.has(r.id));
       before.forEach(([id, phone, side]) => { const ex = S[coll].find(r => r.id === id); if (ex) { ex.phone = phone; ex.side = side; } });
@@ -4475,7 +4552,7 @@ function bulkImport(coll) {
  */
 function bulkMapper(sheets, fname, coll, done) {
   const B = BULK[coll];
-  const F = [['name', 'Name'], ['phone', 'Phone'], ['phone2', 'Second number (goes to notes)'], [B.x[0], B.x[1]]].concat(B.city ? [['city', 'City']] : []).concat([['side', 'Side'], ['notes', 'Notes']]);
+  const F = [['name', 'Name'], ['phone', 'Phone'], ['phone2', 'Second number (goes to notes)']].concat(coll === 'guests' ? [['pax', 'No. of guests (with the head)']] : []).concat([[B.x[0], B.x[1]]]).concat(B.city ? [['city', 'City']] : []).concat([['side', 'Side'], ['notes', 'Notes']]);
   const fields = F.map(f => f[0]);
   // Start on the sheet with the most filled rows.
   let si = sheets.reduce((b, x, i) => (x.aoa.filter(r => r.some(Boolean)).length > sheets[b].aoa.filter(r => r.some(Boolean)).length ? i : b), 0);
@@ -4652,7 +4729,7 @@ VIEWS.today = function () {
     const involved = Array.from(people).map(n => { const h = phoneOf(n); return h && !star.some(c => c.row === h.row) ? { kind: h.kind, coll: { person: 'people', vendor: 'vendors', hotel: 'hotels', vehicle: 'vehicles', guest: 'guests' }[h.kind], row: h.row, name: h.name, sub: 'In today’s run sheet as ' + n, phone: h.phone } : null; }).filter(Boolean)
       .filter((c, i, a) => a.findIndex(y => y.row === c.row) === i);
     const venue = f.venue ? '<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.venue + (S.settings.city ? ', ' + S.settings.city : '')) + '">📍 Directions</a>' : '';
-    const arr = on('checkin') ? (() => { const exp = o.G.filter(g => g.rsvp !== 'Declined'), a = exp.filter(g => g.arr).length; return '<div class="card"><h3>🛬 Arrivals</h3><div class="big">' + a + ' <small>of ' + exp.length + ' arrived</small></div><button class="btn pri" data-go="checkin">Open check-in</button></div>'; })() : '';
+    const arr = on('checkin') ? (() => { const exp = o.G.filter(g => g.rsvp !== 'Declined'), a = headsOf(exp.filter(g => g.arr)); return '<div class="card"><h3>🛬 Arrivals</h3><div class="big">' + a + ' <small>of ' + headsOf(exp) + ' arrived</small></div><button class="btn pri" data-go="checkin">Open check-in</button></div>'; })() : '';
     wrap.innerHTML = '<div class="bar fnchips">' + x.fns.map(z => '<button class="chip' + (z === f ? ' on' : '') + '" data-fn="' + esc(z.name) + '">' + esc(z.name) + (z.date ? ' · ' + esc(dshow(z.date).replace(/ \d{4}$/, '')) : '') + '</button>').join('') + '</div>' +
       '<div class="hero dayh"><div style="z-index:1"><div class="sub" style="opacity:.75;text-transform:uppercase;letter-spacing:.16em;font-size:11px">' + esc(when) + (f.time ? ' · ' + esc(hm12(f.time)) : '') + '</div><h1>' + esc(f.name) + '</h1><div class="sub">' + esc(f.venue || 'Add the venue in Functions') + (f.dress ? ' · ' + esc(f.dress) : '') + '</div><div class="bar" style="margin-top:10px">' + venue + '</div></div>' +
       (items.length ? '<div class="cd"><b>' + done + '/' + items.length + '</b><span>done</span></div>' : '') + '</div>' +
@@ -4685,16 +4762,16 @@ VIEWS.checkin = function () {
   ]);
   const stayOf = grp => { const a = stayOfGroup(grp); return a && a.hotelName ? '🏨 ' + a.hotelName : ''; };
   function draw() {
-    const o = d(), exp = o.G.filter(g => g.rsvp !== 'Declined'), arrived = exp.filter(g => g.arr).length;
-    kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp.length + ' expected', 't') + kpi('Still to come', exp.length - arrived, pct(arrived, exp.length) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');
+    const o = d(), coming = o.G.filter(g => g.rsvp !== 'Declined'), exp = headsOf(coming), arrived = headsOf(coming.filter(g => g.arr));
+    kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp + ' expected', 't') + kpi('Still to come', exp - arrived, pct(arrived, exp) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');
     const q = f.q.trim().toLowerCase();
     const fams = Array.from(o.groups.entries()).map(e => [e[0], e[1].filter(g => g.rsvp !== 'Declined' && (!f.side || g.side === f.side))]).filter(e => e[1].length)
       .filter(e => !q || e[0].toLowerCase().indexOf(q) >= 0 || e[1].some(g => [g.name, g.city, g.phone].some(v => String(v || '').toLowerCase().indexOf(q) >= 0)))
       .filter(e => f.st === 'All' || (f.st === 'Arrived' ? e[1].some(g => g.arr) : e[1].some(g => !g.arr)));
     list.innerHTML = fams.length ? fams.slice(0, 250).map(e => {
-      const gs = e[1], a = gs.filter(g => g.arr).length, ph = (gs.find(g => phoneDigits(g.phone)) || {}).phone;
-      return '<div class="card cif' + (a === gs.length ? ' all' : '') + '"><div class="cih"><div><b>' + (gs.length === 1 ? profLink('guest', gs[0].id, e[0]) : esc(e[0])) + '</b><small>' + a + ' of ' + gs.length + ' here' + [gs[0].city, stayOf(e[0])].filter(Boolean).map(x => ' · ' + esc(x)).join('') + '</small></div><span>' + (ph ? telBtns(ph, { name: e[0] }) : '') + '</span>' + (a < gs.length ? '<button class="btn sm pri" data-all="' + esc(e[0]) + '"' + dis() + '>✓ All here</button>' : '') + '</div>' +
-        gs.map(g => '<button class="cig' + (g.arr ? ' on' : '') + '" data-g="' + g.id + '"' + dis() + '><span class="tick">' + (g.arr ? '✓' : '') + '</span><span>' + esc(g.name || '(no name)') + (g.age && g.age !== 'Adult' ? ' <small>' + esc(g.age) + '</small>' : '') + '</span>' + (g.arr ? '<small>' + esc(String(g.arr).slice(11) || '') + '</small>' : '') + '</button>').join('') + '</div>';
+      const gs = e[1], a = headsOf(gs.filter(g => g.arr)), all = headsOf(gs), ph = (gs.find(g => phoneDigits(g.phone)) || {}).phone;
+      return '<div class="card cif' + (a === all ? ' all' : '') + '"><div class="cih"><div><b>' + (gs.length === 1 ? profLink('guest', gs[0].id, e[0]) : esc(e[0])) + '</b><small>' + a + ' of ' + all + ' here' + [gs[0].city, stayOf(e[0])].filter(Boolean).map(x => ' · ' + esc(x)).join('') + '</small></div><span>' + (ph ? telBtns(ph, { name: e[0] }) : '') + '</span>' + (a < all ? '<button class="btn sm pri" data-all="' + esc(e[0]) + '"' + dis() + '>✓ All here</button>' : '') + '</div>' +
+        gs.map(g => '<button class="cig' + (g.arr ? ' on' : '') + '" data-g="' + g.id + '"' + dis() + '><span class="tick">' + (g.arr ? '✓' : '') + '</span><span>' + esc(g.name || '(no name)') + (plusOf(g) ? ' <b>+' + plusOf(g) + '</b>' : '') + (g.age && g.age !== 'Adult' ? ' <small>' + esc(g.age) + '</small>' : '') + '</span>' + (g.arr ? '<small>' + esc(String(g.arr).slice(11) || '') + '</small>' : '') + '</button>').join('') + '</div>';
     }).join('') + (fams.length > 250 ? '<div class="empty">Showing 250 families. Search to find others.</div>' : '') : '<div class="empty">' + (o.G.length ? 'No families match.' : 'Add guests to the Guest List first.') + '</div>';
   }
   const stamp = () => fd(today()) + ' ' + nowHM();
@@ -4703,7 +4780,7 @@ VIEWS.checkin = function () {
     const b = e.target.closest('[data-g]');
     if (b) { const g = S.guests.find(x => x.id === b.dataset.g); if (!g) return; undoRow('guests', g, (g.arr ? 'Un-checked ' : 'Checked in ') + (g.name || 'a guest')); g.arr = g.arr ? '' : stamp(); dirty(); draw(); return; }
     const all = e.target.closest('[data-all]');
-    if (all) { const gs = d().groups.get(all.dataset.all) || [], s = stamp(); const row = gs.filter(g => !g.arr && g.rsvp !== 'Declined'), ids = row.map(g => g.id); undoFn('Checked in ' + all.dataset.all, () => S.guests.forEach(g => { if (ids.indexOf(g.id) >= 0) g.arr = ''; })); row.forEach(g => { g.arr = s; }); dirty(); draw(); toast(row.length + ' checked in'); }
+    if (all) { const gs = d().groups.get(all.dataset.all) || [], s = stamp(); const row = gs.filter(g => !g.arr && g.rsvp !== 'Declined'), ids = row.map(g => g.id); undoFn('Checked in ' + all.dataset.all, () => S.guests.forEach(g => { if (ids.indexOf(g.id) >= 0) g.arr = ''; })); row.forEach(g => { g.arr = s; }); dirty(); draw(); toast(headsOf(row) + ' checked in'); }
   });
   draw();
   wrap.appendChild(kp); wrap.appendChild(bar); wrap.appendChild(list);
@@ -4764,7 +4841,7 @@ const contactBlock = (phone, name, extra) => phoneDigits(phone)
 function guestProfile(g) {
   const o = d(), grp = gk(g), fam = o.G.filter(x => gk(x) === grp && x.id !== g.id);
   const rsvpPill = pill(g.rsvp || 'Pending', g.rsvp === 'Confirmed' ? 'ok' : g.rsvp === 'Declined' ? 'bad' : 'warn');
-  const head = '<div class="ph"><div class="av">' + esc((g.name || '?').trim().charAt(0).toUpperCase()) + '</div><div><h2>' + esc(g.name || '(no name)') + '</h2><div class="note">' + [g.group && g.group !== g.name ? g.group : '', g.side, g.cat, g.age && g.age !== 'Adult' ? g.age : '', g.city].filter(Boolean).map(esc).join(' · ') + '</div><div class="pills">' + rsvpPill + ' ' + pill(g.invited === 'Yes' ? 'Invite sent' : 'Not invited yet', g.invited === 'Yes' ? 'info' : '') + (g.arr && on('checkin') ? ' ' + pill('Arrived ' + String(g.arr).slice(11), 'ok') : '') + '</div></div></div>';
+  const head = '<div class="ph"><div class="av">' + esc((g.name || '?').trim().charAt(0).toUpperCase()) + '</div><div><h2>' + esc(g.name || '(no name)') + '' + (plusOf(g) ? ' <small>+' + plusOf(g) + '</small>' : '') + '</h2><div class="note">' + [g.group && g.group !== g.name ? g.group : '', g.side, g.cat, g.age && g.age !== 'Adult' ? g.age : '', g.city].filter(Boolean).map(esc).join(' · ') + '</div><div class="pills">' + rsvpPill + ' ' + pill(g.invited === 'Yes' ? 'Invite sent' : 'Not invited yet', g.invited === 'Yes' ? 'info' : '') + (g.arr && on('checkin') ? ' ' + pill('Arrived ' + String(g.arr).slice(11), 'ok') : '') + '</div></div></div>';
   const msgBtn = '<button class="btn sm" data-pa="gmsg" data-ro-ok>💬 ' + (g.invited === 'Yes' && on('templates') ? 'Send a message' : 'Send invite') + '</button>';
   const contact = sec('Contact', contactBlock(g.phone, g.name, msgBtn));
   const quick = '<div class="pq"><label>RSVP <select class="sel" data-pf="rsvp">' + L('RSVP').map(x => '<option' + (x === g.rsvp ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label><label>Invite sent <select class="sel" data-pf="invited">' + YN.map(x => '<option' + (x === g.invited ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' + (on('checkin') ? '<button class="btn sm" data-pa="arr">' + (g.arr ? 'Undo arrival' : '🛬 Mark arrived') + '</button>' : '') + '</div>';
@@ -4788,7 +4865,7 @@ function guestProfile(g) {
       : g.transport === 'Yes' ? '<p class="note">Needs transport, not arranged yet. <a data-pa="go-tr">Arrange a pickup</a>' + (g.travel ? '<br>Travel: ' + esc(g.travel) : '') + '</p>' : '<p class="note">No pickup needed.' + (g.travel ? ' Travel: ' + esc(g.travel) : '') + '</p>');
   }
   const more = sec('Other details', kv([['Diet', esc(g.diet || '')], ['Notes', esc(g.notes || '')]].concat(customCols(colPrefs('guests')).map(c => [c.label, esc(g[c.k] == null ? '' : g[c.k])]))));
-  const famS = sec('Family / group', fam.length ? '<ul class="plist2">' + fam.map(x => '<li>' + profLink('guest', x.id, x.name || x.group) + '<small>' + [x.age && x.age !== 'Adult' ? x.age : '', x.rsvp].filter(Boolean).map(esc).join(' · ') + '</small>' + (phoneDigits(x.phone) ? telBtns(x.phone, { name: x.name }) : '') + '</li>').join('') + '</ul>' : '', grp + ' · ' + (fam.length + 1) + ' people');
+  const famS = sec('Family / group', fam.length ? '<ul class="plist2">' + fam.map(x => '<li>' + profLink('guest', x.id, x.name || x.group) + '<small>' + [x.age && x.age !== 'Adult' ? x.age : '', x.rsvp].filter(Boolean).map(esc).join(' · ') + '</small>' + (phoneDigits(x.phone) ? telBtns(x.phone, { name: x.name }) : '') + '</li>').join('') + '</ul>' : '', grp + ' · ' + headsOf(fam.concat([g])) + ' people');
   const sh = on('shagun') ? S.shagun.filter(x => lc(x.name) === lc(g.name) || (g.group && lc(x.group) === lc(g.group) && !x.name)) : [];
   const shS = sec('Shagun & gifts', sh.length ? '<table class="pt">' + sh.map(x => '<tr><td><b>' + esc(x.dir || '') + '</b><small>' + [x.fn, dshow(x.date), x.gift].filter(Boolean).map(esc).join(' · ') + '</small></td><td class="num">' + (x.amount ? inr(x.amount) : '') + '</td></tr>').join('') + '</table>' : '');
   return head + quick + contact + events + (typeof invReplySec === 'function' ? invReplySec(g) : '') + stay + tr + famS + shS + more +
@@ -4875,7 +4952,7 @@ function invLoad(force) {
   INV_BUSY = api('/planners/' + CLOUD.id + '/invite').then(r => {
     const was = JSON.stringify(INV); INV = Object.assign({ loaded: true }, r); INV_AT = Date.now();
     const same = JSON.stringify(Object.assign({}, JSON.parse(was), { embed: null })) === JSON.stringify(Object.assign({}, INV, { embed: null }));
-    if (!same && (route === 'dash' || route === 'guests' || route === 'invite')) requestRender(); else if (route === 'invite' && typeof dockSync === 'function') dockSync();
+    if (!same && (route === 'dash' || route === 'guests' || route === 'invite' || route === 'pdfinvite')) requestRender(); else if ((route === 'invite' || route === 'pdfinvite') && typeof dockSync === 'function') dockSync();
     return INV;
   }).catch(() => INV).finally(() => { INV_BUSY = null; });
   return INV_BUSY;
@@ -4898,12 +4975,13 @@ function invReplies() {
 }
 
 /* opening the editor: it opens inside the planner, on the Wedding Invite page (apps.js) */
-async function invOpen(op) {
+async function invOpen(op, page) {
+  const to = page || 'invite';
   if (!invCanEdit()) { toast('Ask the planner’s owner to let you edit the invite (Sharing).'); return; }
-  if (op !== 'create' && INV.linked) { go('invite'); return; }
+  if (op !== 'create' && INV.linked) { go(to); return; }
   try {
     const r = await api('/planners/' + CLOUD.id + '/invite', { method: 'POST', body: { op: op || 'open' } });
-    invSet(r); track('InviteOpen'); go('invite');
+    invSet(r); track(to === 'pdfinvite' ? 'PdfInviteOpen' : 'InviteOpen'); go(to);
   } catch (e) { toast(e.message); }
 }
 
@@ -4976,29 +5054,30 @@ function invCard(onPage) {
   if (!INV.linked) {
     if (!invCanEdit()) return null;
     const b = INV.bundle || {};
-    card.innerHTML = '<h3>💌 Wedding invite <small>new</small></h3><p>Send every family a beautiful digital invite with its own link. Names, date, functions and your guest list are filled in from this planner, and <b>RSVPs and blessings come back here by themselves</b>.</p>' +
-      '<div class="bar" style="margin-top:10px"><button class="btn pri" data-inv="create">✨ Make my invite</button><button class="btn" data-inv="connect">I already have an invite</button>' +
-      (b.on && CLOUD.meta.role === 'owner' && CLOUD.meta.status !== 'active' ? '<span class="note" style="margin-left:6px">Bundle: Planner Family + Invite Premium for <b>' + inr(b.price) + '</b> <a data-upgrade>See bundle</a></span>' : '') + '</div>';
+    card.innerHTML = '<h3>💌 Wedding invite <small>new</small></h3><p>Send every family a beautiful invite, as a <b>website</b>, a <b>PDF</b> or both. Names, date, functions and your guest list are filled in from this planner, and <b>RSVPs and blessings come back here by themselves</b>.</p>' +
+      '<div class="bar" style="margin-top:10px"><button class="btn pri" data-inv="create">✨ Make my invite website</button>' + (routeOn('pdfinvite') ? '<button class="btn pri" data-inv="createpdf">📄 Make my PDF invites</button>' : '') + '<button class="btn" data-inv="connect">I already have an invite</button>' +
+      (b.on && CLOUD.meta.role === 'owner' && CLOUD.meta.status !== 'active' ? '<span class="note" style="margin-left:6px">Bundle: Planner Family + Invite Premium (website and PDF) for <b>' + inr(b.price) + '</b> <a data-upgrade>See bundle</a></span>' : '') + '</div>';
   } else {
     const o = d(), rep = invReplies(), coming = rep.reduce((a, x) => a + (x.ir.n || 0), 0), bl = rep.filter(x => x.ir.msg), todo = bl.filter(x => !x.ir.thanked).length;
     // Sent from the planner (Sent? = Yes) or from the invite editor's send list: one count, the same in both.
     const invSent = new Set((INV.sent || []).map(x => String(x).trim().toLowerCase()));
     const sentFam = Array.from(o.groups.entries()).filter(([k, ms]) => ms.some(g => g.invited === 'Yes') || invSent.has(String(k).trim().toLowerCase())).length;
-    const checks = rep.filter(x => x.ir.n && x.ir.n !== x.members.length).slice(0, 3);
+    const checks = rep.filter(x => x.ir.n && x.ir.n !== headsOf(x.members)).slice(0, 3);
     const rv = (INV.review || []).length;
     card.innerHTML = '<h3>💌 Wedding invite <small>' + esc(INV.url.replace(/^https?:\/\//, '')) + '</small></h3>' +
       '<div class="grid g4" style="margin:6px 0 10px">' + kpi('Families on the invite', INV.families, o.nGroups + ' in your Guest List') + kpi('Invites sent', sentFam, 'families, from the Guest List', 'm') + kpi('Replied', rep.length, coming + ' people coming', 't') + kpi('Blessings', bl.length, todo ? todo + ' to thank' : 'all thanked', 'c') + '</div>' +
       '<p class="note">' + invStatusLine() + '</p>' +
+      (routeOn('pdfinvite') ? '<p class="note">' + (INV.live ? '📄 <b>PDF invites are included in this plan.</b> Send the website, the PDF or both.' : '📄 One invite plan covers both the website and the PDF invites.') + '</p>' : '') +
       (INV.note ? '<div class="banner" style="margin:8px 0"><span>📋 Planner changes waiting in the invite draft: <b>' + esc(INV.note) + '</b>. Open the editor to check them and press <b>Save &amp; publish</b>.</span></div>' : '') +
       (rv ? '<div class="banner" style="margin:8px 0"><span>📨 <b>' + rv + ' new RSVP' + (rv > 1 ? 's' : '') + '</b> from the general link ' + (rv > 1 ? 'need' : 'needs') + ' matching to a family.</span><span class="sp"></span><button class="btn sm pri" data-inv="review">Review</button></div>' : '') +
-      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + x.members.length + ' listed').join(' · ') + '</p>' : '') +
-      '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
+      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + headsOf(x.members) + ' listed').join(' · ') + '</p>' : '') +
+      '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Edit invite website</button>' : '') + (invCanEdit() && routeOn('pdfinvite') ? '<button class="btn' + (onPage ? '' : ' pri') + '" data-inv="pdf">📄 Edit or send PDF invites</button>' : '') + '<a class="btn" href=""' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
   }
   card.onclick = e => {
     const pg = e.target.closest('[data-pg]'); if (pg) { openProfile('guest', pg.dataset.pg); return; }
     const b = e.target.closest('[data-inv]'); if (!b) return;
     const a = b.dataset.inv;
-    if (a === 'create') invOpen('create'); else if (a === 'open') invOpen('open'); else if (a === 'connect') invConnectModal(); else if (a === 'review') invReviewModal(); else if (a === 'bless') invBlessingsModal();
+    if (a === 'create') invOpen('create'); else if (a === 'createpdf') invOpen('create', 'pdfinvite'); else if (a === 'open') invOpen('open'); else if (a === 'pdf') invOpen('open', 'pdfinvite'); else if (a === 'connect') invConnectModal(); else if (a === 'review') invReviewModal(); else if (a === 'bless') invBlessingsModal();
   };
   return card;
 }
@@ -5053,13 +5132,13 @@ function invPackCard(owner) {
   const k = INV.pack;
   if (!k || !k.on) return '';
   const ph = PHOTO_PLAN_NAME[k.photoPlan] || 'Premium';
-  return '<div class="plan hot"><span class="pb">Shaadi pack</span><h3>Planner + Invite + Photos</h3><div class="pp">' + inr(k.price) + '</div><div class="note">One payment for all three · Family plan, invite Premium, photo gallery ' + esc(ph) + '</div><ul><li>Everything in Family</li><li>Digital wedding invite on Premium, a link for every family</li><li>Wedding photo gallery (' + esc(ph) + '): albums, QR code for the venue' + (k.photoPlan === 'basic' ? '' : ', guest uploads and videos') + '</li><li>RSVPs land in your Guest List</li></ul>' +
+  return '<div class="plan hot"><span class="pb">Shaadi pack</span><h3>Planner + Invite + Photos</h3><div class="pp">' + inr(k.price) + '</div><div class="note">One payment for all three · Family plan, invite Premium, photo gallery ' + esc(ph) + '</div><ul><li>Everything in Family</li><li>Wedding invite website on Premium, a link for every family</li><li>PDF wedding invites included, a PDF for every family</li><li>Wedding photo gallery (' + esc(ph) + '): albums, QR code for the venue' + (k.photoPlan === 'basic' ? '' : ', guest uploads and videos') + '</li><li>RSVPs land in your Guest List</li></ul>' +
     (owner ? '<button class="btn pri wide keep" data-buy="pack">Choose the Shaadi pack</button>' : '') + '</div>';
 }
 function invPlainBundleCard(owner) {
   const b = INV.bundle;
   if (!b || !b.on || INV.premium) return '';
-  return '<div class="plan hot"><span class="pb">Best value</span><h3>Planner + Invite</h3><div class="pp">' + inr(b.price) + '</div><div class="note">Family plan + wedding invite Premium · valid 1 year</div><ul><li>Everything in Family</li><li>Digital wedding invite on Premium</li><li>A personal link for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' +
+  return '<div class="plan hot"><span class="pb">Best value</span><h3>Planner + Invite</h3><div class="pp">' + inr(b.price) + '</div><div class="note">Family plan for 1 year + wedding invite Premium' + (b.months ? ' for ' + b.months + ' months' : '') + '</div><ul><li>Everything in Family</li><li>Wedding invite website on Premium, a link for every family</li><li>PDF wedding invites included, a PDF for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' +
     (owner ? '<button class="btn pri wide keep" data-buy="bundle">Choose the bundle</button>' : '') + '</div>';
 }
 
@@ -5072,8 +5151,8 @@ function invAfterOpen() {
     if (pk && Date.now() - pk.t < 30 * 864e5) {
       store.del('pp_pack');
       if (INV.pack && INV.pack.on && CLOUD.meta.role === 'owner') {
-        if (pk.buy) upgradeModal('🎁 Your Shaadi pack: Planner + Invite + Photo gallery in one payment.', 'pack');
-        else upgradeModal('🎁 Shaadi pack: Planner + Invite + Photo gallery in one payment. Choose it below, or start with the free trial and upgrade any time.');
+        if (pk.buy) upgradeModal('🎁 Your Shaadi pack: Planner + Invite (website and PDF) + Photo gallery in one payment.', 'pack');
+        else upgradeModal('🎁 Shaadi pack: Planner + Invite (website and PDF) + Photo gallery in one payment. Choose it below, or start with the free trial and upgrade any time.');
       }
     }
     if (!ik) return;
@@ -5149,11 +5228,13 @@ function dockShow(sec, url) {
   if (!DOCK[sec] || DOCK[sec].base !== base || DOCK[sec].pid !== CLOUD.id) {
     if (DOCK[sec]) DOCK[sec].frame.remove();
     const f = document.createElement('iframe');
-    f.className = 'appframe'; f.src = url; f.title = sec === 'photos' ? 'Photo gallery dashboard' : 'Invite editor';
+    f.className = 'appframe'; f.src = url; f.title = sec === 'photos' ? 'Photo gallery dashboard' : sec === 'pdfinvite' ? 'PDF invite maker' : 'Invite editor';
     f.setAttribute('allow', 'clipboard-write; fullscreen; web-share; payment');
     d.appendChild(f);
     DOCK[sec] = { base, frame: f, pid: CLOUD.id };
   }
+  // The PDF maker reads the invite again when its page is opened (the invite or the planner may have changed meanwhile).
+  if (sec === 'pdfinvite' && DOCK[sec].frame.hidden) toFrame(sec, { type: 'pt-pdf-show' });
   DOCK[sec].frame.hidden = false; d.hidden = false;
 }
 function dockHide() { const d = $('#appdock'); if (!d) return; d.hidden = true; dockFull(false); Object.keys(DOCK).forEach(s => { if (DOCK[s]) DOCK[s].frame.hidden = true; }); }
@@ -5161,6 +5242,7 @@ function dockHide() { const d = $('#appdock'); if (!d) return; d.hidden = true; 
 function dockSync() {
   if (route === 'photos' && routeOn('photos') && CLOUD.on && PH.loaded && PH.linked && PH.embed) dockShow('photos', PH.embed);
   else if (route === 'invite' && routeOn('invite') && CLOUD.on && INV.loaded && INV.linked && INV.embed) dockShow('invite', INV.embed);
+  else if (route === 'pdfinvite' && routeOn('pdfinvite') && CLOUD.on && INV.loaded && secCanEdit('invite') && pdfEmbed()) dockShow('pdfinvite', pdfEmbed());
   else dockHide();
 }
 const _appsRenderAll = renderAll;
@@ -5175,6 +5257,12 @@ window.addEventListener('message', e => {
   else if (t === 'pt-photos-changed') { if (Date.now() - PH_AT > 3000) phLoad(true); }
   else if (t === 'pt-invite-pass') invLoad(true).then(() => toFrame('invite', { type: 'pt-invite-key', key: keyOf(INV.embed) }));
   else if (t === 'pt-invite-changed') { invLoad(true); track('InvitePublish'); }
+  else if (t === 'pt-pdf-pass') invLoad(true).then(() => toFrame('pdfinvite', { type: 'pt-pdf-key', key: keyOf(INV.embed) }));
+  else if (t === 'pt-pdf-changed') {
+    invLoad(true); track('PdfInvitePublish');
+    // The invite editor loaded before this change: it opens fresh next time, so it can't save the old details back.
+    if (DOCK.invite && DOCK.invite.frame.hidden) { DOCK.invite.frame.remove(); delete DOCK.invite; }
+  }
 });
 
 /* ---------- the Photo Gallery page ---------- */
@@ -5259,6 +5347,55 @@ VIEWS.dash = function () {
   const v = _appsDash(); if (CLOUD.on) phLoad();
   const c = phDashCard(); if (c) v.splice(Math.min(2, v.length), 0, c);
   return v;
+};
+
+/* ===== pdfinvite.js ===== */
+/* ---------- PDF Invites page: the PDF invite maker (/pdf-invites) inside the planner ----------
+ * The invite as a PDF, one card per function, with buttons for directions, calendar and RSVP. It is the same invite as
+ * the Wedding Invite page (same names, functions, families, plan and replies), so a reply sent from a PDF lands on the
+ * family's guest rows like any other. The maker runs in the dock (see apps.js) with the invite editor's own pass.
+ */
+(function () {
+  const grp = NAV.find(n => n[0] === 'Wedding apps');
+  if (grp) grp[1].splice(grp[1].findIndex(x => x[0] === 'invite') + 1, 0, ['pdfinvite', '📄', 'PDF Invites']);
+  const f = { k: 'pdfinvite', g: 'Wedding apps', icon: '📄', label: 'PDF invites', desc: 'Your invite as a PDF with a card for every function. Guests tap it for directions, their calendar and to RSVP, and each family gets only the functions they’re invited to.', def: 1, simple: 1 };
+  FEATURES.push(f); FEAT[f.k] = f; ROUTE_FEAT[f.k] = f.k;
+  MSG_HELP.invite += ' {pdf}';
+})();
+
+/** The maker's address: the invite editor's short-lived key opens it too. */
+const pdfEmbed = () => (INV.linked && INV.slug && keyOf(INV.embed) ? '/pdf-invites/edit/' + encodeURIComponent(INV.slug) + '#k=' + keyOf(INV.embed) + '&em=1' : '');
+
+/** A family's PDF invite: their own on Premium, else the general one. */
+const pdfLink = g => invLink(g).replace('/i/', '/pdf/');
+const _pdfGuestVals = guestVals;
+guestVals = function (g) { return Object.assign(_pdfGuestVals(g), { pdf: pdfLink(g) }); };
+
+VIEWS.pdfinvite = function () {
+  const head = el('<div>' + ph('PDF Invites', 'Your invite as a PDF, with a card for every function. Guests tap it for directions, to add it to their calendar and to RSVP. Each family gets only the functions they’re invited to, and replies come back to the Guest List.') + '</div>').firstChild;
+  if (!CLOUD.on) return needCloud('PDF Invites', 'PDF invites');
+  invLoad();
+  if (!INV.loaded) return [head, el('<div class="card"><p class="note">Loading your invite…</p></div>')];
+  if (!secCanEdit('invite')) return [head, el('<div class="card"><h3>📄 PDF invites</h3><p>' + esc(CLOUD.meta.owner || '') + ' hasn’t given you access to edit the invite. They can change this in <b>Sharing</b>.</p></div>')];
+  if (!INV.linked) {
+    const c = el('<div class="card"><h3>📄 Make your PDF invites</h3><p>Your names, functions, venues and families are filled in from this planner. Designing is free, and so is a watermarked preview link. Sending the final PDFs needs an invite plan, which also includes your invite website.</p><div class="bar"><button class="btn pri" data-make>Make my PDF invites</button><button class="btn" data-connect>I already have an invite</button></div></div>');
+    c.querySelector('[data-make]').onclick = async e => {
+      const b = e.target; b.disabled = true;
+      try { invSet(await api('/planners/' + CLOUD.id + '/invite', { method: 'POST', body: { op: 'create' } })); track('PdfInviteOpen'); }
+      catch (x) { toast(x.message); b.disabled = false; }
+    };
+    c.querySelector('[data-connect]').onclick = invConnectModal;
+    return [head, c];
+  }
+  const out = [head], n = (INV.review || []).length;
+  if (n) {
+    const r = el('<div class="banner noprint"><span>💌 <b>' + n + ' RSVP' + (n > 1 ? 's' : '') + ' to review</b></span><span class="sp"></span><button class="btn sm keep">Review</button></div>');
+    r.querySelector('button').onclick = invReviewModal; out.push(r);
+  }
+  const bar = el('<div class="bar noprint" style="margin:10px 0 0"><span class="note">' + (INV.live ? 'Press <b>Save for guests</b> after a change, then send from the <b>Send</b> tab.' : 'When the design is ready, choose a plan in the <b>Send</b> tab.') + '</span><span class="sp"></span><button class="btn sm" data-dockfull>⛶ Full screen</button></div>');
+  bar.querySelector('[data-dockfull]').onclick = () => dockFull(true);
+  out.push(bar);
+  return out;
 };
 
 /* ===== guestapp.js ===== */
@@ -5706,7 +5843,7 @@ VIEWS.stay = function () {
       const hs = r => als(r).map(a => S.hotels.find(h => d().hotelKey(h) === a.hotelType)).filter(Boolean);
       const uniq = l => Array.from(new Set(l)).join(' + ');
       const g = grid({ coll: 'guests', key: 'rooming', noDel: true, filter: r => r.stay === 'Yes', empty: 'No guest needs a stay yet. Mark “Stay?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => uniq(hs(r).map(h => h.hotel))), CALC('rt', 'Room type', r => uniq(hs(r).map(h => h.type))), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ppl', 'People', r => heads(r), { num: 1 }), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => uniq(hs(r).map(h => h.hotel))), CALC('rt', 'Room type', r => uniq(hs(r).map(h => h.type))), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic from the Guest List and Room Allocation. Type the room number once the hotel confirms. To add or remove guests, use the Guest List.</p>'), g.root];
     }
     const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>'), nt = el('<div class="card" style="margin-top:12px"></div>');
@@ -5748,7 +5885,7 @@ VIEWS.transport = function () {
       const al = r => { const l = als(r); return l.length ? { vehicle: Array.from(new Set(l.map(a => a.vehicle).filter(Boolean))).join(' + '), l } : null; };
       const legs = (r, dk, tk, pk) => (al(r) || { l: [] }).l.filter(a => a[dk] || a[tk] || a[pk]).map(a => [a[dk] ? dshow(a[dk]) : '', a[tk] || '', a[pk] || ''].filter(Boolean).join(' · ')).join(' + ');
       const g = grid({ coll: 'guests', key: 'pickups', noDel: true, filter: r => r.transport === 'Yes', empty: 'No guest needs transport yet. Mark “Transport?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => legs(r, 'arrDate', 'arrTime', 'arrFrom')), CALC('dp', 'Departure', r => legs(r, 'depDate', 'depTime', 'depTo')), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ppl', 'People', r => heads(r), { num: 1 }), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => legs(r, 'arrDate', 'arrTime', 'arrFrom')), CALC('dp', 'Departure', r => legs(r, 'depDate', 'depTime', 'depTo')), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic. Share this list with your cab operator.</p>'), g.root];
     }
     const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>');
@@ -6478,6 +6615,7 @@ function mergeGuests(rows) {
     Object.keys(r).forEach(k => {
       const v = r[k]; if (k === 'id' || pkBlank(v)) return;
       if (k === 'fn') { m.fn = m.fn || {}; Object.keys(v).forEach(f => { if ((FN_RANK[v[f]] || 0) > (FN_RANK[m.fn[f]] || 0)) m.fn[f] = v[f]; }); return; }
+      if (k === 'plus') { m.plus = Math.max(Number(m.plus) || 0, Number(v) || 0) || ''; return; }
       if (pkBlank(m[k])) { m[k] = typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; return; }
       if (k === 'invited' && v === 'Yes') m.invited = 'Yes';
       else if (k === 'notes') pkNote(m, String(v));
@@ -6752,7 +6890,12 @@ function quickParse(kind, text) {
   if (kind === 'guest') {
     const m = t.match(/\+?\d[\d\s-]{8,}\d/); let phone = '';
     if (m) { phone = m[0].replace(/[\s-]/g, ''); t = t.replace(m[0], ' '); }
-    return { name: t.replace(/[,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), phone };
+    let plus = 0; // "+4" after the name: that many come with them
+    const w = t.match(/(?:^|\s)\+\s?(\d{1,2})(?=\s|$|[,;:])/);
+    if (w) { plus = Math.min(49, +w[1]); t = t.replace(w[0], ' '); }
+    const out = { name: t.replace(/[,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), phone };
+    if (plus) out.plus = plus;
+    return out;
   }
   if (kind === 'payment') {
     const m = t.match(/(?:₹|rs\.?|rupees?)?\s*(\d[\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|लाख|thousand|hazaar|hazar|हज़ार|हजार|k\b)?\s*(?:rupees?|rs\.?|रुपये|रुपए)?/i);
@@ -6799,7 +6942,7 @@ function quickAdd(kind) {
   const kinds = QA_KINDS.filter(k => routeOn(k[4]));
   kind = kinds.some(k => k[0] === kind) ? kind : (kinds.find(k => k[4] === route) || kinds[0] || [])[0];
   if (!kind) return;
-  const ph = { guest: hi('e.g. Sharma uncle 98290 12345', 'जैसे शर्मा अंकल 98290 12345'), task: hi('e.g. Book the mehndi artist', 'जैसे मेहंदी वाली को बुक करना'), payment: hi('e.g. Caterer advance 50 thousand', 'जैसे हलवाई एडवांस 50 हज़ार') };
+  const ph = { guest: hi('e.g. Sharma uncle 98290 12345 +4', 'जैसे शर्मा अंकल 98290 12345 +4'), task: hi('e.g. Book the mehndi artist', 'जैसे मेहंदी वाली को बुक करना'), payment: hi('e.g. Caterer advance 50 thousand', 'जैसे हलवाई एडवांस 50 हज़ार') };
   const m = modal('<div class="qa" data-notr><h2>➕ ' + hi('Quick add', 'जल्दी जोड़ें') + '</h2><div class="chips qa-k">' + kinds.map(k => '<button class="chip' + (k[0] === kind ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + ' ' + hi(k[2], k[3]) + '</button>').join('') + '</div>' +
     '<div class="qa-in"><input class="inp" data-t autocomplete="off"><button class="btn qa-mic" data-mic title="' + hi('Speak', 'बोलें') + '"' + (SPEECH() ? '' : ' hidden') + '>🎤</button></div><div class="qa-x" data-who></div><p class="note" data-pv></p>' +
     '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-n>' + hi('Close', 'बंद करें') + '</button><button class="btn pri" data-y>' + hi('Add', 'जोड़ें') + '</button></div></div>');
@@ -6814,7 +6957,7 @@ function quickAdd(kind) {
   const prev = () => {
     const x = quickParse(kind, t.value);
     pv.textContent = !t.value.trim() ? (SPEECH() ? hi('Type it, or tap 🎤 and speak in Hindi or English.', 'लिखें, या 🎤 दबाकर हिंदी या अंग्रेज़ी में बोलें।') : '') :
-      kind === 'guest' ? '→ ' + (x.name || '?') + (x.phone ? ' · ' + x.phone : '') : kind === 'payment' ? '→ ' + (x.payee || '?') + (x.amount ? ' · ' + inr(x.amount) : '') : '→ ' + x.task;
+      kind === 'guest' ? '→ ' + (x.name || '?') + (x.phone ? ' · ' + x.phone : '') + (x.plus ? ' · +' + x.plus + ' ' + hi('with them', 'साथ में') : '') : kind === 'payment' ? '→ ' + (x.payee || '?') + (x.amount ? ' · ' + inr(x.amount) : '') : '→ ' + x.task;
   };
   t.oninput = prev;
   t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-y]', m).click(); } };
@@ -6837,10 +6980,10 @@ function quickAdd(kind) {
   $('[data-y]', m).onclick = () => {
     const x = quickParse(kind, t.value), coll = QA_KINDS.find(k => k[0] === kind)[4];
     let row;
-    if (kind === 'guest') { if (!x.name) return toast(hi('Add a name', 'नाम लिखें')); row = { name: x.name, group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, phone: x.phone ? (on('phonecheck') ? phoneFmt(x.phone) : x.phone) : '' }; }
+    if (kind === 'guest') { if (!x.name) return toast(hi('Add a name', 'नाम लिखें')); row = { name: x.name, group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, phone: x.phone ? (on('phonecheck') ? phoneFmt(x.phone) : x.phone) : '', plus: x.plus || '' }; }
     else if (kind === 'task') { if (!x.task) return toast(hi('Write the task', 'काम लिखें')); const a = $('[data-as]', m); row = { task: x.task, cat: 'Other', who: a ? a.value : '', priority: 'Medium', status: 'Not Started', daysBefore: 30 }; if (row.who && CLOUD.on && CLOUD.email) row.asgBy = CLOUD.email; }
     else { if (!x.payee && !x.amount) return toast(hi('Write who and how much', 'किसे और कितना, लिखें')); const du = $('[data-due]', m); row = { line: '', payee: x.payee, desc: 'Advance', amount: x.amount, status: 'Pending', mode: 'Bank Transfer', by: 'Bride Family', due: du ? du.value : '' }; }
-    if (typeof canAdd === 'function' && !canAdd(coll)) return;
+    if (typeof canAdd === 'function' && !canAdd(coll, kind === 'guest' ? heads(row) : 1)) return;
     row.id = uid(); S[coll].push(row);
     UNDO.push({ coll, id: row.id, row: null, label: 'Added ' + (kind === 'task' ? 'a task' : 'a ' + kind), add: true }); undoBtn(); dirty();
     const y = window.scrollY; renderAll(); window.scrollTo(0, y);
@@ -6857,6 +7000,69 @@ function fabHtml() {
 document.addEventListener('click', e => { if (e.target.closest('[data-qa]')) { e.preventDefault(); quickAdd(); } });
 
 if (PARENTS()) document.documentElement.classList.add('parents');
+
+/* ===== party.js ===== */
+/* ---------- a family in one row: the head's name and number, and how many come with them ---------- */
+
+/** One tap for the whole party (used by the Guest List; the grid has already kept the row for Undo). */
+function partyRsvp(g, v) {
+  partyAnswer(g, v);
+  const n = heads(g), e = UNDO[UNDO.length - 1], who = g.name || g.group || 'guest';
+  if (e) e.label = 'Changed RSVP of “' + String(who).slice(0, 30) + '”';
+  toast(who + ': ' + n + (v === 'C' ? ' coming' : ' not coming'), 'Undo', () => undo(e));
+}
+/** The "RSVP for all" cell: coming / not coming, for the head and everyone with them. */
+function partyBtns(r) {
+  const n = heads(r), yes = r.rsvp === 'Confirmed', no = r.rsvp === 'Declined';
+  return '<span class="pty"><button data-act="yes" class="btn sm' + (yes ? ' on' : '') + '"' + dis() + ' title="Everyone is coming, to every function they are invited to">✓ ' + n + '</button><button data-act="no" class="btn sm' + (no ? ' off' : '') + '"' + dis() + ' title="Nobody is coming">✕</button></span>';
+}
+
+/** Add a family by its head: name, number, +1/+2/+3/+4 or more, and the functions they are invited to. */
+function addFamily(side) {
+  if (RO()) return;
+  const fns = S.functions.filter(f => f.name && f.active !== 'No').map(f => f.name), skip = new Set(); // functions they are not invited to
+  let plus = 1, more = false;
+  const m = modal('<div class="afam" data-notr><h2>👨‍👩‍👧 ' + hi('Add a family', 'परिवार जोड़ें') + '</h2><p class="note">' + hi('Only the head of the family. The others are counted, no names or numbers needed.', 'सिर्फ़ परिवार के मुखिया। बाकी लोग गिने जाएँगे, नाम या नंबर की ज़रूरत नहीं।') + '</p>' +
+    '<div class="row2"><label class="field">' + hi('Head of the family', 'परिवार के मुखिया') + '<input class="inp" data-n autocomplete="off" placeholder="' + hi('e.g. Rakesh Sharma', 'जैसे राकेश शर्मा') + '"></label><label class="field">' + hi('Phone', 'फ़ोन') + '<input class="inp" data-p type="tel" inputmode="tel" autocomplete="off" placeholder="98765 43210"></label></div>' +
+    '<div class="field">' + hi('How many come with them?', 'उनके साथ कितने लोग?') + '<div class="chips" data-plus></div></div>' +
+    '<label class="field">' + hi('Side', 'पक्ष') + '<select class="sel" data-s><option value="">—</option>' + L('Side').map(x => '<option value="' + esc(x) + '"' + (x === side ? ' selected' : '') + '>' + esc(LANG === 'hi' ? trText(x) : x) + '</option>').join('') + '</select></label>' +
+    (fns.length ? '<div class="field">' + hi('Invited to', 'किस-किस में बुलाया है') + '<div class="chips" data-fns></div></div>' : '') +
+    '<p class="note" data-sum aria-live="polite"></p>' +
+    '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>' + hi('Close', 'बंद करें') + '</button><button class="btn" data-again>' + hi('Save & add another', 'सेव करें और एक और जोड़ें') + '</button><button class="btn pri" data-ok>' + hi('Save', 'सेव करें') + '</button></div></div>');
+  const nm = $('[data-n]', m), tel = $('[data-p]', m), box = $('[data-plus]', m), fb = $('[data-fns]', m);
+  const sum = () => { const n = heads({ plus }); $('[data-sum]', m).textContent = hi('Counts as ' + n + (n === 1 ? ' guest' : ' guests') + ' for plates, rooms and cars.', 'खाने, कमरों और गाड़ियों में ' + n + ' मेहमान गिने जाएँगे।'); };
+  const draw = () => {
+    const chip = (n, t, isOn) => '<button type="button" class="chip' + (isOn ? ' on' : '') + '" aria-pressed="' + isOn + '" data-v="' + n + '">' + t + '</button>';
+    box.innerHTML = [0, 1, 2, 3, 4].map(n => chip(n, n ? '+' + n : hi('Just them', 'सिर्फ़ वही'), !more && plus === n)).join('') + chip('more', hi('More', 'ज़्यादा'), more) +
+      (more ? ' <input class="inp" data-m type="number" inputmode="numeric" min="0" max="' + PLUS_MAX + '" value="' + plus + '" aria-label="' + hi('How many come with them', 'उनके साथ कितने लोग') + '">' : '');
+    if (fb) fb.innerHTML = fns.map((f, i) => '<button type="button" class="chip' + (skip.has(f) ? '' : ' on') + '" aria-pressed="' + !skip.has(f) + '" data-f="' + i + '">' + esc(f) + '</button>').join('');
+    sum();
+  };
+  box.onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    more = b.dataset.v === 'more'; plus = more ? Math.max(5, plus) : +b.dataset.v; draw();
+    if (more) { const i = $('[data-m]', m); i.focus(); i.select(); }
+  };
+  box.oninput = e => { if (e.target.dataset.m != null) { plus = plusOf({ plus: e.target.value }); sum(); } };
+  if (fb) fb.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = fns[+b.dataset.f]; if (skip.has(f)) skip.delete(f); else skip.add(f); draw(); };
+  const save = () => {
+    const name = nm.value.trim(), raw = tel.value.trim();
+    if (!name) { toast(hi('Add the name', 'नाम लिखें')); nm.focus(); return false; }
+    if (!canAdd('guests', heads({ plus }))) return false;
+    const fn = {}; fns.forEach(f => { if (!skip.has(f)) fn[f] = 'Y'; });
+    const row = { id: uid(), name, group: '', side: $('[data-s]', m).value, cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn, phone: raw && on('phonecheck') ? phoneFmt(raw) : raw, plus: plus || '' };
+    S.guests.push(row); UNDO.push({ coll: 'guests', id: row.id, row: null, label: 'Added ' + name, add: true }); undoBtn(); dirty();
+    const y = window.scrollY; renderAll(); window.scrollTo(0, y);
+    toast(hi('Added', 'जोड़ दिया') + ': ' + name + (plus ? ' +' + plus : ''));
+    return true;
+  };
+  $('[data-x]', m).onclick = () => m.remove();
+  $('[data-ok]', m).onclick = () => { if (save()) m.remove(); };
+  /* the next family keeps the same side and functions */
+  $('[data-again]', m).onclick = () => { if (save()) { nm.value = ''; tel.value = ''; plus = 1; more = false; draw(); nm.focus(); } };
+  [nm, tel].forEach(i => { i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (i === nm && !tel.value) tel.focus(); else $('[data-again]', m).click(); } }; });
+  draw(); setTimeout(() => nm.focus(), 30);
+}
 
 /* ===== wedday.js ===== */
 /* ---------- wedding days: Now / Next on the run sheet, and each vendor's own timings on WhatsApp ---------- */

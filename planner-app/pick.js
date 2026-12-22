@@ -30,6 +30,7 @@ function mergeGuests(rows) {
     Object.keys(r).forEach(k => {
       const v = r[k]; if (k === 'id' || pkBlank(v)) return;
       if (k === 'fn') { m.fn = m.fn || {}; Object.keys(v).forEach(f => { if ((FN_RANK[v[f]] || 0) > (FN_RANK[m.fn[f]] || 0)) m.fn[f] = v[f]; }); return; }
+      if (k === 'plus') { m.plus = Math.max(Number(m.plus) || 0, Number(v) || 0) || ''; return; }
       if (pkBlank(m[k])) { m[k] = typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; return; }
       if (k === 'invited' && v === 'Yes') m.invited = 'Yes';
       else if (k === 'notes') pkNote(m, String(v));

@@ -7,7 +7,7 @@ import vm from "node:vm";
 const src = (f) => readFileSync(new URL(`../planner-app/${f}`, import.meta.url), "utf8");
 const seed = src("seed.json").trim();
 // Order matters: later files use what earlier ones define.
-const js = ["core.js", "io.js", "grid.js", "ui.js", "i18n.js", "cloud.js", "explainer.js", "landing.js", "views1.js", "contacts.js", "bulk.js", "daytools.js", "profiles.js", "invite.js", "apps.js", "guestapp.js", "tour.js", "views2.js", "notify.js", "qol.js", "pick.js", "money.js", "family.js", "wedday.js", "traditions.js"]
+const js = ["core.js", "io.js", "grid.js", "ui.js", "i18n.js", "cloud.js", "explainer.js", "landing.js", "views1.js", "contacts.js", "bulk.js", "daytools.js", "profiles.js", "invite.js", "apps.js", "pdfinvite.js", "guestapp.js", "tour.js", "views2.js", "notify.js", "qol.js", "pick.js", "money.js", "family.js", "party.js", "wedday.js", "traditions.js"]
   .map((f) => `/* ===== ${f} ===== */\n${f === "core.js" ? src(f).replace("/*SEED*/null", () => seed) : src(f)}`)
   .join("\n");
 // The Hindi dictionary is its own file (public/planner/hi.js), loaded only by people who switch to Hindi. Its

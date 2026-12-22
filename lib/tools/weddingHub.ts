@@ -42,6 +42,7 @@ export function toolExamples(): Partial<Record<ToolKey, { q: string; a: string }
 export const APP_BADGES: Partial<Record<AppKey, string>> = {
   planner: "Free trial",
   invites: "Free to design",
+  "pdf-invites": "Free to design",
   photos: "Free to start",
   "shaadi-pack": "Best value",
 };
@@ -78,6 +79,7 @@ export const STAGES: { key: string; title: string; when: string; text: string; i
     text: "Send the invites, collect RSVPs, and turn the guest list into a real headcount for the caterer.",
     items: [
       { kind: "app", key: "invites", why: "A digital invite with RSVPs, maps and music, sent on WhatsApp" },
+      { kind: "app", key: "pdf-invites", why: "A PDF card for every function, with buttons for directions, calendar and RSVP" },
       { kind: "tool", key: "wedding-catering", why: "Plates to book and food to order from your headcount" },
       { kind: "tool", key: "wedding-bar", why: "Bottles, mixers and ice for the sangeet" },
     ],

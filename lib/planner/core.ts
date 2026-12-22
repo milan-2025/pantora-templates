@@ -115,12 +115,15 @@ export function applyOps(state: State, ops: unknown): State {
   return next;
 }
 
-/** How many rows of each capped list the planner has. */
+/** People on one guest row: the guest, and `plus` who come with them without a name (same rule as heads() in planner-app/core.js). */
+export const heads = (g: Record<string, unknown>) => 1 + Math.min(49, Math.max(0, Math.floor(parseFloat(String(g.plus ?? "")) || 0)));
+
+/** How much of each capped list the planner has: rows, or people for guests. */
 export function counts(state: State | null | undefined): Record<LimitKey, number> {
   const out = {} as Record<LimitKey, number>;
   for (const k of LIMIT_KEYS) {
     const rows = state?.[k as Coll];
-    out[k] = Array.isArray(rows) ? (k === "guests" ? rows.filter((g) => g.name || g.group).length : rows.length) : 0;
+    out[k] = Array.isArray(rows) ? (k === "guests" ? rows.filter((g) => g.name || g.group).reduce((t, g) => t + heads(g), 0) : rows.length) : 0;
   }
   return out;
 }

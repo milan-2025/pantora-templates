@@ -82,6 +82,10 @@ function grid(cfg) {
         if (cur && opts.indexOf(cur) < 0) opts = opts.concat([cur]);
         return ['', '<select' + a + '><option value=""></option>' + opts.map(o => '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'];
       }
+      case 'plus': { // how many come with this guest
+        const n = plusOf(r), opts = [...Array(20)].map((x, k) => k + 1); if (n > 20) opts.push(n);
+        return ['', '<select' + a + '><option value=""></option>' + opts.map(k => '<option value="' + k + '"' + (k === n ? ' selected' : '') + '>+' + k + '</option>').join('') + '</select>'];
+      }
       case 'num': case 'money': return ['', '<input type="number" step="any" inputmode="decimal"' + a + ' value="' + esc(v == null ? '' : v) + '">'];
       case 'pct': return ['', '<input type="number" step="any" inputmode="decimal"' + a + ' value="' + (v === '' || v == null ? '' : Math.round(num(v) * 10000) / 100) + '" title="Percent">'];
       case 'date': return ['', '<input type="date"' + a + ' value="' + esc(v || '') + '">'];
@@ -100,6 +104,7 @@ function grid(cfg) {
     if (c.t === 'calc') { const v = c.calc(r, i); return c.fmt === moneyCell ? moneyCell(v) : v == null ? '' : String(v); }
     if (c.t === 'date') return dshow(r[c.k]);
     if (c.t === 'chk' || c.t === 'fn' || c.t === 'html') return '';
+    if (c.t === 'plus') return ''; // shown next to the name
     return r[c.k] == null ? '' : String(r[c.k]);
   };
   const titleCol = () => cols.find(c => c.t === 'text') || cols.find(c => c.t === 'sel' || c.t === 'calc') || cols[0];
@@ -159,7 +164,7 @@ function grid(cfg) {
     const rowEl = t.closest('[data-id]'), r = byId().get(rowEl.dataset.id), c = cols[+t.dataset.c]; if (!r || !c) return;
     let v = t.value;
     if (c.t === 'chk') v = t.checked ? c.on : c.off;
-    else if (c.t === 'num' || c.t === 'money' || c.t === 'rating') v = v === '' ? '' : +v;
+    else if (c.t === 'num' || c.t === 'money' || c.t === 'rating' || c.t === 'plus') v = v === '' ? '' : +v;
     else if (c.t === 'pct') v = v === '' ? '' : +v / 100;
     else if (c.t === 'tel') { v = on('phonecheck') ? phoneFmt(v) : String(v).trim(); t.value = v; }
     undoRow(coll, r, 'Changed ' + c.label.toLowerCase() + (rowName(r) ? ' of “' + String(rowName(r)).slice(0, 30) + '”' : ''));
@@ -174,7 +179,7 @@ function grid(cfg) {
     if (e.target.closest('[data-prof]')) return; // opens the details panel (handled for the whole page)
     const pk = e.target.closest('[data-pick]');
     if (pk) { e.stopPropagation(); togglePick(pk.closest('[data-id]').dataset.id, pk.checked, e.shiftKey); return; }
-    const tog = e.target.closest('[data-tog]');
+    const tog = !e.target.closest('[data-act]') && e.target.closest('[data-tog]');
     if (tog && picking && canPick()) { const id = tog.closest('[data-id]').dataset.id; togglePick(id, !pick.has(id)); return; }
     if (tog) { const rowEl = tog.closest('[data-id]'), id = rowEl.dataset.id, r = byId().get(id); if (open.has(id)) { open.delete(id); rowEl.classList.remove('on'); const b = $('.cb', rowEl); if (b) b.remove(); } else if (r) { open.add(id); rowEl.classList.add('on'); rowEl.insertAdjacentHTML('beforeend', cardBody(r, visible().indexOf(r))); } return; }
     const b = e.target.closest('[data-act]'); if (!b || RO()) return;
