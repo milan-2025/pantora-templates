@@ -26,7 +26,7 @@ VIEWS.pdfinvite = function () {
   if (!INV.loaded) return [head, el('<div class="card"><p class="note">Loading your invite…</p></div>')];
   if (!secCanEdit('invite')) return [head, el('<div class="card"><h3>📄 PDF invites</h3><p>' + esc(CLOUD.meta.owner || '') + ' hasn’t given you access to edit the invite. They can change this in <b>Sharing</b>.</p></div>')];
   if (!INV.linked) {
-    const c = el('<div class="card"><h3>📄 Make your PDF invites</h3><p>Your names, functions, venues and families are filled in from this planner. Designing is free; sending needs an invite plan, which also includes your invite website.</p><div class="bar"><button class="btn pri" data-make>Make my PDF invites</button><button class="btn" data-connect>I already have an invite</button></div></div>');
+    const c = el('<div class="card"><h3>📄 Make your PDF invites</h3><p>Your names, functions, venues and families are filled in from this planner. Designing is free, and so is a watermarked preview link. Sending the final PDFs needs an invite plan, which also includes your invite website.</p><div class="bar"><button class="btn pri" data-make>Make my PDF invites</button><button class="btn" data-connect>I already have an invite</button></div></div>');
     c.querySelector('[data-make]').onclick = async e => {
       const b = e.target; b.disabled = true;
       try { invSet(await api('/planners/' + CLOUD.id + '/invite', { method: 'POST', body: { op: 'create' } })); track('PdfInviteOpen'); }

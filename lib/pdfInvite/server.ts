@@ -1,7 +1,7 @@
 import "server-only";
 import type { Payload } from "payload";
 import type { Invite } from "@/payload-types";
-import { coupleNames, findInvite, guestEvents, guestSlugs, isLive, liveState, planRank, type Guest, type InviteState } from "@/lib/invites";
+import { coupleNames, findInvite, guestEvents, guestSlugs, isLive, liveState, previewOk, previewState, planRank, type Guest, type InviteState } from "@/lib/invites";
 import { siteUrl } from "@/lib/structuredData";
 import { cleanPdf, pagesOf, type PdfConfig, type PdfEvent } from "./design";
 import { fileNameFor } from "./edit";
@@ -13,21 +13,25 @@ export const personalOk = (invite: Pick<Invite, "paymentStatus" | "expiresAt" | 
 export type GuestPdf = {
   invite: Invite; state: InviteState; cfg: PdfConfig; couple: string; names: { b: string; g: string };
   guest: Guest | null; guestSlug: string | null; events: PdfEvent[];
+  /** The code of a free preview: watermarked, and replies are not saved. */
+  preview?: string;
 };
 
 /** What one family's (or the general) PDF shows: always from the version the couple last saved for guests. */
-export function guestPdf(invite: Invite, guestSlug?: string | null): GuestPdf {
-  const state = liveState(invite);
+export function guestPdf(invite: Invite, guestSlug?: string | null, preview?: string): GuestPdf {
+  const state = preview ? previewState(invite) : liveState(invite);
   const { guest, events } = guestEvents(state, guestSlug && personalOk(invite) ? guestSlug : null);
   return {
     invite, state, cfg: cleanPdf(state.pdf), couple: coupleNames(state), names: { b: String(state.b ?? ""), g: String(state.g ?? "") },
-    guest, guestSlug: guest ? guestSlug! : null, events: events as PdfEvent[],
+    guest, guestSlug: guest ? guestSlug! : null, events: events as PdfEvent[], preview,
   };
 }
-/** The same for a visitor: null unless the invite is paid for and running. */
-export async function loadGuestPdf(payload: Payload, slug: string, guestSlug?: string | null) {
+/** The same for a visitor: null unless the invite is paid for and running, or this is its free preview link. */
+export async function loadGuestPdf(payload: Payload, slug: string, guestSlug?: string | null, preview?: string | null) {
   const invite = await findInvite(payload, slug);
-  return invite && isLive(invite) ? guestPdf(invite, guestSlug) : null;
+  if (!invite) return null;
+  if (isLive(invite)) return guestPdf(invite, guestSlug);
+  return previewOk(invite, preview) ? guestPdf(invite, null, preview!) : null;
 }
 
 export async function makePdf(p: GuestPdf) {
@@ -36,10 +40,10 @@ export async function makePdf(p: GuestPdf) {
   // Loaded only when a PDF is made: the RSVP page and calendar links don't need the drawing code.
   const { renderPdf } = await import("./render");
   const bytes = await renderPdf({
-    pages, cfg: p.cfg, names: p.names, guest: p.guest?.n, links: linksFor(siteUrl(), String(p.invite.slug), p.guestSlug),
-    title: `${p.couple} · Wedding invitation`,
+    pages, cfg: p.cfg, names: p.names, guest: p.guest?.n, links: linksFor(siteUrl(), String(p.invite.slug), p.guestSlug, p.preview),
+    title: `${p.couple} · ${p.preview ? "Preview" : "Wedding invitation"}`, watermark: Boolean(p.preview),
   });
-  return { bytes, name: fileNameFor(p.couple, p.guest?.n) };
+  return { bytes, name: fileNameFor(p.couple, p.preview ? "Preview" : p.guest?.n) };
 }
 
 /** Everyone on the guest list, with the link name their PDF and RSVP page use. */

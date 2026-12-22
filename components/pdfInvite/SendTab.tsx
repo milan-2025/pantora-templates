@@ -5,11 +5,12 @@ import { invitedTo } from "@/lib/pdfInvite/design";
 import { fileNameFor } from "@/lib/pdfInvite/edit";
 import { ZIP_BATCH, pdfUrl } from "@/lib/pdfInvite/links";
 import { Checkout } from "./Checkout";
+import { PreviewLink } from "./PreviewLink";
 import { api, sessionId, type Cred, type Design, type Family } from "./api";
 
 type Props = {
   design: Design; cred: Cred | null; live: boolean; plan: string | null; linked: boolean; pending: boolean; site: string;
-  families: (Family & { slug: string })[]; setFamilies: (g: Family[]) => void;
+  previewCode: string; families: (Family & { slug: string })[]; setFamilies: (g: Family[]) => void;
   ensure: () => Promise<Cred>; onPaid: (plan: string) => void; publish: () => Promise<boolean>; say: (m: string) => void;
 };
 const MSG = "Dear {name}, with great joy we invite you to our wedding. Your invitation is here: {pdf}\nTap the buttons on it for directions, your calendar and to RSVP.\nWith love, {couple}";
@@ -24,10 +25,13 @@ export function SendTab(o: Props) {
 
   if (!live || !cred) {
     return (
-      <div className="box">
-        <h2 className="font-display text-2xl text-plum">Send your PDF invites</h2>
-        <p className="mt-1 mb-4 text-sm text-muted">Designing is free. Pick a plan to download and send the PDFs. The links, the calendar and RSVPs start working right away.</p>
-        <Checkout current={null} ensure={o.ensure} onPaid={o.onPaid} />
+      <div className="grid gap-4">
+        <PreviewLink url={cred && o.previewCode ? pdfUrl(site, cred.slug, null, o.previewCode) : ""} ensure={o.ensure} say={say} />
+        <div className="box">
+          <h2 className="font-display text-2xl text-plum">Send the final PDF invites</h2>
+          <p className="mt-1 mb-4 text-sm text-muted">Pick a plan to remove the watermark and send the PDFs. RSVPs start coming in right away.</p>
+          <Checkout current={null} ensure={o.ensure} onPaid={o.onPaid} />
+        </div>
       </div>
     );
   }

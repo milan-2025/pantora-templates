@@ -9,11 +9,11 @@ import { CardPreview, useCardFonts } from "./CardPreview";
 import { EventEditor } from "./EventEditor";
 import { SendTab } from "./SendTab";
 
-type Meta = { live: boolean; plan: string | null; linked: boolean; gu: Family[]; evm: boolean };
-type Mine = { slug: string; state: Record<string, unknown>; paid: boolean; plan: string | null; unsaved: boolean; planner: { linked: boolean } };
+type Meta = { live: boolean; preview: string; plan: string | null; linked: boolean; gu: Family[]; evm: boolean };
+type Mine = { slug: string; preview?: string | null; state: Record<string, unknown>; paid: boolean; plan: string | null; unsaved: boolean; planner: { linked: boolean } };
 type Tab = "events" | "cover" | "look" | "send";
 const TABS: [Tab, string][] = [["events", "Events"], ["cover", "Cover"], ["look", "Look"], ["send", "Send"]];
-const NEW: Meta = { live: false, plan: null, linked: false, gu: [], evm: false };
+const NEW: Meta = { live: false, preview: "", plan: null, linked: false, gu: [], evm: false };
 const FROM_PLANNER = ["n", "d", "v"] as const;
 
 /** Same link names as the server's guestSlugs(). */
@@ -87,7 +87,7 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
     names.current = x.ev.map((e) => String(e.n ?? ""));
     dirty.current = false;
     setD(x); setPending(m.unsaved); setCred({ slug: m.slug, token: c.token });
-    setMeta({ live: m.paid, plan: m.plan, linked: Boolean(m.planner?.linked), gu: (Array.isArray(m.state.gu) ? m.state.gu : []) as Family[], evm: m.state.evm === true });
+    setMeta({ live: m.paid, preview: m.preview ?? "", plan: m.plan, linked: Boolean(m.planner?.linked), gu: (Array.isArray(m.state.gu) ? m.state.gu : []) as Family[], evm: m.state.evm === true });
     setPhase("ready");
     const lock = await api<{ held?: boolean }>("POST", `/shaadi/invites/${m.slug}`, { op: "lock" }, c).catch(() => null);
     setHeld(Boolean(lock?.held));
@@ -191,10 +191,11 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
     const x = now.current.d;
     // The invite website starts empty instead of with its own example families and photos.
     const state = { b: x.b, g: x.g, date: x.date, ev: x.ev, pdf: x.pdf, fam: "", story: "", hs: [], js: [], ph: [], gu: [], grp: [] };
-    const r = await api<Cred>("POST", "/shaadi/invites", { state, want: slugify(`${x.b}-${x.g}`) });
+    const r = await api<Cred & { preview?: string }>("POST", "/shaadi/invites", { state, want: slugify(`${x.b}-${x.g}`) });
     const c = { slug: r.slug, token: r.token };
     writeCred(c); writeDraft(null); dirty.current = false; names.current = x.ev.map((e) => String(e.n ?? ""));
     setCred(c); now.current = { ...now.current, cred: c };
+    setMeta((m) => ({ ...m, preview: r.preview ?? "" }));
     setAddress(`/pdf-invites/edit/${c.slug}`);
     return c;
   }, [push]);
@@ -340,7 +341,7 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
                 </div>
               </div>
             )}
-            {tab === "send" && <SendTab design={d} cred={cred} live={meta.live} plan={meta.plan} linked={meta.linked} pending={pending} site={site} families={families} setFamilies={(gu) => setMeta((m) => ({ ...m, gu }))} ensure={ensure} onPaid={onPaid} publish={publish} say={say} />}
+            {tab === "send" && <SendTab previewCode={meta.preview} design={d} cred={cred} live={meta.live} plan={meta.plan} linked={meta.linked} pending={pending} site={site} families={families} setFamilies={(gu) => setMeta((m) => ({ ...m, gu }))} ensure={ensure} onPaid={onPaid} publish={publish} say={say} />}
           </div>
           {cred && !embedded && (
             <p className="mt-6 text-sm text-muted">

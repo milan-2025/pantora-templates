@@ -7,12 +7,15 @@ import { loadGuestPdf } from "@/lib/pdfInvite/server";
 import { siteUrl } from "@/lib/structuredData";
 
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ slug: string; guest?: string[] }> };
-const load = async ({ params }: Props) => { const { slug, guest } = await params; return loadGuestPdf(await getPayloadClient(), slug, guest?.[0]); };
+type Props = { params: Promise<{ slug: string; guest?: string[] }>; searchParams: Promise<{ preview?: string | string[] }> };
+const load = async ({ params, searchParams }: Props) => {
+  const [{ slug, guest }, { preview }] = await Promise.all([params, searchParams]);
+  return loadGuestPdf(await getPayloadClient(), slug, guest?.[0], typeof preview === "string" ? preview : null);
+};
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const p = await load(props);
-  return { title: p ? `RSVP · ${p.couple}` : "RSVP", robots: { index: false, follow: false } };
+  return { title: p ? `${p.preview ? "Preview" : "RSVP"} · ${p.couple}` : "RSVP", robots: { index: false, follow: false } };
 }
 
 const weekday = (d?: string) => (d ? new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" }).format(new Date(`${d.slice(0, 10)}T00:00:00Z`)) : "");
@@ -33,8 +36,8 @@ export default async function RsvpPage(props: Props) {
     const w = whenOf(e);
     return {
       name: String(e.n).trim(), when: w ? [`${weekday(e.d)} ${w.day} ${w.month}`, w.time].filter(Boolean).join(", ") : "", where: (e.pdf?.v?.trim() || String(e.v ?? "")).replace(/\s*:\s*\n/g, ", ").replace(/\s*\n\s*/g, " "),
-      dir: directionsUrl(e), cal: w ? calendarUrl(site, slug, p.guestSlug, e) : "",
+      dir: directionsUrl(e), cal: w ? calendarUrl(site, slug, p.guestSlug, e, "", p.preview) : "",
     };
   });
-  return <RsvpForm slug={slug} guest={p.guestSlug} family={p.guest?.n ?? ""} bride={p.names.b} groom={p.names.g} by={p.cfg.by} events={events} />;
+  return <RsvpForm preview={Boolean(p.preview)} slug={slug} guest={p.guestSlug} family={p.guest?.n ?? ""} bride={p.names.b} groom={p.names.g} by={p.cfg.by} events={events} />;
 }

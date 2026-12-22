@@ -240,6 +240,7 @@ h2{font:700 32px 'Cormorant Garamond','Noto Serif Devanagari',serif;margin:0 0 6
 .wm{position:absolute;inset:0;z-index:6;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='170'%3E%3Ctext x='24' y='96' transform='rotate(-25 115 85)' font-family='sans-serif' font-size='24' font-weight='700' letter-spacing='5' fill='%23fff' fill-opacity='.2' stroke='%23000' stroke-opacity='.12'%3EPREVIEW%3C/text%3E%3C/svg%3E")}
 .cta{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;border:0;border-radius:99px;padding:11px 20px;background:linear-gradient(135deg,#d9a636,#8a6212);color:#fff;font:600 14px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;animation:cta 2.4s ease-in-out infinite}
 @keyframes cta{50%{transform:translateX(-50%) translateY(-4px)}}
+.pvb{margin:10px 0;padding:14px;border:1px solid rgba(217,166,54,.5);border-radius:14px}.pvb p{margin:4px 0 10px;font-size:13px;line-height:1.5}.pvb input{width:100%;margin-bottom:8px;font-size:13px}.pvb .row{display:flex;gap:8px}.pvb .row button{flex:1;margin:0}
 body.paid .wm,body.paid .cta{display:none}
 body.fs::before{content:"";position:fixed;inset:0;background:#0d0708;z-index:99}
 body.fs .phone{position:fixed!important;inset:0;margin:0 auto;max-width:520px!important;width:100%;height:100%!important;border-radius:0!important;box-shadow:none!important;z-index:100}
@@ -836,12 +837,12 @@ function render(){var t=T[S.lang],h="";ri=0;
  $("sl").textContent=t.o;$("ini").textContent=(seg(S.b)[0]||"")+(seg(S.g)[0]||"");if(window.cvBuild&&window.CVS&&CVS.rajwada)cvBuild();
  [].forEach.call(v.querySelectorAll(".rv:not(.in)"),function(x){io.observe(x)});
  cdBuild();tick();sndUI();linkUI();if(typeof BSP!="undefined")bspUI();
- var r=$("rsb");if(r)r.onclick=function(){var n=$("gn").value||"Guest",c=$("gc").value,ev=[].slice.call(v.querySelectorAll(".ea:checked")).map(function(x){return EVS()[x.value].n}).join(", ");burst(r);sfx("burst");var post=LIVE&&VIEW?api("POST","/rsvp/"+SLUGP,{name:n,guests:+c,events:ev,meal:($("gm")||{}).value||"",side:(document.querySelector("input[name=sd]:checked")||{}).value||"",message:($("gt")||{}).value||"",guest:GUEST||""}):null;
+ var r=$("rsb");if(r)r.onclick=function(){var n=$("gn").value||"Guest",c=$("gc").value,ev=[].slice.call(v.querySelectorAll(".ea:checked")).map(function(x){return EVS()[x.value].n}).join(", ");burst(r);sfx("burst");if(PVW){r.disabled=true;r.textContent=t.ty;toast("This is a preview, so the reply wasn’t saved.");return}var post=LIVE&&VIEW?api("POST","/rsvp/"+SLUGP,{name:n,guests:+c,events:ev,meal:($("gm")||{}).value||"",side:(document.querySelector("input[name=sd]:checked")||{}).value||"",message:($("gt")||{}).value||"",guest:GUEST||""}):null;
   /* No couple WhatsApp number: the reply only goes to the couple (and their planner); never open a WhatsApp chat with nobody in it. */
   if(!S.wa){if(!post){toast("Add your WhatsApp number in the editor so replies reach you.");return}r.disabled=true;post.then(function(){r.textContent=t.ty},function(){r.disabled=false;toast("Couldn’t send your reply. Please try again.")});return}
   if(post)post.catch(function(){});
   var m="Namaste! "+n+" ("+c+" guests) will attend: "+ev+(($("gm")||{}).value?" · "+$("gm").value:"")+". – "+S.b+" & "+S.g+" wedding"+(($("gt")||{}).value?"\n\""+$("gt").value+"\"":"");setTimeout(function(){window.open("https://wa.me/"+String(S.wa).replace(/[^\d]/g,"")+"?text="+encodeURIComponent(m),"_blank")},900)};
- var s=$("shb");if(s)s.onclick=function(){if(!S.paid){toast("Sharing unlocks after payment");plans();return}wsh()}}
+ var s=$("shb");if(s)s.onclick=function(){if(PVW){toast("This is a preview. The final link is ready after payment.");return}if(!S.paid){toast("Sharing unlocks after payment");plans();return}wsh()}}
 function burst(el){var p=$("phn").getBoundingClientRect(),b=el.getBoundingClientRect(),x=b.left+b.width/2-p.left,y=b.top+b.height/2-p.top;
  for(var i=0;i<30;i++){var d=document.createElement("i");d.className="bp";d.style.left=x+"px";d.style.top=y+"px";$("phn").appendChild(d);var a=Math.random()*Math.PI*2,r=80+Math.random()*130;
   d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+Math.cos(a)*r+"px,"+(Math.sin(a)*r-60+Math.random()*200)+"px) rotate("+(Math.random()*700)+"deg)",opacity:0}],{duration:1300+Math.random()*700,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=function(){this.effect.target.remove()}}}
@@ -953,9 +954,22 @@ function done(){S.paid=true;S.plan=cur;sfx("burst");conf();payUI();
  mdo('<div class="cen"><div class="ok">✓</div><h3>Your invite is live!</h3><p style="font-weight:600;word-break:break-all">'+esc(LINK())+'</p><p class="ms">Valid 12 months · edit anytime, the link stays the same</p><div id="qrs" style="margin:12px 0"></div>'+EDL()+'<button type="button" class="p" id="cpy">Copy link</button><button type="button" id="wsh" style="width:100%;margin-top:8px">Share on WhatsApp</button><button type="button" id="cls" style="border:0;background:none;width:100%;margin-top:6px;color:var(--mut)">Continue editing</button></div>');
  qr($("qrs"));$("cpy").onclick=cpl;$("wsh").onclick=wsh;$("cls").onclick=mdx}
 function linkUI(){if(!$("lkt"))return;$("lkt").textContent=LINK();$("slst").textContent=S.sl?(TK.indexOf(S.sl)>=0?"Taken, try another.":"Available ✓"):"";}
+/* The free preview link: the whole invite under a large watermark, to try on a phone or show close family before paying. */
+var PVC="";
+function pvUrl(){return location.origin+"/i/"+cred().slug+"?preview="+PVC}
+function pvUI(){var x=$("pvbx");if(!x)return;if(!LIVE){x.innerHTML="";return}
+ x.innerHTML='<div class="pvb"><b>Free preview link</b><p>See your invite on a phone, or send it to close family to check. It has a large Pandora Templates watermark, and replies are not saved.</p>'+(PVC&&cred().slug?'<input readonly id="pvl" aria-label="Preview link" value="'+esc(pvUrl())+'"><div class="row"><button type="button" id="pvc">Copy</button><button type="button" id="pvw">WhatsApp</button><button type="button" id="pvo">Open</button></div>':'<button type="button" id="pvm" class="p">Make my free preview link</button>')+"</div>";
+ if($("pvm"))$("pvm").onclick=pvMake;
+ if($("pvc")){$("pvl").onclick=function(){this.select()};$("pvc").onclick=function(){var u=pvUrl();pvSave();navigator.clipboard.writeText(u).then(function(){toast("Preview link copied")},function(){$("pvl").select();toast("Press and hold the link to copy it")})};
+  $("pvw").onclick=function(){pvSave();window.open("https://wa.me/?text="+encodeURIComponent("Here is a preview of our wedding invite. Tell us if anything needs changing before we send the final one: "+pvUrl()),"_blank")};
+  $("pvo").onclick=function(){pvSave();window.open(pvUrl(),"_blank")}}}
+/* The preview shows the draft: send any change that is still waiting. */
+function pvSave(){var c=cred();if(!touched||LOCKED||!c.slug)return Promise.resolve();clearTimeout(saveT);return api("PUT","/invites/"+c.slug,{state:stateOut()},c.token).then(function(){ss("Draft saved")}).catch(function(){})}
+function pvMake(){var b=$("pvm");b.disabled=true;b.textContent="Making your link…";clearTimeout(saveT);
+ ensureInvite().then(function(c){return pvSave().then(function(){return PVC?null:api("GET","/mine/"+c.slug,null,c.token).then(function(r){PVC=r.preview||""})})}).then(function(){pvUI();linkUI();saveUI();if($("pvl"))$("pvl").focus()}).catch(function(e){pvUI();toast((e&&e.error)||"Couldn’t make the link. Please try again.")})}
 function pubUI(){var ok=S.paid,pl=pf(S.plan),h='<div class="lkb'+(ok?" on":"")+'"><span>'+(ok?"✅":"🔒")+'</span><span id="lkt"></span></div><label for="sl">Choose your link</label><div class="row" style="gap:8px;align-items:center"><input id="sl" value="'+esc(S.sl||S.fin||"")+'" placeholder="aanya-weds-rohan" autocomplete="off" style="flex:1"><button type="button" id="slsv" style="display:none;white-space:nowrap">Save link</button></div><label><b id="slst" aria-live="polite"></b> '+(ok?"Your old link keeps working and forwards guests to the new one.":"Letters, numbers and dashes. It goes live after payment.")+'</label><label for="dm">Custom domain (Royal plan)</label><input id="dm" value="'+esc(S.dom)+'" placeholder="aanyaandrohan.in">';
- h+=ok?'<p class="ok2" style="font-weight:600;margin:12px 0 4px">'+pl.n+' plan active · valid 12 months</p><div class="row"><button type="button" id="pc">Copy link</button><button type="button" id="pw">Share on WhatsApp</button></div><div id="pq" style="text-align:center;margin-top:10px"></div>'+(LIVE?"":'<button type="button" id="rst" style="font-size:12px;margin-top:8px">Reset demo payment</button>')+'':'<p style="margin:12px 0 4px;font-size:13px">🔒 Sharing unlocks after payment. Designing and previewing stay free.</p>';
- $("pubst").innerHTML=h;linkUI();$("sl").oninput=function(){S.sl=slug(this.value);linkUI();slCheck()};$("slsv").onclick=slSave;slCheck();$("dm").oninput=function(){S.dom=this.value};
+ h+=ok?'<p class="ok2" style="font-weight:600;margin:12px 0 4px">'+pl.n+' plan active · valid 12 months</p><div class="row"><button type="button" id="pc">Copy link</button><button type="button" id="pw">Share on WhatsApp</button></div><div id="pq" style="text-align:center;margin-top:10px"></div>'+(LIVE?"":'<button type="button" id="rst" style="font-size:12px;margin-top:8px">Reset demo payment</button>')+'':'<p style="margin:12px 0 4px;font-size:13px">🔒 The final link unlocks after payment.</p><div id="pvbx"></div>';
+ $("pubst").innerHTML=h;linkUI();pvUI();$("sl").oninput=function(){S.sl=slug(this.value);linkUI();slCheck()};$("slsv").onclick=slSave;slCheck();$("dm").oninput=function(){S.dom=this.value};
  if(ok){$("pc").onclick=cpl;$("pw").onclick=wsh;qr($("pq"));if($("rst"))$("rst").onclick=function(){S.paid=false;S.plan="";payUI()}}}
 function gpUI(){var g=guests();$("gp").innerHTML='<option value="">No greeting</option>'+g.map(function(x){return"<option>"+esc(x)+"</option>"}).join("");if(g.indexOf(S.gst)<0&&!GPAGE)S.gst="";$("gp").value=S.gst}
 function gsUI(){var ok=S.paid&&S.plan!="basic",g=guests();
@@ -977,7 +991,7 @@ $("t1").onclick=function(){document.body.dataset.v="ed";$("t1").className="on";$
 $("t2").onclick=function(){document.body.dataset.v="pv";$("t2").className="on";$("t1").className=""};
 /* live mode: talks to /api/shaadi on pandoratemplates.com; falls back to demo elsewhere */
 var SID=(function(){var s;try{s=sessionStorage.getItem("shaadi.sid")}catch(e){}if(!s){s=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem("shaadi.sid",s)}catch(e){}}return s})();
-var API="/api/shaadi",LIVE=false,VIEW=false,SLUGP=null,saveT=0,touched=false;
+var PVW=!!(window.PUB0&&PUB0.preview),API="/api/shaadi",LIVE=false,VIEW=false,SLUGP=null,saveT=0,touched=false;
 function api(m,p,b,t){var h={"Content-Type":"application/json"};if(t){h["x-edit-token"]=t;h["x-edit-session"]=SID}return fetch(API+p,{method:m,headers:h,body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
 var EDK=null,PVH=false;
 /* Inside the wedding planner's Invite page (#em=1) the key is a short-lived pass (64 characters): it is never kept on
@@ -989,13 +1003,13 @@ function keys(){try{return JSON.parse(localStorage.getItem("shaadi.keys")||"{}")
 function setKey(sl,t){if(EMB||(t&&t.length==64))return;var k=keys();if(t)k[sl]=t;else delete k[sl];try{localStorage.setItem("shaadi.keys",JSON.stringify(k))}catch(e){}}
 function cred(){if(EDK)return EDK;if(EM)return{};try{return JSON.parse(localStorage.getItem("shaadi")||"{}")}catch(e){return{}}}
 /* Remembers the invite being edited and shows its edit address (/i/<link>/edit) in the address bar. */
-function setCred(o){if(!EMB&&!(o&&o.token&&o.token.length==64))try{localStorage.setItem("shaadi",JSON.stringify(o))}catch(e){}
+function setCred(o){if(o&&o.preview)PVC=o.preview;else if(!o||!o.slug)PVC="";if(!EMB&&!(o&&o.token&&o.token.length==64))try{localStorage.setItem("shaadi",JSON.stringify(o))}catch(e){}
  if(o&&o.slug&&o.token){setKey(o.slug,o.token);EDK={slug:o.slug,token:o.token};if(!VIEW){var q=new URLSearchParams(location.search);q.delete("edit");var qs=q.toString(),to="/i/"+o.slug+"/edit"+(qs?"?"+qs:"");if(location.pathname+location.search!==to)history.replaceState(null,"",to)}if(LIVE&&!VIEW)lockStart()}else EDK=null}
 function stateOut(){var o={};for(var k in S)if(["paid","plan","au","fin","code"].indexOf(k)<0)o[k]=S[k];if(/^https:\/\//.test(S.au||""))o.au=S.au;else if(o.pk=="custom")o.pk="raga";return o}
 function EDL(){var c=cred();return LIVE&&c.slug?'<p class="ms" style="margin-top:8px">Private edit link (keep it safe: anyone with it can edit). On this device you can also just open '+esc(location.host)+'/i/'+esc(c.slug)+'/edit</p><input readonly id="edl" value="'+esc(location.origin+"/i/"+c.slug+"/edit#k="+c.token)+'">':""}
 function ss(t){if($("svs"))$("svs").textContent=t}
 function queueSave(){if(!LIVE||VIEW||!touched)return;if(LOCKED){ss("Not saved: open in another tab");return}clearTimeout(saveT);ss("Saving draft…");saveT=setTimeout(function(){var c=cred(),st=stateOut();
- (c.slug?api("PUT","/invites/"+c.slug,{state:st},c.token):api("POST","/invites",{state:st,want:S.sl}).then(function(x){setCred(x);S.fin=x.slug;return x})).then(function(){linkUI();ss("Draft saved");saveUI()}).catch(function(x){if(x&&x.error=="locked")return lockLost();ss("Couldn’t save, retrying on your next change")})},1500)}
+ (c.slug?api("PUT","/invites/"+c.slug,{state:st},c.token):api("POST","/invites",{state:st,want:S.sl}).then(function(x){setCred(x);S.fin=x.slug;return x})).then(function(){linkUI();if($("pvm"))pvUI();ss("Draft saved");saveUI()}).catch(function(x){if(x&&x.error=="locked")return lockLost();ss("Couldn’t save, retrying on your next change")})},1500)}
 var _rd=render;render=function(){_rd();queueSave()};
 ["input","change","click"].forEach(function(ev){document.querySelector(".ed").addEventListener(ev,function(){touched=true},true)});
 function syncUI(){["lang","th","b","g","fam","date","story","wa","gl","pk","vol","os"].forEach(function(k){var e=$(k);if(e)e.value=S[k]});$("mu").checked=S.mu;$("cs").checked=S.cs;$("aw").style.display=S.pk=="custom"?"":"none";["upi","live","tag"].forEach(function(k){$(k).value=S[k]||""});jsUI();evUI();swUI();hsUI();ordUI();gpUI()}
@@ -1510,7 +1524,7 @@ function linkUI(){if(!$("lkt"))return;$("lkt").textContent=LINK()}
 var PUBK=null,PUBST=null,PUBAT=null,SAVING=false,LOCKED=false,HAVE=false,HAVE_EVER=false,lkT=0;
 /* Design fingerprint (guest list etc. apply instantly, so they don't count as unsaved). */
 function dk(){var o=stateOut();["gu","grp","gl","sl"].forEach(function(k){delete o[k]});return JSON.stringify(o)}
-function mineMeta(r){PUBST=r.published||null;PUBAT=r.publishedAt||null;PUBK=null;setTimeout(function(){if(!r.unsaved)PUBK=dk();else if(PUBST){var k=pubKey(PUBST);if(k===dk())PUBK=k}saveUI()},0)}
+function mineMeta(r){PVC=r.preview||"";setTimeout(pvUI,0);PUBST=r.published||null;PUBAT=r.publishedAt||null;PUBK=null;setTimeout(function(){if(!r.unsaved)PUBK=dk();else if(PUBST){var k=pubKey(PUBST);if(k===dk())PUBK=k}saveUI()},0)}
 /* The saved version as this editor would hold it (starting state + its keys, as a load does). A version saved by the
    planner has only some keys, so comparing it as stored would show "Unsaved changes" on an untouched invite. */
 function pubKey(p){var keep=S;try{S=JSON.parse(JSON.stringify(S0));Object.assign(S,noDemo(JSON.parse(JSON.stringify(p))));fixOrd();S.paid=keep.paid;S.plan=keep.plan;return dk()}finally{S=keep}}

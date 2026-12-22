@@ -57,6 +57,8 @@ const OP: Record<string, string> = { moveTo: "M", lineTo: "L", quadraticCurveTo:
 
 export type PdfInput = {
   pages: Page[]; cfg: PdfConfig; names: { b: string; g: string }; guest?: string; links: LinkFor; title: string;
+  /** The free preview: "Pandora Templates, preview only" across every page. */
+  watermark?: boolean;
 };
 
 export async function renderPdf(input: PdfInput): Promise<Uint8Array> {
@@ -122,11 +124,23 @@ export async function renderPdf(input: PdfInput): Promise<Uint8Array> {
       }
     }
     page.pushOperators(popGraphicsState());
+    if (input.watermark) mark(page, fonts.serif.pdf);
     const refs = prims.flatMap((p) => (p.t === "link" ? [link(doc, box(p, M, PH), p.url, p.label)] : []));
     if (refs.length) page.node.set(PDFName.of("Annots"), doc.context.obj(refs));
     page.node.set(PDFName.of("Tabs"), PDFName.of("S"));
   }
   return doc.save();
+}
+
+/** Large lines of text from edge to edge, over the finished page. The buttons under it still work. */
+function mark(page: PDFPage, font: PDFFont) {
+  const { width: w, height: h } = page.getSize(), turn = 32, a = (turn * Math.PI) / 180;
+  const rows: [string, number][] = [["PREVIEW ONLY", 0.115], ["PANDORA TEMPLATES", 0.1]];
+  for (let i = -3; i <= 3; i++) {
+    const [text, k] = rows[Math.abs(i) % 2 ? 0 : 1], size = w * k, half = font.widthOfTextAtSize(text, size) / 2;
+    const cy = h / 2 + i * h * 0.17 - size * 0.35;
+    page.drawText(text, { x: w / 2 - half * Math.cos(a), y: cy - half * Math.sin(a), size, font, color: hex("#3b1f4a"), opacity: 0.3, rotate: degrees(turn) });
+  }
 }
 
 /** The upright box around a (possibly tilted) link area, in PDF points. */

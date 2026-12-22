@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes, timingSafeEqual } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { passValid } from "@/lib/embedPass";
@@ -272,6 +272,28 @@ export async function findInvite(payload: Payload, slug: string) {
 
 export const isLive = (i: Pick<Invite, "paymentStatus" | "expiresAt"> | null | undefined) =>
   Boolean(i && i.paymentStatus === "paid" && (!i.expiresAt || new Date(i.expiresAt) > new Date()));
+
+/* ---------- free preview link ---------- */
+
+/**
+ * The code in an unpaid invite's preview link (?preview=<code>). Made from the edit token but never reveals it, so the
+ * couple can share a preview without sharing the right to edit, and nobody can guess the address of an unpaid invite.
+ */
+export const previewCode = (i: Pick<Invite, "editToken">) =>
+  i.editToken ? createHmac("sha256", i.editToken).update("invite-preview").digest("hex").slice(0, 16) : "";
+
+/** May this link show the watermarked preview? Never for a paid invite: its links show the real one (or have ended). */
+export function previewOk(i: Pick<Invite, "paymentStatus" | "editToken"> | null | undefined, code: string | null | undefined) {
+  if (!i || !code || i.paymentStatus === "paid") return false;
+  const want = Buffer.from(previewCode(i)), got = Buffer.from(code);
+  return want.length > 0 && want.length === got.length && timingSafeEqual(want, got);
+}
+
+/** What a preview shows: the latest draft, with every event, including those kept for some guests only. */
+export function previewState(invite: Versioned): InviteState {
+  const st = (invite.state ?? {}) as InviteState;
+  return { ...st, ev: ((Array.isArray(st.ev) ? st.ev : []) as StateEvent[]).map(({ a: _a, ...e }) => e) };
+}
 
 /**
  * The invite, if the request carries its private edit token, or a short-lived pass from the wedding planner

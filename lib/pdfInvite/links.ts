@@ -11,12 +11,14 @@ export function directionsUrl(e: PdfEvent): string {
   return v ? `https://www.google.com/maps/dir/?api=1&destination=${enc(v)}` : "";
 }
 const who = (slug: string, guest?: string | null) => `${enc(slug)}${guest ? `/${enc(guest)}` : ""}`;
-export const pdfUrl = (site: string, slug: string, guest?: string | null) => `${site}/pdf/${who(slug, guest)}`;
-export const rsvpUrl = (site: string, slug: string, guest?: string | null) => `${site}/rsvp/${who(slug, guest)}`;
-export const calendarUrl = (site: string, slug: string, guest: string | null | undefined, e: PdfEvent, to = "") =>
-  `${site}/api/pdf-invites/calendar?i=${enc(slug)}${guest ? `&g=${enc(guest)}` : ""}&e=${enc(eventKey(e))}${e.d ? `&d=${enc(String(e.d))}` : ""}${to ? `&to=${to}` : ""}`;
-export const linksFor = (site: string, slug: string, guest?: string | null): LinkFor => ({
-  rsvp: rsvpUrl(site, slug, guest), dir: directionsUrl, cal: (e) => calendarUrl(site, slug, guest, e),
+/** `pv` is the code of a free preview (lib/invites previewCode), carried from the PDF to its RSVP page and calendar. */
+const q = (pv?: string | null) => (pv ? `?preview=${enc(pv)}` : "");
+export const pdfUrl = (site: string, slug: string, guest?: string | null, pv?: string | null) => `${site}/pdf/${who(slug, guest)}${q(pv)}`;
+export const rsvpUrl = (site: string, slug: string, guest?: string | null, pv?: string | null) => `${site}/rsvp/${who(slug, guest)}${q(pv)}`;
+export const calendarUrl = (site: string, slug: string, guest: string | null | undefined, e: PdfEvent, to = "", pv?: string | null) =>
+  `${site}/api/pdf-invites/calendar?i=${enc(slug)}${guest ? `&g=${enc(guest)}` : ""}&e=${enc(eventKey(e))}${e.d ? `&d=${enc(String(e.d))}` : ""}${to ? `&to=${to}` : ""}${pv ? `&preview=${enc(pv)}` : ""}`;
+export const linksFor = (site: string, slug: string, guest?: string | null, pv?: string | null): LinkFor => ({
+  rsvp: rsvpUrl(site, slug, guest, pv), dir: directionsUrl, cal: (e) => calendarUrl(site, slug, guest, e, "", pv),
 });
 
 /* ---------- calendar ---------- */

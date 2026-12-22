@@ -7,7 +7,7 @@ window.PP_HI = {
 "Your invite as a PDF with a card for every function. Guests tap it for directions, their calendar and to RSVP, and each family gets only the functions they’re invited to.": "आपका निमंत्रण PDF में, हर फ़ंक्शन का अलग कार्ड। मेहमान टैप करके रास्ता, कैलेंडर और RSVP खोल सकते हैं, और हर परिवार को सिर्फ़ अपने फ़ंक्शन दिखते हैं।",
 "📄 Make your PDF invites": "📄 अपने PDF निमंत्रण बनाएँ",
 "Make my PDF invites": "मेरे PDF निमंत्रण बनाएँ",
-"Your names, functions, venues and families are filled in from this planner. Designing is free; sending needs an invite plan, which also includes your invite website.": "आपके नाम, फ़ंक्शन, जगहें और परिवार इसी प्लानर से भर जाते हैं। डिज़ाइन करना मुफ़्त है; भेजने के लिए निमंत्रण प्लान चाहिए, जिसमें आपकी निमंत्रण वेबसाइट भी शामिल है।",
+"Your names, functions, venues and families are filled in from this planner. Designing is free, and so is a watermarked preview link. Sending the final PDFs needs an invite plan, which also includes your invite website.": "आपके नाम, फ़ंक्शन, जगहें और परिवार इसी प्लानर से भर जाते हैं। डिज़ाइन करना मुफ़्त है, और वॉटरमार्क वाला प्रीव्यू लिंक भी। आख़िरी PDF भेजने के लिए निमंत्रण प्लान चाहिए, जिसमें आपकी निमंत्रण वेबसाइट भी शामिल है।",
 "# RSVP to review": "# RSVP देखना बाकी है",
 "# RSVPs to review": "# RSVP देखने बाकी हैं",
 "Save for guests": "मेहमानों के लिए सेव करें",

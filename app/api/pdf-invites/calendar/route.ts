@@ -13,8 +13,8 @@ import { siteUrl } from "@/lib/structuredData";
 export async function GET(req: Request) {
   if (!rateLimit(`invite-cal:${clientIp(req)}`, 120, 60_000)) return new NextResponse("Too many requests. Please try again in a minute.", { status: 429 });
   const q = new URL(req.url).searchParams, slug = q.get("i") ?? "", guest = q.get("g");
-  const p = slug ? await loadGuestPdf(await getPayloadClient(), slug, guest) : null;
-  const page = rsvpUrl(siteUrl(), p ? String(p.invite.slug) : slug || "-", p?.guestSlug);
+  const p = slug ? await loadGuestPdf(await getPayloadClient(), slug, guest, q.get("preview")) : null;
+  const page = rsvpUrl(siteUrl(), p ? String(p.invite.slug) : slug || "-", p?.guestSlug, p?.preview);
   // d (the date when the PDF was made) only tells two events with the same name apart.
   const same = p?.events.filter((x) => eventKey(x) === q.get("e")) ?? [], e = same.find((x) => x.d === q.get("d")) ?? same[0];
   const c = p && e ? calendarEvent(e, { couple: p.couple, tz: p.cfg.tz, slug: String(p.invite.slug), url: page }) : null;

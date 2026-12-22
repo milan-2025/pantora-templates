@@ -1,26 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PREVIEW_MARK, PREVIEW_NOTE } from "@/lib/previewMark";
 
 export type RsvpEvent = { name: string; when: string; where: string; dir: string; cal: string };
-type Props = { slug: string; guest: string | null; family: string; bride: string; groom: string; by: string; events: RsvpEvent[] };
+type Props = { slug: string; guest: string | null; family: string; bride: string; groom: string; by: string; events: RsvpEvent[]; preview?: boolean };
 type Done = { yes: string[]; count: number };
 
 /** A guest's reply. For a family's own link it lands on their names in the couple's planner. */
-export function RsvpForm({ slug, guest, family, bride, groom, by, events }: Props) {
+export function RsvpForm({ slug, guest, family, bride, groom, by, events, preview = false }: Props) {
   const key = `rsvp:${slug}/${guest ?? ""}`;
   const [name, setName] = useState(family), [side, setSide] = useState(""), [no, setNo] = useState<string[]>([]);
   const [count, setCount] = useState(0), [meal, setMeal] = useState(""), [note, setNote] = useState("");
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [done, setDone] = useState<Done | null>(null);
   useEffect(() => {
     // Someone who has replied on this phone sees their answer first, and can change it.
+    if (preview) return;
     const t = setTimeout(() => { try { const was = JSON.parse(localStorage.getItem(key) || "null"); if (Array.isArray(was?.yes)) { setDone(was); setCount(was.count || 0); } } catch { /* private mode */ } });
     return () => clearTimeout(t);
-  }, [key]);
+  }, [key, preview]);
 
   const yes = events.filter((e) => !no.includes(e.name)).map((e) => e.name);
   const send = async (going: string[]) => {
     if (!name.trim()) { setError("Please enter your name."); return; }
+    // The free preview link: shows what guests will see, and keeps nothing.
+    if (preview) { setDone({ yes: going, count }); window.scrollTo({ top: 0 }); return; }
     setBusy(true); setError("");
     try {
       const r = await fetch(`/api/shaadi/rsvp/${encodeURIComponent(slug)}`, {
@@ -37,6 +41,11 @@ export function RsvpForm({ slug, guest, family, bride, groom, by, events }: Prop
 
   return (
     <main className="mx-auto min-h-dvh max-w-lg bg-card shadow-[0_0_60px_rgb(59_31_74/0.08)]">
+      {preview && (
+        <div className="pointer-events-none fixed inset-0 z-50 bg-center" style={{ backgroundImage: PREVIEW_MARK }}>
+          <b className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-plum px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-white">{PREVIEW_NOTE}</b>
+        </div>
+      )}
       <div aria-hidden className="aspect-[432/190] bg-[url(/pdf-invites/art/ceremony.webp)] mask-[linear-gradient(#000_72%,transparent)] bg-size-[100%_auto] bg-top bg-no-repeat" />
       <div className="px-5 pb-10 sm:px-9">
         <h1 className="text-center text-maroon">
@@ -46,6 +55,7 @@ export function RsvpForm({ slug, guest, family, bride, groom, by, events }: Prop
           <section className="mt-6 text-center" role="status">
             <h2 className="font-display text-2xl text-maroon">{done.yes.length ? "Thank you. See you there!" : "Thank you for letting us know"}</h2>
             <p className="mt-2 text-muted">{done.yes.length ? `${family || name || "You"}: ${done.count} ${done.count === 1 ? "person" : "people"} coming to ${done.yes.join(", ")}.` : "You’ll be missed. The couple has your reply."}</p>
+            {preview && <p className="mt-2 font-semibold text-maroon">This is a preview, so the reply wasn’t saved.</p>}
             <button type="button" className="btn mt-4" onClick={() => { setNo(events.filter((e) => done.yes.length && !done.yes.includes(e.name)).map((e) => e.name)); setDone(null); }}>Change my reply</button>
           </section>
         ) : (
