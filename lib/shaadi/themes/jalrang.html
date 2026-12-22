@@ -347,6 +347,10 @@
         font-size: 17px;
         color: var(--ink-soft);
       }
+      /* in the editor its "Unlock to share" button sits at the bottom of the phone: keep the cue clear of it */
+      body.pvw .paint-cue {
+        bottom: calc(84px + var(--sab));
+      }
       .paint-cue {
         position: absolute;
         left: 50%;
@@ -2253,6 +2257,7 @@
 
       /* the editor's live preview: reopened after each edit already painted, at the same place */
       if (INV.preview) {
+        document.body.classList.add("pvw");
         if (INV.skip) {
           painted = true;
           document.body.classList.add("painted");
