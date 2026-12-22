@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight, BedDouble, LogIn, LogOut as LogOutIcon, Plus, Sparkles, Wallet } from "lucide-react";
+import { ArrowRight, BedDouble, LogIn, LogOut as LogOutIcon, Plus, Sparkles, Wallet, Zap } from "lucide-react";
 import { addDays, buildReport, istDay } from "@/lib/hostbook/core";
 import { useLookups, useStore } from "../store";
 import { Button, Card, Empty, Stat, fmtDay, money } from "../ui";
 import { BookingEditor, BookingRow } from "./Bookings";
 import { ExpenseEditor } from "./Money";
+import { NeedsDetails, QuickCheckin } from "./QuickCheckin";
 import { TaskRow } from "./Tasks";
 import { NoticeRow, useNotices } from "./Updates";
 import { go } from "../App";
@@ -14,7 +15,7 @@ import { SyncButton } from "../SyncButton";
 export function Today() {
   const s = useStore();
   const { listings } = useLookups();
-  const [addB, setAddB] = useState(false), [addE, setAddE] = useState(false);
+  const [addB, setAddB] = useState(false), [addE, setAddE] = useState(false), [quick, setQuick] = useState(false);
   const t = istDay(), tm = addDays(t, 1);
   const live = s.of("booking").filter((b) => b.status !== "cancelled" && b.status !== "blocked");
   const ins = live.filter((b) => b.start === t || b.start === tm).sort((a, b) => a.start.localeCompare(b.start));
@@ -23,6 +24,7 @@ export function Today() {
   const review = live.filter((b) => b.checkinStatus === "submitted");
   const waiting = live.filter((b) => b.checkinStatus === "changes" && b.end >= t);
   const noDetails = s.has("checkin") ? live.filter((b) => b.start >= t && b.start <= addDays(t, 3) && !b.checkinStatus && !b.guestId) : [];
+  const unfinished = s.can("guests") ? s.of("guest").filter((g) => g.needsDetails).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)).slice(0, 8) : [];
   const mine = (x: { assignee?: string; [k: string]: unknown }) => s.me.role === "owner" || !x.assignee || x.assignee === s.me.email;
   const tasks = s.has("tasks") && s.can("tasks") ? s.of("task").filter((x) => x.active !== false && x.due <= t && mine(x)).sort((a, b) => a.due.localeCompare(b.due)) : [];
   const cleans = s.has("cleaning") && s.can("tasks") ? s.of("clean").filter((c) => !c.doneAt && c.date >= addDays(t, -3)) : [];
@@ -57,7 +59,8 @@ export function Today() {
         <div className="flex flex-wrap gap-2">
           <SyncButton />
           {(s.can("expenses") || s.can("money")) && <Button tone="soft" onClick={() => setAddE(true)}><Wallet className="size-4" /> Expense</Button>}
-          {s.can("bookings") && listings.length > 0 && <Button onClick={() => setAddB(true)}><Plus className="size-4" /> Booking</Button>}
+          {s.can("bookings") && listings.length > 0 && <Button tone={s.can("guests") ? "soft" : "primary"} onClick={() => setAddB(true)}><Plus className="size-4" /> Booking</Button>}
+          {s.can("bookings") && s.can("guests") && listings.length > 0 && <Button onClick={() => setQuick(true)}><Zap className="size-4" /> Quick check-in</Button>}
         </div>
       </div>
 
@@ -78,6 +81,7 @@ export function Today() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Arriving" icon={<LogIn className="size-4" />} empty="No check-ins today or tomorrow.">{ins.map((b) => <BookingRow key={b.id} b={b} />)}</Section>
         <Section title="Leaving today" icon={<LogOutIcon className="size-4" />} empty="No check-outs today.">{outs.map((b) => <BookingRow key={b.id} b={b} />)}</Section>
+        {unfinished.length > 0 && <Section title="Add guest details" icon={<Zap className="size-4" />} hint="Checked in quickly. A name or ID number is still missing.">{unfinished.map((g) => <a key={g.id} href={`#guest/${g.id}`} className="flex items-center justify-between gap-2 border-b border-line px-4 py-3 text-sm last:border-0"><span className="truncate font-semibold">{g.name}</span><NeedsDetails g={g} /></a>)}</Section>}
         {review.length > 0 && <Section title="Guest details to review" icon={<Sparkles className="size-4" />}>{review.map((b) => <BookingRow key={b.id} b={b} />)}</Section>}
         {waiting.length > 0 && <Section title="Waiting for guests to fix details" hint="You asked these guests to update their check-in details.">{waiting.map((b) => <BookingRow key={b.id} b={b} />)}</Section>}
         {noDetails.length > 0 && <Section title="Send check-in links" icon={<BedDouble className="size-4" />} hint="Arriving in the next 3 days, no guest details yet.">{noDetails.map((b) => <BookingRow key={b.id} b={b} />)}</Section>}
@@ -89,6 +93,7 @@ export function Today() {
         <a href="#plan" className="mt-5 flex items-center justify-between rounded-2xl bg-teal p-4 text-white"><span><b>Unlock profit reports, WhatsApp templates and more</b><br /><span className="text-sm text-white/75">Starter from {money(999)} a year</span></span><ArrowRight className="size-5" /></a>
       )}
       {addB && <BookingEditor booking={null} onClose={() => setAddB(false)} onSaved={(b) => go(`booking/${b.id}`)} />}
+      {quick && <QuickCheckin onClose={() => setQuick(false)} onSaved={(id) => go(`booking/${id}`)} />}
       {addE && <ExpenseEditor expense={null} onClose={() => setAddE(false)} />}
     </div>
   );

@@ -12,6 +12,7 @@ import {
 import { makeVapidKeys, sendPush, validSub, type PushSub, type VapidKeys } from "@/lib/workout/push";
 import { approxCoords } from "@/lib/stays/core";
 import { icalCode } from "./mail";
+import { stillNeeds } from "./quick";
 import { makeZip } from "./zip";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
@@ -737,7 +738,7 @@ export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) 
   const prepared = people.map((raw: Doc, i: number) => {
     const prev = (typeof raw?.id === "string" ? onFile.get(raw.id) ?? null : null) ?? byPhone(raw?.phone);
     const data = cleanRecord("guest", raw ?? {}, has) as Doc;
-    delete data.flag; delete data.rating; delete data.notes;
+    delete data.flag; delete data.rating; delete data.notes; delete data.needsDetails;
     // A blank ID number on a guest already on file keeps the saved one (the link only shows it masked).
     if (prev && !String(data.idNumber ?? "").trim()) delete data.idNumber;
     if (prev && !String(data.passport ?? "").trim()) delete data.passport;
@@ -770,7 +771,8 @@ export async function checkinSubmit(payload: Payload, code: unknown, body: Doc) 
     const existing = prev;
     if (existing) {
       // Only what they filled in this time, so blanks don't wipe what the host already has. A new photo of a side replaces the old one.
-      const fresh = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== "" && v !== 0 && v !== null));
+      const fresh: Doc = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== "" && v !== 0 && v !== null));
+      if (existing.needsDetails) fresh.needsDetails = stillNeeds({ ...existing, ...fresh });
       // A front photo holding both sides replaces an old back photo too.
       const sides = new Set(photos.flatMap((p: Doc) => (p.both ? [p.side, "back"] : [p.side])));
       const old = (existing.idPhotos ?? []) as Doc[];

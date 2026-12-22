@@ -777,3 +777,22 @@ describe("HostBook ID documents (PDF and Word)", () => {
     expect(visa.url).toContain("rt=raw&dl=1");
   });
 });
+
+describe("HostBook quick check-in", () => {
+  it("saves a guest with only an ID photo, marks what's missing, and clears it when the guest fills in the form", async () => {
+    const h = as(await signIn("quick@example.com"));
+    const l = (await h.save("listing", { name: "Quick Flat" })).json.item;
+    const g = await h.save("guest", { name: "Guest 22 Dec", phone: "98765 43210", needsDetails: true });
+    expect(g.status).toBe(200);
+    const sig = await h.post("ids/sign", { guestId: g.json.item.id, kind: "image" });
+    const added = await h.post("ids/add", { guestId: g.json.item.id, publicId: sig.json.publicId, side: "front", format: "jpg" });
+    expect(added.json.item).toMatchObject({ needsDetails: true, idPhotos: [{ side: "front" }] });
+    const b = (await h.save("booking", { listingId: l.id, start: today, end: addDays(today, 1), source: "Walk-in", guestId: g.json.item.id, guestIds: [g.json.item.id], guestName: "Guest 22 Dec" })).json.item;
+    // Same phone, so the same guest is completed. A guest can't switch the mark on or off themselves.
+    const sent = await call(`checkin/${b.checkinCode}/submit`, { body: { agree: true, guests: [{ name: "Meera Rao", phone: "98765 43210", idType: "Aadhaar", idNumber: "2341 2341 2346", needsDetails: true }] } });
+    expect(sent.status).toBe(200);
+    const guests = (await h.get("items")).json.items.filter((x: any) => x.kind === "guest");
+    expect(guests).toHaveLength(1);
+    expect(guests[0]).toMatchObject({ name: "Meera Rao", needsDetails: false });
+  });
+});
