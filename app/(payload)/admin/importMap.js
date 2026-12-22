@@ -32,7 +32,9 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { AdminIcon as AdminIcon_db845eae23ef682757f9df5d4893ae70 } from '../../../components/admin/AdminBrand'
 import { AdminLogo as AdminLogo_db845eae23ef682757f9df5d4893ae70 } from '../../../components/admin/AdminBrand'
+import { FollowUpsNavLink as FollowUpsNavLink_6b620ef7e302bfd9aadca30a1781c42b } from '../../../components/admin/FollowUpsNavLink'
 import { EarningsNavLink as EarningsNavLink_a9e2de177d8a740fdff811a37b0467ec } from '../../../components/admin/EarningsNavLink'
+import { FollowUps as FollowUps_35673d1426790bc8a3f488095649b023 } from '../../../components/admin/FollowUps'
 import { AffiliateEarnings as AffiliateEarnings_ef08b7cec93e369f2ff555016e225337 } from '../../../components/admin/AffiliateEarnings'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { CloudinaryClientUploadHandler as CloudinaryClientUploadHandler_961b9585ef2c9bbbd573b5311b532454 } from '../../../components/admin/CloudinaryClientUploadHandler'
@@ -73,7 +75,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/AdminBrand#AdminIcon": AdminIcon_db845eae23ef682757f9df5d4893ae70,
   "/components/admin/AdminBrand#AdminLogo": AdminLogo_db845eae23ef682757f9df5d4893ae70,
+  "/components/admin/FollowUpsNavLink#FollowUpsNavLink": FollowUpsNavLink_6b620ef7e302bfd9aadca30a1781c42b,
   "/components/admin/EarningsNavLink#EarningsNavLink": EarningsNavLink_a9e2de177d8a740fdff811a37b0467ec,
+  "/components/admin/FollowUps#FollowUps": FollowUps_35673d1426790bc8a3f488095649b023,
   "/components/admin/AffiliateEarnings#AffiliateEarnings": AffiliateEarnings_ef08b7cec93e369f2ff555016e225337,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/components/admin/CloudinaryClientUploadHandler#CloudinaryClientUploadHandler": CloudinaryClientUploadHandler_961b9585ef2c9bbbd573b5311b532454

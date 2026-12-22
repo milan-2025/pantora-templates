@@ -161,6 +161,7 @@ export const Planners: CollectionConfig = {
         { name: "orderPlan", type: "relationship", relationTo: "planner-plans", admin: { readOnly: true, description: "Plan being paid for; becomes the plan once payment is confirmed." } },
         { name: "orderAmount", type: "number", admin: { readOnly: true } },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
+        { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
         { name: "orderPaid", type: "checkbox", defaultValue: false, admin: { readOnly: true, description: "Ticked once this order's payment was applied." } },
         { name: "orderBundle", type: "checkbox", defaultValue: false, label: "Order includes the wedding invite", admin: { readOnly: true, description: "Planner + Invite bundle: paying also unlocks the linked invite on Premium." } },
         { name: "orderPack", type: "checkbox", defaultValue: false, label: "Order is the Shaadi pack", admin: { readOnly: true, description: "Shaadi pack: paying also unlocks the invite on Premium and a wedding photo gallery." } },

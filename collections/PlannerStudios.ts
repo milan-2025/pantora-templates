@@ -43,6 +43,7 @@ export const PlannerStudios: CollectionConfig = {
       { name: "orderPlan", type: "text", admin: { readOnly: true } },
       { name: "orderAmount", type: "number", admin: { readOnly: true } },
       { name: "orderPaid", type: "checkbox", admin: { readOnly: true } },
+      { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
       { name: "paymentId", type: "text", admin: { readOnly: true } },
     ] },
     { name: "adminNote", type: "textarea", label: "Admin note", admin: { description: "Only you see this." } },

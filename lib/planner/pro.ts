@@ -217,7 +217,7 @@ export async function proCheckout(payload: Payload, studio: Doc, role: ProRole, 
   const open = await openCount(payload, studio);
   if (open > plan.weddings) throw new PlannerError(`You have ${open} open weddings and ${plan.name} has room for ${plan.weddings}. Mark some as done first, or pick a bigger plan.`);
   const order = await getPaymentProvider().createOrder({ amount: plan.price, currency: "INR", customer: { name: studio.name, email: studio.ownerEmail, phone: studio.phone ?? "", city: "" }, description: `Planner Pro – ${plan.name} plan` });
-  await payload.update({ collection: S, id: studio.id, data: { orderId: order.orderId, orderPlan: plan.id, orderAmount: plan.price, orderPaid: false } as never, depth: 0, overrideAccess: true });
+  await payload.update({ collection: S, id: studio.id, data: { orderId: order.orderId, orderPlan: plan.id, orderAmount: plan.price, orderPaid: false, checkoutAt: new Date().toISOString() } as never, depth: 0, overrideAccess: true });
   return { orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total: plan.price };
 }
 export async function proVerify(payload: Payload, studio: Doc, body: Record<string, unknown>) {

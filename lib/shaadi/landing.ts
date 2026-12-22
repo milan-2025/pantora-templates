@@ -33,6 +33,9 @@ const THEMES = [
   { id: "starry", name: "Sitara", tag: "Starry night", bg1: "#2a1f4f", bg2: "#0d1433", tx: "#f3ecff", hl: "#f0c04a" },
   { id: "retro", name: "Filmy", tag: "Retro Bollywood poster", bg1: "#f2c14e", bg2: "#e8a93a", tx: "#2b1a35", hl: "#c0392b" },
   { id: "minimal", name: "Minimal", tag: "Modern and simple", bg1: "#fbfaf7", bg2: "#f1eee6", tx: "#1a1a1a", hl: "#8a6d3b" },
+  { id: "jalrang", name: "Jalrang", tag: "Watercolour · guests paint it in", bg1: "#fbf6ee", bg2: "#f6d2c8", tx: "#463a44", hl: "#d9707f" },
+  { id: "roshni", name: "Roshni", tag: "Evening · light a diya, lanterns", bg1: "#241a46", bg2: "#0d0b1f", tx: "#fbeedb", hl: "#f2c46d" },
+  { id: "safar", name: "Safar", tag: "A train ticket for every guest", bg1: "#f6eddb", bg2: "#e7d8b8", tx: "#1f2a44", hl: "#b23a2e" },
 ];
 
 /** The languages the editor writes the invite in. */

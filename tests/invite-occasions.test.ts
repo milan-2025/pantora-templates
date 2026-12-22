@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { cleanState, coupleNames } from "@/lib/invites";
 import { OCCASION_IDS, inviteTitle, isOccasion, occasion } from "@/lib/shaadi/occasions";
+import { BESPOKE_THEMES } from "@/lib/shaadi/themes";
 import { STUDIO_HTML } from "@/lib/shaadi/studioHtml";
 
 const LANGS = ["hi", "gu", "mr", "ta", "te", "bn", "pa", "kn", "ml"];
@@ -40,6 +41,10 @@ describe("invites for other functions", () => {
       if (lang !== "en") { expect(TT.inv).toContain(occasion(id).n[lang as "hi"]); expect(TT.inv).not.toContain("{f}"); }
       expect(OTTL).toBe(inviteTitle({ b: "A", g: "B", occ: id }));
     }
+  });
+  it("leaves out the themes that are written as a wedding page of their own", () => {
+    const list = JSON.parse(/var OCNO=(\[[^\]]*\])/.exec(STUDIO_HTML)![1]);
+    expect(list.sort()).toEqual(Object.keys(BESPOKE_THEMES).sort());
   });
   it("has a sample, a cover picture and a landing page link for every function", () => {
     const page = readFileSync("app/(frontend)/function-invites/page.tsx", "utf8");

@@ -72,6 +72,25 @@ describe("bespoke theme pages", () => {
   it("sends RSVPs to the invite's RSVP endpoint (which feeds the wedding planner)", () => {
     expect(BESPOKE_THEMES.chhatri).toContain('fetch("/api/shaadi/rsvp/" + encodeURIComponent(INV.slug)');
   });
+
+  it("Jalrang, Roshni and Safar draw everything in the page and are offered in the invite maker", async () => {
+    const { STUDIO_HTML } = await import("@/lib/shaadi/studioHtml");
+    for (const name of ["jalrang", "roshni", "safar"] as const) {
+      expect(isBespokeTheme(name)).toBe(true);
+      const html = themeHtml(name, head);
+      expect(html).toContain("<title>Akshita &amp; Pranshu are getting married</title>");
+      // No image files to ship or go missing: the artwork is SVG and CSS in the page.
+      expect(html).not.toContain("/invite-themes/");
+      expect(html).not.toContain("__A__");
+      expect(html).not.toContain("<!--PT:HEAD-->");
+      expect(html).not.toContain("window.__INVITE__=");
+      expect(BESPOKE_THEMES[name]).toContain('fetch("/api/shaadi/rsvp/" + encodeURIComponent(INV.slug)');
+      // the editor's live preview handshake
+      for (const msg of ["pt-theme-ready", "pt-theme-state", "pt-theme-booted", "pt-theme-scroll", "pt-theme-opened"]) expect(BESPOKE_THEMES[name]).toContain(msg);
+      expect(STUDIO_HTML).toContain(`<option value="${name}">`);
+      expect(STUDIO_HTML).toMatch(new RegExp(`var BSP=\\{[^}]*\\b${name}:1`));
+    }
+  });
 });
 
 describe("every bespoke theme works with the wedding planner", () => {

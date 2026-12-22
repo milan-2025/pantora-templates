@@ -150,6 +150,7 @@ export const PhotoGalleries: CollectionConfig = {
         { name: "promoCode", type: "text", admin: { readOnly: true } },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
         { name: "bookPaidAt", type: "date", label: "Photo book bought", admin: { description: "Set when the book is bought on its own. Fill it in to give the book for free." } },
+        { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
         { name: "lastPaidOrder", type: "text", admin: { readOnly: true } },
         { name: "paidAt", type: "date", admin: { readOnly: true } },
       ],

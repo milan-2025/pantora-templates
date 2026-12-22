@@ -11,6 +11,7 @@ import { addWedding, brandOf, handOver, markProPaid, proCheckout, proView, saveB
 import { DEFAULT_PRO, cleanBusiness, proAccess, proConfig, proRole, readLogo, weddingCard } from "@/lib/planner/proCore";
 import { createPlanner, listMine, meta, openPlanner, roleFor, sharedRunSheet, setShareLink } from "@/lib/planner/server";
 import { effectiveStatus, makeToken } from "@/lib/planner/core";
+import { plannerItem, proItem } from "@/lib/followups/core";
 import { runSheetPage } from "@/lib/planner/sharePage";
 import { GET, POST } from "@/app/api/planner/pro/route";
 import { POST as checkout } from "@/app/api/planner/planners/[id]/checkout/route";
@@ -164,6 +165,19 @@ describe("paying and branding", () => {
     expect(html).toContain("Saffron &lt;b&gt;"); expect(html).toContain('href="tel:+919876543210"');
     await saveBusiness(P, studio, role, { name: "Saffron", logo: "" });
     expect((await brandOf(P, planner(a.id)))!.logo).toBe("");
+  });
+});
+
+describe("Follow-ups in the admin", () => {
+  it("lists the business once, not each of its weddings as a sale", async () => {
+    const { studio, role } = await start(); const a = await addWedding(P, studio, ME, couple("A"));
+    expect(plannerItem(planner(a.id))).toBeNull();
+    expect(proItem(studio)).toMatchObject({ stage: "trial", label: "Planner Pro" });
+    await proCheckout(P, studio, role, "solo");
+    expect(proItem((await mine()).studio)).toMatchObject({ stage: "unpaid", detail: "solo plan", amount: 9999, exact: true });
+    const done = (await paid()).studio;
+    expect(proItem(done)?.stage).toBe("paid");
+    expect(proItem(done, Date.parse(done.expiresAt) + 1)?.stage).toBe("plan-ended");
   });
 });
 

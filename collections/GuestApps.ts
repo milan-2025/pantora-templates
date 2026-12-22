@@ -49,6 +49,7 @@ export const GuestApps: CollectionConfig = {
         { name: "orderId", type: "text", index: true, admin: { readOnly: true } },
         { name: "orderPlan", type: "text", admin: { readOnly: true } },
         { name: "orderAmount", type: "number", admin: { readOnly: true } },
+        { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
         { name: "orderPaid", type: "checkbox", admin: { readOnly: true } },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
         { name: "paidAt", type: "date", admin: { readOnly: true } },
