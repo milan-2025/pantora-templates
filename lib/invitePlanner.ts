@@ -47,6 +47,19 @@ export async function packInfo(payload: Payload) {
   return { on: g?.packOn !== false, price, photoPlan };
 }
 
+/**
+ * Has this planner bought the Shaadi pack? It is offered, and can be paid for, until then. Every planner can have a
+ * (free) gallery on its Photos page, so a linked gallery alone doesn't mean the pack was bought: packAt does (older
+ * pack orders left "Shaadi pack" on the gallery).
+ */
+export async function packBought(payload: Payload, planner: Doc) {
+  if (planner.packAt) return true;
+  if (!planner.photoGallery) return false;
+  const { findGallery } = await import("@/lib/photos/server");
+  const g = await findGallery(payload, String(planner.photoGallery)).catch(() => null);
+  return String(g?.manualNote ?? "").includes("Shaadi pack");
+}
+
 /** Shaadi pack paid: the invite goes live on Premium (made now if needed) and the couple gets a paid photo gallery. */
 export async function grantPack(payload: Payload, planner: Doc) {
   const invite = await grantBundleInvite(payload, planner, "Shaadi pack");
@@ -272,15 +285,7 @@ export const newlySent = (before: unknown, after: unknown): InvGuest[] => {
 
 export async function inviteSummary(payload: Payload, planner: Doc) {
   const [bundle, pk] = await Promise.all([bundleInfo(payload), packInfo(payload)]);
-  // The Shaadi pack is offered until it's bought. Every planner can have a (free) gallery on its Photos page now, so a
-  // linked gallery alone doesn't mean the pack was bought: packAt does (older pack orders left "Shaadi pack" on the gallery).
-  let packBought = Boolean(planner.packAt);
-  if (!packBought && planner.photoGallery) {
-    const { findGallery } = await import("@/lib/photos/server");
-    const g = await findGallery(payload, String(planner.photoGallery)).catch(() => null);
-    packBought = String(g?.manualNote ?? "").includes("Shaadi pack");
-  }
-  const pack = { on: pk.on && !packBought, price: pk.price, photoPlan: pk.photoPlan };
+  const pack = { on: pk.on && !(await packBought(payload, planner)), price: pk.price, photoPlan: pk.photoPlan };
   const photos = planner.photoGallery ? { url: `${siteUrl()}/p/${planner.photoGallery}` } : null;
   const invite = await linkedInvite(payload, planner);
   if (!invite) return { linked: false as const, bundle: { on: bundle.on, price: bundle.price, months: bundle.months }, pack, photos };
@@ -313,7 +318,7 @@ export const editUrlOf = (invite: Doc) => editLink(invite as never);
 
 /* ---------- bundle ---------- */
 
-/** Planner + Invite bundle paid: the planner's invite (made now if needed) goes live on Premium. */
+/** Planner + Invite bundle paid: the planner's invite (made now if needed) goes live on Premium, as a website (/i) and as PDFs (/pdf). */
 export async function grantBundleInvite(payload: Payload, planner: Doc, note = "Planner + Invite bundle") {
   const invite = await createInviteFor(payload, planner);
   if (isLive(invite as never) && planRank(invite.plan) >= planRank("premium")) return invite;
@@ -391,7 +396,7 @@ export async function sendCrossSells(payload: Payload, now = Date.now()) {
         subject: "Send your guests a beautiful invite, straight from your planner 💌",
         html: shell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Your guest list is ready. Time to invite them!</h2>
           <p>Make a digital wedding invite from your planner in one tap: names, date, functions and families are filled in for you.</p>
-          <ul style="padding-left:18px;line-height:1.6"><li>A personal link for every family, showing only their functions</li><li>Send it from the planner's WhatsApp button</li><li>RSVPs and blessings come back into your guest list by themselves</li></ul>
+          <ul style="padding-left:18px;line-height:1.6"><li>A personal link for every family, showing only their functions</li><li>Send it as a website, a PDF or both: every invite plan includes the two</li><li>Send it from the planner's WhatsApp button</li><li>RSVPs and blessings come back into your guest list by themselves</li></ul>
           <p>${btn(`${siteUrl()}/planner#invite`, "Make my invite")}</p>`),
       });
       planners++;

@@ -496,6 +496,9 @@ export async function quotePlan(payload: Payload, plan: PlanView, coupon?: strin
   return q.error ? { total: plan.price, discount: 0, error: q.error } : { total: q.total, discount: q.discount, label: q.label };
 }
 
+/** Both bundles unlock the invite as a website and as PDFs (one record, one plan): the couple may send either. */
+const PDF_NOTE = () => `<p>Your <b>PDF wedding invites</b> are included too, with a PDF for every family: <a href="${siteUrl()}/planner#pdfinvite">make or send your PDFs</a>. Use the website, the PDF or both.</p>`;
+
 /** Applies a confirmed Razorpay payment: switches the plan and extends validity. Safe to call twice (checkout page + webhook). */
 export async function markPlannerPaid(payload: Payload, orderId: string, paymentId?: string) {
   const found = await payload.find({ collection: "planners", where: { orderId: { equals: orderId } }, limit: 1, depth: 0, overrideAccess: true });
@@ -519,7 +522,7 @@ export async function markPlannerPaid(payload: Payload, orderId: string, payment
     try {
       const { grantPack, inviteUrl } = await import("@/lib/invitePlanner");
       const { invite, gallery } = await grantPack(payload, doc);
-      bundleNote = `<p>Your <b>wedding invite</b> is live on Premium: <a href="${inviteUrl(invite.slug)}">${inviteUrl(invite.slug)}</a>. Open it from the planner's dashboard to finish the design.</p>
+      bundleNote = `<p>Your <b>wedding invite</b> is live on Premium: <a href="${inviteUrl(invite.slug)}">${inviteUrl(invite.slug)}</a>. Open it from the planner's dashboard to finish the design.</p>${PDF_NOTE()}
         <p>Your <b>wedding photo gallery</b> is ready: <a href="${siteUrl()}/p/${gallery.slug}">${siteUrl()}/p/${gallery.slug}</a>. We've emailed you its private dashboard link separately; you can also sign in at <a href="${siteUrl()}/photos">pandoratemplates.com/photos</a> with this email.</p>`;
     } catch (e) {
       console.error("[planner-pack]", e);
@@ -529,7 +532,7 @@ export async function markPlannerPaid(payload: Payload, orderId: string, payment
     try {
       const { grantBundleInvite, inviteUrl } = await import("@/lib/invitePlanner");
       const inv = await grantBundleInvite(payload, doc);
-      bundleNote = `<p>Your <b>wedding invite</b> is live on Premium too: <a href="${inviteUrl(inv.slug)}">${inviteUrl(inv.slug)}</a>. Open it from the planner's dashboard to finish the design.</p>`;
+      bundleNote = `<p>Your <b>wedding invite</b> is live on Premium too: <a href="${inviteUrl(inv.slug)}">${inviteUrl(inv.slug)}</a>. Open it from the planner's dashboard to finish the design.</p>${PDF_NOTE()}`;
     } catch (e) {
       console.error("[planner-bundle-invite]", e);
     }

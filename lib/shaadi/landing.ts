@@ -329,7 +329,7 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
   <h2>Pay once, when you publish</h2>
   <p class="intro">Design as long as you like for free. Your invite stays live for ${opts.months} months after you publish. Upgrade later and pay only the difference.</p>
   <div class="plans">${plans}</div>
-  ${opts.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, this invite on Premium and a photo gallery for ${inr(opts.pack.price)}, in one payment. Your guest list fills the invite, and RSVPs come back into it. <span>See the Shaadi Pack →</span></a>` : ""}
+  ${opts.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, this invite on Premium (website and PDF) and a photo gallery for ${inr(opts.pack.price)}, in one payment. Your guest list fills the invite, and RSVPs come back into it. <span>See the Shaadi Pack →</span></a>` : ""}
 </div></section>
 
 ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}

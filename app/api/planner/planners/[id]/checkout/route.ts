@@ -1,7 +1,7 @@
 import { getPayloadClient } from "@/lib/cms/queries";
 import { PlannerError } from "@/lib/planner/core";
 import { body, route } from "@/lib/planner/http";
-import { bundleInfo, packInfo } from "@/lib/invitePlanner";
+import { bundleInfo, packBought, packInfo } from "@/lib/invitePlanner";
 import { getPlan, getPlans, openPlanner, quotePlan } from "@/lib/planner/server";
 import { getPaymentProvider } from "@/lib/payments";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
@@ -25,7 +25,7 @@ export const POST = route(async (req, { id }) => {
     const pack = await packInfo(payload);
     const family = (await getPlans(payload)).find((p) => p.planId === "family" && p.active) ?? null;
     if (!pack.on || !family) throw new PlannerError("The Shaadi pack isn't available right now");
-    if (doc.photoGallery) throw new PlannerError("This planner already has the Shaadi pack. Renew the planner from its own plans.");
+    if (await packBought(payload, doc)) throw new PlannerError("This planner already has the Shaadi pack. Renew the planner from its own plans.");
     plan = { ...family, price: pack.price, name: "Shaadi pack" };
   } else if (isBundle) {
     const bundle = await bundleInfo(payload);
@@ -44,9 +44,9 @@ export const POST = route(async (req, { id }) => {
     currency: "INR",
     customer: { name: doc.names || "Wedding planner", email: doc.ownerEmail, phone: "", city: "" } as never,
     description: isPack
-      ? "Shaadi pack: wedding planner Family + wedding invite Premium + photo gallery"
+      ? "Shaadi pack: wedding planner Family + wedding invite Premium (website + PDF) + photo gallery"
       : isBundle
-        ? "Wedding planner Family + wedding invite Premium"
+        ? "Wedding planner Family + wedding invite Premium (website + PDF)"
         : `Wedding planner – ${plan.name} plan`,
   });
   await payload.update({

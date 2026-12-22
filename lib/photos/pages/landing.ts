@@ -165,7 +165,7 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
 <section id="plans" class="pl"><div class="w">
  <div class="pl-head"><h2>Pay once. No monthly fees.</h2><p>Start free for ${free.freeDays} days from your first photo. ${onlineSpan(o.plans) ? `Paid plans stay online for ${onlineSpan(o.plans)}; after that, ${renewalLine(o.plans, o.renewalPrice)} keeps your gallery online.` : `Keep any plan online longer for ${renewalLine(o.plans, o.renewalPrice)}.`}</p></div>
  <div class="plans">${cards}</div>
- ${o.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, a digital invite and a ${esc(o.plans.find((p) => p.id === (o.pack?.photoPlan ?? "premium"))?.name ?? "Premium")} photo gallery for ${inr(o.pack.price)}, in one payment. <span>See the Shaadi Pack</span></a>` : ""}
+ ${o.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, a wedding invite (website and PDF) and a ${esc(o.plans.find((p) => p.id === (o.pack?.photoPlan ?? "premium"))?.name ?? "Premium")} photo gallery for ${inr(o.pack.price)}, in one payment. <span>See the Shaadi Pack</span></a>` : ""}
 </div></section>
 
 <section id="start" class="st" data-pt-final><div class="w st-in">
