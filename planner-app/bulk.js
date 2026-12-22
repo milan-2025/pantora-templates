@@ -389,7 +389,7 @@ function bulkImport(coll) {
     if (!take.length && !fills.length) return;
     const lim = typeof limitOf === 'function' ? limitOf(coll) : null;
     if (lim != null) {
-      const n = coll === 'guests' ? S.guests.filter(g => g.name || g.group).length : (S[coll] || []).length, room = Math.max(0, lim - n);
+      const n = coll === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[coll] || []).length, room = Math.max(0, lim - n);
       if (take.length > room) {
         if (!room && !fills.length) { canAdd(coll); return; }
         take = take.slice(0, room);

@@ -638,6 +638,14 @@ body:has(.pickbar.on) .qa-fab{display:none}
 .trad:hover,.trad:focus-visible{border-color:var(--marigold);box-shadow:0 0 0 3px rgba(242,169,59,.2)}
 .mask.trad-m{z-index:80}
 .trad .ti{font-size:24px}.trad small{color:var(--muted);line-height:1.35}
+/* a family in one row (party.js) */
+.pty{display:inline-flex;gap:4px;white-space:nowrap}
+.pty .btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pty .btn.off{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
+.afam .row2{gap:0 14px}.afam .row2 .field{flex:1 1 200px;min-width:0}.afam .inp{width:100%;min-width:0;box-sizing:border-box}.afam .field{margin-bottom:12px}.afam .inp{font-size:16px}
+.afam .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.afam .chip{font-size:14px;padding:7px 14px;color:var(--ink)}.afam .chip.on{color:var(--cream)}
+.afam [data-m]{width:80px}
 
 /* ===== landing page (/planner before sign-in) ===== */
 #lp{display:none}
@@ -1480,6 +1488,18 @@ function dirty() { if (typeof CLOUD !== 'undefined' && CLOUD.readOnly) return; s
 /* ---------- derived numbers (the "formulas" of the Excel) ---------- */
 const d = () => D || (D = compute());
 
+/* A guest row can stand for a whole party: the head's name and number, and `plus`, how many come with them (not named). */
+const PLUS_MAX = 49;
+const plusOf = g => Math.min(PLUS_MAX, Math.max(0, Math.floor(num(g && g.plus))));
+/** People on one guest row, and on several. */
+const heads = g => 1 + plusOf(g);
+const headsOf = gs => gs.reduce((t, g) => t + heads(g), 0);
+/** One answer for the whole party: v is 'C' (coming) or 'N' (not coming), for every function they are invited to. */
+function partyAnswer(g, v) {
+  g.rsvp = v === 'C' ? 'Confirmed' : 'Declined';
+  Object.keys(g.fn || {}).forEach(f => { if (g.fn[f]) g.fn[f] = v; });
+}
+
 function fnState(g, fn) {
   const c = (g.fn || {})[fn];
   if (!c) return null;
@@ -1514,22 +1534,23 @@ function compute() {
   /* groups */
   o.groups = new Map();
   G.forEach(g => { const k = gk(g); if (!o.groups.has(k)) o.groups.set(k, []); o.groups.get(k).push(g); });
-  o.nGuests = G.length; o.nGroups = o.groups.size;
-  o.sent = G.filter(g => g.invited === 'Yes').length;
-  o.conf = G.filter(g => g.rsvp === 'Confirmed').length;
-  o.decl = G.filter(g => g.rsvp === 'Declined').length;
+  o.nGuests = headsOf(G); o.nGroups = o.groups.size;
+  /* invitations go to rows (one message for a whole party); everything else counts people */
+  o.nInvites = G.length; o.sent = G.filter(g => g.invited === 'Yes').length;
+  o.conf = headsOf(G.filter(g => g.rsvp === 'Confirmed'));
+  o.decl = headsOf(G.filter(g => g.rsvp === 'Declined'));
   o.await = o.nGuests - o.conf - o.decl;
   /* functions */
   const fns = S.functions.filter(f => f.active !== 'No' && f.name);
   o.fns = fns.map(f => {
     const r = { f, inv: 0, conf: 0, pend: 0, decl: 0, a: { Confirmed: 0, Pending: 0 }, k: { Confirmed: 0, Pending: 0 }, diet: {} };
     G.forEach(g => {
-      const s = fnState(g, f.name); if (!s) return;
-      r.inv++; if (s === 'Confirmed') r.conf++; else if (s === 'Pending') r.pend++; else r.decl++;
+      const s = fnState(g, f.name), n = heads(g); if (!s) return;
+      r.inv += n; if (s === 'Confirmed') r.conf += n; else if (s === 'Pending') r.pend += n; else r.decl += n;
       if (s !== 'Declined') {
         const age = g.age || 'Adult';
-        if (age === 'Adult') r.a[s]++; else if (age === 'Child') r.k[s]++;
-        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : 1);
+        if (age === 'Adult') r.a[s] += n; else if (age === 'Child') r.k[s] += n;
+        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : n);
       }
     });
     const c = S.cat, pf = c.perFn[f.name] || { meal: 'Dinner', cost: 0 };
@@ -1543,7 +1564,7 @@ function compute() {
   const hk = h => h.hotel + ' - ' + h.type;
   o.hotelKey = hk;
   o.stayNeed = new Map();
-  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + heads(g)); });
   o.stayNeedN = Array.from(o.stayNeed.values()).reduce((a, b) => a + b, 0);
   o.roomCalc = {};
   /* beds per family per night, added up across all its rows (a family can be split across room types or hotels) */
@@ -1597,7 +1618,7 @@ function compute() {
   const vk = v => v.operator + ' - ' + v.type;
   o.vehKey = vk;
   o.trNeed = new Map();
-  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + heads(g)); });
   o.trNeedN = Array.from(o.trNeed.values()).reduce((a, b) => a + b, 0);
   o.trCalc = {};
   /* seats per family per day, added up across its rows */
@@ -1702,7 +1723,7 @@ const GROUPS = () => Array.from(d().groups.keys()).sort();
 // t: s=text n=number d=date t=time p=percent
 const SPEC = [
   { coll: 'functions', sheet: 'Functions', hdr: 5, stop: 'name', cols: [['name',2,'s','Function'],['active',3,'s','Active?'],['date',4,'d','Date'],['time',5,'t','Start Time'],['venue',6,'s','Venue'],['dress',7,'s','Dress Code / Theme']] },
-  { coll: 'guests', sheet: 'Guests', hdr: 5, stop: 'name', fnCols: [12, 21], cols: [['name',2,'s','Guest Name'],['group',3,'s','Family / Group'],['side',4,'s','Side'],['cat',5,'s','Category'],['age',6,'s','Age Group'],['city',7,'s','City'],['phone',8,'s','Phone'],['diet',9,'s','Diet'],['invited',10,'s','Invite Sent?'],['rsvp',11,'s','RSVP'],['stay',22,'s','Needs Stay?'],['room',23,'s','Room No.'],['transport',24,'s','Needs Transport?'],['travel',25,'s','Travel Details'],['notes',26,'s','Notes']] },
+  { coll: 'guests', sheet: 'Guests', hdr: 5, stop: 'name', fnCols: [12, 21], cols: [['name',2,'s','Guest Name'],['group',3,'s','Family / Group'],['side',4,'s','Side'],['cat',5,'s','Category'],['age',6,'s','Age Group'],['city',7,'s','City'],['phone',8,'s','Phone'],['diet',9,'s','Diet'],['invited',10,'s','Invite Sent?'],['rsvp',11,'s','RSVP'],['stay',22,'s','Needs Stay?'],['room',23,'s','Room No.'],['transport',24,'s','Needs Transport?'],['travel',25,'s','Travel Details'],['notes',26,'s','Notes'],['plus',27,'n','Coming with them (+)',1]] },
   { coll: 'hotels', sheet: 'Hotels', hdr: 5, stop: 'hotel', cols: [['hotel',1,'s','Hotel / Venue Name'],['type',2,'s','Room Type'],['rooms',3,'n','Rooms Available'],['pax',4,'n','Persons per Room'],['rate',5,'n','Rate per Night']] },
   { coll: 'vehicles', sheet: 'Vehicles', hdr: 5, stop: 'operator', cols: [['operator',1,'s','Operator / Vendor'],['type',2,'s','Vehicle Type'],['count',3,'n','Vehicles Available'],['seats',4,'n','Seats per Vehicle'],['rate',5,'n','Rate per Trip']] },
   { coll: 'roomAlloc', sheet: 'Room Allocation', hdr: 5, stop: 'group', cols: [['group',1,'s','Family / Group'],['hotelType',2,'s','Hotel & Room Type'],['rooms',3,'n','Rooms Booked'],['in',4,'d','Check-in'],['out',5,'d','Check-out']] },
@@ -1746,7 +1767,8 @@ function readTable(wb, sp) {
     if (!sv) { if (r > hdr + 1 || true) break; }
     if (sp.skip && sv === sp.skip) continue;
     const row = { id: uid() };
-    sp.cols.forEach(c => { const v = cellVal(ws, r, c[1], c[2]); if (v != null) row[c[0]] = v; });
+    // a column marked 1 was added later: older files may have something else there, so its header has to match
+    sp.cols.forEach(c => { if (c[4] && cellVal(ws, hdr, c[1], 's') !== c[3]) return; const v = cellVal(ws, r, c[1], c[2]); if (v != null) row[c[0]] = v; });
     if (sp.fnCols) {
       row.fn = {};
       for (let c = sp.fnCols[0]; c <= sp.fnCols[1]; c++) {
@@ -1980,6 +2002,10 @@ function grid(cfg) {
         if (cur && opts.indexOf(cur) < 0) opts = opts.concat([cur]);
         return ['', '<select' + a + '><option value=""></option>' + opts.map(o => '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'];
       }
+      case 'plus': { // how many come with this guest
+        const n = plusOf(r), opts = [...Array(20)].map((x, k) => k + 1); if (n > 20) opts.push(n);
+        return ['', '<select' + a + '><option value=""></option>' + opts.map(k => '<option value="' + k + '"' + (k === n ? ' selected' : '') + '>+' + k + '</option>').join('') + '</select>'];
+      }
       case 'num': case 'money': return ['', '<input type="number" step="any" inputmode="decimal"' + a + ' value="' + esc(v == null ? '' : v) + '">'];
       case 'pct': return ['', '<input type="number" step="any" inputmode="decimal"' + a + ' value="' + (v === '' || v == null ? '' : Math.round(num(v) * 10000) / 100) + '" title="Percent">'];
       case 'date': return ['', '<input type="date"' + a + ' value="' + esc(v || '') + '">'];
@@ -1998,6 +2024,7 @@ function grid(cfg) {
     if (c.t === 'calc') { const v = c.calc(r, i); return c.fmt === moneyCell ? moneyCell(v) : v == null ? '' : String(v); }
     if (c.t === 'date') return dshow(r[c.k]);
     if (c.t === 'chk' || c.t === 'fn' || c.t === 'html') return '';
+    if (c.t === 'plus') return ''; // shown next to the name
     return r[c.k] == null ? '' : String(r[c.k]);
   };
   const titleCol = () => cols.find(c => c.t === 'text') || cols.find(c => c.t === 'sel' || c.t === 'calc') || cols[0];
@@ -2057,7 +2084,7 @@ function grid(cfg) {
     const rowEl = t.closest('[data-id]'), r = byId().get(rowEl.dataset.id), c = cols[+t.dataset.c]; if (!r || !c) return;
     let v = t.value;
     if (c.t === 'chk') v = t.checked ? c.on : c.off;
-    else if (c.t === 'num' || c.t === 'money' || c.t === 'rating') v = v === '' ? '' : +v;
+    else if (c.t === 'num' || c.t === 'money' || c.t === 'rating' || c.t === 'plus') v = v === '' ? '' : +v;
     else if (c.t === 'pct') v = v === '' ? '' : +v / 100;
     else if (c.t === 'tel') { v = on('phonecheck') ? phoneFmt(v) : String(v).trim(); t.value = v; }
     undoRow(coll, r, 'Changed ' + c.label.toLowerCase() + (rowName(r) ? ' of “' + String(rowName(r)).slice(0, 30) + '”' : ''));
@@ -2072,7 +2099,7 @@ function grid(cfg) {
     if (e.target.closest('[data-prof]')) return; // opens the details panel (handled for the whole page)
     const pk = e.target.closest('[data-pick]');
     if (pk) { e.stopPropagation(); togglePick(pk.closest('[data-id]').dataset.id, pk.checked, e.shiftKey); return; }
-    const tog = e.target.closest('[data-tog]');
+    const tog = !e.target.closest('[data-act]') && e.target.closest('[data-tog]');
     if (tog && picking && canPick()) { const id = tog.closest('[data-id]').dataset.id; togglePick(id, !pick.has(id)); return; }
     if (tog) { const rowEl = tog.closest('[data-id]'), id = rowEl.dataset.id, r = byId().get(id); if (open.has(id)) { open.delete(id); rowEl.classList.remove('on'); const b = $('.cb', rowEl); if (b) b.remove(); } else if (r) { open.add(id); rowEl.classList.add('on'); rowEl.insertAdjacentHTML('beforeend', cardBody(r, visible().indexOf(r))); } return; }
     const b = e.target.closest('[data-act]'); if (!b || RO()) return;
@@ -2397,7 +2424,7 @@ function loadHindi() {
   if (HI_LOADING) return HI_LOADING;
   HI_LOADING = new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = '/planner/hi.js?v=37ce51984a40';
+    s.src = '/planner/hi.js?v=6aa99950fc2a';
     s.onload = () => { Object.assign(HI, window.PP_HI || {}); TR_PATS = null; TR_MEMO.clear(); HI_READY = Object.keys(HI).length > 0; if (HI_READY) ok(); else { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); } };
     s.onerror = () => { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); };
     document.head.appendChild(s);
@@ -2602,10 +2629,11 @@ function applyMeta(m) {
 const LIMIT_LABEL = { guests: 'guests', vendors: 'vendor quotes', payments: 'payments', tasks: 'tasks', functions: 'functions', hotels: 'hotel room types', vehicles: 'vehicles', shopping: 'shopping items', shagun: 'shagun entries', runsheet: 'run sheet activities', rituals: 'ritual items', milni: 'milni pairs' };
 const limitOf = k => CLOUD.on && CLOUD.meta && CLOUD.meta.limits ? CLOUD.meta.limits[k] : null;
 function limitNote(k, n) { const l = limitOf(k); return l == null ? '' : '<b>' + n + ' / ' + l + '</b> on your ' + esc(CLOUD.meta.plan.name) + ' plan'; }
-function canAdd(k) {
+/** Is there room for `more` on this plan? Guests are counted as people, so a head with +3 is 4. */
+function canAdd(k, more) {
   const l = limitOf(k); if (l == null) return true;
-  const n = k === 'guests' ? S.guests.filter(g => g.name || g.group).length : (S[k] || []).length;
-  if (n < l) return true;
+  const n = k === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[k] || []).length;
+  if (n + (more || 1) <= l) return true;
   upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + l + ' ' + (LIMIT_LABEL[k] || k) + '. Upgrade to add more.');
   return false;
 }
@@ -3542,7 +3570,7 @@ VIEWS.dash = function () {
   if (o.tOver) add('r', o.tOver + ' task' + (o.tOver > 1 ? 's are' : ' is') + ' overdue', 'Open Tasks to catch up.', 'tasks');
   if (o.payOver.length) add('r', o.payOver.length + ' payment' + (o.payOver.length > 1 ? 's' : '') + ' overdue', inr(o.payOver.reduce((a, p) => a + num(p.amount), 0)) + ' to settle.', 'payments');
   if (o.paySoon.length) add('', o.paySoon.length + ' payment' + (o.paySoon.length > 1 ? 's' : '') + ' due in 14 days', inr(o.paySoon.reduce((a, p) => a + num(p.amount), 0)) + ' coming up.', 'payments');
-  if (o.nGuests - o.sent > 0) add('', o.nGuests - o.sent + ' invitations not sent yet', 'Send them from the Guest List with one tap on WhatsApp.', 'guests');
+  if (o.nInvites - o.sent > 0) add('', o.nInvites - o.sent + ' invitations not sent yet', 'Send them from the Guest List with one tap on WhatsApp.', 'guests');
   if (o.await > 0 && o.sent) add('', o.await + ' guests have not replied', 'Follow up on RSVPs.', 'guests');
   if (o.stayAwait.length) add('', o.stayAwait.length + ' group' + (o.stayAwait.length > 1 ? 's' : '') + ' need a room', o.stayAwait.slice(0, 3).map(x => x[0]).join(', ') + (o.stayAwait.length > 3 ? '…' : ''), 'stay');
   if (o.trAwait.length) add('', o.trAwait.length + ' group' + (o.trAwait.length > 1 ? 's' : '') + ' need transport', o.trAwait.slice(0, 3).map(x => x[0]).join(', '), 'transport');
@@ -3558,7 +3586,7 @@ VIEWS.dash = function () {
   const row1 = el('<div class="grid ' + (on('budget') ? 'g32' : 'g2') + '"></div>'); if (on('budget')) row1.appendChild(bud); row1.appendChild(attn);
   /* rsvp donut */
   const rs = [{ v: o.conf, c: '#1F7A74', l: 'Confirmed' }, { v: o.await, c: '#F2A93B', l: 'Awaiting' }, { v: o.decl, c: '#E0675A', l: 'Declined' }];
-  const rsvp = el('<div class="card"><h3>RSVP status</h3><div class="donutwrap">' + donut(rs, 150, o.nGuests ? pct(o.conf, o.nGuests) + '%' : '–', 'confirmed') + '<div>' + legend(rs) + '<div class="note" style="margin-top:8px">' + o.sent + ' of ' + o.nGuests + ' invitations sent</div></div></div></div>');
+  const rsvp = el('<div class="card"><h3>RSVP status</h3><div class="donutwrap">' + donut(rs, 150, o.nGuests ? pct(o.conf, o.nGuests) + '%' : '–', 'confirmed') + '<div>' + legend(rs) + '<div class="note" style="margin-top:8px">' + o.sent + ' of ' + o.nInvites + ' invitations sent</div></div></div></div>');
   const fx = Math.max.apply(null, o.fns.map(f => f.inv).concat([1]));
   const fnc = el('<div class="card"><h3>Guests by function</h3>' + (o.fns.length ? o.fns.map(f => hbar(f.f.name, [{ v: f.inv, c: '#EFE6F3' }, { v: f.conf, c: '#1F7A74', top: 1 }], fx, f.conf + ' / ' + f.inv)).join('') : '<div class="empty">No functions.</div>') + '</div>');
   /* upcoming */
@@ -3709,17 +3737,24 @@ VIEWS.guests = function () {
   };
   issues();
   chk.onclick = e => { if (e.target.closest('[data-merge]')) return mergeDupes(() => { const y = window.scrollY; renderAll(); window.scrollTo(0, y); }); const b = e.target.closest('[data-chk]'); if (!b) return; f.chk = f.chk === b.dataset.chk ? '' : b.dataset.chk; issues(); g.build(); };
-  const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nGuests - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
+  const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nInvites - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
   const fcols = S.functions.filter(x => x.name && x.active !== 'No').map(x => ({ id: 'fn:' + x.name, k: x.name, label: x.name.slice(0, 4), tip: x.name, t: 'fn', th: 'f', w: 34 }));
   const g = grid({
     coll: 'guests', after: upd, limit: 300, empty: 'No guests yet. Add your first guest, or tap ⬆ Import contacts to paste your list from Excel or bring in your phone contacts.',
     blank: () => ({ name: '', group: '', side: f.side || '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {} }),
-    full: ['group'],
+    full: ['group', 'plus'], title: r => (r.name || 'New row') + (plusOf(r) ? ' +' + plusOf(r) : ''),
+    /* phones: one tap on the closed card answers for everyone */
+    pill: r => r.rsvp === 'Confirmed' ? pill('✓ ' + heads(r), 'ok') : r.rsvp === 'Declined' ? pill('Declined', 'bad') : r.name && !RO() ? '<button class="btn sm" data-act="yes" title="Everyone is coming, to every function they are invited to">✓ ' + heads(r) + '</button>' : '',
+    onChange: (r, k, old) => {
+      if (k !== 'plus') return;
+      const now = r.plus, more = heads(r) - heads({ plus: old }); if (more <= 0 || !(r.name || r.group)) return;
+      r.plus = old; if (canAdd('guests', more)) r.plus = now; else { UNDO.pop(); undoBtn(); }
+    },
     filter: r => (!f.chk || ISS[f.chk].has(r.id)) && matchQ(r, ['name', 'group', 'city', 'phone', 'notes'], f.q) && (!f.side || r.side === f.side) && (!f.rsvp || r.rsvp === f.rsvp) && (!f.inv || (f.inv === 'Not sent' ? r.invited !== 'Yes' : r.invited === 'Yes')) && (!f.fn || (r.fn || {})[f.fn]) && (!f.stay || (f.stay === 'Needs stay' ? r.stay === 'Yes' : r.transport === 'Yes')),
     bulk: [{ label: '✉ Mark invite sent', done: 'Marked invite sent', fn: r => { r.invited = 'Yes'; } }],
-    act: { wa: r => { r.invited = 'Yes'; }, msg: r => { msgPicker({ phone: r.phone, title: 'Message ' + (r.name || 'guest'), choices: guestChoices(r, () => { g.build(); upd(); }) }); return false; } },
+    act: { yes: r => partyRsvp(r, 'C'), no: r => partyRsvp(r, 'N'), wa: r => { r.invited = 'Yes'; }, msg: r => { msgPicker({ phone: r.phone, title: 'Message ' + (r.name || 'guest'), choices: guestChoices(r, () => { g.build(); upd(); }) }); return false; } },
     quick: r => r.phone, quickWa: false, prof: 'guest',
-    cols: [T('name', 'Guest name', { w: 190, sticky: true, prof: 'guest' }), T('group', 'Family / group', { w: 140, list: 'dl-groups' }), SEL('side', 'Side', () => L('Side'), { w: 100 }), SEL('cat', 'Category', () => L('Guest Category'), { w: 100 }), SEL('age', 'Age', () => L('Age Group'), { w: 80 }), T('city', 'City', { w: 100 }), TEL('phone', 'Phone', { wa: false }), SEL('diet', 'Diet', () => L('Diet'), { w: 130 }),
+    cols: [T('name', 'Guest name', { w: 190, sticky: true, prof: 'guest' }), { k: 'plus', label: 'With them', t: 'plus', w: 84 }, { k: 'party', label: 'RSVP for all', t: 'html', th: 'a', html: partyBtns }, T('group', 'Family / group', { w: 140, list: 'dl-groups' }), SEL('side', 'Side', () => L('Side'), { w: 100 }), SEL('cat', 'Category', () => L('Guest Category'), { w: 100 }), SEL('age', 'Age', () => L('Age Group'), { w: 80 }), T('city', 'City', { w: 100 }), TEL('phone', 'Phone', { wa: false }), SEL('diet', 'Diet', () => L('Diet'), { w: 130 }),
       { k: 'wa', label: 'WhatsApp', t: 'html', th: 'a', html: r => { const l = waLink(r); if (r.invited === 'Yes' && on('templates')) return '<button data-act="msg" class="btn sm">💬 Message</button>'; return l ? '<a data-act="wa" href="' + esc(l) + '" target="_blank" rel="noopener" class="btn sm" style="text-decoration:none;display:inline-block">💬 Invite</a>' : phoneDigits(r.phone) ? '<span class="note">check number</span>' : '<span class="note">add phone</span>'; } },
       SEL('invited', 'Sent?', YN, { w: 70 }), SEL('rsvp', 'RSVP', () => L('RSVP'), { w: 100 })]
       .concat(fcols).concat([SEL('stay', 'Stay?', YN, { w: 70 }), T('room', 'Room', { w: 70 }), SEL('transport', 'Transport?', YN, { w: 90 }), T('travel', 'Travel details', { w: 170 }), T('notes', 'Notes', { w: 170 })])
@@ -3732,15 +3767,16 @@ VIEWS.guests = function () {
     { type: 'sel', label: 'Any function', opts: FNS(), get: () => f.fn, set: v => { f.fn = v; g.build(); } },
     { type: 'sel', label: 'Stay / travel', opts: ['Needs stay', 'Needs transport'], get: () => f.stay, set: v => { f.stay = v; g.build(); } }
   ]);
-  const add = el('<button class="btn pri">+ Add guest</button>'); add.onclick = () => g.add();
+  const add = el('<button class="btn">+ Add guest</button>'); add.onclick = () => g.add();
+  const fam = el('<button class="btn pri" title="Only the head’s name and number, and how many come with them">+ Add family</button>'); fam.onclick = () => addFamily(f.side);
   const imp = el('<button class="btn" title="Paste names and numbers from Excel, upload a .vcf contacts file, or pick from your phone">⬆ Import contacts</button>'); imp.onclick = () => bulkImport('guests');
   const msgBtn = el('<button class="btn">✎ ' + (on('templates') ? 'Messages' : 'Invite message') + '</button>');
   msgBtn.onclick = () => { UI.tab.msg = 'invite'; go('setup'); setTimeout(() => { const t = $('#msgbox'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } }, 50); };
-  const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '</div>');
+  const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '<p class="note" style="margin:-8px 0 12px">Coming as a family? Add only the head and pick how many come with them. One tap on ✓ answers for everyone.</p></div>');
   const qBtn = el('<button class="btn" title="Send invitations, reminders or thank-yous on WhatsApp, one person after another">📨 Send one by one</button>'); qBtn.onclick = () => sendQueue(() => { g.build(); upd(); });
-  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add);
+  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add); if (!RO()) head.querySelector('.page-h').appendChild(fam);
   upd();
-  return [head.firstChild, kp, chk, bar, g.root];
+  return [head.firstChild, head.lastChild, kp, chk, bar, g.root];
 };
 
 /* ---------- Catering ---------- */
@@ -4436,7 +4472,7 @@ function bulkImport(coll) {
     if (!take.length && !fills.length) return;
     const lim = typeof limitOf === 'function' ? limitOf(coll) : null;
     if (lim != null) {
-      const n = coll === 'guests' ? S.guests.filter(g => g.name || g.group).length : (S[coll] || []).length, room = Math.max(0, lim - n);
+      const n = coll === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[coll] || []).length, room = Math.max(0, lim - n);
       if (take.length > room) {
         if (!room && !fills.length) { canAdd(coll); return; }
         take = take.slice(0, room);
@@ -4652,7 +4688,7 @@ VIEWS.today = function () {
     const involved = Array.from(people).map(n => { const h = phoneOf(n); return h && !star.some(c => c.row === h.row) ? { kind: h.kind, coll: { person: 'people', vendor: 'vendors', hotel: 'hotels', vehicle: 'vehicles', guest: 'guests' }[h.kind], row: h.row, name: h.name, sub: 'In today’s run sheet as ' + n, phone: h.phone } : null; }).filter(Boolean)
       .filter((c, i, a) => a.findIndex(y => y.row === c.row) === i);
     const venue = f.venue ? '<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.venue + (S.settings.city ? ', ' + S.settings.city : '')) + '">📍 Directions</a>' : '';
-    const arr = on('checkin') ? (() => { const exp = o.G.filter(g => g.rsvp !== 'Declined'), a = exp.filter(g => g.arr).length; return '<div class="card"><h3>🛬 Arrivals</h3><div class="big">' + a + ' <small>of ' + exp.length + ' arrived</small></div><button class="btn pri" data-go="checkin">Open check-in</button></div>'; })() : '';
+    const arr = on('checkin') ? (() => { const exp = o.G.filter(g => g.rsvp !== 'Declined'), a = headsOf(exp.filter(g => g.arr)); return '<div class="card"><h3>🛬 Arrivals</h3><div class="big">' + a + ' <small>of ' + headsOf(exp) + ' arrived</small></div><button class="btn pri" data-go="checkin">Open check-in</button></div>'; })() : '';
     wrap.innerHTML = '<div class="bar fnchips">' + x.fns.map(z => '<button class="chip' + (z === f ? ' on' : '') + '" data-fn="' + esc(z.name) + '">' + esc(z.name) + (z.date ? ' · ' + esc(dshow(z.date).replace(/ \d{4}$/, '')) : '') + '</button>').join('') + '</div>' +
       '<div class="hero dayh"><div style="z-index:1"><div class="sub" style="opacity:.75;text-transform:uppercase;letter-spacing:.16em;font-size:11px">' + esc(when) + (f.time ? ' · ' + esc(hm12(f.time)) : '') + '</div><h1>' + esc(f.name) + '</h1><div class="sub">' + esc(f.venue || 'Add the venue in Functions') + (f.dress ? ' · ' + esc(f.dress) : '') + '</div><div class="bar" style="margin-top:10px">' + venue + '</div></div>' +
       (items.length ? '<div class="cd"><b>' + done + '/' + items.length + '</b><span>done</span></div>' : '') + '</div>' +
@@ -4685,16 +4721,16 @@ VIEWS.checkin = function () {
   ]);
   const stayOf = grp => { const a = stayOfGroup(grp); return a && a.hotelName ? '🏨 ' + a.hotelName : ''; };
   function draw() {
-    const o = d(), exp = o.G.filter(g => g.rsvp !== 'Declined'), arrived = exp.filter(g => g.arr).length;
-    kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp.length + ' expected', 't') + kpi('Still to come', exp.length - arrived, pct(arrived, exp.length) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');
+    const o = d(), coming = o.G.filter(g => g.rsvp !== 'Declined'), exp = headsOf(coming), arrived = headsOf(coming.filter(g => g.arr));
+    kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp + ' expected', 't') + kpi('Still to come', exp - arrived, pct(arrived, exp) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');
     const q = f.q.trim().toLowerCase();
     const fams = Array.from(o.groups.entries()).map(e => [e[0], e[1].filter(g => g.rsvp !== 'Declined' && (!f.side || g.side === f.side))]).filter(e => e[1].length)
       .filter(e => !q || e[0].toLowerCase().indexOf(q) >= 0 || e[1].some(g => [g.name, g.city, g.phone].some(v => String(v || '').toLowerCase().indexOf(q) >= 0)))
       .filter(e => f.st === 'All' || (f.st === 'Arrived' ? e[1].some(g => g.arr) : e[1].some(g => !g.arr)));
     list.innerHTML = fams.length ? fams.slice(0, 250).map(e => {
-      const gs = e[1], a = gs.filter(g => g.arr).length, ph = (gs.find(g => phoneDigits(g.phone)) || {}).phone;
-      return '<div class="card cif' + (a === gs.length ? ' all' : '') + '"><div class="cih"><div><b>' + (gs.length === 1 ? profLink('guest', gs[0].id, e[0]) : esc(e[0])) + '</b><small>' + a + ' of ' + gs.length + ' here' + [gs[0].city, stayOf(e[0])].filter(Boolean).map(x => ' · ' + esc(x)).join('') + '</small></div><span>' + (ph ? telBtns(ph, { name: e[0] }) : '') + '</span>' + (a < gs.length ? '<button class="btn sm pri" data-all="' + esc(e[0]) + '"' + dis() + '>✓ All here</button>' : '') + '</div>' +
-        gs.map(g => '<button class="cig' + (g.arr ? ' on' : '') + '" data-g="' + g.id + '"' + dis() + '><span class="tick">' + (g.arr ? '✓' : '') + '</span><span>' + esc(g.name || '(no name)') + (g.age && g.age !== 'Adult' ? ' <small>' + esc(g.age) + '</small>' : '') + '</span>' + (g.arr ? '<small>' + esc(String(g.arr).slice(11) || '') + '</small>' : '') + '</button>').join('') + '</div>';
+      const gs = e[1], a = headsOf(gs.filter(g => g.arr)), all = headsOf(gs), ph = (gs.find(g => phoneDigits(g.phone)) || {}).phone;
+      return '<div class="card cif' + (a === all ? ' all' : '') + '"><div class="cih"><div><b>' + (gs.length === 1 ? profLink('guest', gs[0].id, e[0]) : esc(e[0])) + '</b><small>' + a + ' of ' + all + ' here' + [gs[0].city, stayOf(e[0])].filter(Boolean).map(x => ' · ' + esc(x)).join('') + '</small></div><span>' + (ph ? telBtns(ph, { name: e[0] }) : '') + '</span>' + (a < all ? '<button class="btn sm pri" data-all="' + esc(e[0]) + '"' + dis() + '>✓ All here</button>' : '') + '</div>' +
+        gs.map(g => '<button class="cig' + (g.arr ? ' on' : '') + '" data-g="' + g.id + '"' + dis() + '><span class="tick">' + (g.arr ? '✓' : '') + '</span><span>' + esc(g.name || '(no name)') + (plusOf(g) ? ' <b>+' + plusOf(g) + '</b>' : '') + (g.age && g.age !== 'Adult' ? ' <small>' + esc(g.age) + '</small>' : '') + '</span>' + (g.arr ? '<small>' + esc(String(g.arr).slice(11) || '') + '</small>' : '') + '</button>').join('') + '</div>';
     }).join('') + (fams.length > 250 ? '<div class="empty">Showing 250 families. Search to find others.</div>' : '') : '<div class="empty">' + (o.G.length ? 'No families match.' : 'Add guests to the Guest List first.') + '</div>';
   }
   const stamp = () => fd(today()) + ' ' + nowHM();
@@ -4703,7 +4739,7 @@ VIEWS.checkin = function () {
     const b = e.target.closest('[data-g]');
     if (b) { const g = S.guests.find(x => x.id === b.dataset.g); if (!g) return; undoRow('guests', g, (g.arr ? 'Un-checked ' : 'Checked in ') + (g.name || 'a guest')); g.arr = g.arr ? '' : stamp(); dirty(); draw(); return; }
     const all = e.target.closest('[data-all]');
-    if (all) { const gs = d().groups.get(all.dataset.all) || [], s = stamp(); const row = gs.filter(g => !g.arr && g.rsvp !== 'Declined'), ids = row.map(g => g.id); undoFn('Checked in ' + all.dataset.all, () => S.guests.forEach(g => { if (ids.indexOf(g.id) >= 0) g.arr = ''; })); row.forEach(g => { g.arr = s; }); dirty(); draw(); toast(row.length + ' checked in'); }
+    if (all) { const gs = d().groups.get(all.dataset.all) || [], s = stamp(); const row = gs.filter(g => !g.arr && g.rsvp !== 'Declined'), ids = row.map(g => g.id); undoFn('Checked in ' + all.dataset.all, () => S.guests.forEach(g => { if (ids.indexOf(g.id) >= 0) g.arr = ''; })); row.forEach(g => { g.arr = s; }); dirty(); draw(); toast(headsOf(row) + ' checked in'); }
   });
   draw();
   wrap.appendChild(kp); wrap.appendChild(bar); wrap.appendChild(list);
@@ -4764,7 +4800,7 @@ const contactBlock = (phone, name, extra) => phoneDigits(phone)
 function guestProfile(g) {
   const o = d(), grp = gk(g), fam = o.G.filter(x => gk(x) === grp && x.id !== g.id);
   const rsvpPill = pill(g.rsvp || 'Pending', g.rsvp === 'Confirmed' ? 'ok' : g.rsvp === 'Declined' ? 'bad' : 'warn');
-  const head = '<div class="ph"><div class="av">' + esc((g.name || '?').trim().charAt(0).toUpperCase()) + '</div><div><h2>' + esc(g.name || '(no name)') + '</h2><div class="note">' + [g.group && g.group !== g.name ? g.group : '', g.side, g.cat, g.age && g.age !== 'Adult' ? g.age : '', g.city].filter(Boolean).map(esc).join(' · ') + '</div><div class="pills">' + rsvpPill + ' ' + pill(g.invited === 'Yes' ? 'Invite sent' : 'Not invited yet', g.invited === 'Yes' ? 'info' : '') + (g.arr && on('checkin') ? ' ' + pill('Arrived ' + String(g.arr).slice(11), 'ok') : '') + '</div></div></div>';
+  const head = '<div class="ph"><div class="av">' + esc((g.name || '?').trim().charAt(0).toUpperCase()) + '</div><div><h2>' + esc(g.name || '(no name)') + '' + (plusOf(g) ? ' <small>+' + plusOf(g) + '</small>' : '') + '</h2><div class="note">' + [g.group && g.group !== g.name ? g.group : '', g.side, g.cat, g.age && g.age !== 'Adult' ? g.age : '', g.city].filter(Boolean).map(esc).join(' · ') + '</div><div class="pills">' + rsvpPill + ' ' + pill(g.invited === 'Yes' ? 'Invite sent' : 'Not invited yet', g.invited === 'Yes' ? 'info' : '') + (g.arr && on('checkin') ? ' ' + pill('Arrived ' + String(g.arr).slice(11), 'ok') : '') + '</div></div></div>';
   const msgBtn = '<button class="btn sm" data-pa="gmsg" data-ro-ok>💬 ' + (g.invited === 'Yes' && on('templates') ? 'Send a message' : 'Send invite') + '</button>';
   const contact = sec('Contact', contactBlock(g.phone, g.name, msgBtn));
   const quick = '<div class="pq"><label>RSVP <select class="sel" data-pf="rsvp">' + L('RSVP').map(x => '<option' + (x === g.rsvp ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label><label>Invite sent <select class="sel" data-pf="invited">' + YN.map(x => '<option' + (x === g.invited ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' + (on('checkin') ? '<button class="btn sm" data-pa="arr">' + (g.arr ? 'Undo arrival' : '🛬 Mark arrived') + '</button>' : '') + '</div>';
@@ -4788,7 +4824,7 @@ function guestProfile(g) {
       : g.transport === 'Yes' ? '<p class="note">Needs transport, not arranged yet. <a data-pa="go-tr">Arrange a pickup</a>' + (g.travel ? '<br>Travel: ' + esc(g.travel) : '') + '</p>' : '<p class="note">No pickup needed.' + (g.travel ? ' Travel: ' + esc(g.travel) : '') + '</p>');
   }
   const more = sec('Other details', kv([['Diet', esc(g.diet || '')], ['Notes', esc(g.notes || '')]].concat(customCols(colPrefs('guests')).map(c => [c.label, esc(g[c.k] == null ? '' : g[c.k])]))));
-  const famS = sec('Family / group', fam.length ? '<ul class="plist2">' + fam.map(x => '<li>' + profLink('guest', x.id, x.name || x.group) + '<small>' + [x.age && x.age !== 'Adult' ? x.age : '', x.rsvp].filter(Boolean).map(esc).join(' · ') + '</small>' + (phoneDigits(x.phone) ? telBtns(x.phone, { name: x.name }) : '') + '</li>').join('') + '</ul>' : '', grp + ' · ' + (fam.length + 1) + ' people');
+  const famS = sec('Family / group', fam.length ? '<ul class="plist2">' + fam.map(x => '<li>' + profLink('guest', x.id, x.name || x.group) + '<small>' + [x.age && x.age !== 'Adult' ? x.age : '', x.rsvp].filter(Boolean).map(esc).join(' · ') + '</small>' + (phoneDigits(x.phone) ? telBtns(x.phone, { name: x.name }) : '') + '</li>').join('') + '</ul>' : '', grp + ' · ' + headsOf(fam.concat([g])) + ' people');
   const sh = on('shagun') ? S.shagun.filter(x => lc(x.name) === lc(g.name) || (g.group && lc(x.group) === lc(g.group) && !x.name)) : [];
   const shS = sec('Shagun & gifts', sh.length ? '<table class="pt">' + sh.map(x => '<tr><td><b>' + esc(x.dir || '') + '</b><small>' + [x.fn, dshow(x.date), x.gift].filter(Boolean).map(esc).join(' · ') + '</small></td><td class="num">' + (x.amount ? inr(x.amount) : '') + '</td></tr>').join('') + '</table>' : '');
   return head + quick + contact + events + (typeof invReplySec === 'function' ? invReplySec(g) : '') + stay + tr + famS + shS + more +
@@ -4984,14 +5020,14 @@ function invCard(onPage) {
     // Sent from the planner (Sent? = Yes) or from the invite editor's send list: one count, the same in both.
     const invSent = new Set((INV.sent || []).map(x => String(x).trim().toLowerCase()));
     const sentFam = Array.from(o.groups.entries()).filter(([k, ms]) => ms.some(g => g.invited === 'Yes') || invSent.has(String(k).trim().toLowerCase())).length;
-    const checks = rep.filter(x => x.ir.n && x.ir.n !== x.members.length).slice(0, 3);
+    const checks = rep.filter(x => x.ir.n && x.ir.n !== headsOf(x.members)).slice(0, 3);
     const rv = (INV.review || []).length;
     card.innerHTML = '<h3>💌 Wedding invite <small>' + esc(INV.url.replace(/^https?:\/\//, '')) + '</small></h3>' +
       '<div class="grid g4" style="margin:6px 0 10px">' + kpi('Families on the invite', INV.families, o.nGroups + ' in your Guest List') + kpi('Invites sent', sentFam, 'families, from the Guest List', 'm') + kpi('Replied', rep.length, coming + ' people coming', 't') + kpi('Blessings', bl.length, todo ? todo + ' to thank' : 'all thanked', 'c') + '</div>' +
       '<p class="note">' + invStatusLine() + '</p>' +
       (INV.note ? '<div class="banner" style="margin:8px 0"><span>📋 Planner changes waiting in the invite draft: <b>' + esc(INV.note) + '</b>. Open the editor to check them and press <b>Save &amp; publish</b>.</span></div>' : '') +
       (rv ? '<div class="banner" style="margin:8px 0"><span>📨 <b>' + rv + ' new RSVP' + (rv > 1 ? 's' : '') + '</b> from the general link ' + (rv > 1 ? 'need' : 'needs') + ' matching to a family.</span><span class="sp"></span><button class="btn sm pri" data-inv="review">Review</button></div>' : '') +
-      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + x.members.length + ' listed').join(' · ') + '</p>' : '') +
+      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + headsOf(x.members) + ' listed').join(' · ') + '</p>' : '') +
       '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
   }
   card.onclick = e => {
@@ -5764,7 +5800,7 @@ VIEWS.stay = function () {
       const hs = r => als(r).map(a => S.hotels.find(h => d().hotelKey(h) === a.hotelType)).filter(Boolean);
       const uniq = l => Array.from(new Set(l)).join(' + ');
       const g = grid({ coll: 'guests', key: 'rooming', noDel: true, filter: r => r.stay === 'Yes', empty: 'No guest needs a stay yet. Mark “Stay?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => uniq(hs(r).map(h => h.hotel))), CALC('rt', 'Room type', r => uniq(hs(r).map(h => h.type))), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ppl', 'People', r => heads(r), { num: 1 }), CALC('ag', 'Age', r => r.age), CALC('h', 'Hotel', r => uniq(hs(r).map(h => h.hotel))), CALC('rt', 'Room type', r => uniq(hs(r).map(h => h.type))), CALC('ci', 'Check-in', r => (al(r) || {}).in ? dshow(al(r).in) : ''), CALC('co', 'Check-out', r => (al(r) || {}).out ? dshow(al(r).out) : ''), T('room', 'Room no.', { w: 90 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic from the Guest List and Room Allocation. Type the room number once the hotel confirms. To add or remove guests, use the Guest List.</p>'), g.root];
     }
     const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>'), nt = el('<div class="card" style="margin-top:12px"></div>');
@@ -5806,7 +5842,7 @@ VIEWS.transport = function () {
       const al = r => { const l = als(r); return l.length ? { vehicle: Array.from(new Set(l.map(a => a.vehicle).filter(Boolean))).join(' + '), l } : null; };
       const legs = (r, dk, tk, pk) => (al(r) || { l: [] }).l.filter(a => a[dk] || a[tk] || a[pk]).map(a => [a[dk] ? dshow(a[dk]) : '', a[tk] || '', a[pk] || ''].filter(Boolean).join(' · ')).join(' + ');
       const g = grid({ coll: 'guests', key: 'pickups', noDel: true, filter: r => r.transport === 'Yes', empty: 'No guest needs transport yet. Mark “Transport?” = Yes on the Guest List.', act: { stay: r => { msgPicker({ phone: r.phone, title: 'Send to ' + (r.name || 'guest'), choices: [['stay', 'Stay & pickup', guestVals(r)], ['', 'Blank', '']] }); return false; } }, quick: r => r.phone, prof: 'guest', 
-        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => legs(r, 'arrDate', 'arrTime', 'arrFrom')), CALC('dp', 'Departure', r => legs(r, 'depDate', 'depTime', 'depTo')), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
+        cols: [CALC('n', 'Guest', r => r.name, { th: '', fmt: (v, r) => profLink('guest', r.id, v) }), CALC('g', 'Family / group', r => gk(r)), CALC('ppl', 'People', r => heads(r), { num: 1 }), { k: 'p', label: 'Phone', t: 'html', th: 'a', html: r => esc(r.phone || '') + ' ' + telBtns(r.phone, { wa: false }) }, CALC('c', 'City', r => r.city || ''), CALC('v', 'Vehicle', r => (al(r) || {}).vehicle || ''), CALC('a', 'Arrival', r => legs(r, 'arrDate', 'arrTime', 'arrFrom')), CALC('dp', 'Departure', r => legs(r, 'depDate', 'depTime', 'depTo')), T('travel', 'Flight / train', { w: 170 }), CALC('s', 'Status', r => al(r) ? 'Allocated' : 'Awaiting', { fmt: v => pill(v, v === 'Allocated' ? 'ok' : 'warn') }), { k: 'snd', label: 'Send details', t: 'html', th: 'a', html: r => on('templates') ? '<button class="btn sm" data-act="stay">💬 Send</button>' : telBtns(r.phone) }] });
       return [el('<p class="note">Fully automatic. Share this list with your cab operator.</p>'), g.root];
     }
     const kp = el('<div class="grid g4" style="margin-bottom:12px"></div>'), aw = el('<div class="card" style="margin-bottom:12px"></div>');
@@ -6536,6 +6572,7 @@ function mergeGuests(rows) {
     Object.keys(r).forEach(k => {
       const v = r[k]; if (k === 'id' || pkBlank(v)) return;
       if (k === 'fn') { m.fn = m.fn || {}; Object.keys(v).forEach(f => { if ((FN_RANK[v[f]] || 0) > (FN_RANK[m.fn[f]] || 0)) m.fn[f] = v[f]; }); return; }
+      if (k === 'plus') { m.plus = Math.max(Number(m.plus) || 0, Number(v) || 0) || ''; return; }
       if (pkBlank(m[k])) { m[k] = typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; return; }
       if (k === 'invited' && v === 'Yes') m.invited = 'Yes';
       else if (k === 'notes') pkNote(m, String(v));
@@ -6810,7 +6847,12 @@ function quickParse(kind, text) {
   if (kind === 'guest') {
     const m = t.match(/\+?\d[\d\s-]{8,}\d/); let phone = '';
     if (m) { phone = m[0].replace(/[\s-]/g, ''); t = t.replace(m[0], ' '); }
-    return { name: t.replace(/[,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), phone };
+    let plus = 0; // "+4" after the name: that many come with them
+    const w = t.match(/(?:^|\s)\+\s?(\d{1,2})(?=\s|$|[,;:])/);
+    if (w) { plus = Math.min(49, +w[1]); t = t.replace(w[0], ' '); }
+    const out = { name: t.replace(/[,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), phone };
+    if (plus) out.plus = plus;
+    return out;
   }
   if (kind === 'payment') {
     const m = t.match(/(?:₹|rs\.?|rupees?)?\s*(\d[\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|लाख|thousand|hazaar|hazar|हज़ार|हजार|k\b)?\s*(?:rupees?|rs\.?|रुपये|रुपए)?/i);
@@ -6857,7 +6899,7 @@ function quickAdd(kind) {
   const kinds = QA_KINDS.filter(k => routeOn(k[4]));
   kind = kinds.some(k => k[0] === kind) ? kind : (kinds.find(k => k[4] === route) || kinds[0] || [])[0];
   if (!kind) return;
-  const ph = { guest: hi('e.g. Sharma uncle 98290 12345', 'जैसे शर्मा अंकल 98290 12345'), task: hi('e.g. Book the mehndi artist', 'जैसे मेहंदी वाली को बुक करना'), payment: hi('e.g. Caterer advance 50 thousand', 'जैसे हलवाई एडवांस 50 हज़ार') };
+  const ph = { guest: hi('e.g. Sharma uncle 98290 12345 +4', 'जैसे शर्मा अंकल 98290 12345 +4'), task: hi('e.g. Book the mehndi artist', 'जैसे मेहंदी वाली को बुक करना'), payment: hi('e.g. Caterer advance 50 thousand', 'जैसे हलवाई एडवांस 50 हज़ार') };
   const m = modal('<div class="qa" data-notr><h2>➕ ' + hi('Quick add', 'जल्दी जोड़ें') + '</h2><div class="chips qa-k">' + kinds.map(k => '<button class="chip' + (k[0] === kind ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + ' ' + hi(k[2], k[3]) + '</button>').join('') + '</div>' +
     '<div class="qa-in"><input class="inp" data-t autocomplete="off"><button class="btn qa-mic" data-mic title="' + hi('Speak', 'बोलें') + '"' + (SPEECH() ? '' : ' hidden') + '>🎤</button></div><div class="qa-x" data-who></div><p class="note" data-pv></p>' +
     '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-n>' + hi('Close', 'बंद करें') + '</button><button class="btn pri" data-y>' + hi('Add', 'जोड़ें') + '</button></div></div>');
@@ -6872,7 +6914,7 @@ function quickAdd(kind) {
   const prev = () => {
     const x = quickParse(kind, t.value);
     pv.textContent = !t.value.trim() ? (SPEECH() ? hi('Type it, or tap 🎤 and speak in Hindi or English.', 'लिखें, या 🎤 दबाकर हिंदी या अंग्रेज़ी में बोलें।') : '') :
-      kind === 'guest' ? '→ ' + (x.name || '?') + (x.phone ? ' · ' + x.phone : '') : kind === 'payment' ? '→ ' + (x.payee || '?') + (x.amount ? ' · ' + inr(x.amount) : '') : '→ ' + x.task;
+      kind === 'guest' ? '→ ' + (x.name || '?') + (x.phone ? ' · ' + x.phone : '') + (x.plus ? ' · +' + x.plus + ' ' + hi('with them', 'साथ में') : '') : kind === 'payment' ? '→ ' + (x.payee || '?') + (x.amount ? ' · ' + inr(x.amount) : '') : '→ ' + x.task;
   };
   t.oninput = prev;
   t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-y]', m).click(); } };
@@ -6895,10 +6937,10 @@ function quickAdd(kind) {
   $('[data-y]', m).onclick = () => {
     const x = quickParse(kind, t.value), coll = QA_KINDS.find(k => k[0] === kind)[4];
     let row;
-    if (kind === 'guest') { if (!x.name) return toast(hi('Add a name', 'नाम लिखें')); row = { name: x.name, group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, phone: x.phone ? (on('phonecheck') ? phoneFmt(x.phone) : x.phone) : '' }; }
+    if (kind === 'guest') { if (!x.name) return toast(hi('Add a name', 'नाम लिखें')); row = { name: x.name, group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, phone: x.phone ? (on('phonecheck') ? phoneFmt(x.phone) : x.phone) : '', plus: x.plus || '' }; }
     else if (kind === 'task') { if (!x.task) return toast(hi('Write the task', 'काम लिखें')); const a = $('[data-as]', m); row = { task: x.task, cat: 'Other', who: a ? a.value : '', priority: 'Medium', status: 'Not Started', daysBefore: 30 }; if (row.who && CLOUD.on && CLOUD.email) row.asgBy = CLOUD.email; }
     else { if (!x.payee && !x.amount) return toast(hi('Write who and how much', 'किसे और कितना, लिखें')); const du = $('[data-due]', m); row = { line: '', payee: x.payee, desc: 'Advance', amount: x.amount, status: 'Pending', mode: 'Bank Transfer', by: 'Bride Family', due: du ? du.value : '' }; }
-    if (typeof canAdd === 'function' && !canAdd(coll)) return;
+    if (typeof canAdd === 'function' && !canAdd(coll, kind === 'guest' ? heads(row) : 1)) return;
     row.id = uid(); S[coll].push(row);
     UNDO.push({ coll, id: row.id, row: null, label: 'Added ' + (kind === 'task' ? 'a task' : 'a ' + kind), add: true }); undoBtn(); dirty();
     const y = window.scrollY; renderAll(); window.scrollTo(0, y);
@@ -6915,6 +6957,69 @@ function fabHtml() {
 document.addEventListener('click', e => { if (e.target.closest('[data-qa]')) { e.preventDefault(); quickAdd(); } });
 
 if (PARENTS()) document.documentElement.classList.add('parents');
+
+/* ===== party.js ===== */
+/* ---------- a family in one row: the head's name and number, and how many come with them ---------- */
+
+/** One tap for the whole party (used by the Guest List; the grid has already kept the row for Undo). */
+function partyRsvp(g, v) {
+  partyAnswer(g, v);
+  const n = heads(g), e = UNDO[UNDO.length - 1], who = g.name || g.group || 'guest';
+  if (e) e.label = 'Changed RSVP of “' + String(who).slice(0, 30) + '”';
+  toast(who + ': ' + n + (v === 'C' ? ' coming' : ' not coming'), 'Undo', () => undo(e));
+}
+/** The "RSVP for all" cell: coming / not coming, for the head and everyone with them. */
+function partyBtns(r) {
+  const n = heads(r), yes = r.rsvp === 'Confirmed', no = r.rsvp === 'Declined';
+  return '<span class="pty"><button data-act="yes" class="btn sm' + (yes ? ' on' : '') + '"' + dis() + ' title="Everyone is coming, to every function they are invited to">✓ ' + n + '</button><button data-act="no" class="btn sm' + (no ? ' off' : '') + '"' + dis() + ' title="Nobody is coming">✕</button></span>';
+}
+
+/** Add a family by its head: name, number, +1/+2/+3/+4 or more, and the functions they are invited to. */
+function addFamily(side) {
+  if (RO()) return;
+  const fns = S.functions.filter(f => f.name && f.active !== 'No').map(f => f.name), skip = new Set(); // functions they are not invited to
+  let plus = 1, more = false;
+  const m = modal('<div class="afam" data-notr><h2>👨‍👩‍👧 ' + hi('Add a family', 'परिवार जोड़ें') + '</h2><p class="note">' + hi('Only the head of the family. The others are counted, no names or numbers needed.', 'सिर्फ़ परिवार के मुखिया। बाकी लोग गिने जाएँगे, नाम या नंबर की ज़रूरत नहीं।') + '</p>' +
+    '<div class="row2"><label class="field">' + hi('Head of the family', 'परिवार के मुखिया') + '<input class="inp" data-n autocomplete="off" placeholder="' + hi('e.g. Rakesh Sharma', 'जैसे राकेश शर्मा') + '"></label><label class="field">' + hi('Phone', 'फ़ोन') + '<input class="inp" data-p type="tel" inputmode="tel" autocomplete="off" placeholder="98765 43210"></label></div>' +
+    '<div class="field">' + hi('How many come with them?', 'उनके साथ कितने लोग?') + '<div class="chips" data-plus></div></div>' +
+    '<label class="field">' + hi('Side', 'पक्ष') + '<select class="sel" data-s><option value="">—</option>' + L('Side').map(x => '<option value="' + esc(x) + '"' + (x === side ? ' selected' : '') + '>' + esc(LANG === 'hi' ? trText(x) : x) + '</option>').join('') + '</select></label>' +
+    (fns.length ? '<div class="field">' + hi('Invited to', 'किस-किस में बुलाया है') + '<div class="chips" data-fns></div></div>' : '') +
+    '<p class="note" data-sum aria-live="polite"></p>' +
+    '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-x>' + hi('Close', 'बंद करें') + '</button><button class="btn" data-again>' + hi('Save & add another', 'सेव करें और एक और जोड़ें') + '</button><button class="btn pri" data-ok>' + hi('Save', 'सेव करें') + '</button></div></div>');
+  const nm = $('[data-n]', m), tel = $('[data-p]', m), box = $('[data-plus]', m), fb = $('[data-fns]', m);
+  const sum = () => { const n = heads({ plus }); $('[data-sum]', m).textContent = hi('Counts as ' + n + (n === 1 ? ' guest' : ' guests') + ' for plates, rooms and cars.', 'खाने, कमरों और गाड़ियों में ' + n + ' मेहमान गिने जाएँगे।'); };
+  const draw = () => {
+    const chip = (n, t, isOn) => '<button type="button" class="chip' + (isOn ? ' on' : '') + '" aria-pressed="' + isOn + '" data-v="' + n + '">' + t + '</button>';
+    box.innerHTML = [0, 1, 2, 3, 4].map(n => chip(n, n ? '+' + n : hi('Just them', 'सिर्फ़ वही'), !more && plus === n)).join('') + chip('more', hi('More', 'ज़्यादा'), more) +
+      (more ? ' <input class="inp" data-m type="number" inputmode="numeric" min="0" max="' + PLUS_MAX + '" value="' + plus + '" aria-label="' + hi('How many come with them', 'उनके साथ कितने लोग') + '">' : '');
+    if (fb) fb.innerHTML = fns.map((f, i) => '<button type="button" class="chip' + (skip.has(f) ? '' : ' on') + '" aria-pressed="' + !skip.has(f) + '" data-f="' + i + '">' + esc(f) + '</button>').join('');
+    sum();
+  };
+  box.onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    more = b.dataset.v === 'more'; plus = more ? Math.max(5, plus) : +b.dataset.v; draw();
+    if (more) { const i = $('[data-m]', m); i.focus(); i.select(); }
+  };
+  box.oninput = e => { if (e.target.dataset.m != null) { plus = plusOf({ plus: e.target.value }); sum(); } };
+  if (fb) fb.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = fns[+b.dataset.f]; if (skip.has(f)) skip.delete(f); else skip.add(f); draw(); };
+  const save = () => {
+    const name = nm.value.trim(), raw = tel.value.trim();
+    if (!name) { toast(hi('Add the name', 'नाम लिखें')); nm.focus(); return false; }
+    if (!canAdd('guests', heads({ plus }))) return false;
+    const fn = {}; fns.forEach(f => { if (!skip.has(f)) fn[f] = 'Y'; });
+    const row = { id: uid(), name, group: '', side: $('[data-s]', m).value, cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn, phone: raw && on('phonecheck') ? phoneFmt(raw) : raw, plus: plus || '' };
+    S.guests.push(row); UNDO.push({ coll: 'guests', id: row.id, row: null, label: 'Added ' + name, add: true }); undoBtn(); dirty();
+    const y = window.scrollY; renderAll(); window.scrollTo(0, y);
+    toast(hi('Added', 'जोड़ दिया') + ': ' + name + (plus ? ' +' + plus : ''));
+    return true;
+  };
+  $('[data-x]', m).onclick = () => m.remove();
+  $('[data-ok]', m).onclick = () => { if (save()) m.remove(); };
+  /* the next family keeps the same side and functions */
+  $('[data-again]', m).onclick = () => { if (save()) { nm.value = ''; tel.value = ''; plus = 1; more = false; draw(); nm.focus(); } };
+  [nm, tel].forEach(i => { i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (i === nm && !tel.value) tel.focus(); else $('[data-again]', m).click(); } }; });
+  draw(); setTimeout(() => nm.focus(), 30);
+}
 
 /* ===== wedday.js ===== */
 /* ---------- wedding days: Now / Next on the run sheet, and each vendor's own timings on WhatsApp ---------- */

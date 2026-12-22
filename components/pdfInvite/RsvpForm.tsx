@@ -10,11 +10,11 @@ type Done = { yes: string[]; count: number };
 export function RsvpForm({ slug, guest, family, bride, groom, by, events }: Props) {
   const key = `rsvp:${slug}/${guest ?? ""}`;
   const [name, setName] = useState(family), [side, setSide] = useState(""), [no, setNo] = useState<string[]>([]);
-  const [count, setCount] = useState(2), [meal, setMeal] = useState(""), [note, setNote] = useState("");
+  const [count, setCount] = useState(0), [meal, setMeal] = useState(""), [note, setNote] = useState("");
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [done, setDone] = useState<Done | null>(null);
   useEffect(() => {
     // Someone who has replied on this phone sees their answer first, and can change it.
-    const t = setTimeout(() => { try { const was = JSON.parse(localStorage.getItem(key) || "null"); if (Array.isArray(was?.yes)) { setDone(was); setCount(was.count || 2); } } catch { /* private mode */ } });
+    const t = setTimeout(() => { try { const was = JSON.parse(localStorage.getItem(key) || "null"); if (Array.isArray(was?.yes)) { setDone(was); setCount(was.count || 0); } } catch { /* private mode */ } });
     return () => clearTimeout(t);
   }, [key]);
 
@@ -83,12 +83,12 @@ export function RsvpForm({ slug, guest, family, bride, groom, by, events }: Prop
               </>
             )}
             <div className="grid grid-cols-2 gap-3">
-              <label><span className="lbl">How many are coming</span><input className="field" type="number" inputMode="numeric" min={1} max={50} value={count || ""} onChange={(e) => setCount(Math.min(50, Math.max(0, Math.floor(Number(e.target.value)))))} onBlur={() => setCount((c) => c || 1)} /></label>
+              <label><span className="lbl">How many are coming</span><input className="field" type="number" inputMode="numeric" min={1} max={50} required value={count || ""} onChange={(e) => setCount(Math.min(50, Math.max(0, Math.floor(Number(e.target.value)))))} onBlur={() => setCount((c) => c || 1)} /></label>
               <label><span className="lbl">Food</span><select className="field" value={meal} onChange={(e) => setMeal(e.target.value)}><option value="">No preference</option><option>Vegetarian</option><option>Non-vegetarian</option><option>Jain</option><option>Vegan</option></select></label>
             </div>
             <label><span className="lbl">A message for the couple <span className="font-normal text-muted">(optional)</span></span><textarea className="field" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
             {error && <p role="alert" className="text-sm text-maroon">{error}</p>}
-            <button type="submit" className="btn min-h-13 border-maroon bg-maroon text-base text-white hover:bg-maroon/90" disabled={busy || !yes.length || !count}>{busy ? "Sending…" : yes.length === events.length ? "Yes, we’re coming" : `Coming to ${yes.length} of ${events.length}`}</button>
+            <button type="submit" className="btn min-h-13 border-maroon bg-maroon text-base text-white hover:bg-maroon/90" disabled={busy || !yes.length}>{busy ? "Sending…" : yes.length === events.length ? "Yes, we’re coming" : `Coming to ${yes.length} of ${events.length}`}</button>
             <button type="button" className="btn" disabled={busy} onClick={() => send([])}>Sorry, we can’t make it</button>
           </form>
         )}

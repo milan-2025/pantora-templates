@@ -15,6 +15,10 @@ describe("planner quick add: reading what was typed or said", () => {
     expect(quickParse("guest", "+91 98290-12345, Meena aunty")).toEqual({ name: "Meena aunty", phone: "+919829012345" });
     expect(quickParse("guest", "शर्मा जी")).toEqual({ name: "शर्मा जी", phone: "" });
   });
+  it("guest: +N is how many come with them, and never part of the number", () => {
+    expect(quickParse("guest", "Sharma uncle 98290 12345 +4")).toEqual({ name: "Sharma uncle", phone: "9829012345", plus: 4 });
+    expect(quickParse("guest", "Sharma uncle +2, +91 98290 12345")).toEqual({ name: "Sharma uncle", phone: "+919829012345", plus: 2 });
+  });
   it("payment: payee and amount, with thousand and lakh in English or Hindi", () => {
     expect(quickParse("payment", "Caterer advance 50 thousand")).toEqual({ payee: "Caterer", amount: 50000 });
     expect(quickParse("payment", "हलवाई को 50 हज़ार")).toEqual({ payee: "हलवाई", amount: 50000 });

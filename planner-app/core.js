@@ -197,6 +197,18 @@ function dirty() { if (typeof CLOUD !== 'undefined' && CLOUD.readOnly) return; s
 /* ---------- derived numbers (the "formulas" of the Excel) ---------- */
 const d = () => D || (D = compute());
 
+/* A guest row can stand for a whole party: the head's name and number, and `plus`, how many come with them (not named). */
+const PLUS_MAX = 49;
+const plusOf = g => Math.min(PLUS_MAX, Math.max(0, Math.floor(num(g && g.plus))));
+/** People on one guest row, and on several. */
+const heads = g => 1 + plusOf(g);
+const headsOf = gs => gs.reduce((t, g) => t + heads(g), 0);
+/** One answer for the whole party: v is 'C' (coming) or 'N' (not coming), for every function they are invited to. */
+function partyAnswer(g, v) {
+  g.rsvp = v === 'C' ? 'Confirmed' : 'Declined';
+  Object.keys(g.fn || {}).forEach(f => { if (g.fn[f]) g.fn[f] = v; });
+}
+
 function fnState(g, fn) {
   const c = (g.fn || {})[fn];
   if (!c) return null;
@@ -231,22 +243,23 @@ function compute() {
   /* groups */
   o.groups = new Map();
   G.forEach(g => { const k = gk(g); if (!o.groups.has(k)) o.groups.set(k, []); o.groups.get(k).push(g); });
-  o.nGuests = G.length; o.nGroups = o.groups.size;
-  o.sent = G.filter(g => g.invited === 'Yes').length;
-  o.conf = G.filter(g => g.rsvp === 'Confirmed').length;
-  o.decl = G.filter(g => g.rsvp === 'Declined').length;
+  o.nGuests = headsOf(G); o.nGroups = o.groups.size;
+  /* invitations go to rows (one message for a whole party); everything else counts people */
+  o.nInvites = G.length; o.sent = G.filter(g => g.invited === 'Yes').length;
+  o.conf = headsOf(G.filter(g => g.rsvp === 'Confirmed'));
+  o.decl = headsOf(G.filter(g => g.rsvp === 'Declined'));
   o.await = o.nGuests - o.conf - o.decl;
   /* functions */
   const fns = S.functions.filter(f => f.active !== 'No' && f.name);
   o.fns = fns.map(f => {
     const r = { f, inv: 0, conf: 0, pend: 0, decl: 0, a: { Confirmed: 0, Pending: 0 }, k: { Confirmed: 0, Pending: 0 }, diet: {} };
     G.forEach(g => {
-      const s = fnState(g, f.name); if (!s) return;
-      r.inv++; if (s === 'Confirmed') r.conf++; else if (s === 'Pending') r.pend++; else r.decl++;
+      const s = fnState(g, f.name), n = heads(g); if (!s) return;
+      r.inv += n; if (s === 'Confirmed') r.conf += n; else if (s === 'Pending') r.pend += n; else r.decl += n;
       if (s !== 'Declined') {
         const age = g.age || 'Adult';
-        if (age === 'Adult') r.a[s]++; else if (age === 'Child') r.k[s]++;
-        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : 1);
+        if (age === 'Adult') r.a[s] += n; else if (age === 'Child') r.k[s] += n;
+        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : n);
       }
     });
     const c = S.cat, pf = c.perFn[f.name] || { meal: 'Dinner', cost: 0 };
@@ -260,7 +273,7 @@ function compute() {
   const hk = h => h.hotel + ' - ' + h.type;
   o.hotelKey = hk;
   o.stayNeed = new Map();
-  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + heads(g)); });
   o.stayNeedN = Array.from(o.stayNeed.values()).reduce((a, b) => a + b, 0);
   o.roomCalc = {};
   /* beds per family per night, added up across all its rows (a family can be split across room types or hotels) */
@@ -314,7 +327,7 @@ function compute() {
   const vk = v => v.operator + ' - ' + v.type;
   o.vehKey = vk;
   o.trNeed = new Map();
-  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + heads(g)); });
   o.trNeedN = Array.from(o.trNeed.values()).reduce((a, b) => a + b, 0);
   o.trCalc = {};
   /* seats per family per day, added up across its rows */

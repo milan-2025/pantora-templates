@@ -124,14 +124,14 @@ function invCard(onPage) {
     // Sent from the planner (Sent? = Yes) or from the invite editor's send list: one count, the same in both.
     const invSent = new Set((INV.sent || []).map(x => String(x).trim().toLowerCase()));
     const sentFam = Array.from(o.groups.entries()).filter(([k, ms]) => ms.some(g => g.invited === 'Yes') || invSent.has(String(k).trim().toLowerCase())).length;
-    const checks = rep.filter(x => x.ir.n && x.ir.n !== x.members.length).slice(0, 3);
+    const checks = rep.filter(x => x.ir.n && x.ir.n !== headsOf(x.members)).slice(0, 3);
     const rv = (INV.review || []).length;
     card.innerHTML = '<h3>💌 Wedding invite <small>' + esc(INV.url.replace(/^https?:\/\//, '')) + '</small></h3>' +
       '<div class="grid g4" style="margin:6px 0 10px">' + kpi('Families on the invite', INV.families, o.nGroups + ' in your Guest List') + kpi('Invites sent', sentFam, 'families, from the Guest List', 'm') + kpi('Replied', rep.length, coming + ' people coming', 't') + kpi('Blessings', bl.length, todo ? todo + ' to thank' : 'all thanked', 'c') + '</div>' +
       '<p class="note">' + invStatusLine() + '</p>' +
       (INV.note ? '<div class="banner" style="margin:8px 0"><span>📋 Planner changes waiting in the invite draft: <b>' + esc(INV.note) + '</b>. Open the editor to check them and press <b>Save &amp; publish</b>.</span></div>' : '') +
       (rv ? '<div class="banner" style="margin:8px 0"><span>📨 <b>' + rv + ' new RSVP' + (rv > 1 ? 's' : '') + '</b> from the general link ' + (rv > 1 ? 'need' : 'needs') + ' matching to a family.</span><span class="sp"></span><button class="btn sm pri" data-inv="review">Review</button></div>' : '') +
-      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + x.members.length + ' listed').join(' · ') + '</p>' : '') +
+      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + headsOf(x.members) + ' listed').join(' · ') + '</p>' : '') +
       '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
   }
   card.onclick = e => {
