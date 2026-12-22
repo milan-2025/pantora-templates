@@ -6240,7 +6240,6 @@ function boot() {
 }
 // Small handle for support and automated tests (browser console: PP.state()).
 window.PP = { state: () => S, dirty, renderAll, uid, api, upgradeModal, cloud: CLOUD };
-boot();
 
 /* ===== notify.js ===== */
 /* ---------- notifications: the 🔔 bell, each person's settings, phone notifications ---------- */
@@ -8235,6 +8234,8 @@ const _accountPro = VIEWS.account; VIEWS.account = function () {
   if (CLOUD.on && !CLOUD.studio && !studioNow() && CLOUD.meta && CLOUD.meta.role === 'owner') { const c = el('<div class="card"><h3>Plan weddings for clients?</h3><p>Planner Pro keeps every wedding in one login, with your logo on each couple’s planner.</p><a class="btn keep" href="/planner-pro">See Planner Pro</a></div>'); out.push(c); }
   return out;
 };
+
+boot();
 
 });
 </script>

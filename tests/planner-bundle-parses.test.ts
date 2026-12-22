@@ -17,6 +17,17 @@ describe("built planner app", () => {
     for (const s of scripts) expect(() => new Function(s)).not.toThrow();
   });
 
+  it("starts only after every page is added, so a page can be opened straight from its address", () => {
+    const js = scripts.join("\n");
+    const start = js.lastIndexOf("\nboot();");
+    expect(js.match(/^boot\(\);$/gm)).toHaveLength(1);
+    for (const v of ["ids", "seating", "sangeet", "autowa"]) {
+      const at = js.indexOf(`VIEWS.${v} = `);
+      expect(at).toBeGreaterThan(0);
+      expect(at).toBeLessThan(start);
+    }
+  });
+
   it("has an offline worker that parses", () => {
     for (const f of ["public/planner-sw.js", "public/planner/sw.js"]) expect(() => new Function(readFileSync(f, "utf8"))).not.toThrow();
   });
