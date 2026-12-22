@@ -167,6 +167,22 @@ export const Planners: CollectionConfig = {
       ],
     },
     {
+      type: "collapsible",
+      label: "Automatic WhatsApp",
+      admin: { initCollapsed: true },
+      fields: [
+        { type: "row", fields: [
+          { name: "waCredits", type: "number", label: "WhatsApp credits", admin: { width: "50%", description: "Messages they can still send. Change it to give credits by hand." } },
+          { name: "waInterestAt", type: "date", label: "Asked for auto WhatsApp", admin: { width: "50%", readOnly: true, description: "When they pressed “Tell me when it's ready”." } },
+        ] },
+        { name: "waOrderId", type: "text", index: true, label: "Credits order", admin: { readOnly: true } },
+        { name: "waOrderCredits", type: "number", admin: { hidden: true } },
+        { name: "waOrderAmount", type: "number", label: "Credits order amount (₹)", admin: { readOnly: true } },
+        { name: "waOrderPaid", type: "checkbox", label: "Credits order paid", admin: { readOnly: true } },
+        { name: "waPaymentId", type: "text", admin: { hidden: true } },
+      ],
+    },
+    {
       name: "shareToken",
       type: "text",
       index: true,

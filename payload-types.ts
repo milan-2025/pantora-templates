@@ -79,6 +79,8 @@ export interface Config {
     'planner-logins': PlannerLogin;
     'planner-notify': PlannerNotify;
     'guest-ids': GuestId;
+    'wa-sends': WaSend;
+    'wa-optouts': WaOptout;
     'app-passwords': AppPassword;
     'photo-galleries': PhotoGallery;
     'photo-items': PhotoItem;
@@ -123,6 +125,8 @@ export interface Config {
     'planner-logins': PlannerLoginsSelect<false> | PlannerLoginsSelect<true>;
     'planner-notify': PlannerNotifySelect<false> | PlannerNotifySelect<true>;
     'guest-ids': GuestIdsSelect<false> | GuestIdsSelect<true>;
+    'wa-sends': WaSendsSelect<false> | WaSendsSelect<true>;
+    'wa-optouts': WaOptoutsSelect<false> | WaOptoutsSelect<true>;
     'app-passwords': AppPasswordsSelect<false> | AppPasswordsSelect<true>;
     'photo-galleries': PhotoGalleriesSelect<false> | PhotoGalleriesSelect<true>;
     'photo-items': PhotoItemsSelect<false> | PhotoItemsSelect<true>;
@@ -162,6 +166,7 @@ export interface Config {
     'invite-plans': InvitePlan;
     'guest-app-plans': GuestAppPlan;
     'planner-landing': PlannerLanding;
+    'wa-settings': WaSetting;
     'workout-settings': WorkoutSetting;
     'photo-plans': PhotoPlan;
     'hostbook-settings': HostbookSetting;
@@ -172,6 +177,7 @@ export interface Config {
     'invite-plans': InvitePlansSelect<false> | InvitePlansSelect<true>;
     'guest-app-plans': GuestAppPlansSelect<false> | GuestAppPlansSelect<true>;
     'planner-landing': PlannerLandingSelect<false> | PlannerLandingSelect<true>;
+    'wa-settings': WaSettingsSelect<false> | WaSettingsSelect<true>;
     'workout-settings': WorkoutSettingsSelect<false> | WorkoutSettingsSelect<true>;
     'photo-plans': PhotoPlansSelect<false> | PhotoPlansSelect<true>;
     'hostbook-settings': HostbookSettingsSelect<false> | HostbookSettingsSelect<true>;
@@ -1205,6 +1211,19 @@ export interface Planner {
    */
   photoGallery?: string | null;
   /**
+   * Messages they can still send. Change it to give credits by hand.
+   */
+  waCredits?: number | null;
+  /**
+   * When they pressed “Tell me when it's ready”.
+   */
+  waInterestAt?: string | null;
+  waOrderId?: string | null;
+  waOrderCredits?: number | null;
+  waOrderAmount?: number | null;
+  waOrderPaid?: boolean | null;
+  waPaymentId?: string | null;
+  /**
    * Set when the couple shares their run sheet by link (pandoratemplates.com/planner/share/<code>). Empty = no link. The couple turns it on or off in the planner.
    */
   shareToken?: string | null;
@@ -1452,6 +1471,58 @@ export interface GuestId {
   consentAt?: string | null;
   ref?: string | null;
   size?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Messages sent by the planner's automatic WhatsApp. Failed ones give the couple their credit back.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-sends".
+ */
+export interface WaSend {
+  id: string;
+  planner: string | Planner;
+  kind?: string | null;
+  lang?: string | null;
+  phone?: string | null;
+  name?: string | null;
+  guests?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  params?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status?: ('queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled') | null;
+  answer?: string | null;
+  error?: string | null;
+  waId?: string | null;
+  tries?: number | null;
+  claimedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People who replied STOP to an automatic message. They never get another one, from any wedding, unless they reply START.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-optouts".
+ */
+export interface WaOptout {
+  id: string;
+  phone: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -2574,6 +2645,14 @@ export interface PayloadLockedDocument {
         value: string | GuestId;
       } | null)
     | ({
+        relationTo: 'wa-sends';
+        value: string | WaSend;
+      } | null)
+    | ({
+        relationTo: 'wa-optouts';
+        value: string | WaOptout;
+      } | null)
+    | ({
         relationTo: 'app-passwords';
         value: string | AppPassword;
       } | null)
@@ -3126,6 +3205,13 @@ export interface PlannersSelect<T extends boolean = true> {
   orderPack?: T;
   packAt?: T;
   photoGallery?: T;
+  waCredits?: T;
+  waInterestAt?: T;
+  waOrderId?: T;
+  waOrderCredits?: T;
+  waOrderAmount?: T;
+  waOrderPaid?: T;
+  waPaymentId?: T;
   shareToken?: T;
   invite?: T;
   crossSellAt?: T;
@@ -3228,6 +3314,36 @@ export interface GuestIdsSelect<T extends boolean = true> {
   consentAt?: T;
   ref?: T;
   size?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-sends_select".
+ */
+export interface WaSendsSelect<T extends boolean = true> {
+  planner?: T;
+  kind?: T;
+  lang?: T;
+  phone?: T;
+  name?: T;
+  guests?: T;
+  params?: T;
+  status?: T;
+  answer?: T;
+  error?: T;
+  waId?: T;
+  tries?: T;
+  claimedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-optouts_select".
+ */
+export interface WaOptoutsSelect<T extends boolean = true> {
+  phone?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4268,6 +4384,32 @@ export interface PlannerLanding {
   createdAt?: string | null;
 }
 /**
+ * Invitations, reminders and updates sent by WhatsApp itself, with one-tap RSVP buttons. Set it up first with docs/planner/AUTOMATIC_WHATSAPP.md, try it with your own planner in Testing, then switch it on.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-settings".
+ */
+export interface WaSetting {
+  id: string;
+  mode: 'soon' | 'test' | 'on';
+  /**
+   * One per line: the emails that own the planners you're testing with. Give them credits under Customer planners → WhatsApp credits.
+   */
+  testers?: string | null;
+  /**
+   * One credit = one message to one number. Meta charges you for each message delivered, so keep the price per credit above that.
+   */
+  packs?:
+    | {
+        credits: number;
+        price: number;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Changes apply within a minute. Prices, friends and photos a week are set per plan under Workout plans.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4603,6 +4745,24 @@ export interface PlannerLandingSelect<T extends boolean = true> {
   seededAt?: T;
   vapidPublic?: T;
   vapidPrivate?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-settings_select".
+ */
+export interface WaSettingsSelect<T extends boolean = true> {
+  mode?: T;
+  testers?: T;
+  packs?:
+    | T
+    | {
+        credits?: T;
+        price?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

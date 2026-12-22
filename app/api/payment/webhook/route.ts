@@ -8,6 +8,7 @@ import { markPhotosPaid } from "@/lib/photos/server";
 import { markHostbookPaid } from "@/lib/hostbook/server";
 import { markCrmPaid } from "@/lib/crm/billing";
 import { markGuestAppPaid } from "@/lib/guestApp/server";
+import { markWaPaid } from "@/lib/waAuto/server";
 import { hmacHex, signaturesMatch } from "@/lib/payments";
 
 /**
@@ -62,7 +63,9 @@ export async function POST(req: Request) {
         const crm = invite.found || planner?.found || workout?.found || pledge?.found || photos?.found || hostbook?.found ? null : await markCrmPaid(orderId, payment?.id);
         // Or a wedding guest app plan.
         const guestApp = invite.found || planner?.found || workout?.found || pledge?.found || photos?.found || hostbook?.found || crm?.found ? null : await markGuestAppPaid(payload, orderId, payment?.id);
-        if (!invite.found && !planner?.found && !workout?.found && !pledge?.found && !photos?.found && !hostbook?.found && !crm?.found && !guestApp?.found) console.log(`[webhook] no order ${orderId} on this site; ignored`);
+        // Or WhatsApp message credits for a wedding planner.
+        const wa = invite.found || planner?.found || workout?.found || pledge?.found || photos?.found || hostbook?.found || crm?.found || guestApp?.found ? null : await markWaPaid(payload, orderId, payment?.id);
+        if (!invite.found && !planner?.found && !workout?.found && !pledge?.found && !photos?.found && !hostbook?.found && !crm?.found && !guestApp?.found && !wa?.found) console.log(`[webhook] no order ${orderId} on this site; ignored`);
       }
     }
   }
