@@ -1,11 +1,11 @@
 /** The mark across every free preview link (invite website, PDF replies page). Gone once the invite is paid for. */
 
-const W = 460, H = 430;
+const W = 250, H = 230;
 const line = (y: number, size: number, text: string) =>
-  `<text x="${W / 2}" y="${y}" font-size="${size}" fill="#fff" fill-opacity=".5" stroke="#3b1f4a" stroke-opacity=".6" stroke-width="1.6" paint-order="stroke">${text}</text>`;
+  `<text x="${W / 2}" y="${y}" font-size="${size}" fill="#fff" fill-opacity=".34" stroke="#3b1f4a" stroke-opacity=".45" stroke-width="1" paint-order="stroke">${text}</text>`;
 const SVG =
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><g transform="rotate(-28 ${W / 2} ${H / 2})" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" letter-spacing="2">` +
-  line(170, 66, "PANDORA") + line(228, 54, "TEMPLATES") + line(280, 38, "PREVIEW ONLY") + "</g></svg>";
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><g transform="rotate(-28 ${W / 2} ${H / 2})" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" letter-spacing="1">` +
+  line(95, 33, "PANDORA") + line(124, 27, "TEMPLATES") + line(150, 19, "PREVIEW ONLY") + "</g></svg>";
 
 /** CSS background with the repeated mark. */
 export const PREVIEW_MARK = `url("data:image/svg+xml,${encodeURIComponent(SVG).replace(/'/g, "%27")}")`;

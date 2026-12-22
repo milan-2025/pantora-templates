@@ -132,14 +132,21 @@ export async function renderPdf(input: PdfInput): Promise<Uint8Array> {
   return doc.save();
 }
 
-/** Large lines of text from edge to edge, over the finished page. The buttons under it still work. */
+/** Small, see-through marks spread over the finished page. The buttons under them still work. */
 function mark(page: PDFPage, font: PDFFont) {
-  const { width: w, height: h } = page.getSize(), turn = 32, a = (turn * Math.PI) / 180;
-  const rows: [string, number][] = [["PREVIEW ONLY", 0.115], ["PANDORA TEMPLATES", 0.1]];
-  for (let i = -3; i <= 3; i++) {
-    const [text, k] = rows[Math.abs(i) % 2 ? 0 : 1], size = w * k, half = font.widthOfTextAtSize(text, size) / 2;
-    const cy = h / 2 + i * h * 0.17 - size * 0.35;
-    page.drawText(text, { x: w / 2 - half * Math.cos(a), y: cy - half * Math.sin(a), size, font, color: hex("#3b1f4a"), opacity: 0.3, rotate: degrees(turn) });
+  const { width: w, height: h } = page.getSize(), turn = 28, a = (turn * Math.PI) / 180;
+  const lines: [string, number, number][] = [["PANDORA TEMPLATES", 0.042, 0], ["PREVIEW ONLY", 0.034, -0.05]]; // text, size, how far below
+  for (let i = 0; i < 5; i++) {
+    // Every other row is shifted, so the marks sit like bricks instead of in columns.
+    for (const at of i % 2 ? [0.5] : [0.2, 0.8]) {
+      for (const [text, k, below] of lines) {
+        const size = w * k, half = font.widthOfTextAtSize(text, size) / 2, drop = w * below;
+        page.drawText(text, {
+          x: w * at - half * Math.cos(a) - drop * Math.sin(a), y: h * (0.9 - i * 0.2) - half * Math.sin(a) + drop * Math.cos(a),
+          size, font, color: hex("#3b1f4a"), opacity: 0.2, rotate: degrees(turn),
+        });
+      }
+    }
   }
 }
 

@@ -35,7 +35,7 @@ const TAPS = [
   { icon: "Mail", name: "RSVP", text: "Asks who is coming to which function, and tells you straight away." },
 ];
 const FAQS = [
-  { question: "Can I try it before I pay?", answer: "Yes. The Send tab makes a free preview link to the whole PDF, so you can tap every button and ask close family to check it. It has a large Pandora Templates watermark and doesn’t save replies. Paying removes the watermark." },
+  { question: "Can I try it before I pay?", answer: "Yes. The Send tab makes a free preview link to the whole PDF, so you can tap every button and ask close family to check it. It has a Pandora Templates watermark and doesn’t save replies. Paying removes the watermark." },
   { question: "Do the buttons work inside WhatsApp?", answer: "Yes. Guests open the PDF from the chat in their phone’s PDF viewer and tap the buttons on the card. The address and the date can be tapped too. You can also send the PDF as a link, which opens in their browser." },
   { question: "Can each family get only the functions they are invited to?", answer: "Yes, on the Premium and Royal plans. Every family has their own PDF with only their functions, and their RSVP is matched to them." },
   { question: "Does it work with the online wedding planner?", answer: "Yes. Open PDF Invites in your planner: names, functions, venues and families are already filled in, and replies update your Guest List." },
