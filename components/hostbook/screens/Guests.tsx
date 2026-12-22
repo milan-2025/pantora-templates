@@ -1,12 +1,14 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Camera, CheckSquare, ChevronLeft, ChevronRight, Download, Eye, FileText, Loader2, Maximize2, MessageCircle, Pencil, Plus, Search, Square, Star, Trash2, Users, X } from "lucide-react";
+import { ArrowLeft, Camera, CheckSquare, ChevronLeft, ChevronRight, Download, Eye, FileText, Loader2, Maximize2, MessageCircle, Pencil, Plus, Search, Square, Star, Trash2, Users, X, Zap } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
 import { ID_RULES, checkEmail, checkId, checkPhone, isIndian, waLink, type Rec } from "@/lib/hostbook/core";
+import { stillNeeds } from "@/lib/hostbook/quick";
 import { ID_ACCEPT, api, apiDownload, fileKind, uploadSigned } from "../api";
 import { useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay } from "../ui";
 import { BookingRow } from "./Bookings";
+import { NeedsDetails, QuickCheckin } from "./QuickCheckin";
 import { go } from "../App";
 
 const isForeign = (g: Rec) => Boolean(g.nationality) && !/^(india|indian|in)$/i.test(String(g.nationality).trim());
@@ -14,7 +16,7 @@ export const flagBadge = (g: Rec) => (g.flag === "blocked" ? <Badge tone="bad">D
 
 export function Guests({ query = "" }: { query?: string }) {
   const s = useStore();
-  const [q, setQ] = useState(""), [tab, setTab] = useState<"all" | "repeat" | "flagged" | "noid">("all");
+  const [q, setQ] = useState(""), [tab, setTab] = useState<"all" | "repeat" | "flagged" | "noid" | "finish">("all");
   const addFor = new URLSearchParams(query).get("add");
   const [edit, setEdit] = useState<Rec | "new" | null>(addFor ? "new" : null);
   const stays = useMemo(() => {
@@ -27,6 +29,7 @@ export function Guests({ query = "" }: { query?: string }) {
     if (q && !text.includes(q.toLowerCase())) return false;
     if (tab === "repeat") return (stays.get(g.id) ?? 0) > 1;
     if (tab === "flagged") return g.flag === "flagged" || g.flag === "blocked";
+    if (tab === "finish") return Boolean(g.needsDetails);
     if (tab === "noid") return !g.idPhotos?.length && !g.idMasked;
     return true;
   }).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
@@ -53,6 +56,8 @@ export function Guests({ query = "" }: { query?: string }) {
     try { const r = await api("ids/remove-many", { body: { guestIds: chosen } }); (r.items as Rec[]).forEach((it) => s.put(it)); setPicked(new Set()); s.toast(`${r.files} ID file(s) deleted`); }
     catch (e) { s.toast((e as Error).message, "bad"); } finally { setBulkBusy(""); }
   };
+  const [quick, setQuick] = useState(false);
+  const toFinish = s.of("guest").filter((g) => g.needsDetails).length;
   const onSaved = async (g: Rec) => {
     if (addFor) {
       const b = s.byId.get(addFor);
@@ -62,8 +67,8 @@ export function Guests({ query = "" }: { query?: string }) {
   };
   return (
     <div>
-      <PageHead title="Guests" sub={`${s.of("guest").length} in your guest register`} action={<Button onClick={() => setEdit("new")}><Plus className="size-4" /> Guest</Button>} />
-      <Tabs value={tab} onChange={setTab} tabs={[{ value: "all", label: "All" }, { value: "repeat", label: "Returning" }, ...(s.has("guestFlags") ? [{ value: "flagged" as const, label: "Flagged" }] : []), { value: "noid", label: "No ID yet" }]} />
+      <PageHead title="Guests" sub={`${s.of("guest").length} in your guest register`} action={<div className="flex flex-wrap justify-end gap-2">{s.can("bookings") && s.of("listing").some((l) => !l.archived) && <Button onClick={() => setQuick(true)}><Zap className="size-4" /> Quick check-in</Button>}<Button tone="soft" onClick={() => setEdit("new")}><Plus className="size-4" /> Guest</Button></div>} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ value: "all", label: "All" }, { value: "repeat", label: "Returning" }, ...(s.has("guestFlags") ? [{ value: "flagged" as const, label: "Flagged" }] : []), { value: "noid", label: "No ID yet" }, ...(toFinish || tab === "finish" ? [{ value: "finish" as const, label: `Add details (${toFinish})` }] : [])]} />
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input className="pl-9" placeholder="Search name, phone, email, ID" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         {s.can("ids") && <Button tone={picking ? "primary" : "soft"} onClick={() => { setPicking(!picking); setPicked(new Set()); }} title="Select guests to view, download or delete their IDs together"><CheckSquare className="size-4" /> {picking ? "Done" : "Select"}</Button>}
@@ -87,7 +92,7 @@ export function Guests({ query = "" }: { query?: string }) {
               {picking && (picked.has(g.id) ? <CheckSquare className="size-5 shrink-0 text-teal" /> : <Square className="size-5 shrink-0 text-muted" />)}
               <div className="grid size-10 shrink-0 place-items-center rounded-full bg-mist font-semibold text-teal">{String(g.name || "?").slice(0, 1).toUpperCase()}</div>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5"><b className="truncate">{g.name}</b>{flagBadge(g)}{isForeign(g) && <Badge>{g.nationality}</Badge>}{(stays.get(g.id) ?? 0) > 1 && <Badge tone="teal">{stays.get(g.id)} stays</Badge>}</div>
+                <div className="flex flex-wrap items-center gap-1.5"><b className="truncate">{g.name}</b><NeedsDetails g={g} />{flagBadge(g)}{isForeign(g) && <Badge>{g.nationality}</Badge>}{(stays.get(g.id) ?? 0) > 1 && <Badge tone="teal">{stays.get(g.id)} stays</Badge>}</div>
                 <div className="truncate text-xs text-muted">{[g.phone, g.city, g.idType && `${g.idType} ${g.idMasked ?? ""}`].filter(Boolean).join(" · ")}</div>
               </div>
               {picking && (hasId(g) ? <Badge tone="ok">ID</Badge> : <Badge>No ID</Badge>)}
@@ -96,6 +101,7 @@ export function Guests({ query = "" }: { query?: string }) {
           ))}
         </div>
       ) : <Empty icon={<Users />} title={q ? "No guests match" : "No guests yet"} text="Guests are added when you create a booking, or when guests fill in your online check-in link." />}
+      {quick && <QuickCheckin onClose={() => setQuick(false)} onSaved={(id) => go(`booking/${id}`)} />}
       {bulkView && <BulkIdView ids={bulkView} onClose={() => setBulkView(null)} />}
       {edit && <GuestEditor guest={edit === "new" ? null : edit} onClose={() => { setEdit(null); if (addFor) go(`booking/${addFor}`); }} onSaved={onSaved} />}
     </div>
@@ -124,6 +130,7 @@ export function GuestEditor({ guest, onClose, onSaved }: { guest: Rec | null; on
       const data = { ...f };
       if (guest && !s.can("ids")) delete data.idNumber;
       if (guest && s.can("ids") && !data.idNumber && guest.idMasked) delete data.idNumber;
+      if (guest?.needsDetails) data.needsDetails = stillNeeds({ name: data.name, idNumber: data.idNumber, idMasked: guest.idMasked });
       const g = await s.save("guest", data, guest?.id);
       s.toast("Guest saved"); onClose(); onSaved?.(g);
     } catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(false); }
@@ -353,7 +360,7 @@ export function GuestDetail({ id }: { id: string }) {
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl">{g.name}</h1>
-          <div className="mt-1 flex flex-wrap gap-1.5">{flagBadge(g)}{g.rating ? <Badge tone="warn">{"★".repeat(g.rating)}</Badge> : null}<Badge>{stays.length} stay{stays.length === 1 ? "" : "s"}</Badge></div>
+          <div className="mt-1 flex flex-wrap gap-1.5"><NeedsDetails g={g} />{flagBadge(g)}{g.rating ? <Badge tone="warn">{"★".repeat(g.rating)}</Badge> : null}<Badge>{stays.length} stay{stays.length === 1 ? "" : "s"}</Badge></div>
         </div>
         <div className="flex gap-2">
           {g.phone && <a href={waLink(g.phone, `Hi ${String(g.name).split(" ")[0]}!`)} target="_blank" rel="noreferrer"><Button tone="soft"><MessageCircle className="size-4" /> Chat</Button></a>}

@@ -65,6 +65,8 @@ const nextConfig: NextConfig = {
       // Wedding planner: offline worker for /planner, and run sheets shared by link stay out of search engines.
       // Self-hosted font files (public/fonts): a new version gets a new file name, so they can be cached for a year.
       { source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Text reader for ID photos (public/ocr/<version>): fixed files, fetched once per phone.
+      { source: "/ocr/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Invite theme artwork (public/invite-themes): large images guests load on every open; a week is safe to cache.
       { source: "/invite-themes/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       { source: "/planner-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
