@@ -104,8 +104,8 @@ function defaultMsgs() {
   };
 }
 const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}', task: '{name} {task} {deadline} {daysleft} {priority} {function} {category} {notes} {bride} {groom} {date} {city}', tasklist: '{name} {count} {tasks} {bride} {groom} {date} {city}' };
-/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link}. */
-function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
+/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link} or {pdf}. */
+function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 && t.indexOf('{pdf}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
 const msgText = k => k === 'invite' ? inviteText() : ((S.msgs || {})[k] || defaultMsgs()[k] || '');
 function fillMsg(tpl, vals) {
   const s = S.settings, all = Object.assign({ bride: s.bride || '', groom: s.groom || '', date: dlong(s.date), city: s.city || '' }, vals || {});

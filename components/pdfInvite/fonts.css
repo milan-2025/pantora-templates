@@ -1,0 +1,28 @@
+/* The PDF invite's lettering, shared by the maker's preview, the RSVP page and the landing page. Same files as the PDF itself. */
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/imperial-script.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-devanagari.woff2") format("woff2"); font-display: swap; unicode-range: U+0900-097F, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-bengali.woff2") format("woff2"); font-display: swap; unicode-range: U+0980-09FF, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-gurmukhi.woff2") format("woff2"); font-display: swap; unicode-range: U+0A00-0A7F, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-gujarati.woff2") format("woff2"); font-display: swap; unicode-range: U+0A80-0AFF, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-tamil.woff2") format("woff2"); font-display: swap; unicode-range: U+0B80-0BFF, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-telugu.woff2") format("woff2"); font-display: swap; unicode-range: U+0C00-0C7F, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-kannada.woff2") format("woff2"); font-display: swap; unicode-range: U+0C80-0CFF, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Script"; src: url("/pdf-invites/fonts/noto-malayalam.woff2") format("woff2"); font-display: swap; unicode-range: U+0D00-0D7F, U+200C-200D; size-adjust: 66%; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/besley.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-devanagari.woff2") format("woff2"); font-display: swap; unicode-range: U+0900-097F, U+200C-200D; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-bengali.woff2") format("woff2"); font-display: swap; unicode-range: U+0980-09FF, U+200C-200D; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-gurmukhi.woff2") format("woff2"); font-display: swap; unicode-range: U+0A00-0A7F, U+200C-200D; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-gujarati.woff2") format("woff2"); font-display: swap; unicode-range: U+0A80-0AFF, U+200C-200D; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-tamil.woff2") format("woff2"); font-display: swap; unicode-range: U+0B80-0BFF, U+200C-200D; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-telugu.woff2") format("woff2"); font-display: swap; unicode-range: U+0C00-0C7F, U+200C-200D; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-kannada.woff2") format("woff2"); font-display: swap; unicode-range: U+0C80-0CFF, U+200C-200D; }
+@font-face { font-family: "Card Serif"; src: url("/pdf-invites/fonts/noto-malayalam.woff2") format("woff2"); font-display: swap; unicode-range: U+0D00-0D7F, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/besley-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-devanagari.woff2") format("woff2"); font-display: swap; unicode-range: U+0900-097F, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-bengali.woff2") format("woff2"); font-display: swap; unicode-range: U+0980-09FF, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-gurmukhi.woff2") format("woff2"); font-display: swap; unicode-range: U+0A00-0A7F, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-gujarati.woff2") format("woff2"); font-display: swap; unicode-range: U+0A80-0AFF, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-tamil.woff2") format("woff2"); font-display: swap; unicode-range: U+0B80-0BFF, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-telugu.woff2") format("woff2"); font-display: swap; unicode-range: U+0C00-0C7F, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-kannada.woff2") format("woff2"); font-display: swap; unicode-range: U+0C80-0CFF, U+200C-200D; }
+@font-face { font-family: "Card Italic"; src: url("/pdf-invites/fonts/noto-malayalam.woff2") format("woff2"); font-display: swap; unicode-range: U+0D00-0D7F, U+200C-200D; }

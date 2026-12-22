@@ -15,7 +15,7 @@ function invLoad(force) {
   INV_BUSY = api('/planners/' + CLOUD.id + '/invite').then(r => {
     const was = JSON.stringify(INV); INV = Object.assign({ loaded: true }, r); INV_AT = Date.now();
     const same = JSON.stringify(Object.assign({}, JSON.parse(was), { embed: null })) === JSON.stringify(Object.assign({}, INV, { embed: null }));
-    if (!same && (route === 'dash' || route === 'guests' || route === 'invite')) requestRender(); else if (route === 'invite' && typeof dockSync === 'function') dockSync();
+    if (!same && (route === 'dash' || route === 'guests' || route === 'invite' || route === 'pdfinvite')) requestRender(); else if ((route === 'invite' || route === 'pdfinvite') && typeof dockSync === 'function') dockSync();
     return INV;
   }).catch(() => INV).finally(() => { INV_BUSY = null; });
   return INV_BUSY;

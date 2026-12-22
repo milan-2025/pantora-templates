@@ -1395,8 +1395,8 @@ function defaultMsgs() {
   };
 }
 const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}', task: '{name} {task} {deadline} {daysleft} {priority} {function} {category} {notes} {bride} {groom} {date} {city}', tasklist: '{name} {count} {tasks} {bride} {groom} {date} {city}' };
-/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link}. */
-function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
+/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link} or {pdf}. */
+function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 && t.indexOf('{pdf}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
 const msgText = k => k === 'invite' ? inviteText() : ((S.msgs || {})[k] || defaultMsgs()[k] || '');
 function fillMsg(tpl, vals) {
   const s = S.settings, all = Object.assign({ bride: s.bride || '', groom: s.groom || '', date: dlong(s.date), city: s.city || '' }, vals || {});
@@ -2424,7 +2424,7 @@ function loadHindi() {
   if (HI_LOADING) return HI_LOADING;
   HI_LOADING = new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = '/planner/hi.js?v=97e9995f6aca';
+    s.src = '/planner/hi.js?v=65ecf7cc5d62';
     s.onload = () => { Object.assign(HI, window.PP_HI || {}); TR_PATS = null; TR_MEMO.clear(); HI_READY = Object.keys(HI).length > 0; if (HI_READY) ok(); else { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); } };
     s.onerror = () => { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); };
     document.head.appendChild(s);
@@ -4951,7 +4951,7 @@ function invLoad(force) {
   INV_BUSY = api('/planners/' + CLOUD.id + '/invite').then(r => {
     const was = JSON.stringify(INV); INV = Object.assign({ loaded: true }, r); INV_AT = Date.now();
     const same = JSON.stringify(Object.assign({}, JSON.parse(was), { embed: null })) === JSON.stringify(Object.assign({}, INV, { embed: null }));
-    if (!same && (route === 'dash' || route === 'guests' || route === 'invite')) requestRender(); else if (route === 'invite' && typeof dockSync === 'function') dockSync();
+    if (!same && (route === 'dash' || route === 'guests' || route === 'invite' || route === 'pdfinvite')) requestRender(); else if ((route === 'invite' || route === 'pdfinvite') && typeof dockSync === 'function') dockSync();
     return INV;
   }).catch(() => INV).finally(() => { INV_BUSY = null; });
   return INV_BUSY;
@@ -5225,11 +5225,13 @@ function dockShow(sec, url) {
   if (!DOCK[sec] || DOCK[sec].base !== base || DOCK[sec].pid !== CLOUD.id) {
     if (DOCK[sec]) DOCK[sec].frame.remove();
     const f = document.createElement('iframe');
-    f.className = 'appframe'; f.src = url; f.title = sec === 'photos' ? 'Photo gallery dashboard' : 'Invite editor';
+    f.className = 'appframe'; f.src = url; f.title = sec === 'photos' ? 'Photo gallery dashboard' : sec === 'pdfinvite' ? 'PDF invite maker' : 'Invite editor';
     f.setAttribute('allow', 'clipboard-write; fullscreen; web-share; payment');
     d.appendChild(f);
     DOCK[sec] = { base, frame: f, pid: CLOUD.id };
   }
+  // The PDF maker reads the invite again when its page is opened (the invite or the planner may have changed meanwhile).
+  if (sec === 'pdfinvite' && DOCK[sec].frame.hidden) toFrame(sec, { type: 'pt-pdf-show' });
   DOCK[sec].frame.hidden = false; d.hidden = false;
 }
 function dockHide() { const d = $('#appdock'); if (!d) return; d.hidden = true; dockFull(false); Object.keys(DOCK).forEach(s => { if (DOCK[s]) DOCK[s].frame.hidden = true; }); }
@@ -5237,6 +5239,7 @@ function dockHide() { const d = $('#appdock'); if (!d) return; d.hidden = true; 
 function dockSync() {
   if (route === 'photos' && routeOn('photos') && CLOUD.on && PH.loaded && PH.linked && PH.embed) dockShow('photos', PH.embed);
   else if (route === 'invite' && routeOn('invite') && CLOUD.on && INV.loaded && INV.linked && INV.embed) dockShow('invite', INV.embed);
+  else if (route === 'pdfinvite' && routeOn('pdfinvite') && CLOUD.on && INV.loaded && secCanEdit('invite') && pdfEmbed()) dockShow('pdfinvite', pdfEmbed());
   else dockHide();
 }
 const _appsRenderAll = renderAll;
@@ -5251,6 +5254,12 @@ window.addEventListener('message', e => {
   else if (t === 'pt-photos-changed') { if (Date.now() - PH_AT > 3000) phLoad(true); }
   else if (t === 'pt-invite-pass') invLoad(true).then(() => toFrame('invite', { type: 'pt-invite-key', key: keyOf(INV.embed) }));
   else if (t === 'pt-invite-changed') { invLoad(true); track('InvitePublish'); }
+  else if (t === 'pt-pdf-pass') invLoad(true).then(() => toFrame('pdfinvite', { type: 'pt-pdf-key', key: keyOf(INV.embed) }));
+  else if (t === 'pt-pdf-changed') {
+    invLoad(true); track('PdfInvitePublish');
+    // The invite editor loaded before this change: it opens fresh next time, so it can't save the old details back.
+    if (DOCK.invite && DOCK.invite.frame.hidden) { DOCK.invite.frame.remove(); delete DOCK.invite; }
+  }
 });
 
 /* ---------- the Photo Gallery page ---------- */
@@ -5335,6 +5344,55 @@ VIEWS.dash = function () {
   const v = _appsDash(); if (CLOUD.on) phLoad();
   const c = phDashCard(); if (c) v.splice(Math.min(2, v.length), 0, c);
   return v;
+};
+
+/* ===== pdfinvite.js ===== */
+/* ---------- PDF Invites page: the PDF invite maker (/pdf-invites) inside the planner ----------
+ * The invite as a PDF, one card per function, with buttons for directions, calendar and RSVP. It is the same invite as
+ * the Wedding Invite page (same names, functions, families, plan and replies), so a reply sent from a PDF lands on the
+ * family's guest rows like any other. The maker runs in the dock (see apps.js) with the invite editor's own pass.
+ */
+(function () {
+  const grp = NAV.find(n => n[0] === 'Wedding apps');
+  if (grp) grp[1].splice(grp[1].findIndex(x => x[0] === 'invite') + 1, 0, ['pdfinvite', '📄', 'PDF Invites']);
+  const f = { k: 'pdfinvite', g: 'Wedding apps', icon: '📄', label: 'PDF invites', desc: 'Your invite as a PDF with a card for every function. Guests tap it for directions, their calendar and to RSVP, and each family gets only the functions they’re invited to.', def: 1, simple: 1 };
+  FEATURES.push(f); FEAT[f.k] = f; ROUTE_FEAT[f.k] = f.k;
+  MSG_HELP.invite += ' {pdf}';
+})();
+
+/** The maker's address: the invite editor's short-lived key opens it too. */
+const pdfEmbed = () => (INV.linked && INV.slug && keyOf(INV.embed) ? '/pdf-invites/edit/' + encodeURIComponent(INV.slug) + '#k=' + keyOf(INV.embed) + '&em=1' : '');
+
+/** A family's PDF invite: their own on Premium, else the general one. */
+const pdfLink = g => invLink(g).replace('/i/', '/pdf/');
+const _pdfGuestVals = guestVals;
+guestVals = function (g) { return Object.assign(_pdfGuestVals(g), { pdf: pdfLink(g) }); };
+
+VIEWS.pdfinvite = function () {
+  const head = el('<div>' + ph('PDF Invites', 'Your invite as a PDF, with a card for every function. Guests tap it for directions, to add it to their calendar and to RSVP. Each family gets only the functions they’re invited to, and replies come back to the Guest List.') + '</div>').firstChild;
+  if (!CLOUD.on) return needCloud('PDF Invites', 'PDF invites');
+  invLoad();
+  if (!INV.loaded) return [head, el('<div class="card"><p class="note">Loading your invite…</p></div>')];
+  if (!secCanEdit('invite')) return [head, el('<div class="card"><h3>📄 PDF invites</h3><p>' + esc(CLOUD.meta.owner || '') + ' hasn’t given you access to edit the invite. They can change this in <b>Sharing</b>.</p></div>')];
+  if (!INV.linked) {
+    const c = el('<div class="card"><h3>📄 Make your PDF invites</h3><p>Your names, functions, venues and families are filled in from this planner. Designing is free, and so is a watermarked preview link. Sending the final PDFs needs an invite plan, which also includes your invite website.</p><div class="bar"><button class="btn pri" data-make>Make my PDF invites</button><button class="btn" data-connect>I already have an invite</button></div></div>');
+    c.querySelector('[data-make]').onclick = async e => {
+      const b = e.target; b.disabled = true;
+      try { invSet(await api('/planners/' + CLOUD.id + '/invite', { method: 'POST', body: { op: 'create' } })); track('PdfInviteOpen'); }
+      catch (x) { toast(x.message); b.disabled = false; }
+    };
+    c.querySelector('[data-connect]').onclick = invConnectModal;
+    return [head, c];
+  }
+  const out = [head], n = (INV.review || []).length;
+  if (n) {
+    const r = el('<div class="banner noprint"><span>💌 <b>' + n + ' RSVP' + (n > 1 ? 's' : '') + ' to review</b></span><span class="sp"></span><button class="btn sm keep">Review</button></div>');
+    r.querySelector('button').onclick = invReviewModal; out.push(r);
+  }
+  const bar = el('<div class="bar noprint" style="margin:10px 0 0"><span class="note">' + (INV.live ? 'Press <b>Save for guests</b> after a change, then send from the <b>Send</b> tab.' : 'When the design is ready, choose a plan in the <b>Send</b> tab.') + '</span><span class="sp"></span><button class="btn sm" data-dockfull>⛶ Full screen</button></div>');
+  bar.querySelector('[data-dockfull]').onclick = () => dockFull(true);
+  out.push(bar);
+  return out;
 };
 
 /* ===== guestapp.js ===== */

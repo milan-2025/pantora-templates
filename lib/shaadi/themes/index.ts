@@ -9,6 +9,7 @@
  *
  * Kept free of server-only imports so tests can render it.
  */
+import { markPreview } from "@/lib/previewMark";
 import { THEME_HTML as CHHATRI } from "./chhatriHtml";
 
 export const BESPOKE_THEMES = { chhatri: CHHATRI } as const;
@@ -54,8 +55,9 @@ export function themeHtml(theme: BespokeTheme, head: ThemeHead, invite?: ThemeIn
   return BESPOKE_THEMES[theme].replace("<!--PT:HEAD-->", () => tags).replaceAll("__A__", themeAssets(theme));
 }
 
-export function themeResponse(theme: BespokeTheme, head: ThemeHead, invite?: ThemeInvite | null) {
-  return new Response(themeHtml(theme, head, invite), {
+export function themeResponse(theme: BespokeTheme, head: ThemeHead, invite?: ThemeInvite | null, preview = false) {
+  const html = themeHtml(theme, head, invite);
+  return new Response(preview ? markPreview(html) : html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",

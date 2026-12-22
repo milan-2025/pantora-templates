@@ -117,6 +117,7 @@ First-time visitors to `/planner` (and every ad click) see a landing page: hero,
 17. **Works offline and installs like an app**: once the planner has opened on a device, it opens there without internet and syncs changes when back online ("Install the app" in the sidebar, or Add to Home Screen).
 18. **Photo Gallery** (sidebar, "Wedding apps"): every planner, on the free trial or a paid plan, includes a free `/photos` gallery. "Start my free gallery" makes it (or connects a gallery they already made on `/photos` with the same email). The full gallery dashboard opens inside the page (upload, albums, guest photos, share & QR, PIN, plan & payment), with the planner's own status card, Upgrade, Share & QR, Full screen and "View as a guest" buttons above it. The free days start with the **first photo**, not at sign-up. They can upgrade any time; payment runs in the dashboard's Plan tab.
 19. **Wedding Invite** (sidebar, "Wedding apps"): the invite editor (`/shaadi`) opens inside the page. Designing and editing are free; publishing still needs an invite plan or the Shaadi Pack.
+    **PDF Invites** (just below it): the same invite as a PDF, see [PDF invites](#pdf-invites-pdf-invites).
 20. **Who can edit photos and the invite**: the couple (the planner owner) always can. Under **Sharing**, each family member has two ticks, "📸 Can edit photos" and "💌 Can edit the invite". Unset, editors get both and viewers neither. Others see a read-only summary.
 21. **When a gallery ends**: guests can't open it, and the photos are kept **14 days on Free, 31 days on a paid plan**, then deleted for good. The planner shows a red alert on the dashboard and the Photo Gallery page with the deletion date, and the couple gets an email when it goes offline and a last reminder 3 days before deletion. Upgrading or renewing in that time keeps everything.
 22. **Shaadi Pack**: one payment unlocks the planner plan, publishes the invite and upgrades the photo gallery (the free one they already started, or a new one).
@@ -163,6 +164,27 @@ No new environment variables: the planner uses `PAYLOAD_SECRET`, `BREVO_API_KEY`
 
 ---
 
+## PDF invites (`/pdf-invites`)
+
+Illustrated PDF invitation cards, one per function (Mehendi, Haldi & Chooda, Anand Karaj + Hindu ceremony, Reception) and a family cover page. Each card has tappable **Directions**, **Add to calendar** and **Tap to RSVP** buttons.
+
+- **For couples**: design at `/pdf-invites/create`, or open **PDF Invites** in the wedding planner, where names, functions, venues and families are already filled in. **Look** switches between the card alone and the card on a linen table, and adds or removes the dogs on the Reception card. **Send** shares the PDF (phones share the file straight to WhatsApp), sends a WhatsApp link, downloads one or all, and marks families as sent.
+- **It is the same invite as `/shaadi`**: one record, one plan, one guest list. Designing is free; PDFs open once the invite plan is live. Basic has one PDF for everyone; Premium and Royal have a PDF per family with only the functions they are invited to.
+- **Free preview link**: before paying, the editor (here and on `/shaadi`) makes a link such as `/pdf/<link>?preview=<code>` or `/i/<link>?preview=<code>`. It shows the latest draft with every event under a "Pandora Templates, preview only" watermark (`lib/previewMark.ts`, and `mark()` in `render.ts`); replies are not saved. The code comes from the private edit key, so an unpaid invite cannot be guessed. After payment the same link opens the real invite.
+- **RSVPs** from a PDF go to the invite's replies and, with a connected planner, into that family's rows on the Guest List (or "RSVPs to review" when sent from the general PDF by someone we can't match).
+- **WhatsApp messages in the planner** can use `{pdf}` for the family's PDF link.
+- **After a change**, press **Save for guests**. PDF links, the RSVP page and calendar buttons use the new details at once. A PDF file already saved on a phone keeps its old printed text.
+
+| What | Where |
+|---|---|
+| Layout of the cards (positions, colours, wording, which card an event gets) | `lib/pdfInvite/design.ts`, used by both the preview and the PDF |
+| Drawing the PDF | `lib/pdfInvite/render.ts` |
+| Links and calendar | `lib/pdfInvite/links.ts`, `app/api/pdf-invites/calendar` |
+| Guests' addresses | `/pdf/<link>/<family>` (the file), `/rsvp/<link>/<family>` (the reply page) |
+| The maker and reply page | `components/pdfInvite/`, `app/(pdfinvite)/` |
+| Artwork (JPG for the PDF, WebP for the screen) and lettering (open licences, in the same folder) | `public/pdf-invites/` |
+| The planner's page | `planner-app/pdfinvite.js`, then `npm run build-planner` |
+
 ## Developer guide
 
 ### Run locally
@@ -197,7 +219,7 @@ To link the homepage and menu to every product (the "Our products" section, Onli
 Content packs in `lib/content/` publish themselves once (so far: the homepage, Workout Challenge page and first ten blog posts; the four categories; fifteen category blog posts and covers; landing-page fixes; the December 2026 plans and prices; Workout free months; and the apps-first homepage hero), the first time the production site starts after deploying (`lib/content/autoPublish.ts`; a marker in the `content_releases` collection stops it running twice, so later admin edits are never overwritten). Preview deployments and local development skip it; set `AUTO_PUBLISH_CONTENT=1` to allow it or `0` to switch it off. `npm run publish-content` shows what it would change, and `npm run publish-content:apply` publishes it by hand, e.g. to another database.
 
 ### Addresses
-- Landing pages outside the admin: `/planner` (online planner), `/shaadi` (invite maker), `/photos`, `/workout`, `/hostbook`, `/stays`, `/crm-software` (LeadFlow CRM) and `/real-estate-crm` (LeadFlow for Real Estate). Free tools and bundles with their own pages: `/wedding-budget-calculator`, `/airbnb-profit-calculator` and `/shaadi-pack`. `/CRM` and `/crm` open the CRM app itself; Next.js rewrites ignore letter case, so the sales pages need their own addresses.
+- Landing pages outside the admin: `/planner` (online planner), `/shaadi` (invite maker), `/pdf-invites` (PDF invite maker), `/photos`, `/workout`, `/hostbook`, `/stays`, `/crm-software` (LeadFlow CRM) and `/real-estate-crm` (LeadFlow for Real Estate). Free tools and bundles with their own pages: `/wedding-budget-calculator`, `/airbnb-profit-calculator` and `/shaadi-pack`. `/CRM` and `/crm` open the CRM app itself; Next.js rewrites ignore letter case, so the sales pages need their own addresses.
 - LeadFlow plans are self-serve: a company admin opens **Menu → Plan & billing** in the CRM (or arrives there from "Choose Starter/Growth" on the sales pages), picks Starter (₹499/month, 3 users) or Growth (₹999/month, 10 users) for 1, 3, 6 or 12 months and pays with Razorpay. The plan switches on at once, the Razorpay webhook confirms it even if the tab was closed, paying again extends from the current end date, and the admin gets a receipt email. Prices live in `lib/crm/billing.ts`. The platform admin screen (`/CRM/admin.html`) can still change a plan by hand.
 - LeadFlow reads Meta lead form leads from a Google Sheet by itself: a company admin opens **Menu → Meta leads & Google Sheet**, shares the sheet with the server's Google service account and pastes its link; new rows become leads every few minutes. Server setup (one Google key, one cron job): `docs/crm/META_TO_SHEET_TO_CRM.md`.
 - LeadFlow is sold as two products on one app: sign-ups from `/real-estate-crm` go to `/CRM/signup.html?for=real-estate` and start with real estate mode on; everyone else starts as a normal CRM. Either can switch the mode in the menu.

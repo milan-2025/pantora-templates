@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   // Pages refresh every few minutes. Without this, the CDN may keep serving a page for up to a year after it goes
   // stale, and an old page points at script files that the next deploy has deleted ("This page couldn't load").
   expireTime: 3600,
+  // Reads its own data files from its folder, which bundling breaks.
+  serverExternalPackages: ["fontkit"],
+  // PDF invites are drawn on the server from these files.
+  outputFileTracingIncludes: { "/pdf/**": ["./public/pdf-invites/{art,scene,fonts}/*.{jpg,ttf}"], "/api/pdf-invites/**": ["./public/pdf-invites/{art,scene,fonts}/*.{jpg,ttf}"] },
   // Browser script files get names without brackets or parentheses (see lib/chunkNames.ts).
   webpack(config, { isServer, dev }) {
     if (!isServer && !dev && config.output) {
@@ -69,6 +73,8 @@ const nextConfig: NextConfig = {
       { source: "/ocr/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Invite theme artwork (public/invite-themes): large images guests load on every open; a week is safe to cache.
       { source: "/invite-themes/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
+      // PDF invite artwork and lettering (public/pdf-invites): the same week.
+      { source: "/pdf-invites/:dir(art|scene|thumb|lp|fonts)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       { source: "/planner-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/planner/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/planner" }] },
       { source: "/workout-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },

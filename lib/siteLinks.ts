@@ -74,7 +74,7 @@ export const categoryByKey = (key: string | null | undefined): Category | undefi
 
 export type LandingPage = {
   /** Stable id, used by the homepage block to pick and order cards. */
-  key: "planner" | "invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
+  key: "planner" | "invites" | "pdf-invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
   label: string;
   url: string;
   /** One or two sentences for cards and link titles. */
@@ -113,6 +113,17 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     category: "weddings",
     offer: "Design free, pay only to share",
     shot: "/shaadi/og.jpg",
+  },
+  {
+    key: "pdf-invites",
+    label: "PDF Wedding Invites",
+    url: "/pdf-invites",
+    description: "Illustrated PDF invitation cards for every function. Guests tap them for directions, their calendar and to RSVP.",
+    cta: "Make your PDF invite",
+    icon: "FileText",
+    category: "weddings",
+    offer: "Design free, pay only to share",
+    shot: "/pdf-invites/lp/og.jpg",
   },
   {
     key: "photos",
@@ -344,6 +355,10 @@ export const ROBOTS_DISALLOW: readonly string[] = [
   "/success",
   "/CRM",
   "/planner/share/",
+  "/pdf-invites/create",
+  "/pdf-invites/edit/",
+  "/pdf/",
+  "/rsvp/",
 ];
 
 /** Landing pages that are not in the admin, for the sitemap. */
@@ -355,6 +370,7 @@ export const SITEMAP_LANDING_PAGES: readonly { url: string; priority: number; ch
   { url: "/hospitality", priority: 0.7, changeFrequency: "weekly" },
   { url: "/planner", priority: 0.9, changeFrequency: "weekly" },
   { url: "/shaadi", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/pdf-invites", priority: 0.8, changeFrequency: "monthly" },
   { url: "/photos", priority: 0.8, changeFrequency: "monthly" },
   { url: "/workout", priority: 0.8, changeFrequency: "weekly" },
   { url: "/crm-software", priority: 0.7, changeFrequency: "monthly" },
@@ -377,7 +393,7 @@ export const SITEMAP_LANDING_PAGES: readonly { url: string; priority: number; ch
  * Links to them must be plain <a> tags: Next's <Link> would prefetch them as app pages, and that request never finishes.
  */
 export function isStandalonePage(href: string): boolean {
-  return /^\/(planner|shaadi|photos|p|workout|crm-software|real-estate-crm|crm|i|property|unit|catalogue)(\/|\?|#|\.|$)/i.test(href);
+  return /^\/(planner|shaadi|photos|p|workout|crm-software|real-estate-crm|crm|i|property|unit|catalogue|pdf|rsvp|pdf-invites\/(create|edit))(\/|\?|#|\.|$)/i.test(href);
 }
 
 /** Apps in the same category, for "You might also like" on a product's sales page (other categories are one tap away in the menu). */
