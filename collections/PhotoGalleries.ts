@@ -148,6 +148,7 @@ export const PhotoGalleries: CollectionConfig = {
         { name: "amount", type: "number", admin: { readOnly: true } },
         { name: "promoCode", type: "text", admin: { readOnly: true } },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
+        { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
         { name: "lastPaidOrder", type: "text", admin: { readOnly: true } },
         { name: "paidAt", type: "date", admin: { readOnly: true } },
       ],

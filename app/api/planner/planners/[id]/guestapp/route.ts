@@ -54,7 +54,7 @@ export const POST = route(async (req, { id }) => {
       customer: { name: doc.names || "Wedding guest app", email: doc.ownerEmail, phone: "", city: "" } as never,
       description: `Wedding guest app – ${plan.name} plan`,
     });
-    await payload.update({ collection: "guest-apps", id: app.id, data: { orderId: order.orderId, orderPlan: plan.planId, orderAmount: plan.price, orderPaid: false } as never, overrideAccess: true, depth: 0 });
+    await payload.update({ collection: "guest-apps", id: app.id, data: { orderId: order.orderId, orderPlan: plan.planId, orderAmount: plan.price, orderPaid: false, checkoutAt: new Date().toISOString() } as never, overrideAccess: true, depth: 0 });
     return { orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total: plan.price };
   }
   return hostAction(payload, doc, invite, b);

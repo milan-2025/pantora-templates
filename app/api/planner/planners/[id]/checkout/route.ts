@@ -51,7 +51,7 @@ export const POST = route(async (req, { id }) => {
   });
   await payload.update({
     collection: "planners" as never, id: doc.id,
-    data: { orderId: order.orderId, orderPlan: plan.id, orderAmount: quote.total, orderPaid: false, orderBundle: isBundle, orderPack: isPack, promoCode: coupon ?? "" } as never,
+    data: { orderId: order.orderId, orderPlan: plan.id, orderAmount: quote.total, orderPaid: false, orderBundle: isBundle, orderPack: isPack, promoCode: coupon ?? "", checkoutAt: new Date().toISOString() } as never,
     overrideAccess: true,
   });
   return { orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total: quote.total };

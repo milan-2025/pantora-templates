@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     products: Product;
     orders: Order;
+    'follow-ups': FollowUp;
     invites: Invite;
     'invite-rsvps': InviteRsvp;
     'guest-apps': GuestApp;
@@ -112,6 +113,7 @@ export interface Config {
   collectionsSelect: {
     products: ProductsSelect<false> | ProductsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    'follow-ups': FollowUpsSelect<false> | FollowUpsSelect<true>;
     invites: InvitesSelect<false> | InvitesSelect<true>;
     'invite-rsvps': InviteRsvpsSelect<false> | InviteRsvpsSelect<true>;
     'guest-apps': GuestAppsSelect<false> | GuestAppsSelect<true>;
@@ -1000,6 +1002,33 @@ export interface HostbookPlan {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "follow-ups".
+ */
+export interface FollowUp {
+  id: string;
+  /**
+   * Their email, or tel:<number> when we only have a phone.
+   */
+  contact: string;
+  status?: ('new' | 'contacted' | 'interested' | 'closed') | null;
+  nextAt?: string | null;
+  firstContactedAt?: string | null;
+  lastContactedAt?: string | null;
+  closedAt?: string | null;
+  log?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Every invite has Preview, Edit and Live links. To give a couple a package without an online payment: open the invite, set Payment status to Paid (live), choose the package and save.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1059,6 +1088,10 @@ export interface Invite {
    */
   emailLive?: boolean | null;
   contactEmail?: string | null;
+  /**
+   * Given at checkout, when they typed one.
+   */
+  contactPhone?: string | null;
   promoCode?: string | null;
   orderId?: string | null;
   /**
@@ -1066,6 +1099,10 @@ export interface Invite {
    */
   orderPlan?: ('basic' | 'premium' | 'royal') | null;
   paymentId?: string | null;
+  /**
+   * When they last opened the payment window. Used by Follow-ups.
+   */
+  checkoutAt?: string | null;
   planner?: (string | null) | Planner;
   /**
    * Last time the planner changed this invite's draft (names, date or functions).
@@ -1182,6 +1219,10 @@ export interface Planner {
   orderAmount?: number | null;
   paymentId?: string | null;
   /**
+   * When they last opened the payment window. Used by Follow-ups.
+   */
+  checkoutAt?: string | null;
+  /**
    * Ticked once this order's payment was applied.
    */
   orderPaid?: boolean | null;
@@ -1289,6 +1330,10 @@ export interface GuestApp {
   orderId?: string | null;
   orderPlan?: string | null;
   orderAmount?: number | null;
+  /**
+   * When they last opened the payment window. Used by Follow-ups.
+   */
+  checkoutAt?: string | null;
   orderPaid?: boolean | null;
   paymentId?: string | null;
   paidAt?: string | null;
@@ -1506,6 +1551,10 @@ export interface PhotoGallery {
   amount?: number | null;
   promoCode?: string | null;
   paymentId?: string | null;
+  /**
+   * When they last opened the payment window. Used by Follow-ups.
+   */
+  checkoutAt?: string | null;
   lastPaidOrder?: string | null;
   paidAt?: string | null;
   /**
@@ -2503,6 +2552,10 @@ export interface PayloadLockedDocument {
         value: string | Order;
       } | null)
     | ({
+        relationTo: 'follow-ups';
+        value: string | FollowUp;
+      } | null)
+    | ({
         relationTo: 'invites';
         value: string | Invite;
       } | null)
@@ -2955,6 +3008,21 @@ export interface OrdersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "follow-ups_select".
+ */
+export interface FollowUpsSelect<T extends boolean = true> {
+  contact?: T;
+  status?: T;
+  nextAt?: T;
+  firstContactedAt?: T;
+  lastContactedAt?: T;
+  closedAt?: T;
+  log?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "invites_select".
  */
 export interface InvitesSelect<T extends boolean = true> {
@@ -2974,10 +3042,12 @@ export interface InvitesSelect<T extends boolean = true> {
   manualNote?: T;
   emailLive?: T;
   contactEmail?: T;
+  contactPhone?: T;
   promoCode?: T;
   orderId?: T;
   orderPlan?: T;
   paymentId?: T;
+  checkoutAt?: T;
   planner?: T;
   plannerSyncAt?: T;
   plannerNote?: T;
@@ -3026,6 +3096,7 @@ export interface GuestAppsSelect<T extends boolean = true> {
   orderId?: T;
   orderPlan?: T;
   orderAmount?: T;
+  checkoutAt?: T;
   orderPaid?: T;
   paymentId?: T;
   paidAt?: T;
@@ -3085,6 +3156,7 @@ export interface PlannersSelect<T extends boolean = true> {
   orderPlan?: T;
   orderAmount?: T;
   paymentId?: T;
+  checkoutAt?: T;
   orderPaid?: T;
   orderBundle?: T;
   orderPack?: T;
@@ -3226,6 +3298,7 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   amount?: T;
   promoCode?: T;
   paymentId?: T;
+  checkoutAt?: T;
   lastPaidOrder?: T;
   paidAt?: T;
   editToken?: T;
