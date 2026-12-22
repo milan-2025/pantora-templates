@@ -1744,5 +1744,15 @@ window.PP_HI = {
 "Add a tradition": "एक परंपरा जोड़ें",
 "Two traditions in one wedding? Add the other side’s functions, rituals and tasks": "एक शादी में दो परंपराएँ? दूसरी तरफ़ की रस्में, पूजा-सामग्री और काम जोड़ें",
 "Adds its functions, ritual checklist and tasks to your plan. Functions and tasks you already have are skipped; nothing is taken out.": "इसकी रस्में, पूजा-सामग्री की सूची और काम आपके प्लान में जुड़ जाएँगे। जो पहले से हैं वे दोबारा नहीं जुड़ेंगे; कुछ हटेगा नहीं।",
-"Your plan already has everything from {}": "आपके प्लान में {} का सब कुछ पहले से है"
+"Your plan already has everything from {}": "आपके प्लान में {} का सब कुछ पहले से है",
+"Add family": "परिवार जोड़ें",
+"With them": "साथ में",
+"RSVP for all": "सबका जवाब",
+"People": "लोग",
+"Coming as a family? Add only the head and pick how many come with them. One tap on ✓ answers for everyone.": "पूरा परिवार आ रहा है? सिर्फ़ मुखिया को जोड़ें और चुनें कि साथ में कितने लोग आएँगे। ✓ पर एक टैप से सबका जवाब हो जाता है।",
+"Only the head’s name and number, and how many come with them": "सिर्फ़ मुखिया का नाम और नंबर, और साथ में कितने लोग",
+"Everyone is coming, to every function they are invited to": "सब आ रहे हैं, हर उस फ़ंक्शन में जिसमें बुलाया है",
+"Nobody is coming": "कोई नहीं आ रहा",
+"{}: # coming": "{}: # आ रहे हैं",
+"{}: # not coming": "{}: # नहीं आ रहे"
 };

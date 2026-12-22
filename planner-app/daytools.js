@@ -117,7 +117,7 @@ VIEWS.today = function () {
     const involved = Array.from(people).map(n => { const h = phoneOf(n); return h && !star.some(c => c.row === h.row) ? { kind: h.kind, coll: { person: 'people', vendor: 'vendors', hotel: 'hotels', vehicle: 'vehicles', guest: 'guests' }[h.kind], row: h.row, name: h.name, sub: 'In today’s run sheet as ' + n, phone: h.phone } : null; }).filter(Boolean)
       .filter((c, i, a) => a.findIndex(y => y.row === c.row) === i);
     const venue = f.venue ? '<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.venue + (S.settings.city ? ', ' + S.settings.city : '')) + '">📍 Directions</a>' : '';
-    const arr = on('checkin') ? (() => { const exp = o.G.filter(g => g.rsvp !== 'Declined'), a = exp.filter(g => g.arr).length; return '<div class="card"><h3>🛬 Arrivals</h3><div class="big">' + a + ' <small>of ' + exp.length + ' arrived</small></div><button class="btn pri" data-go="checkin">Open check-in</button></div>'; })() : '';
+    const arr = on('checkin') ? (() => { const exp = o.G.filter(g => g.rsvp !== 'Declined'), a = headsOf(exp.filter(g => g.arr)); return '<div class="card"><h3>🛬 Arrivals</h3><div class="big">' + a + ' <small>of ' + headsOf(exp) + ' arrived</small></div><button class="btn pri" data-go="checkin">Open check-in</button></div>'; })() : '';
     wrap.innerHTML = '<div class="bar fnchips">' + x.fns.map(z => '<button class="chip' + (z === f ? ' on' : '') + '" data-fn="' + esc(z.name) + '">' + esc(z.name) + (z.date ? ' · ' + esc(dshow(z.date).replace(/ \d{4}$/, '')) : '') + '</button>').join('') + '</div>' +
       '<div class="hero dayh"><div style="z-index:1"><div class="sub" style="opacity:.75;text-transform:uppercase;letter-spacing:.16em;font-size:11px">' + esc(when) + (f.time ? ' · ' + esc(hm12(f.time)) : '') + '</div><h1>' + esc(f.name) + '</h1><div class="sub">' + esc(f.venue || 'Add the venue in Functions') + (f.dress ? ' · ' + esc(f.dress) : '') + '</div><div class="bar" style="margin-top:10px">' + venue + '</div></div>' +
       (items.length ? '<div class="cd"><b>' + done + '/' + items.length + '</b><span>done</span></div>' : '') + '</div>' +
@@ -150,16 +150,16 @@ VIEWS.checkin = function () {
   ]);
   const stayOf = grp => { const a = stayOfGroup(grp); return a && a.hotelName ? '🏨 ' + a.hotelName : ''; };
   function draw() {
-    const o = d(), exp = o.G.filter(g => g.rsvp !== 'Declined'), arrived = exp.filter(g => g.arr).length;
-    kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp.length + ' expected', 't') + kpi('Still to come', exp.length - arrived, pct(arrived, exp.length) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');
+    const o = d(), coming = o.G.filter(g => g.rsvp !== 'Declined'), exp = headsOf(coming), arrived = headsOf(coming.filter(g => g.arr));
+    kp.innerHTML = kpi('Arrived', arrived, 'of ' + exp + ' expected', 't') + kpi('Still to come', exp - arrived, pct(arrived, exp) + '% here', 'm') + kpi('Families here', Array.from(o.groups.values()).filter(gs => gs.some(g => g.arr)).length, 'of ' + o.groups.size, 'c');
     const q = f.q.trim().toLowerCase();
     const fams = Array.from(o.groups.entries()).map(e => [e[0], e[1].filter(g => g.rsvp !== 'Declined' && (!f.side || g.side === f.side))]).filter(e => e[1].length)
       .filter(e => !q || e[0].toLowerCase().indexOf(q) >= 0 || e[1].some(g => [g.name, g.city, g.phone].some(v => String(v || '').toLowerCase().indexOf(q) >= 0)))
       .filter(e => f.st === 'All' || (f.st === 'Arrived' ? e[1].some(g => g.arr) : e[1].some(g => !g.arr)));
     list.innerHTML = fams.length ? fams.slice(0, 250).map(e => {
-      const gs = e[1], a = gs.filter(g => g.arr).length, ph = (gs.find(g => phoneDigits(g.phone)) || {}).phone;
-      return '<div class="card cif' + (a === gs.length ? ' all' : '') + '"><div class="cih"><div><b>' + (gs.length === 1 ? profLink('guest', gs[0].id, e[0]) : esc(e[0])) + '</b><small>' + a + ' of ' + gs.length + ' here' + [gs[0].city, stayOf(e[0])].filter(Boolean).map(x => ' · ' + esc(x)).join('') + '</small></div><span>' + (ph ? telBtns(ph, { name: e[0] }) : '') + '</span>' + (a < gs.length ? '<button class="btn sm pri" data-all="' + esc(e[0]) + '"' + dis() + '>✓ All here</button>' : '') + '</div>' +
-        gs.map(g => '<button class="cig' + (g.arr ? ' on' : '') + '" data-g="' + g.id + '"' + dis() + '><span class="tick">' + (g.arr ? '✓' : '') + '</span><span>' + esc(g.name || '(no name)') + (g.age && g.age !== 'Adult' ? ' <small>' + esc(g.age) + '</small>' : '') + '</span>' + (g.arr ? '<small>' + esc(String(g.arr).slice(11) || '') + '</small>' : '') + '</button>').join('') + '</div>';
+      const gs = e[1], a = headsOf(gs.filter(g => g.arr)), all = headsOf(gs), ph = (gs.find(g => phoneDigits(g.phone)) || {}).phone;
+      return '<div class="card cif' + (a === all ? ' all' : '') + '"><div class="cih"><div><b>' + (gs.length === 1 ? profLink('guest', gs[0].id, e[0]) : esc(e[0])) + '</b><small>' + a + ' of ' + all + ' here' + [gs[0].city, stayOf(e[0])].filter(Boolean).map(x => ' · ' + esc(x)).join('') + '</small></div><span>' + (ph ? telBtns(ph, { name: e[0] }) : '') + '</span>' + (a < all ? '<button class="btn sm pri" data-all="' + esc(e[0]) + '"' + dis() + '>✓ All here</button>' : '') + '</div>' +
+        gs.map(g => '<button class="cig' + (g.arr ? ' on' : '') + '" data-g="' + g.id + '"' + dis() + '><span class="tick">' + (g.arr ? '✓' : '') + '</span><span>' + esc(g.name || '(no name)') + (plusOf(g) ? ' <b>+' + plusOf(g) + '</b>' : '') + (g.age && g.age !== 'Adult' ? ' <small>' + esc(g.age) + '</small>' : '') + '</span>' + (g.arr ? '<small>' + esc(String(g.arr).slice(11) || '') + '</small>' : '') + '</button>').join('') + '</div>';
     }).join('') + (fams.length > 250 ? '<div class="empty">Showing 250 families. Search to find others.</div>' : '') : '<div class="empty">' + (o.G.length ? 'No families match.' : 'Add guests to the Guest List first.') + '</div>';
   }
   const stamp = () => fd(today()) + ' ' + nowHM();
@@ -168,7 +168,7 @@ VIEWS.checkin = function () {
     const b = e.target.closest('[data-g]');
     if (b) { const g = S.guests.find(x => x.id === b.dataset.g); if (!g) return; undoRow('guests', g, (g.arr ? 'Un-checked ' : 'Checked in ') + (g.name || 'a guest')); g.arr = g.arr ? '' : stamp(); dirty(); draw(); return; }
     const all = e.target.closest('[data-all]');
-    if (all) { const gs = d().groups.get(all.dataset.all) || [], s = stamp(); const row = gs.filter(g => !g.arr && g.rsvp !== 'Declined'), ids = row.map(g => g.id); undoFn('Checked in ' + all.dataset.all, () => S.guests.forEach(g => { if (ids.indexOf(g.id) >= 0) g.arr = ''; })); row.forEach(g => { g.arr = s; }); dirty(); draw(); toast(row.length + ' checked in'); }
+    if (all) { const gs = d().groups.get(all.dataset.all) || [], s = stamp(); const row = gs.filter(g => !g.arr && g.rsvp !== 'Declined'), ids = row.map(g => g.id); undoFn('Checked in ' + all.dataset.all, () => S.guests.forEach(g => { if (ids.indexOf(g.id) >= 0) g.arr = ''; })); row.forEach(g => { g.arr = s; }); dirty(); draw(); toast(headsOf(row) + ' checked in'); }
   });
   draw();
   wrap.appendChild(kp); wrap.appendChild(bar); wrap.appendChild(list);
