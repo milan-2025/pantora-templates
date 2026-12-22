@@ -612,3 +612,11 @@ body:has(.pickbar.on) .qa-fab{display:none}
 .trad:hover,.trad:focus-visible{border-color:var(--marigold);box-shadow:0 0 0 3px rgba(242,169,59,.2)}
 .mask.trad-m{z-index:80}
 .trad .ti{font-size:24px}.trad small{color:var(--muted);line-height:1.35}
+/* a family in one row (party.js) */
+.pty{display:inline-flex;gap:4px;white-space:nowrap}
+.pty .btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pty .btn.off{background:var(--coral-soft);border-color:var(--coral);color:var(--coral)}
+.afam .row2{gap:0 14px}.afam .row2 .field{flex:1 1 200px;min-width:0}.afam .inp{width:100%;min-width:0;box-sizing:border-box}.afam .field{margin-bottom:12px}.afam .inp{font-size:16px}
+.afam .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.afam .chip{font-size:14px;padding:7px 14px;color:var(--ink)}.afam .chip.on{color:var(--cream)}
+.afam [data-m]{width:80px}

@@ -157,10 +157,11 @@ function applyMeta(m) {
 const LIMIT_LABEL = { guests: 'guests', vendors: 'vendor quotes', payments: 'payments', tasks: 'tasks', functions: 'functions', hotels: 'hotel room types', vehicles: 'vehicles', shopping: 'shopping items', shagun: 'shagun entries', runsheet: 'run sheet activities', rituals: 'ritual items', milni: 'milni pairs' };
 const limitOf = k => CLOUD.on && CLOUD.meta && CLOUD.meta.limits ? CLOUD.meta.limits[k] : null;
 function limitNote(k, n) { const l = limitOf(k); return l == null ? '' : '<b>' + n + ' / ' + l + '</b> on your ' + esc(CLOUD.meta.plan.name) + ' plan'; }
-function canAdd(k) {
+/** Is there room for `more` on this plan? Guests are counted as people, so a head with +3 is 4. */
+function canAdd(k, more) {
   const l = limitOf(k); if (l == null) return true;
-  const n = k === 'guests' ? S.guests.filter(g => g.name || g.group).length : (S[k] || []).length;
-  if (n < l) return true;
+  const n = k === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[k] || []).length;
+  if (n + (more || 1) <= l) return true;
   upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + l + ' ' + (LIMIT_LABEL[k] || k) + '. Upgrade to add more.');
   return false;
 }

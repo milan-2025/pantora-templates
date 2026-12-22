@@ -6,7 +6,12 @@ function quickParse(kind, text) {
   if (kind === 'guest') {
     const m = t.match(/\+?\d[\d\s-]{8,}\d/); let phone = '';
     if (m) { phone = m[0].replace(/[\s-]/g, ''); t = t.replace(m[0], ' '); }
-    return { name: t.replace(/[,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), phone };
+    let plus = 0; // "+4" after the name: that many come with them
+    const w = t.match(/(?:^|\s)\+\s?(\d{1,2})(?=\s|$|[,;:])/);
+    if (w) { plus = Math.min(49, +w[1]); t = t.replace(w[0], ' '); }
+    const out = { name: t.replace(/[,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), phone };
+    if (plus) out.plus = plus;
+    return out;
   }
   if (kind === 'payment') {
     const m = t.match(/(?:₹|rs\.?|rupees?)?\s*(\d[\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|लाख|thousand|hazaar|hazar|हज़ार|हजार|k\b)?\s*(?:rupees?|rs\.?|रुपये|रुपए)?/i);
@@ -53,7 +58,7 @@ function quickAdd(kind) {
   const kinds = QA_KINDS.filter(k => routeOn(k[4]));
   kind = kinds.some(k => k[0] === kind) ? kind : (kinds.find(k => k[4] === route) || kinds[0] || [])[0];
   if (!kind) return;
-  const ph = { guest: hi('e.g. Sharma uncle 98290 12345', 'जैसे शर्मा अंकल 98290 12345'), task: hi('e.g. Book the mehndi artist', 'जैसे मेहंदी वाली को बुक करना'), payment: hi('e.g. Caterer advance 50 thousand', 'जैसे हलवाई एडवांस 50 हज़ार') };
+  const ph = { guest: hi('e.g. Sharma uncle 98290 12345 +4', 'जैसे शर्मा अंकल 98290 12345 +4'), task: hi('e.g. Book the mehndi artist', 'जैसे मेहंदी वाली को बुक करना'), payment: hi('e.g. Caterer advance 50 thousand', 'जैसे हलवाई एडवांस 50 हज़ार') };
   const m = modal('<div class="qa" data-notr><h2>➕ ' + hi('Quick add', 'जल्दी जोड़ें') + '</h2><div class="chips qa-k">' + kinds.map(k => '<button class="chip' + (k[0] === kind ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + ' ' + hi(k[2], k[3]) + '</button>').join('') + '</div>' +
     '<div class="qa-in"><input class="inp" data-t autocomplete="off"><button class="btn qa-mic" data-mic title="' + hi('Speak', 'बोलें') + '"' + (SPEECH() ? '' : ' hidden') + '>🎤</button></div><div class="qa-x" data-who></div><p class="note" data-pv></p>' +
     '<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-n>' + hi('Close', 'बंद करें') + '</button><button class="btn pri" data-y>' + hi('Add', 'जोड़ें') + '</button></div></div>');
@@ -68,7 +73,7 @@ function quickAdd(kind) {
   const prev = () => {
     const x = quickParse(kind, t.value);
     pv.textContent = !t.value.trim() ? (SPEECH() ? hi('Type it, or tap 🎤 and speak in Hindi or English.', 'लिखें, या 🎤 दबाकर हिंदी या अंग्रेज़ी में बोलें।') : '') :
-      kind === 'guest' ? '→ ' + (x.name || '?') + (x.phone ? ' · ' + x.phone : '') : kind === 'payment' ? '→ ' + (x.payee || '?') + (x.amount ? ' · ' + inr(x.amount) : '') : '→ ' + x.task;
+      kind === 'guest' ? '→ ' + (x.name || '?') + (x.phone ? ' · ' + x.phone : '') + (x.plus ? ' · +' + x.plus + ' ' + hi('with them', 'साथ में') : '') : kind === 'payment' ? '→ ' + (x.payee || '?') + (x.amount ? ' · ' + inr(x.amount) : '') : '→ ' + x.task;
   };
   t.oninput = prev;
   t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-y]', m).click(); } };
@@ -91,10 +96,10 @@ function quickAdd(kind) {
   $('[data-y]', m).onclick = () => {
     const x = quickParse(kind, t.value), coll = QA_KINDS.find(k => k[0] === kind)[4];
     let row;
-    if (kind === 'guest') { if (!x.name) return toast(hi('Add a name', 'नाम लिखें')); row = { name: x.name, group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, phone: x.phone ? (on('phonecheck') ? phoneFmt(x.phone) : x.phone) : '' }; }
+    if (kind === 'guest') { if (!x.name) return toast(hi('Add a name', 'नाम लिखें')); row = { name: x.name, group: '', side: '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {}, phone: x.phone ? (on('phonecheck') ? phoneFmt(x.phone) : x.phone) : '', plus: x.plus || '' }; }
     else if (kind === 'task') { if (!x.task) return toast(hi('Write the task', 'काम लिखें')); const a = $('[data-as]', m); row = { task: x.task, cat: 'Other', who: a ? a.value : '', priority: 'Medium', status: 'Not Started', daysBefore: 30 }; if (row.who && CLOUD.on && CLOUD.email) row.asgBy = CLOUD.email; }
     else { if (!x.payee && !x.amount) return toast(hi('Write who and how much', 'किसे और कितना, लिखें')); const du = $('[data-due]', m); row = { line: '', payee: x.payee, desc: 'Advance', amount: x.amount, status: 'Pending', mode: 'Bank Transfer', by: 'Bride Family', due: du ? du.value : '' }; }
-    if (typeof canAdd === 'function' && !canAdd(coll)) return;
+    if (typeof canAdd === 'function' && !canAdd(coll, kind === 'guest' ? heads(row) : 1)) return;
     row.id = uid(); S[coll].push(row);
     UNDO.push({ coll, id: row.id, row: null, label: 'Added ' + (kind === 'task' ? 'a task' : 'a ' + kind), add: true }); undoBtn(); dirty();
     const y = window.scrollY; renderAll(); window.scrollTo(0, y);
