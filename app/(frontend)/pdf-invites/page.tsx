@@ -5,14 +5,14 @@ import { FAQ } from "@/components/sections/FAQ";
 import { FeatureIcon } from "@/components/ui/FeatureIcon";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getPayloadClient } from "@/lib/cms/queries";
-import { THEMES, THEME_IDS } from "@/lib/pdfInvite/design";
+import { THEMES, THEME_GROUPS } from "@/lib/pdfInvite/design";
 import { getPlanConfig } from "@/lib/invites";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
 
 export const revalidate = 300;
 
 const TITLE = "PDF wedding invite maker with RSVP, map and calendar buttons";
-const DESCRIPTION = "Make illustrated PDF wedding invites for Mehendi, Haldi, Anand Karaj, the wedding and the reception. Guests tap the card for directions, their calendar and to RSVP.";
+const DESCRIPTION = "Make illustrated PDF wedding invites for every function, with designs for Sikh, Muslim, Hindu, Christian, Jain and Buddhist weddings. Guests tap for the map, calendar and RSVP.";
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
@@ -29,7 +29,21 @@ const CARDS = [
   ["haldi", "Haldi and Chooda", "Leaves, marigolds and turmeric"],
   ["ceremony", "Anand Karaj and Hindu ceremony", "A pink drape and temple pots"],
   ["reception", "Reception", "Disco balls, a gramophone and champagne"],
+  ["engagement", "Engagement", "The rings, roses and candlelight"],
+  ["sangeet", "Sangeet and Jaggo", "A sitar, tabla and dhols"],
+  ["prayer", "Pujas and prayers", "Brass lamps and a kalash"],
+  ["welcome", "Any other event", "Welcome dinners, brunches and farewells"],
 ] as const;
+/** What comes with each faith's themes, for the landing page. */
+const FAITH_TEXT: Record<string, string> = {
+  sikh: "Ik Onkar or the Khanda on the cover, with cards for the Akhand Path, Maiyan, Jaggo and Anand Karaj.",
+  muslim: "Opens with the Bismillah and a verse from the Qur’an, with cards for the Mangni, Mehndi, Dholki, Nikah and Walima. No people or animals in the artwork.",
+  hindu: "Om on the cover and a verse from the seven steps, with cards for the Ganesh Puja, Haldi, Sangeet and wedding.",
+  christian: "A cross and a Bible verse on the cover, with cards for the Roce, rehearsal dinner, Holy Matrimony and reception.",
+  jain: "Opens with the Navkar Mantra and a line from the Tattvartha Sutra, with cards for every function.",
+  buddhist: "The Dharma wheel and a line on loving kindness, with cards for the chanting, the ceremony and the reception.",
+};
+const FAITH_GROUPS = THEME_GROUPS.filter((g) => g.id !== "all"), PLAIN_THEMES = THEME_GROUPS.find((g) => g.id === "all")!.themes;
 const TAPS = [
   { icon: "MapPin", name: "Directions", text: "Opens Google Maps with the route to the venue." },
   { icon: "CalendarDays", name: "Add to calendar", text: "Saves the function with its time and address, right in every time zone." },
@@ -41,6 +55,8 @@ const FAQS = [
   { question: "Can each family get only the functions they are invited to?", answer: "Yes, on the Premium and Royal plans. Every family has their own PDF with only their functions, and their RSVP is matched to them." },
   { question: "Does it work with the online wedding planner?", answer: "Yes. Open PDF Invites in your planner: names, functions, venues and families are already filled in, and replies update your Guest List." },
   { question: "What if a time or venue changes after I have sent the PDFs?", answer: "Change it and press Save for guests. Each family’s PDF link then opens the new version, and the calendar and RSVP buttons in PDFs you already sent use the new details. A PDF file saved on a phone keeps its old printed text, so send that family the link again." },
+  { question: "Can I add more events?", answer: "Yes, up to 30. Tap a suggested function or add your own, and it gets its own page in the PDF. Every theme has cards for the engagement, Mehendi, Haldi, Sangeet, prayers, the ceremony, the reception and any other event." },
+  { question: "Can I change the verse or symbol on a religious theme?", answer: "Yes. The opening line, verse, invitation line and symbol can each be changed or removed in the Cover tab. If your family or place of worship prefers certain words, use theirs." },
   { question: "Can I change the theme later?", answer: "Yes. Pick another theme in the Look tab whenever you like. It changes the artwork and colours on every card and keeps all your details. Press Save for guests and each family’s PDF link opens the new look." },
   { question: "Can I write names in Hindi or Punjabi?", answer: "Yes. Names, venues and messages can be in Hindi, Punjabi, Gujarati, Bengali, Tamil, Telugu, Kannada or Malayalam as well as English." },
 ];
@@ -90,7 +106,7 @@ export default async function Page() {
         <div className="mx-auto max-w-6xl">
           <h2 className="font-display text-4xl text-plum">A card for every function</h2>
           <p className="mt-3 max-w-2xl text-charcoal/75">Your functions pick their own design, and you can swap it. Two ceremonies on one day share a card. Prefer the cards photographed on a linen table? That’s one switch.</p>
-          <ul className="-mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:grid-cols-5 lg:px-0">
+          <ul className="-mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-y-10 lg:px-0">
             {CARDS.map(([id, name, text]) => (
               <li key={id} className="w-56 shrink-0 snap-start lg:w-auto">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,12 +119,39 @@ export default async function Page() {
         </div>
       </section>
 
+      <section id="faiths" className="px-4 pb-14 md:pb-20">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="font-display text-4xl text-plum">Made for your wedding traditions</h2>
+          <p className="mt-3 max-w-2xl text-charcoal/75">Each one has its own artwork, symbol and opening words, and suggests the functions your family holds. Change any of the wording to suit yours.</p>
+          {FAITH_GROUPS.map((g) => (
+            <div key={g.id} className="mt-10 border-t border-plum/10 pt-6">
+              <h3 className="font-display text-3xl text-plum">{g.name} weddings</h3>
+              <p className="mt-1 max-w-2xl text-charcoal/75">{FAITH_TEXT[g.id]}</p>
+              <ul className="-mx-4 mt-5 flex snap-x gap-5 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:px-0">
+                {g.themes.map((id) => (
+                  <li key={id} className="w-72 shrink-0 snap-start lg:w-auto">
+                    <div className="grid grid-cols-2 gap-3">
+                      {(["cover", "ceremony"] as const).map((card) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={card} src={`/pdf-invites/lp/themes/${id}-${card}.webp`} alt={`${THEMES[id].name} theme for ${g.name} weddings, sample ${card === "cover" ? "cover" : "ceremony card"}`} width={480} height={720} loading="lazy" className="w-full rounded-md shadow-soft" />
+                      ))}
+                    </div>
+                    <h4 className="mt-3 font-semibold text-plum">{THEMES[id].name}</h4>
+                    <p className="text-sm text-charcoal/70">{THEMES[id].text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="px-4 pb-14 md:pb-20">
         <div className="mx-auto max-w-6xl">
-          <h2 className="font-display text-4xl text-plum">Seven themes to choose from</h2>
+          <h2 className="font-display text-4xl text-plum">Seven more for every wedding</h2>
           <p className="mt-3 max-w-2xl text-charcoal/75">Each theme is a full matching set: the cover and every function’s card. Tap another one at any time and your words stay the same.</p>
           <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {THEME_IDS.map((id) => (
+            {PLAIN_THEMES.map((id) => (
               <li key={id}>
                 <div className="grid grid-cols-2 gap-3">
                   {(["cover", "mehendi"] as const).map((card) => (
