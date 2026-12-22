@@ -3,7 +3,7 @@ import type { Payload } from "payload";
 import type { Invite } from "@/payload-types";
 import { coupleNames, findInvite, guestEvents, guestSlugs, isLive, liveState, previewOk, previewState, planRank, type Guest, type InviteState } from "@/lib/invites";
 import { siteUrl } from "@/lib/structuredData";
-import { cleanPdf, pagesOf, type PdfConfig, type PdfEvent } from "./design";
+import { cleanPdf, familyPages, pagesOf, type PdfConfig, type PdfEvent } from "./design";
 import { fileNameFor } from "./edit";
 import { linksFor } from "./links";
 
@@ -34,8 +34,9 @@ export async function loadGuestPdf(payload: Payload, slug: string, guestSlug?: s
   return previewOk(invite, preview) ? guestPdf(invite, null, preview!) : null;
 }
 
+/** null when there is nothing to show, such as a family that isn't invited to any event. */
 export async function makePdf(p: GuestPdf) {
-  const pages = pagesOf(p.events, p.cfg, p.state.evm === true);
+  const pages = (p.guest ? familyPages : pagesOf)(p.events, p.cfg, p.state.evm === true);
   if (!pages.length) return null;
   // Loaded only when a PDF is made: the RSVP page and calendar links don't need the drawing code.
   const { renderPdf } = await import("./render");

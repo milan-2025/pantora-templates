@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { invitedTo } from "@/lib/pdfInvite/design";
+import { invitedTo, nothingTicked } from "@/lib/pdfInvite/design";
 import { fileNameFor } from "@/lib/pdfInvite/edit";
 import { ZIP_BATCH, pdfUrl } from "@/lib/pdfInvite/links";
 import { Checkout } from "./Checkout";
@@ -70,14 +70,16 @@ export function SendTab(o: Props) {
   const copy = (f: { slug: string } | null) => navigator.clipboard.writeText(urlFor(f)).then(() => say("Link copied"), () => window.prompt("Copy this link", urlFor(f)));
   const zip = () => run("zip", async () => {
     const parts = Math.ceil(families.length / ZIP_BATCH);
+    let made = 0;
     for (let i = 0; i < parts; i++) {
       say(parts > 1 ? `Making part ${i + 1} of ${parts}…` : "Making your PDFs…");
       const r = await fetch(`/api/pdf-invites/${cred.slug}/zip?part=${i}`, { headers: { "x-edit-token": cred.token, "x-edit-session": sessionId() } });
       if (r.status === 404) continue;
       if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error || "Couldn't make the download");
       save(await r.blob(), parts > 1 ? `PDF invites ${i + 1} of ${parts}.zip` : "PDF invites.zip");
+      made++;
     }
-    say("Downloaded");
+    say(made ? "Downloaded" : "No family is invited to an event in the PDF yet.");
   });
   const addFamily = () => run("add", async () => {
     if (!add.n.trim()) throw new Error("Please enter the family's name");
@@ -154,14 +156,17 @@ export function SendTab(o: Props) {
           )}
           <ul className="mt-2 divide-y divide-line">
             {list.map((f) => {
-              const ev = eventsOf(f);
+              const ev = eventsOf(f), inPdf = ev.some((e) => !e.pdf?.off);
               return (
                 <li key={f.slug} className="py-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0"><p className="truncate font-semibold text-plum">{f.n}</p><p className="text-sm text-muted">{ev.length ? ev.map((e) => e.n).join(", ") : "Not invited to any event yet"}</p></div>
+                    <div className="min-w-0"><p className="truncate font-semibold text-plum">{f.n}</p><p className="text-sm text-muted">{ev.length ? ev.map((e) => e.n).join(", ") : "Not invited to any event yet"}</p>
+                      {linked && ev.length > 0 && nothingTicked(f) && <p className="mt-1 text-sm text-maroon">No functions ticked in your Guest List, so they’ll see every event.</p>}
+                      {ev.length > 0 && !inPdf && <p className="mt-1 text-sm text-maroon">None of their events are shown in the PDF.</p>}
+                    </div>
                     <label className="flex shrink-0 items-center gap-2 text-sm"><input type="checkbox" className="size-5 accent-[#3b1f4a]" checked={Boolean(f.s)} onChange={(e) => mark(f, e.target.checked)} />Sent</label>
                   </div>
-                  {ev.length > 0 && buttons(f)}
+                  {inPdf && buttons(f)}
                 </li>
               );
             })}

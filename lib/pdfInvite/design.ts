@@ -112,6 +112,13 @@ export function pagesOf(events: PdfEvent[], cfg: PdfConfig, keepOrder = false): 
   }
   return out;
 }
+/** One family's pages. None (not a lone cover) when no event of theirs is in the PDF. */
+export function familyPages(events: PdfEvent[], cfg: PdfConfig, keepOrder = false): Page[] {
+  const pages = pagesOf(events, cfg, keepOrder);
+  return pages.some((p) => p.events.length) ? pages : [];
+}
+/** No functions ticked in the planner's guest list: this family gets the general invite, with every event. */
+export const nothingTicked = (guest: { e?: string[] }): boolean => !Array.isArray(guest.e);
 
 /* ---------- drawing ---------- */
 
