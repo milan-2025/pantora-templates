@@ -7,7 +7,7 @@ import { PhotosError, PHOTO_ORDER_IDS } from "@/lib/photos/routeHelpers";
 import { getPhotoPlans } from "@/lib/photos/plans";
 import { StorageNotConfigured, localGet, localPut } from "@/lib/photos/s3";
 import {
-  authorize, checkPin, createGallery, dailyCron, findGallery, finishUploads, itemAction, manageView, markPhotosPaid, passOk, publicView, quote, saveSettings,
+  authorize, checkPin, createGallery, dailyCron, findGallery, finishUploads, itemAction, manageView, markPhotosPaid, passOk, publicView, quote, saveBook, saveSettings,
   startAccess, startUploads, verifyAccess,
 } from "@/lib/photos/server";
 import { findMe, peopleAction, peopleView, saveFaceSettings, scanFromDashboard, scanFromGuest } from "@/lib/photos/facesServer";
@@ -138,6 +138,7 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
     if (sub === "faces" && m === "GET") return json(await peopleView(payload, g));
     if (sub === "faces" && m === "POST") return json(await scanFromDashboard(payload, g, b.items));
     if (sub === "faces/settings" && m === "POST") return json(await saveFaceSettings(payload, g, b));
+    if (sub === "book" && m === "POST") return json(await saveBook(payload, g, b.book));
     if (sub === "people" && m === "POST") return json(await peopleAction(payload, g, b));
     if (sub === "quote" && m === "POST") {
       if (!PHOTO_ORDER_IDS.includes(b.plan)) throw new PhotosError("Unknown plan");
@@ -153,7 +154,7 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
         amount: q.total,
         currency: "INR",
         customer: { name: g.names, email, phone: String(b.phone ?? g.phone ?? ""), city: "" },
-        description: b.plan === "renew" ? "Wedding photo gallery – 1 more year" : `Wedding photo gallery – ${q.name} plan`,
+        description: b.plan === "book" ? "Wedding photo book – print-ready PDF" : b.plan === "renew" ? "Wedding photo gallery – 1 more year" : `Wedding photo gallery – ${q.name} plan`,
       });
       await payload.update({ collection: "photo-galleries", id: g.id, data: { orderId: order.orderId, orderPlan: b.plan, amount: q.total, promoCode: coupon ?? "" } as never, overrideAccess: true, depth: 0 });
       return json({ orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total: q.total });

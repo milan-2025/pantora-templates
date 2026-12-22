@@ -807,9 +807,9 @@ export interface Affiliate {
          */
         workoutPlan?: (string | null) | WorkoutPlan;
         /**
-         * Empty = every photo gallery plan and renewal
+         * Empty = every photo gallery plan, the renewal and the photo book
          */
-        photosPlan?: ('basic' | 'premium' | 'royal' | 'renew') | null;
+        photosPlan?: ('basic' | 'premium' | 'royal' | 'renew' | 'book') | null;
         /**
          * Empty = every paid HostBook plan
          */
@@ -1596,9 +1596,21 @@ export interface PhotoGallery {
     | number
     | boolean
     | null;
+  /**
+   * The pages the couple arranged in the Photo book tab.
+   */
+  book?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   orderId?: string | null;
   /**
-   * The plan (or 'renew') being paid for in the last order.
+   * The plan (or 'renew' or 'book') being paid for in the last order.
    */
   orderPlan?: string | null;
   /**
@@ -1608,6 +1620,10 @@ export interface PhotoGallery {
   amount?: number | null;
   promoCode?: string | null;
   paymentId?: string | null;
+  /**
+   * Set when the book is bought on its own. Fill it in to give the book for free.
+   */
+  bookPaidAt?: string | null;
   lastPaidOrder?: string | null;
   paidAt?: string | null;
   /**
@@ -3388,12 +3404,14 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   allowDownload?: T;
   inviteSlug?: T;
   faceSettings?: T;
+  book?: T;
   orderId?: T;
   orderPlan?: T;
   manualNote?: T;
   amount?: T;
   promoCode?: T;
   paymentId?: T;
+  bookPaidAt?: T;
   lastPaidOrder?: T;
   paidAt?: T;
   editToken?: T;
@@ -4489,6 +4507,10 @@ export interface WorkoutSetting {
 export interface PhotoPlan {
   id: string;
   /**
+   * For plans that don't include the photo book. Couples arrange the book free and pay to download the print-ready PDF.
+   */
+  bookPrice?: number | null;
+  /**
    * Optional line above the plans, e.g. “Wedding season offer: 20% off with code PHOTOS20”.
    */
   banner?: string | null;
@@ -4527,6 +4549,7 @@ export interface PhotoPlan {
         guestUploads?: boolean | null;
         originals?: boolean | null;
         faces?: boolean | null;
+        book?: boolean | null;
         tagline?: string | null;
         badge?: string | null;
         features?:
@@ -4829,6 +4852,7 @@ export interface WorkoutSettingsSelect<T extends boolean = true> {
  * via the `definition` "photo-plans_select".
  */
 export interface PhotoPlansSelect<T extends boolean = true> {
+  bookPrice?: T;
   banner?: T;
   renewalPrice?: T;
   reminderDays?: T;
@@ -4848,6 +4872,7 @@ export interface PhotoPlansSelect<T extends boolean = true> {
         guestUploads?: T;
         originals?: T;
         faces?: T;
+        book?: T;
         tagline?: T;
         badge?: T;
         features?:

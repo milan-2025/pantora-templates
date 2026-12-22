@@ -4,6 +4,7 @@ import { REVIEWS_CSS, reviewsHtml, type Review } from "@/lib/reviews";
 import { appJsonLd, jsonLdScript, stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
 import { BRAND_HEAD } from "@/lib/brand";
+import { DEFAULT_BOOK_PRICE } from "@/lib/photos/book";
 import { planFeatures, renewalFor, type PhotoPlan } from "@/lib/photos/core";
 import { esc, inr, jsonScript, page } from "@/lib/photos/pages/shared";
 import { SAMPLE_ALBUMS, SAMPLE_PHOTOS, sampleFull, sampleThumb, type SamplePhoto } from "@/lib/photos/samples";
@@ -51,13 +52,14 @@ function onlineSpan(plans: PhotoPlan[]) {
   return lo === hi ? say(lo) : `${say(lo)} to ${say(hi)}`;
 }
 
-export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number; pack?: { on: boolean; price: number; photoPlan?: string } | null }) {
+export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; bookPrice?: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number; pack?: { on: boolean; price: number; photoPlan?: string } | null }) {
   const hero = pickVariant("photos", o.v).headline;
   // The shortest real review (ticked in the admin) becomes a proof line under the hero buttons.
   const proof = (o.reviews ?? []).filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0];
   const paid = o.plans.filter((p) => p.id !== "free");
   const free = o.plans.find((p) => p.id === "free")!;
   const host = o.site.replace(/^https?:\/\//, "");
+  const bookPlans = o.plans.filter((p) => p.book && p.id !== "free").map((p) => p.name).join(" and ");
   const FAQ = faq({ freeDays: free.freeDays, freeGrace: o.freeGraceDays ?? 14, paidGrace: o.paidGraceDays ?? 31 });
   const cards = o.plans
     .map(
@@ -139,6 +141,13 @@ ${o.banner ? `<div class="banner">${esc(o.banner)}</div>` : ""}
    <span class="selfie-dl">Download my photos</span>
   </div>
  </div>
+</div></section>
+
+<section class="bk"><div class="w bk-in">
+ <img src="/photos/book-spread.webp" alt="Two facing pages of a photo book: the Sangeet chapter and two photos from the night" width="1400" height="700" loading="lazy" decoding="async">
+ <div><h2>Then print it as a book</h2>
+  <p>Choose a size and length, and your gallery becomes an album with a chapter for every function. Swap photos, change the layout, write a line under the ones that need it.</p>
+  <p>You get one print-ready PDF for any print shop or album lab. Arranging it is free; the PDF ${bookPlans ? `comes with ${esc(bookPlans)}, or costs` : "costs"} ${inr(o.bookPrice ?? DEFAULT_BOOK_PRICE)} once${bookPlans ? " on any other plan" : ""}.</p></div>
 </div></section>
 
 <section class="gv"><div class="w">
@@ -314,6 +323,8 @@ main h3{font-size:24px;line-height:1.2;margin:0}
 @media (max-width:560px){.ppl-card{margin-right:0;padding:16px}.ppl{grid-template-columns:repeat(4,1fr);gap:10px 4px}.ppl .av{width:46px;height:46px;font-size:21px}.ppl b{font-size:12.5px}
  .ppl-act>span:first-child{width:100%}.fx-vis{padding-bottom:0}.selfie{position:relative;margin:-14px 8px 0 auto;width:200px}.ppl-act{padding-bottom:22px}}
 /* Guests and couple */
+.bk{padding:88px 0}.bk-in{display:grid;grid-template-columns:1.35fr 1fr;gap:52px;align-items:center}.bk img{width:100%;height:auto;border-radius:4px;box-shadow:0 24px 50px -18px #2b1a1c66}.bk p{color:var(--mut);max-width:34em}
+@media (max-width:900px){.bk{padding:60px 0}.bk-in{grid-template-columns:1fr;gap:28px}}
 .gv{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:84px 0}
 /* the guest-upload story (public/photos-explainer/guest-upload.*): QR at the venue to approved photos */
 .gv-x{margin:30px 0 8px}
