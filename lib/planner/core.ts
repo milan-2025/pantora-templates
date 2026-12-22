@@ -8,11 +8,12 @@ import { createHmac, timingSafeEqual } from "crypto";
 export const COLLS = [
   "functions", "guests", "hotels", "vehicles", "roomAlloc", "transAlloc", "budgetCats", "budgetLines",
   "vendors", "payments", "tasks", "rituals", "runsheet", "shagun", "milni", "shopping", "people",
+  "tables", "seats", "perfs", "rehears",
 ] as const;
 export type Coll = (typeof COLLS)[number];
 
 /** Single-value settings stored beside the rows. */
-export const TOP_KEYS = ["settings", "totalBudget", "cat", "team", "msg", "lists", "cols", "features", "msgs"] as const;
+export const TOP_KEYS = ["settings", "totalBudget", "cat", "team", "msg", "lists", "cols", "features", "msgs", "sangeet"] as const;
 export type TopKey = (typeof TOP_KEYS)[number];
 
 /** Collections a plan can cap, with the label shown to customers and in /admin. */

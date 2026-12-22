@@ -620,3 +620,53 @@ body:has(.pickbar.on) .qa-fab{display:none}
 .afam .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .afam .chip{font-size:14px;padding:7px 14px;color:var(--ink)}.afam .chip.on{color:var(--cream)}
 .afam [data-m]{width:80px}
+
+/* ---------- Seating and Sangeet ---------- */
+.seatstat{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;color:var(--muted)}
+.seatstat b{color:var(--plum);font-weight:600}
+.seatstat .bad,.seatstat .bad b{color:#a8362b}.seatstat .warn,.seatstat .warn b{color:#8a5a00}.seatstat .good,.seatstat .good b{color:#14524e}
+.seatwrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+.seatwait{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.seatwait .btn.wide{margin-top:0}
+.seatg{padding:8px 0;border-top:1px solid var(--line)}
+.seatg-h{font-size:12px;color:var(--muted);margin-bottom:4px}
+.seatp{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:1px solid transparent;background:none;border-radius:9px;padding:8px;cursor:pointer;min-height:40px}
+.seatp:hover{background:var(--grey)}
+.seatp span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.seatp b{font-weight:600;color:var(--plum)}
+.seatp i{font-style:normal;color:#8a5a00;background:var(--gold-soft);border-radius:99px;width:18px;text-align:center;font-size:12px}
+.seatp.on{background:var(--plum);color:var(--cream)}.seatp.on b{color:var(--marigold)}
+.seattabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;scroll-margin-top:70px}
+.seatt{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.seatt.can{border-color:var(--teal);cursor:pointer}.seatt.over{border-color:var(--coral)}
+.seatt.drop,.sglist li.drop{outline:2px dashed var(--teal);outline-offset:2px}
+.seatt-h{display:flex;align-items:center;gap:10px}
+.seatt-h>div{flex:1;min-width:0}.seatt-h svg{flex:none}
+.seatt-h b{display:block;font-family:var(--serif);font-weight:400;font-size:19px;color:var(--plum);line-height:1.2;overflow-wrap:anywhere}
+.seatt-h small{color:var(--muted)}
+.seatt ul{list-style:none;margin:8px 0 0;padding:0}
+.seatt li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:2px 0 2px 2px;font-size:13px}
+.seatt li span{flex:1;min-width:0;overflow-wrap:anywhere}.seatt li small{color:#8a5a00}
+.seatt li button{border:0;background:none;color:var(--muted);font-size:17px;min-width:34px;min-height:34px;cursor:pointer}
+.seatt li[draggable=true]{cursor:grab}
+.seatprint,.sgprint{display:none}
+.sglist{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.sglist li{display:flex;gap:14px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.sglist li:first-child{border-top:0}.sglist li.past{opacity:.55}
+.sgt{flex:none;width:72px;font-family:var(--serif);font-size:17px;color:var(--plum)}
+.sgb{flex:1;min-width:0}.sgb b{display:block;font-weight:600}.sgb small{display:block;color:var(--muted);overflow-wrap:anywhere}.sgb .sgw{color:#8a5a00;font-weight:500}
+.sgx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sglive{max-width:640px}.sglive .card{margin:14px 0 8px}
+.sgnow{background:var(--plum);color:var(--cream);border-radius:18px;padding:24px;margin-top:14px}
+.sgnow h2{color:var(--marigold);font-size:34px;line-height:1.15;margin:4px 0 8px}.sgnow p{margin:4px 0;font-size:16px}.sgnow small{opacity:.8}.sgnow .btn{margin-top:14px;min-height:46px;font-size:15px}
+@media (max-width:900px){
+  .seatwrap{grid-template-columns:1fr}.seatwait{position:static;max-height:none}.seatlist{max-height:44vh;overflow:auto}
+}
+@media (max-width:640px){
+  .sglist li{flex-wrap:wrap;gap:4px 12px}.sgt{width:auto;min-width:64px}.sgb{flex-basis:calc(100% - 90px)}.sgx{width:100%;justify-content:flex-start}
+  .seatt li button,.sgx .btn{min-height:40px}
+}
+@media print{
+  .toast{display:none}.seatprint{display:block}.sgprint{display:block;text-align:center}.sgprint h1{font-size:34px}.sglist{border:0}.sglist li{break-inside:avoid}
+  .seatcols{columns:3;column-gap:18px}.seatbox{break-inside:avoid;margin-bottom:14px;font-size:12.5px}.seatbox ul{margin:3px 0 0;padding-left:16px}
+}

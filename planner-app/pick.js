@@ -154,8 +154,11 @@ function mergeDupes(after) {
     const n = groups.length; all.textContent = 'Merge all ' + n + ' groups'; all.style.display = n > 1 ? '' : 'none';
   };
   const run = grs => {
+    // Seats held by a row that goes move to the row that stays.
+    const seats = JSON.parse(JSON.stringify(S.seats || [])), to = {}; grs.forEach(gr => gr.slice(1).forEach(g => { to[g.id] = gr[0].id; }));
+    (S.seats || []).forEach(s => { if (to[s.guest]) s.guest = to[s.guest]; });
     const snaps = mergeInto(S.guests, grs), gone = grs.reduce((s, g) => s + g.length - 1, 0), label = 'Merged ' + pkPlural(gone, 'duplicate guest');
-    const u = undoFn(label, () => restoreRows(S.guests, snaps)); dirty(); if (after) after();
+    const u = undoFn(label, () => { restoreRows(S.guests, snaps); S.seats = seats; }); dirty(); if (after) after();
     toast(label, 'Undo', () => undo(u));
     groups = fresh(); if (!groups.length) m.remove(); else draw();
   };

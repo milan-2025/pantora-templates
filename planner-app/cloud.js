@@ -21,7 +21,7 @@ async function api(path, opts) {
 }
 
 /* ---------- diffing (what changed since the last save) ---------- */
-const TOPK = ['settings', 'totalBudget', 'cat', 'team', 'msg', 'lists', 'cols', 'features', 'msgs'];
+const TOPK = ['settings', 'totalBudget', 'cat', 'team', 'msg', 'lists', 'cols', 'features', 'msgs', 'sangeet'];
 function diffOps(base, cur) {
   if (!base || CLOUD.forceReplace) return [{ replace: stripLocal(cur) }];
   const ops = [];
@@ -46,7 +46,7 @@ function applyOpsJs(state, ops) {
 }
 const stripLocal = st => { const o = {}; COLLS.concat(TOPK).forEach(k => { if (st[k] !== undefined) o[k] = st[k]; }); return copy(o); };
 
-const NOUN = { functions: ['function', 'functions'], guests: ['guest', 'guests'], hotels: ['hotel room type', 'hotel room types'], vehicles: ['vehicle', 'vehicles'], roomAlloc: ['room allocation', 'room allocations'], transAlloc: ['transport allocation', 'transport allocations'], budgetCats: ['budget category', 'budget categories'], budgetLines: ['budget line', 'budget lines'], vendors: ['vendor quote', 'vendor quotes'], payments: ['payment', 'payments'], tasks: ['task', 'tasks'], rituals: ['ritual item', 'ritual items'], runsheet: ['run sheet activity', 'run sheet activities'], shagun: ['shagun entry', 'shagun entries'], milni: ['milni pair', 'milni pairs'], shopping: ['shopping item', 'shopping items'], people: ['contact', 'contacts'], features: ['features'], msgs: ['WhatsApp messages'], settings: ['wedding details'], totalBudget: ['total budget'], cat: ['catering settings'], team: ['family & team list'], msg: ['invite message'], lists: ['dropdown options'], cols: ['columns'] };
+const NOUN = { tables: ['table', 'tables'], seats: ['seat', 'seats'], perfs: ['performance', 'performances'], rehears: ['rehearsal', 'rehearsals'], sangeet: ['sangeet timings'], functions: ['function', 'functions'], guests: ['guest', 'guests'], hotels: ['hotel room type', 'hotel room types'], vehicles: ['vehicle', 'vehicles'], roomAlloc: ['room allocation', 'room allocations'], transAlloc: ['transport allocation', 'transport allocations'], budgetCats: ['budget category', 'budget categories'], budgetLines: ['budget line', 'budget lines'], vendors: ['vendor quote', 'vendor quotes'], payments: ['payment', 'payments'], tasks: ['task', 'tasks'], rituals: ['ritual item', 'ritual items'], runsheet: ['run sheet activity', 'run sheet activities'], shagun: ['shagun entry', 'shagun entries'], milni: ['milni pair', 'milni pairs'], shopping: ['shopping item', 'shopping items'], people: ['contact', 'contacts'], features: ['features'], msgs: ['WhatsApp messages'], settings: ['wedding details'], totalBudget: ['total budget'], cat: ['catering settings'], team: ['family & team list'], msg: ['invite message'], lists: ['dropdown options'], cols: ['columns'] };
 const rowName = r => r && (r.name || r.task || r.vendor || r.item || r.line || r.activity || r.payee || r.pair || r.group || r.hotel || r.operator || '');
 function summarize(ops, base) {
   if (ops.some(o => o.replace)) return CLOUD.replaceNote || 'Replaced the whole planner';
