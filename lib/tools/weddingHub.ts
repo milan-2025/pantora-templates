@@ -12,6 +12,7 @@ import { ALL_TASKS } from "./weddingChecklist";
 import { DEFAULT_CATERING, cateringPlan } from "./catering";
 import { DEFAULT_BAR, barPlan } from "./bar";
 import { DEFAULT_SAVINGS, savingsPlan } from "./savings";
+import { DEFAULT_HASHTAG, makeHashtags, topPicks } from "./hashtags";
 
 export const WEDDING_TOOLS = FREE_TOOLS.filter((t) => t.category === "weddings");
 export const WEDDING_APPS = LANDING_PAGES.filter((p) => p.category === "weddings");
@@ -35,6 +36,9 @@ export function toolExamples(): Partial<Record<ToolKey, { q: string; a: string }
     "wedding-catering": { q: `${food.invited} invited, ${DEFAULT_CATERING.turnout}% expected`, a: `${food.plates} plates` },
     "wedding-bar": { q: `${bar.guests} guests, ${bar.hours}-hour sangeet`, a: `${bar.spirits} bottles of spirits` },
     "wedding-savings": { q: `${lakh(DEFAULT_SAVINGS.target)} in ${DEFAULT_SAVINGS.months} months`, a: `₹${Math.round(save.monthly).toLocaleString("en-IN")} a month` },
+    "wedding-hashtag": { q: `${DEFAULT_HASHTAG.a} and ${DEFAULT_HASHTAG.b}`, a: topPicks(makeHashtags(DEFAULT_HASHTAG))[1]?.tag ?? "#OurWedding" },
+    "wedding-message": { q: "Any function, three tones", a: "English, हिंदी, Hinglish" },
+    biodata: { q: "Your details and a photo", a: "One neat A4 page" },
   };
 }
 
@@ -57,6 +61,7 @@ export const STAGES: { key: string; title: string; when: string; text: string; i
     when: "A year before",
     text: "Before anything is booked: what it will cost, who pays for what, and how you'll pay for it.",
     items: [
+      { kind: "tool", key: "biodata", why: "Still looking? A neat biodata to share with families" },
       { kind: "tool", key: "wedding-budget", why: "An estimate for your city, style and guest list" },
       { kind: "tool", key: "wedding-split", why: "Agree what each family pays, before the first booking" },
       { kind: "tool", key: "wedding-savings", why: "The monthly saving that gets you there without a loan" },
@@ -80,6 +85,8 @@ export const STAGES: { key: string; title: string; when: string; text: string; i
     items: [
       { kind: "app", key: "invites", why: "A digital invite with RSVPs, maps and music, sent on WhatsApp" },
       { kind: "app", key: "pdf-invites", why: "A PDF card for every function, with buttons for directions, calendar and RSVP" },
+      { kind: "tool", key: "wedding-message", why: "The words to send with it, in English, Hindi or Hinglish" },
+      { kind: "tool", key: "wedding-hashtag", why: "One hashtag for every guest's photos" },
       { kind: "tool", key: "wedding-catering", why: "Plates to book and food to order from your headcount" },
       { kind: "tool", key: "wedding-bar", why: "Bottles, mixers and ice for the sangeet" },
     ],
