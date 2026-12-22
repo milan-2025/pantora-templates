@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cleanPdf, invitedTo, pagesOf, sortEvents, type PdfConfig, type PdfEvent } from "@/lib/pdfInvite/design";
+import { cleanPdf, familyPages, invitedTo, pagesOf, sortEvents, type PdfConfig, type PdfEvent } from "@/lib/pdfInvite/design";
 import { linksFor } from "@/lib/pdfInvite/links";
 import { ApiError, api, readCred, readDraft, writeCred, writeDraft, type Cred, type Design, type Family } from "./api";
 import { CardPreview, useCardFonts } from "./CardPreview";
@@ -210,7 +210,7 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
   /* ---------- preview ---------- */
   const families = useMemo(() => withSlugs(meta.gu), [meta.gu]);
   const guest = families.find((f) => f.slug === as) ?? null;
-  const pages = useMemo(() => pagesOf(d.ev.filter((e) => invitedTo(e, guest)), d.pdf, meta.evm), [d.ev, d.pdf, guest, meta.evm]);
+  const pages = useMemo(() => (guest ? familyPages : pagesOf)(d.ev.filter((e) => invitedTo(e, guest)), d.pdf, meta.evm), [d.ev, d.pdf, guest, meta.evm]);
   const links = useMemo(() => linksFor(site, cred?.slug ?? "preview", guest?.slug), [site, cred?.slug, guest?.slug]);
   const couple = useMemo(() => ({ b: d.b, g: d.g }), [d.b, d.g]);
   const fonts = useCardFonts(useMemo(() => JSON.stringify([d.b, d.g, d.ev, d.pdf.cover, d.pdf.by, guest?.n ?? ""]), [d, guest]));
@@ -267,7 +267,7 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
                 <button type="button" className="btn btn-sm" aria-label="Next page" disabled={at >= pages.length - 1} onClick={() => setAt(at + 1)}>→</button>
               </div>
             </>
-          ) : <p className="box text-center text-sm text-muted">This family isn’t invited to any event yet.</p>}
+          ) : <p className="box text-center text-sm text-muted">This family isn’t invited to any event in the PDF yet.</p>}
           {families.length > 0 && (
             <label className="mx-auto mt-3 flex max-w-xs items-center gap-2 text-sm"><span className="shrink-0 text-muted">See it as</span>
               <select className="field" value={as} onChange={(e) => { setAs(e.target.value); setAt(0); }}><option value="">Everyone</option>{families.map((f) => <option key={f.slug} value={f.slug}>{f.n}</option>)}</select>

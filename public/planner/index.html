@@ -5135,7 +5135,7 @@ function invPackCard(owner) {
 function invPlainBundleCard(owner) {
   const b = INV.bundle;
   if (!b || !b.on || INV.premium) return '';
-  return '<div class="plan hot"><span class="pb">Best value</span><h3>Planner + Invite</h3><div class="pp">' + inr(b.price) + '</div><div class="note">Family plan + wedding invite Premium · valid 1 year</div><ul><li>Everything in Family</li><li>Digital wedding invite on Premium</li><li>A personal link for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' +
+  return '<div class="plan hot"><span class="pb">Best value</span><h3>Planner + Invite</h3><div class="pp">' + inr(b.price) + '</div><div class="note">Family plan for 1 year + wedding invite Premium' + (b.months ? ' for ' + b.months + ' months' : '') + '</div><ul><li>Everything in Family</li><li>Digital wedding invite on Premium</li><li>A personal link for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' +
     (owner ? '<button class="btn pri wide keep" data-buy="bundle">Choose the bundle</button>' : '') + '</div>';
 }
 

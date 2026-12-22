@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
-import { cardFor, cleanEventPdf, cleanPdf, eventKey, invitedTo, layoutPage, ordinal, pagesOf, wrap, type Measure, type PdfEvent } from "@/lib/pdfInvite/design";
+import { cardFor, cleanEventPdf, cleanPdf, eventKey, familyPages, invitedTo, layoutPage, nothingTicked, ordinal, pagesOf, wrap, type Measure, type PdfEvent } from "@/lib/pdfInvite/design";
 import { fileNameFor, keepPdf, mergeEdit } from "@/lib/pdfInvite/edit";
 import { calendarEvent, directionsUrl, googleCalendarUrl, icsFor, linksFor, wantsIcs, zonedTime } from "@/lib/pdfInvite/links";
 import { renderPdf } from "@/lib/pdfInvite/render";
-import { guestPdf } from "@/lib/pdfInvite/server";
+import { guestPdf, makePdf } from "@/lib/pdfInvite/server";
 import { cleanState, publicView } from "@/lib/invites";
 import { parseEditLink } from "@/lib/invitePlanner";
 
@@ -132,6 +132,18 @@ describe("each family's PDF", () => {
     expect(guestPdf(invite("premium"), "sharma-family").events.map((e) => e.n)).toEqual(["Mehendi", "Reception"]);
     expect(guestPdf(invite("premium"), "rao-family").events).toEqual([]);
     expect(guestPdf(invite("premium")).events).toHaveLength(5);
+  });
+  it("isn't made for a family with no event in it, rather than a lone cover page", async () => {
+    expect(await makePdf(guestPdf(invite("premium"), "rao-family"))).toBeNull();
+    expect(familyPages([{ ...EV[0], pdf: { off: true } }], cfg)).toEqual([]);
+    expect(familyPages([EV[0]], cfg)).toHaveLength(2);
+    expect((await PDFDocument.load((await makePdf(guestPdf(invite("premium"), "sharma-family")))!.bytes)).getPageCount()).toBe(3);
+  });
+  it("tells a family with nothing ticked (every event) from one invited to nothing", () => {
+    expect(nothingTicked({})).toBe(true);
+    expect(nothingTicked({ e: [] })).toBe(false);
+    expect(nothingTicked({ e: ["f1"] })).toBe(false);
+    expect(EV.every((e) => invitedTo(e, { g: "" }))).toBe(true);
   });
   it("needs a plan with personal links; otherwise it is the general PDF", () => {
     const p = guestPdf(invite("basic"), "sharma-family");

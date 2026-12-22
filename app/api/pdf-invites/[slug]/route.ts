@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { authorize, cleanState, coupleNames, editSession, hasUnsavedChanges, isLive, lockFree, type Guest, type InviteState } from "@/lib/invites";
+import { markSentInPlanner } from "@/lib/invitePlanner";
 import { mergeEdit, type PdfEdit } from "@/lib/pdfInvite/edit";
 import { guestsOf } from "@/lib/pdfInvite/server";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
@@ -73,5 +74,7 @@ export async function POST(req: Request, { params }: Ctx) {
     return body?.on === false ? rest : { ...rest, s: guest.s || Date.now() };
   });
   await payload.update({ collection: "invites", id: invite.id, data: { state: { ...state, gu } }, overrideAccess: true });
+  const marked = guestsOf(state).filter(({ slug: s }) => want.has(s)).map(({ guest }) => guest);
+  await markSentInPlanner(payload, invite, marked as Parameters<typeof markSentInPlanner>[2], body?.on !== false);
   return NextResponse.json({ ok: true });
 }
