@@ -9,7 +9,7 @@ import {
   type PDFFont, type PDFImage, type PDFPage,
 } from "pdf-lib";
 import {
-  CARD_W, PAPER, SCENE, SCRIPT_SKEW, SCRIPT_STROKE, SCRIPT_WORD_GAP, artOf, cardHeight, layoutPage, sceneMatrix,
+  CARD_W, SCENE, SCRIPT_SKEW, SCRIPT_STROKE, SCRIPT_WORD_GAP, THEMES, artOf, cardHeight, layoutPage, sceneMatrix,
   type FontId, type LinkFor, type Matrix, type Measure, type Page, type PdfConfig, type Prim,
 } from "./design";
 
@@ -100,7 +100,7 @@ export async function renderPdf(input: PdfInput): Promise<Uint8Array> {
     const H = cardHeight(pg.card, cfg.scene), art = artOf(pg.card, cfg);
     const size: [number, number] = cfg.scene ? [SCENE.w, SCENE.h] : [CARD_W, H];
     const page = doc.addPage(size);
-    page.drawRectangle({ x: 0, y: 0, width: size[0], height: size[1], color: hex(PAPER) });
+    page.drawRectangle({ x: 0, y: 0, width: size[0], height: size[1], color: hex(THEMES[cfg.theme].paper) });
     page.drawImage(await image(`${cfg.scene ? "scene" : "art"}/${art}.jpg`), { x: 0, y: 0, width: size[0], height: size[1] });
     const prims = layoutPage({ page: pg, cfg, names: input.names, guest: input.guest, links: input.links }, measure);
     const M: Matrix = cfg.scene ? sceneMatrix(pg.card) : [1, 0, 0, 1, 0, 0];

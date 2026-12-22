@@ -5,6 +5,7 @@ import { FAQ } from "@/components/sections/FAQ";
 import { FeatureIcon } from "@/components/ui/FeatureIcon";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getPayloadClient } from "@/lib/cms/queries";
+import { THEMES, THEME_IDS } from "@/lib/pdfInvite/design";
 import { getPlanConfig } from "@/lib/invites";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
 
@@ -40,6 +41,7 @@ const FAQS = [
   { question: "Can each family get only the functions they are invited to?", answer: "Yes, on the Premium and Royal plans. Every family has their own PDF with only their functions, and their RSVP is matched to them." },
   { question: "Does it work with the online wedding planner?", answer: "Yes. Open PDF Invites in your planner: names, functions, venues and families are already filled in, and replies update your Guest List." },
   { question: "What if a time or venue changes after I have sent the PDFs?", answer: "Change it and press Save for guests. Each family’s PDF link then opens the new version, and the calendar and RSVP buttons in PDFs you already sent use the new details. A PDF file saved on a phone keeps its old printed text, so send that family the link again." },
+  { question: "Can I change the theme later?", answer: "Yes. Pick another theme in the Look tab whenever you like. It changes the artwork and colours on every card and keeps all your details. Press Save for guests and each family’s PDF link opens the new look." },
   { question: "Can I write names in Hindi or Punjabi?", answer: "Yes. Names, venues and messages can be in Hindi, Punjabi, Gujarati, Bengali, Tamil, Telugu, Kannada or Malayalam as well as English." },
 ];
 
@@ -95,6 +97,27 @@ export default async function Page() {
                 <img src={`/pdf-invites/lp/${id}.webp`} alt={`Sample ${name} card`} width={660} height={990} loading="lazy" className="w-full rounded-md shadow-soft" />
                 <h3 className="mt-3 font-semibold text-plum">{name}</h3>
                 <p className="text-sm text-charcoal/70">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="px-4 pb-14 md:pb-20">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="font-display text-4xl text-plum">Seven themes to choose from</h2>
+          <p className="mt-3 max-w-2xl text-charcoal/75">Each theme is a full matching set: the cover and every function’s card. Tap another one at any time and your words stay the same.</p>
+          <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {THEME_IDS.map((id) => (
+              <li key={id}>
+                <div className="grid grid-cols-2 gap-3">
+                  {(["cover", "mehendi"] as const).map((card) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={card} src={`/pdf-invites/lp/themes/${id}-${card}.webp`} alt={`${THEMES[id].name} theme, sample ${card === "cover" ? "cover" : "Mehendi card"}`} width={480} height={720} loading="lazy" className="w-full rounded-md shadow-soft" />
+                  ))}
+                </div>
+                <h3 className="mt-3 font-semibold text-plum">{THEMES[id].name}</h3>
+                <p className="text-sm text-charcoal/70">{THEMES[id].text}</p>
               </li>
             ))}
           </ul>

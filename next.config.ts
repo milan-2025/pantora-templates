@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   // Reads its own data files from its folder, which bundling breaks.
   serverExternalPackages: ["fontkit"],
   // PDF invites are drawn on the server from these files.
-  outputFileTracingIncludes: { "/pdf/**": ["./public/pdf-invites/{art,scene,fonts}/*.{jpg,ttf}"], "/api/pdf-invites/**": ["./public/pdf-invites/{art,scene,fonts}/*.{jpg,ttf}"] },
+  outputFileTracingIncludes: { "/pdf/**": ["./public/pdf-invites/{art,scene,fonts}/**/*.{jpg,ttf}"], "/api/pdf-invites/**": ["./public/pdf-invites/{art,scene,fonts}/**/*.{jpg,ttf}"] },
   // Browser script files get names without brackets or parentheses (see lib/chunkNames.ts).
   webpack(config, { isServer, dev }) {
     if (!isServer && !dev && config.output) {

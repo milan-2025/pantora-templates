@@ -1,6 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
-import { cardFor, cleanEventPdf, cleanPdf, eventKey, familyPages, invitedTo, layoutPage, nothingTicked, ordinal, pagesOf, wrap, type Measure, type PdfEvent } from "@/lib/pdfInvite/design";
+import { CARD_IDS, THEMES, THEME_IDS, artOf, cardFor, cleanEventPdf, cleanPdf, eventKey, familyPages, invitedTo, layoutPage, nothingTicked, ordinal, pagesOf, wrap, type Measure, type PdfEvent } from "@/lib/pdfInvite/design";
 import { fileNameFor, keepPdf, mergeEdit } from "@/lib/pdfInvite/edit";
 import { calendarEvent, directionsUrl, googleCalendarUrl, icsFor, linksFor, wantsIcs, zonedTime } from "@/lib/pdfInvite/links";
 import { renderPdf } from "@/lib/pdfInvite/render";
@@ -95,6 +96,48 @@ describe("the PDF file", () => {
     const doc = await PDFDocument.load(bytes);
     expect(doc.getPageCount()).toBe(3);
     expect(doc.getPage(0).getSize()).toEqual({ width: 486, height: 648 });
+  });
+});
+
+describe("themes", () => {
+  const links = linksFor(SITE, "a-k");
+  const luminance = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  it("keeps invites made before themes on the classic look", () => {
+    expect(cleanPdf({ dogs: true }).theme).toBe("classic");
+    expect(cleanPdf({ theme: "../../secret" }).theme).toBe("classic");
+    expect(cleanPdf({ theme: "jaipur" }).theme).toBe("jaipur");
+    expect(cleanState({ b: "A", g: "B", ev: [{ n: "Mehendi" }], pdf: { theme: "sindoor" } })!.pdf).toMatchObject({ theme: "sindoor" });
+  });
+  it("has the dogs only on the classic Reception card", () => {
+    expect(artOf("reception", { theme: "classic", dogs: true })).toBe("reception-dogs");
+    expect(artOf("reception", { theme: "palace", dogs: true })).toBe("palace/reception");
+  });
+  it.each(THEME_IDS)("%s has all its pictures and readable text", (theme) => {
+    for (const card of ["cover", ...CARD_IDS] as const) {
+      const art = artOf(card, { theme, dogs: false });
+      for (const f of [`art/${art}.jpg`, `art/${art}.webp`, `thumb/${art}.webp`, `scene/${art}.jpg`, `scene/${art}.webp`]) expect(existsSync(`public/pdf-invites/${f}`), f).toBe(true);
+    }
+    for (const card of ["cover", "mehendi"]) expect(existsSync(`public/pdf-invites/lp/themes/${theme}-${card}.webp`)).toBe(true);
+    if (theme === "classic") return; // its softer gold Haldi title came first, and is large
+    const th = THEMES[theme];
+    for (const c of [th.cover, ...CARD_IDS.map((id) => th.cards[id])]) {
+      expect(contrast(c.small, th.paper)).toBeGreaterThan(4.5);
+      expect(contrast(c.ink, th.paper)).toBeGreaterThan(3);
+    }
+  });
+  it.each(THEME_IDS)("%s makes a PDF, and keeps very long text on the card", async (theme) => {
+    const long: PdfEvent = { n: "Sangeet, Cocktail and Ring Ceremony Night with Family", d: "2026-09-20T19:00", v: "A very long venue name ".repeat(10), x: "Dress code words ".repeat(20) };
+    for (const scene of [false, true]) {
+      const c = cleanPdf({ theme, scene });
+      for (const card of CARD_IDS) {
+        const ys = layoutPage({ page: { card, events: [long] }, cfg: c, names: { b: "A", g: "B" }, links }, m).flatMap((p) => (p.t === "text" ? [p.y] : []));
+        expect(Math.min(...ys)).toBeGreaterThan(80);
+        expect(Math.max(...ys)).toBeLessThan(600);
+      }
+      const doc = await PDFDocument.load(await renderPdf({ pages: pagesOf(EV, c), cfg: c, names: { b: "Ananya", g: "Kabir" }, links, title: "x" }));
+      expect(doc.getPageCount()).toBe(5);
+    }
   });
 });
 

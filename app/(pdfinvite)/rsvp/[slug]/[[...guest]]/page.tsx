@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RsvpForm, type RsvpEvent } from "@/components/pdfInvite/RsvpForm";
 import { getPayloadClient } from "@/lib/cms/queries";
-import { sortEvents, whenOf } from "@/lib/pdfInvite/design";
+import { artOf, sortEvents, whenOf } from "@/lib/pdfInvite/design";
 import { calendarUrl, directionsUrl } from "@/lib/pdfInvite/links";
 import { loadGuestPdf } from "@/lib/pdfInvite/server";
 import { siteUrl } from "@/lib/structuredData";
@@ -39,5 +39,5 @@ export default async function RsvpPage(props: Props) {
       dir: directionsUrl(e), cal: w ? calendarUrl(site, slug, p.guestSlug, e, "", p.preview) : "",
     };
   });
-  return <RsvpForm preview={Boolean(p.preview)} slug={slug} guest={p.guestSlug} family={p.guest?.n ?? ""} bride={p.names.b} groom={p.names.g} by={p.cfg.by} events={events} />;
+  return <RsvpForm preview={Boolean(p.preview)} slug={slug} guest={p.guestSlug} family={p.guest?.n ?? ""} bride={p.names.b} groom={p.names.g} by={p.cfg.by} art={artOf("ceremony", p.cfg)} events={events} />;
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cleanPdf, familyPages, invitedTo, pagesOf, sortEvents, type PdfConfig, type PdfEvent } from "@/lib/pdfInvite/design";
+import { THEMES, THEME_IDS, artOf, cleanPdf, familyPages, invitedTo, pagesOf, sortEvents, type PdfConfig, type PdfEvent } from "@/lib/pdfInvite/design";
 import { linksFor } from "@/lib/pdfInvite/links";
 import { ApiError, api, readCred, readDraft, writeCred, writeDraft, type Cred, type Design, type Family } from "./api";
 import { CardPreview, useCardFonts } from "./CardPreview";
@@ -285,7 +285,7 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
                 {!cred && <p className="text-sm text-muted">This is an example wedding. Change the names, dates and venues to yours.</p>}
                 {order.map((e, k) => {
                   const i = d.ev.indexOf(e);
-                  return <EventEditor key={e.pk ?? i} e={e} prev={order[k - 1]} linked={meta.linked} open={open === i} onToggle={() => { setOpen(open === i ? -1 : i); showEvent(e); }} onChange={(x) => setEvent(i, x)} onRemove={meta.linked && e.pk ? undefined : () => { if (window.confirm(`Delete ${e.n || "this event"}?`)) { names.current = names.current.filter((_, j) => j !== i); change({ ev: d.ev.filter((_, j) => j !== i) }); setOpen(-1); } }} />;
+                  return <EventEditor key={e.pk ?? i} e={e} cfg={d.pdf} prev={order[k - 1]} linked={meta.linked} open={open === i} onToggle={() => { setOpen(open === i ? -1 : i); showEvent(e); }} onChange={(x) => setEvent(i, x)} onRemove={meta.linked && e.pk ? undefined : () => { if (window.confirm(`Delete ${e.n || "this event"}?`)) { names.current = names.current.filter((_, j) => j !== i); change({ ev: d.ev.filter((_, j) => j !== i) }); setOpen(-1); } }} />;
                 })}
                 {meta.linked ? <p className="text-sm text-muted">Add or remove functions in your wedding planner and they appear here.</p> : <button type="button" className="btn justify-self-start" disabled={d.ev.length >= 30} onClick={addEvent}>+ Add event</button>}
               </div>
@@ -313,21 +313,43 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
             {tab === "look" && (
               <div className="grid gap-4">
                 <fieldset className="box">
+                  <legend className="sr-only">Theme</legend>
+                  <h2 className="lbl">Theme</h2>
+                  <p className="mb-3 text-sm text-muted">Changes the artwork and colours on every card. Your words stay the same.</p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {THEME_IDS.map((id) => {
+                      const dir = id === "classic" ? "" : `${id}/`, on = d.pdf.theme === id;
+                      return (
+                        <label key={id} className={`cursor-pointer rounded-xl border p-2 text-sm leading-snug has-focus-visible:outline-2 has-focus-visible:outline-plum ${on ? "border-plum bg-white ring-1 ring-plum" : "border-line"}`}>
+                          <input type="radio" name="theme" className="sr-only" checked={on} onChange={() => setPdf({ theme: id })} />
+                          <span className="mb-2 grid grid-cols-2 gap-1">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {(["cover", "ceremony"] as const).map((c) => <img key={c} src={`/pdf-invites/thumb/${dir}${c}.webp`} alt="" width={240} height={360} loading="lazy" className="w-full rounded border border-line" />)}
+                          </span>
+                          <b className="block font-semibold text-plum">{THEMES[id].name}</b><span className="block text-xs text-muted">{THEMES[id].text}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+                <fieldset className="box">
                   <legend className="sr-only">Page look</legend>
                   <h2 className="lbl">Page look</h2>
                   <div className="grid grid-cols-2 gap-3">
-                    {([[false, "Card only", "/pdf-invites/thumb/ceremony.webp"], [true, "On a linen table", "/pdf-invites/scene/ceremony.webp"]] as const).map(([v, label, src]) => (
+                    {([[false, "Card only", "thumb"], [true, "On a linen table", "scene"]] as const).map(([v, label, dir]) => (
                       <label key={label} className={`cursor-pointer rounded-xl border p-2 text-center text-sm has-focus-visible:outline-2 has-focus-visible:outline-plum ${d.pdf.scene === v ? "border-plum bg-white ring-1 ring-plum" : "border-line"}`}>
                         <input type="radio" name="scene" className="sr-only" checked={d.pdf.scene === v} onChange={() => setPdf({ scene: v })} />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={src} alt="" className="mx-auto mb-2 h-36 rounded-md object-contain" />{label}
+                        <img src={`/pdf-invites/${dir}/${artOf("ceremony", d.pdf)}.webp`} alt="" className="mx-auto mb-2 h-36 rounded-md object-contain" />{label}
                       </label>
                     ))}
                   </div>
                 </fieldset>
-                <div className="box grid gap-4">
-                  <Toggle label="Dogs on the Reception card" on={d.pdf.dogs} set={(dogs) => setPdf({ dogs })} />
-                </div>
+                {d.pdf.theme === "classic" && (
+                  <div className="box grid gap-4">
+                    <Toggle label="Dogs on the Reception card" on={d.pdf.dogs} set={(dogs) => setPdf({ dogs })} />
+                  </div>
+                )}
                 <div className="box grid gap-4">
                   <h2 className="lbl">Buttons guests can tap</h2>
                   <Toggle label="Directions" on={d.pdf.dir} set={(dir) => setPdf({ dir })} note={"Opens Google Maps. The address works too."} />

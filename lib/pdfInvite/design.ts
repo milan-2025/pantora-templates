@@ -9,6 +9,10 @@
 export const CARD_IDS = ["mehendi", "haldi", "ceremony", "reception"] as const;
 export type CardId = (typeof CARD_IDS)[number];
 export type PageCard = CardId | "cover";
+/** The looks of the whole invite: each has its own artwork for the cover and every card. */
+export const THEME_IDS = ["classic", "palace", "midnight", "jaipur", "emerald", "wisteria", "sindoor"] as const;
+export type ThemeId = (typeof THEME_IDS)[number];
+/** The classic cards. The other themes' cards go by their function's name alone. */
 export const CARD_NAMES: Record<CardId, string> = { mehendi: "Mehendi (vines)", haldi: "Haldi (leaves & marigolds)", ceremony: "Ceremony (pink drape)", reception: "Reception (disco & champagne)" };
 
 /** An event of the invite (state.ev) with this event's PDF settings, saved on the event itself. */
@@ -16,13 +20,14 @@ export type EventPdf = { card?: CardId; t?: string; sub?: string; v?: string; x?
 export type PdfEvent = { n?: string; d?: string; v?: string; x?: string; mp?: string; pk?: string; pdf?: EventPdf };
 /** The invite-wide PDF settings (state.pdf). */
 export type PdfConfig = {
+  theme: ThemeId;
   tz: string; scene: boolean; dogs: boolean; hi: boolean;
   dir: boolean; cal: boolean; rsvp: boolean; by: string;
   cover: { on: boolean; quote: string; intro: string; bp: string; gp: string; bless: string; bg: string; gg: string };
 };
 /** The text on the cover before the couple changes it. */
 export const DEFAULT_PDF: PdfConfig = {
-  tz: "Asia/Kolkata", scene: false, dogs: false, hi: false, dir: true, cal: true, rsvp: true, by: "",
+  theme: "classic", tz: "Asia/Kolkata", scene: false, dogs: false, hi: false, dir: true, cal: true, rsvp: true, by: "",
   cover: {
     on: true,
     quote: "“They are not said to be husband and wife,\nwho merely sit together.\nRather, they alone are called husband and wife,\nwho have one light in two bodies”",
@@ -45,6 +50,7 @@ export function cleanPdf(input: unknown): PdfConfig {
   const D = DEFAULT_PDF;
   const t = (k: Exclude<keyof PdfConfig["cover"], "on">, max: number) => (c[k] === undefined ? D.cover[k] : str(c[k], max));
   return {
+    theme: THEME_IDS.includes(o.theme as ThemeId) ? (o.theme as ThemeId) : D.theme,
     tz: validTz(o.tz) ? o.tz : D.tz,
     scene: bool(o.scene, D.scene), dogs: bool(o.dogs, D.dogs), hi: bool(o.hi, D.hi),
     dir: bool(o.dir, D.dir), cal: bool(o.cal, D.cal), rsvp: bool(o.rsvp, D.rsvp), by: str(o.by, 60).trim(),
@@ -164,18 +170,52 @@ export function sceneMatrix(card: PageCard): Matrix {
   return [a, b, c, d, mid(0) - (a * CARD_W) / 2 - (c * H) / 2, mid(1) - (b * CARD_W) / 2 - (d * H) / 2];
 }
 
-/** The artwork file of a page (without folder or extension). */
-export const artOf = (card: PageCard, cfg: Pick<PdfConfig, "dogs">) => (card === "reception" && cfg.dogs ? "reception-dogs" : card);
+/** The artwork file of a page (without folder or extension). The dogs are on the classic Reception card only. */
+export const artOf = (card: PageCard, { theme, dogs }: Pick<PdfConfig, "theme" | "dogs">) =>
+  theme === "classic" ? (card === "reception" && dogs ? "reception-dogs" : card) : `${theme}/${card}`;
 
-export const PAPER = "#F9F2E6";
-const GOLD = "#B58A2A";
 /** zones: how far text may reach from the middle (cx) between two heights, so it never runs into the artwork. */
 type Spec = { cx: number; top: number; bottom: number; w: number; ink: string; small: string; ord: "script" | "caps"; zones: [number, number, number][] };
-const SPECS: Record<CardId, Spec> = {
+const CLASSIC: Record<CardId, Spec> = {
   ceremony: { cx: 216, top: 114, bottom: 534, w: 272, ink: "#A01E2B", small: "#8F1B27", ord: "caps", zones: [[0, 186, 126], [418, 540, 135]] },
   haldi: { cx: 215, top: 164, bottom: 541, w: 262, ink: "#BD8420", small: "#94651A", ord: "script", zones: [[0, 290, 136], [310, 415, 104], [415, 506, 108], [506, 560, 60]] },
   mehendi: { cx: 218, top: 180, bottom: 534, w: 250, ink: "#A8741F", small: "#8A5D18", ord: "script", zones: [[0, 200, 120], [200, 452, 124], [452, 560, 97]] },
   reception: { cx: 216, top: 190, bottom: 545, w: 236, ink: "#B07F28", small: "#8F651B", ord: "script", zones: [[0, 232, 116], [232, 400, 124], [400, 500, 101], [500, 560, 86]] },
+};
+
+/** A theme: its paper and gold, and where each card's text goes. `cover.foot`: the height of the artwork along the cover's bottom. */
+export type Theme = { name: string; text: string; paper: string; gold: string; cards: Record<CardId, Spec>; cover: { top: number; foot: number; ink: string; small: string } };
+/** The newer themes share a layout: artwork across the top and bottom, and up the corners a little. */
+const FRAMED: Omit<Spec, "ink" | "small"> = { cx: 216, top: 138, bottom: 520, w: 272, ord: "script", zones: [[0, 170, 126], [440, 560, 120]] };
+type Look = [ink: string, small: string, spec?: Partial<Spec>];
+const framed = (looks: Record<CardId, Look>) => Object.fromEntries(CARD_IDS.map((id) => { const [ink, small, spec] = looks[id]; return [id, { ...FRAMED, ink, small, ...spec }]; })) as Record<CardId, Spec>;
+
+export const THEMES: Record<ThemeId, Theme> = {
+  classic: { name: "Classic Garden", text: "Vines, marigolds and a pink drape", paper: "#F9F2E6", gold: "#B58A2A", cards: CLASSIC, cover: { top: 40, foot: 140, ink: "#A8323F", small: "#9A2B38" } },
+  palace: {
+    name: "Royal Palace", text: "Palace arches, elephants and peacocks", paper: "#FBF3E4", gold: "#B58A2A", cover: { top: 48, foot: 172, ink: "#7C1D2B", small: "#74202C" },
+    cards: framed({ mehendi: ["#4B6420", "#465A22"], haldi: ["#B0660F", "#8A500F"], ceremony: ["#8A1C2C", "#7C1D2B"], reception: ["#7C1D2B", "#74202C"] }),
+  },
+  midnight: {
+    name: "Midnight Stars", text: "Navy paper, gold stars and jasmine", paper: "#0E1632", gold: "#D9B45F", cover: { top: 56, foot: 184, ink: "#EBCB86", small: "#F0DFB8" },
+    cards: framed({ mehendi: ["#EBCB86", "#F0DFB8"], haldi: ["#F2C65A", "#F3DFAE"], ceremony: ["#EBCB86", "#F0DFB8"], reception: ["#EBCB86", "#F0DFB8", { top: 168 }] }),
+  },
+  jaipur: {
+    name: "Jaipur Blue", text: "Blue pottery peacocks on white", paper: "#F8FAFD", gold: "#6F8CCB", cover: { top: 48, foot: 156, ink: "#1F3C93", small: "#27469C" },
+    cards: framed({ mehendi: ["#1F3C93", "#27469C"], haldi: ["#1F3C93", "#27469C"], ceremony: ["#1F3C93", "#27469C"], reception: ["#1F3C93", "#27469C"] }),
+  },
+  emerald: {
+    name: "Emerald Garden", text: "Emerald arches, parrots and roses", paper: "#F8F4E8", gold: "#B08A35", cover: { top: 48, foot: 172, ink: "#0F5442", small: "#1D5143" },
+    cards: framed({ mehendi: ["#0F5442", "#1D5143"], haldi: ["#A2690F", "#7E5312"], ceremony: ["#0F5442", "#1D5143"], reception: ["#8A3347", "#7B3141"] }),
+  },
+  wisteria: {
+    name: "Wisteria", text: "Lilac blooms, lanterns and mirror balls", paper: "#F7F3FA", gold: "#A98CC0", cover: { top: 68, foot: 150, ink: "#6B3F86", small: "#5E3B75" },
+    cards: framed({ mehendi: ["#6B3F86", "#5E3B75", { top: 170 }], haldi: ["#A2690F", "#7E5312"], ceremony: ["#6B3F86", "#5E3B75"], reception: ["#6B3F86", "#5E3B75", { top: 168 }] }),
+  },
+  sindoor: {
+    name: "Sindoor Gold", text: "Gold elephants and arches on deep red", paper: "#6B0F1C", gold: "#D9B45F", cover: { top: 48, foot: 172, ink: "#EBCB86", small: "#F0DFB8" },
+    cards: framed({ mehendi: ["#EBCB86", "#F0DFB8"], haldi: ["#EBCB86", "#F0DFB8"], ceremony: ["#EBCB86", "#F0DFB8"], reception: ["#EBCB86", "#F0DFB8"] }),
+  },
 };
 
 /* Icons and shapes, drawn from their own top-left corner (y-down). */
@@ -238,7 +278,7 @@ export function wrap(text: string, max: number, width: (s: string) => number): s
 /** One line of the stack: `gap` below the previous line's baseline, then draw(baseline, scale). `w`: how wide it is. */
 type RowItem = { gap: number; w: number; tail?: number; draw: (y: number, k: number, out: Prim[]) => void };
 
-type Ctx = { m: Measure; cfg: PdfConfig; links: LinkFor; guest: string };
+type Ctx = { m: Measure; th: Theme; cfg: PdfConfig; links: LinkFor; guest: string };
 
 /** Shrinks (never below 60%) so that a script line fits. */
 const fit = (m: Measure, v: string, f: FontId, s: number, max: number) => { const w = m(v, f, s); return w > max ? Math.max(s * 0.6, (s * max) / w) : s; };
@@ -253,7 +293,7 @@ function textRow(c: Ctx, cx: number, v: string, f: FontId, s: number, color: str
     },
   };
 }
-const dividerRow = (cx: number, w: number, gap: number): RowItem => ({ gap, w, draw: (y, k, out) => { out.push({ t: "path", d: dividerPath(w), x: cx, y, k, fill: GOLD }); } });
+const dividerRow = (c: Ctx, cx: number, w: number, gap: number): RowItem => ({ gap, w, draw: (y, k, out) => { out.push({ t: "path", d: dividerPath(w), x: cx, y, k, fill: c.th.gold }); } });
 
 type Btn = { icon: keyof typeof ICONS; label: string; url: string; solid?: boolean };
 /** A centred row of buttons. The tappable area is a little larger than the button. */
@@ -268,8 +308,8 @@ function buttonRow(c: Ctx, cx: number, btns: Btn[], ink: string, gap: number): R
       btns.forEach((b, i) => {
         const w = ws[i] * k, top = y - (H / 2) * k;
         const [bw, bh] = b.icon === "pin" ? [10, 13] : b.icon === "cal" ? [12, 12] : [13, 10];
-        const ik = (IC / 13) * k, color = b.solid ? PAPER : ink;
-        out.push({ t: "path", d: pill(ws[i], H), x, y: top, k, fill: b.solid ? ink : PAPER, stroke: ink, w: 0.7 });
+        const ik = (IC / 13) * k, color = b.solid ? c.th.paper : ink;
+        out.push({ t: "path", d: pill(ws[i], H), x, y: top, k, fill: b.solid ? ink : c.th.paper, stroke: ink, w: 0.7 });
         out.push({ t: "path", d: ICONS[b.icon], x: x + PAD * k + ((13 - bw) / 2) * ik, y: y - (bh / 2) * ik, k: ik, fill: color });
         out.push({ t: "text", x: x + (PAD + IC + 4) * k + (w - (PAD * 2 + IC + 4) * k) / 2, y: y + S * 0.34 * k, s: S * k, f: "serif", c: color, v: b.label });
         out.push({ t: "link", x: x - 3 * k, y: top - 4 * k, w: w + 6 * k, h: (H + 8) * k, url: b.url, label: b.label });
@@ -302,7 +342,7 @@ function eventRows(page: Page, sp: Spec, c: Ctx, maxW: number): RowItem[] {
     const calLink = c.cfg.cal && cal ? { url: cal, label: `Add ${e.n} to your calendar` } : undefined;
     const dirLink = c.cfg.dir && dir ? { url: dir, label: `Directions to ${e.n}` } : undefined;
     if (!first) {
-      out.push(dividerRow(cx, 84, 15));
+      out.push(dividerRow(c, cx, 84, 15));
       out.push(textRow(c, cx, p.lab?.trim() || "Followed By", "italic", 12, small, 18));
     }
     // The title, on the couple's own line breaks or split in two when it is too long for one line.
@@ -313,13 +353,13 @@ function eventRows(page: Page, sp: Spec, c: Ctx, maxW: number): RowItem[] {
     if (when && !sameDay) {
       out.push(dayRow(c, sp, when.day, when.ord, sp.ord === "caps" ? 48 : 56, calLink));
       out.push(textRow(c, cx, when.month, "serif", 11.6, small, 17));
-      if (sp.ord === "caps") out.push(dividerRow(cx, DW, 13));
+      if (sp.ord === "caps") out.push(dividerRow(c, cx, DW, 13));
     }
     const after = when && !sameDay ? (sp.ord === "caps" ? 20 : 16.5) : 27;
     if (when?.time) out.push(textRow(c, cx, when.time, "serif", 11.6, small, after, calLink));
     linesOf(p.sub).forEach((l) => wrap(l, maxW, (s) => c.m(s, "serif", 11.2)).forEach((x) => out.push(textRow(c, cx, x, "serif", 11.2, small, 16.5))));
     const venue = linesOf(p.v?.trim() ? p.v : e.v).flatMap((l) => wrap(l, maxW * 0.9, (s) => c.m(s, "serif", 10.6)));
-    if (sp.ord === "script" && (when || p.sub) && venue.length) out.push(dividerRow(cx, DW, 17));
+    if (sp.ord === "script" && (when || p.sub) && venue.length) out.push(dividerRow(c, cx, DW, 17));
     if (venue.length) {
       out.push(textRow(c, cx, "At", "serif", 10.6, small, sp.ord === "script" ? 19 : 17));
       venue.forEach((l, j) => out.push(textRow(c, cx, l, "serif", 10.6, small, j ? 13.2 : 13.6, dirLink)));
@@ -332,7 +372,7 @@ function eventRows(page: Page, sp: Spec, c: Ctx, maxW: number): RowItem[] {
   });
   const last = out[out.length - 1];
   if (dress.length) {
-    out.push(dividerRow(cx, DW, last?.tail ? 21 : 14));
+    out.push(dividerRow(c, cx, DW, last?.tail ? 21 : 14));
     dress.flatMap((l) => wrap(l, maxW, (s) => c.m(s, "italic", 10.6))).forEach((l, j) => out.push(textRow(c, cx, l, "italic", 10.6, small, j ? 13.4 : 17)));
   }
   rsvpRows(c, cx, sp.ink, small, out, dress.length ? 20 : 24);
@@ -357,7 +397,7 @@ function columnRows(c: Ctx, left: string[], right: string[], s: number, color: s
 }
 
 function coverRows(c: Ctx, names: { b: string; g: string }): RowItem[] {
-  const RED = "#A8323F", INK = "#9A2B38", cx = 216, out: RowItem[] = [], v = c.cfg.cover;
+  const { ink: RED, small: INK } = c.th.cover, cx = 216, out: RowItem[] = [], v = c.cfg.cover;
   if (c.cfg.hi && c.guest) out.push(textRow(c, cx, `Dear ${c.guest}`, "script", fit(c.m, `Dear ${c.guest}`, "script", 25, 340), RED, 22));
   linesOf(v.quote).flatMap((l) => wrap(l, 330, (s) => c.m(s, "italic", 9.4))).forEach((l, i) => out.push(textRow(c, cx, l, "italic", 9.4, INK, i ? 12.4 : c.cfg.hi && c.guest ? 26 : 12)));
   linesOf(v.intro).flatMap((l) => wrap(l, 330, (s) => c.m(s, "serif", 13.6))).forEach((l, i) => out.push(textRow(c, cx, l, "serif", 13.6, INK, i ? 17.4 : out.length ? 40 : 16)));
@@ -386,10 +426,11 @@ export type LayoutInput = { page: Page; cfg: PdfConfig; names: { b: string; g: s
 
 /** Everything drawn on a card, on top of its artwork. The stack shrinks, evenly, until it fits between the artwork. */
 export function layoutPage(o: LayoutInput, measure: Measure): Prim[] {
-  const ctx: Ctx = { m: measure, cfg: o.cfg, links: o.links, guest: (o.guest ?? "").trim() };
+  const th = THEMES[o.cfg.theme];
+  const ctx: Ctx = { m: measure, th, cfg: o.cfg, links: o.links, guest: (o.guest ?? "").trim() };
   const cover = o.page.card === "cover";
-  const sp = cover ? null : SPECS[o.page.card as CardId];
-  const top = sp ? sp.top : 40, bottom = sp ? sp.bottom : cardHeight("cover", o.cfg.scene) - 140, avail = bottom - top;
+  const sp = cover ? null : th.cards[o.page.card as CardId];
+  const top = sp ? sp.top : th.cover.top, bottom = sp ? sp.bottom : cardHeight("cover", o.cfg.scene) - th.cover.foot, avail = bottom - top;
   let best: { rows: RowItem[]; k: number; y0: number } | null = null;
   for (let k = 1; k >= 0.5; k -= 0.02) {
     const rows = sp ? eventRows(o.page, sp, ctx, sp.w / Math.max(k, 0.8)) : coverRows(ctx, o.names);
