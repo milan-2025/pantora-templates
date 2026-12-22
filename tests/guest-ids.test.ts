@@ -120,7 +120,7 @@ describe("guest IDs: storing and opening", () => {
 describe("guest IDs: the planner's address", () => {
   const call = async (p: Doc, email: string, body?: Doc, q = "") => {
     const { makeToken } = await import("@/lib/planner/core");
-    const token = makeToken("dev-secret-change-me", email, 1e6);
+    const token = makeToken(process.env.PAYLOAD_SECRET || "dev-secret-change-me", email, 1e6);
     return api[body ? "POST" : "GET"](new Request(`http://x/api${q}`, { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${token}` }, body: body ? JSON.stringify(body) : undefined }), { params: Promise.resolve({ id: String(p.id) }) });
   };
   it("refuses editors, support and admins; serves the couple privately", async () => {
