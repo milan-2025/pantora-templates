@@ -213,6 +213,10 @@
         overflow: hidden;
         text-align: center;
       }
+      /* in the editor its "Unlock to share" button sits at the bottom of the phone: keep the diya's cue clear of it */
+      body.pvw .hero {
+        padding-bottom: calc(84px + var(--sab));
+      }
       .stars {
         position: absolute;
         inset: 0;
@@ -2145,6 +2149,7 @@
 
       /* the editor's live preview: reopened after each edit already lit, at the same place */
       if (INV.preview) {
+        document.body.classList.add("pvw");
         if (INV.skip) {
           lit = true;
           document.body.classList.add("lit");
