@@ -43,6 +43,7 @@ Log in at **pandoratemplates.com/admin**. Every change is live a few seconds aft
 | Upload images or videos | **Content → Images & videos**, or straight from any image field |
 | Show a sales counter | Product → **Offer** tab → **Sales counter**: tick "Show the sales counter". It counts real paid orders on the website (refunds excluded); add genuine earlier sales (WhatsApp/Instagram) under "Real sales made before this website". It stays hidden until it reaches the minimum you set. |
 | Add an affiliate | **Shop → Affiliates → Create new**: name, code, customer discount %, commission %. Share `pandoratemplates.com/wedding_planner_sheet?ref=CODE` (old `/wedding_planner?ref=CODE` links still work: they redirect and keep the code); visitors from that link see the discounted price on the product page, and the code is applied automatically at checkout. |
+| Contact people who tried or nearly bought a product | **📞 Follow-ups** in the menu. One list over every product: payments started but not finished, free trials, free time that ended and paid plans that ended. **WhatsApp**, **Email** and **Call** come with a ready message you can edit; the person then moves to **Waiting** and comes back after 3 days (or the date you pick). Anyone who pays leaves the list; sales made after you contacted them are under **Bought after contact**. |
 | See what you owe affiliates | **💰 Affiliate earnings** in the menu. Pay them, then click **Mark as paid**. |
 | Manage the online wedding planner (plans, trial, customers) | **Wedding planner** in the menu. See "Online wedding planner" below. |
 | See orders | **Shop → Orders** |
@@ -200,6 +201,7 @@ npm run dev                    # http://localhost:3000 (admin at /admin)
 ### Where things live
 | What | Where |
 |---|---|
+| Follow-ups (our own CRM in the admin; `lib/crm/` is LeadFlow, a product) | `lib/followups/core.ts` (rules per product, messages), `lib/followups/server.ts` (reading and saving), `components/admin/FollowUps.tsx`. A new product needs a loader and an item function there |
 | Admin config (collections, fields, globals) | `payload.config.ts`, `collections/*`, `globals/*`, `blocks/*` |
 | Product sales page | `components/landing/ProductLanding.tsx` + `components/sections/*` |
 | Page-builder block renderers | `components/blocks/RenderBlocks.tsx` |

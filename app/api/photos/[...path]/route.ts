@@ -152,7 +152,7 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
         customer: { name: g.names, email, phone: String(b.phone ?? g.phone ?? ""), city: "" },
         description: b.plan === "renew" ? "Wedding photo gallery – 1 more year" : `Wedding photo gallery – ${q.name} plan`,
       });
-      await payload.update({ collection: "photo-galleries", id: g.id, data: { orderId: order.orderId, orderPlan: b.plan, amount: q.total, promoCode: coupon ?? "" } as never, overrideAccess: true, depth: 0 });
+      await payload.update({ collection: "photo-galleries", id: g.id, data: { orderId: order.orderId, orderPlan: b.plan, amount: q.total, promoCode: coupon ?? "", checkoutAt: new Date().toISOString() } as never, overrideAccess: true, depth: 0 });
       return json({ orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total: q.total });
     }
     if (sub === "verify" && m === "POST") {
