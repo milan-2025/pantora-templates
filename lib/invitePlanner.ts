@@ -47,6 +47,19 @@ export async function packInfo(payload: Payload) {
   return { on: g?.packOn !== false, price, photoPlan };
 }
 
+/**
+ * Has this planner bought the Shaadi pack? It is offered, and can be paid for, until then. Every planner can have a
+ * (free) gallery on its Photos page, so a linked gallery alone doesn't mean the pack was bought: packAt does (older
+ * pack orders left "Shaadi pack" on the gallery).
+ */
+export async function packBought(payload: Payload, planner: Doc) {
+  if (planner.packAt) return true;
+  if (!planner.photoGallery) return false;
+  const { findGallery } = await import("@/lib/photos/server");
+  const g = await findGallery(payload, String(planner.photoGallery)).catch(() => null);
+  return String(g?.manualNote ?? "").includes("Shaadi pack");
+}
+
 /** Shaadi pack paid: the invite goes live on Premium (made now if needed) and the couple gets a paid photo gallery. */
 export async function grantPack(payload: Payload, planner: Doc) {
   const invite = await grantBundleInvite(payload, planner, "Shaadi pack");
@@ -272,15 +285,7 @@ export const newlySent = (before: unknown, after: unknown): InvGuest[] => {
 
 export async function inviteSummary(payload: Payload, planner: Doc) {
   const [bundle, pk] = await Promise.all([bundleInfo(payload), packInfo(payload)]);
-  // The Shaadi pack is offered until it's bought. Every planner can have a (free) gallery on its Photos page now, so a
-  // linked gallery alone doesn't mean the pack was bought: packAt does (older pack orders left "Shaadi pack" on the gallery).
-  let packBought = Boolean(planner.packAt);
-  if (!packBought && planner.photoGallery) {
-    const { findGallery } = await import("@/lib/photos/server");
-    const g = await findGallery(payload, String(planner.photoGallery)).catch(() => null);
-    packBought = String(g?.manualNote ?? "").includes("Shaadi pack");
-  }
-  const pack = { on: pk.on && !packBought, price: pk.price, photoPlan: pk.photoPlan };
+  const pack = { on: pk.on && !(await packBought(payload, planner)), price: pk.price, photoPlan: pk.photoPlan };
   const photos = planner.photoGallery ? { url: `${siteUrl()}/p/${planner.photoGallery}` } : null;
   const invite = await linkedInvite(payload, planner);
   if (!invite) return { linked: false as const, bundle: { on: bundle.on, price: bundle.price, months: bundle.months }, pack, photos };
