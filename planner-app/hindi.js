@@ -1754,5 +1754,12 @@ window.PP_HI = {
 "Everyone is coming, to every function they are invited to": "सब आ रहे हैं, हर उस फ़ंक्शन में जिसमें बुलाया है",
 "Nobody is coming": "कोई नहीं आ रहा",
 "{}: # coming": "{}: # आ रहे हैं",
-"{}: # not coming": "{}: # नहीं आ रहे"
+"{}: # not coming": "{}: # नहीं आ रहे",
+"No. of guests": "कितने मेहमान",
+"No. of guests (with the head)": "कितने मेहमान (मुखिया समेत)",
+"Check no. of guests": "मेहमानों की संख्या जाँचें",
+"# rows, # people": "# पंक्तियाँ, # लोग",
+"# row, # people": "# पंक्ति, # लोग",
+"One row per family is fine: “No. of guests” is everyone who comes, with the head. 4 becomes the head +3.": "एक परिवार की एक पंक्ति काफ़ी है: “कितने मेहमान” में मुखिया समेत सब आते हैं। 4 यानी मुखिया +3।",
+"One row per family is fine: “No. of guests” is everyone who comes, with the head. # becomes the head +#.": "एक परिवार की एक पंक्ति काफ़ी है: “कितने मेहमान” में मुखिया समेत सब आते हैं। # यानी मुखिया +#।"
 };
