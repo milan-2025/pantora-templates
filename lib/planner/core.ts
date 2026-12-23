@@ -8,11 +8,12 @@ import { createHmac, timingSafeEqual } from "crypto";
 export const COLLS = [
   "functions", "guests", "hotels", "vehicles", "roomAlloc", "transAlloc", "budgetCats", "budgetLines",
   "vendors", "payments", "tasks", "rituals", "runsheet", "shagun", "milni", "shopping", "people",
+  "tables", "seats", "perfs", "rehears",
 ] as const;
 export type Coll = (typeof COLLS)[number];
 
 /** Single-value settings stored beside the rows. */
-export const TOP_KEYS = ["settings", "totalBudget", "cat", "team", "msg", "lists", "cols", "features", "msgs"] as const;
+export const TOP_KEYS = ["settings", "totalBudget", "cat", "team", "msg", "lists", "cols", "features", "msgs", "sangeet", "guestIds"] as const;
 export type TopKey = (typeof TOP_KEYS)[number];
 
 /** Collections a plan can cap, with the label shown to customers and in /admin. */
@@ -149,6 +150,8 @@ export type SharedRunSheet = {
   names: string; date: string; city: string;
   functions: { name: string; date: string; time: string; venue: string; dress: string; items: { time: string; activity: string; who: string; vendor: string; loc: string; done: boolean }[] }[];
   contacts: SharedContact[];
+  /** The wedding planner running it (Planner Pro). */
+  brand?: { name: string; phone: string; logo: string };
 };
 
 const str = (v: unknown, max = 200) => (v == null ? "" : String(v)).slice(0, max);
@@ -191,11 +194,11 @@ export const normEmail = (e: unknown) => String(e ?? "").trim().toLowerCase();
 
 /* ---------- Photos and Invite pages: who may edit ---------- */
 
-/** Planner pages that open another app (the photo gallery dashboard, the invite editor). */
-export const SECTIONS = ["photos", "invite"] as const;
+/** Planner pages with their own permission: the photo gallery dashboard, the invite editor, and guests' photo IDs. */
+export const SECTIONS = ["photos", "invite", "ids"] as const;
 export type Section = (typeof SECTIONS)[number];
 /** photos / invite: "yes" or "no" once the couple has chosen (stored as text, so an untouched person stays "not chosen"). */
-export type Collaborator = { email?: string | null; role?: string | null; photos?: string | boolean | null; invite?: string | boolean | null; hide?: string | null };
+export type Collaborator = { email?: string | null; role?: string | null; photos?: string | boolean | null; invite?: string | boolean | null; ids?: string | boolean | null; hide?: string | null };
 
 /**
  * May this family member edit the photos / the invite? The couple chooses per person in Sharing. Until they do,
@@ -206,6 +209,8 @@ export function sectionAccess(c: Collaborator | null | undefined, section: Secti
   const v = c[section];
   if (v === "yes" || v === true) return true;
   if (v === "no" || v === false) return false;
+  // Photo IDs are private: nobody but the couple sees them until the couple says so.
+  if (section === "ids") return false;
   return c.role !== "viewer";
 }
 

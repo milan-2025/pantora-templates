@@ -74,7 +74,7 @@ export const categoryByKey = (key: string | null | undefined): Category | undefi
 
 export type LandingPage = {
   /** Stable id, used by the homepage block to pick and order cards. */
-  key: "planner" | "invites" | "pdf-invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
+  key: "planner" | "planner-pro" | "invites" | "pdf-invites" | "function-invites" | "photos" | "shaadi-pack" | "stays" | "hostbook" | "crm" | "crm-real-estate" | "workout";
   label: string;
   url: string;
   /** One or two sentences for cards and link titles. */
@@ -124,6 +124,17 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     category: "weddings",
     offer: "Design free, pay only to share",
     shot: "/pdf-invites/lp/og.jpg",
+  },
+  {
+    key: "function-invites",
+    label: "Roka, Baby Shower & Griha Pravesh Invites",
+    url: "/function-invites",
+    description: "WhatsApp invites for the smaller functions: roka, engagement, godh bharai, naamkaran, griha pravesh, birthdays, anniversaries and pujas, with RSVP and map.",
+    cta: "Pick a function",
+    icon: "Gift",
+    category: "weddings",
+    offer: "Design free, pay only to share",
+    shot: "/shaadi/occasions/og.jpg",
   },
   {
     key: "photos",
@@ -181,6 +192,17 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     shot: "/og/real-estate-crm.jpg",
   },
   {
+    key: "planner-pro",
+    label: "Planner Pro",
+    url: "/planner-pro",
+    description: "For wedding planners: every wedding in one login, what's late and due across all of them, a team login, and your own logo on each couple's planner.",
+    cta: "Start free trial",
+    icon: "CalendarHeart",
+    category: "business",
+    offer: "Free trial, no card needed",
+    shot: "/planner/lp/pro-og.jpg",
+  },
+  {
     key: "hostbook",
     label: "HostBook",
     url: "/hostbook",
@@ -204,9 +226,9 @@ export const LANDING_PAGES: readonly LandingPage[] = [
   },
 ];
 
-/** Free calculators: no sign-in, found on Google, each leads to the app in its category. */
+/** Free calculators and makers: no sign-in, found on Google, each leads to the app in its category. */
 export type FreeTool = {
-  key: "wedding-budget" | "wedding-split" | "shagun" | "wedding-checklist" | "wedding-catering" | "wedding-bar" | "wedding-savings" | "airbnb-profit";
+  key: "wedding-budget" | "wedding-split" | "shagun" | "wedding-checklist" | "wedding-catering" | "wedding-bar" | "wedding-savings" | "wedding-hashtag" | "wedding-message" | "biodata" | "airbnb-profit";
   label: string;
   url: string;
   description: string;
@@ -277,6 +299,33 @@ export const FREE_TOOLS: readonly FreeTool[] = [
     description: "How much to save each month to pay for the wedding, what a loan would cost instead, and a fair split between the two of you.",
     cta: "Plan my savings",
     icon: "PiggyBank",
+    category: "weddings",
+  },
+  {
+    key: "wedding-hashtag",
+    label: "Wedding Hashtag Generator",
+    url: "/wedding-hashtag-generator",
+    description: "Type your two names and get wedding hashtags in seconds: classic, blended names, desi, fun and with your surname. Copy one or save your favourites.",
+    cta: "Find our hashtag",
+    icon: "Hash",
+    category: "weddings",
+  },
+  {
+    key: "wedding-message",
+    label: "WhatsApp Invitation Message Writer",
+    url: "/wedding-invitation-message",
+    description: "Ready WhatsApp invitation messages in English, Hindi and Hinglish, for the wedding, sangeet, roka, griha pravesh and more. Fill in the details, copy and send.",
+    cta: "Write my message",
+    icon: "MessageCircle",
+    category: "weddings",
+  },
+  {
+    key: "biodata",
+    label: "Marriage Biodata Maker",
+    url: "/marriage-biodata-maker",
+    description: "Make a marriage biodata in English or Hindi with your photo, and download it as a PDF or a picture for WhatsApp. Free, and nothing leaves your phone.",
+    cta: "Make my biodata",
+    icon: "IdCard",
     category: "weddings",
   },
   {
@@ -369,8 +418,10 @@ export const SITEMAP_LANDING_PAGES: readonly { url: string; priority: number; ch
   { url: "/business", priority: 0.7, changeFrequency: "weekly" },
   { url: "/hospitality", priority: 0.7, changeFrequency: "weekly" },
   { url: "/planner", priority: 0.9, changeFrequency: "weekly" },
+  { url: "/planner-pro", priority: 0.8, changeFrequency: "monthly" },
   { url: "/shaadi", priority: 0.8, changeFrequency: "monthly" },
   { url: "/pdf-invites", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/function-invites", priority: 0.8, changeFrequency: "monthly" },
   { url: "/photos", priority: 0.8, changeFrequency: "monthly" },
   { url: "/workout", priority: 0.8, changeFrequency: "weekly" },
   { url: "/crm-software", priority: 0.7, changeFrequency: "monthly" },
@@ -385,6 +436,9 @@ export const SITEMAP_LANDING_PAGES: readonly { url: string; priority: number; ch
   { url: "/wedding-catering-calculator", priority: 0.7, changeFrequency: "monthly" },
   { url: "/wedding-bar-calculator", priority: 0.7, changeFrequency: "monthly" },
   { url: "/wedding-savings-calculator", priority: 0.7, changeFrequency: "monthly" },
+  { url: "/wedding-hashtag-generator", priority: 0.7, changeFrequency: "monthly" },
+  { url: "/wedding-invitation-message", priority: 0.8, changeFrequency: "monthly" },
+  { url: "/marriage-biodata-maker", priority: 0.8, changeFrequency: "monthly" },
   { url: "/airbnb-profit-calculator", priority: 0.8, changeFrequency: "monthly" },
 ];
 

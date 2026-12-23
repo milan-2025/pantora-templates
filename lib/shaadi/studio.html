@@ -57,7 +57,7 @@ button.p{background:linear-gradient(135deg,#8a1c2b,#5e0f20);border-color:#5e0f20
 .diya u{position:absolute;bottom:0;left:0;right:0;height:16px;border-radius:0 0 46px 46px;background:linear-gradient(var(--a2),var(--a))}
 .diya s{position:absolute;left:50%;bottom:14px;width:12px;height:22px;margin-left:-6px;border-radius:50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff6c4,#ffb300 55%,#ff6a00);box-shadow:0 0 24px 9px rgba(255,170,40,.55);animation:fl 1.3s ease-in-out infinite alternate;transform-origin:50% 100%}
 @keyframes fl{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.88,1.15) rotate(3deg)}}
-.om{font-size:24px;color:var(--hl)}.om:empty{display:none}.sm{font-size:16px;opacity:.9}.fm{font-size:22px;color:var(--hl);font-style:italic}
+.om{font-size:24px;color:var(--hl)}.om:empty{display:none}.sm{font-size:16px;opacity:.9}.phone:not([data-th=minimal]) .arc{text-align:center}.fm{font-size:22px;color:var(--hl);font-style:italic}
 .nm{font:400 clamp(46px,15vw,62px)/1.05 var(--fn),'Noto Serif Devanagari',cursive;margin:10px 0 4px;color:var(--hl);text-shadow:var(--ts);font-weight:400}
 .hi .nm{font-family:'Noto Serif Devanagari',serif;font-size:38px;font-weight:700}
 .nm em{display:block;font:italic 500 22px 'Cormorant Garamond',serif;color:var(--t);margin:2px 0}
@@ -686,15 +686,16 @@ body:not(.view) .edq{display:none}
   <label for="cx">For assistance and coordination (one per line: name, phone)</label><textarea id="cx" rows="3" placeholder="Narinder Gupta, 98108 89688&#10;Rahul Gupta, 93101 23919"></textarea>
   <label>Monogram (a square picture, optional)</label><div class="row" style="gap:8px"><label class="ogb">Upload monogram<input id="monof" type="file" accept="image/*" hidden></label><button type="button" id="monox">Remove</button></div><p class="hint" id="monos" aria-live="polite"></p>
  </fieldset>
- <fieldset><legend>Couple</legend>
-  <div class="row"><div><label for="b">Bride</label><input id="b"></div><div><label for="g">Groom</label><input id="g"></div></div>
+ <fieldset><legend id="cplg">Couple</legend>
+  <div id="occf"><label for="occ">What is this invite for?</label><select id="occ"><option value="">Wedding</option></select><p class="hint" id="occh" hidden></p></div>
+  <div class="row"><div><label for="b" id="bl">Bride</label><input id="b"></div><div id="gbx"><label for="g" id="gl0">Groom</label><input id="g"></div></div>
   <label for="fam">With the blessings of</label><input id="fam">
-  <label for="date">Wedding date and time</label><input id="date" type="datetime-local">
+  <label for="date" id="datl">Wedding date and time</label><input id="date" type="datetime-local">
   <label for="story">A line for your guests</label><textarea id="story"></textarea>
  </fieldset>
  <fieldset><legend>Invited by (families)</legend><div id="hs"></div><div class="row" style="margin-top:10px"><select id="hp" aria-label="Block type"></select><button type="button" id="hadd">Add block</button></div><label>Add grandparents, both sets of parents, relatives “eagerly awaiting” and little ones, like a printed card.</label></fieldset>
  <fieldset><legend>Our story (timeline)</legend><div id="jsl"></div><button type="button" id="jadd" style="margin-top:10px">Add a moment</button></fieldset>
- <fieldset><legend>Gifts, live stream and hashtag</legend><label for="upi">Your UPI ID for gifts (optional)</label><input id="upi" placeholder="name@bank"><label for="live">Live stream link (optional)</label><input id="live" placeholder="https://youtube.com/..."><label for="tag">Wedding hashtag (optional)</label><input id="tag" placeholder="#AanyaWedsRohan"></fieldset>
+ <fieldset><legend>Gifts, live stream and hashtag</legend><label for="upi">Your UPI ID for gifts (optional)</label><input id="upi" placeholder="name@bank"><label for="live">Live stream link (optional)</label><input id="live" placeholder="https://youtube.com/..."><label for="tag" id="tagl">Wedding hashtag (optional)</label><input id="tag" placeholder="#AanyaWedsRohan"></fieldset>
  <fieldset><legend>Events</legend><div id="evs"></div><button type="button" id="addEv" style="margin-top:10px">Add event</button></fieldset>
  <fieldset><legend>Photos and videos</legend><input id="ph" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple><label id="pgs"></label><p class="hint">Up to 12 photos and 2 short videos (under 40 MB each). On the live site they are stored safely and load fast.</p><div id="pml" class="thg"></div></fieldset>
  <fieldset><legend>Section order</legend><label>Move sections up or down, or untick to hide.</label><div id="od"></div></fieldset>
@@ -742,6 +743,24 @@ paid:false,plan:"",code:Math.random().toString(36).slice(2,6),sl:"",dom:"",gl:""
 S.date=f(d);[-2,-1,0].forEach(function(k,i){var e=new Date(d);e.setDate(e.getDate()+k);e.setHours(i==2?20:18);S.ev[i].d=f(e)})})();
 /* Guest page: the server put the invite in the page (PUB0), so even the first paint is the couple's own, never the sample. */
 /* S0: the editor's starting state, used to compare a saved version with the draft (see pubKey). */
+/* Other functions (roka, engagement, baby shower…): S.occ is a key of OCC, and a wedding has none.
+   OCC is lib/shaadi/occasions.json, put in here by scripts/build-studio.mjs. */
+var OCC=/*OCCASIONS*/{};
+/* {f} is the function's name in that language; the rest of each line is the invite's usual wording. */
+var OCINV={hi:"आपको {f} समारोह में सादर आमंत्रित करते हैं",gu:"આપને {f} સમારંભમાં સાદર આમંત્રિત કરે છે",mr:"आपणास {f} सोहळ्यास सादर आमंत्रित करतात",ta:"{f} விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்",te:"{f} వేడుకకు మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము",bn:"আপনাকে {f} অনুষ্ঠানে সাদর আমন্ত্রণ জানাচ্ছেন",pa:"ਤੁਹਾਨੂੰ {f} ਸਮਾਗਮ ਵਿੱਚ ਸਤਿਕਾਰ ਸਹਿਤ ਸੱਦਾ ਦਿੰਦੇ ਹਨ",kn:"{f} ಸಮಾರಂಭಕ್ಕೆ ತಮ್ಮನ್ನು ಆದರದಿಂದ ಆಹ್ವಾನಿಸುತ್ತೇವೆ",ml:"{f} ചടങ്ങിലേക്ക് നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു"},
+OCWI={hi:"{f} निमंत्रण",gu:"{f} આમંત્રણ",mr:"{f} निमंत्रण",ta:"{f} அழைப்பிதழ்",te:"{f} ఆహ్వానం",bn:"{f} আমন্ত্রণ",pa:"{f} ਸੱਦਾ",kn:"{f} ಆಮಂತ್ರಣ",ml:"{f} ക്ഷണം"},
+OCMS={en:"Leave your blessings (optional)",hi:"अपना आशीर्वाद लिखें (वैकल्पिक)",gu:"આશીર્વાદ લખો (વૈકલ્પિક)",mr:"आशीर्वाद लिहा (ऐच्छिक)",ta:"வாழ்த்து எழுதுங்கள் (விருப்பம்)",te:"ఆశీస్సులు రాయండి (ఐచ్ఛికం)",bn:"আশীর্বাদ লিখুন (ঐচ্ছিক)",pa:"ਆਸ਼ੀਰਵਾਦ ਲਿਖੋ (ਵਿਕਲਪਿਕ)",kn:"ಆಶೀರ್ವಾದ ಬರೆಯಿರಿ (ಐಚ್ಛಿಕ)",ml:"ആശംസ എഴുതുക (ഓപ്ഷണൽ)"},OCT={};
+function OC(){return S.occ&&OCC[S.occ]||null}
+/* the invite's words: the language's own, with the wedding wording swapped when it is another function */
+function TT(){var l=T[S.lang]||T.en,o=OC();if(!o)return l;var k=S.lang+"|"+S.occ;if(OCT[k])return OCT[k];
+ var x={},n=o.n[S.lang];for(var i in l)x[i]=l[i];x.and="&";x.ms=OCMS[S.lang]||OCMS.en;x.cdt=S.lang=="en"?"Counting down the days":l.cdt||T.en.cdt;
+ if(n&&OCINV[S.lang]){x.inv=OCINV[S.lang].replace("{f}",n);x.wi=OCWI[S.lang].replace("{f}",n);x.sv=x.wi}else{x.inv=o.inv;x.wi=o.wi;x.sv=o.wi.replace(/ Invitation$/,"")}
+ return OCT[k]=x}
+function NM(j){return[S.b,S.g].map(function(x){return String(x||"").trim()}).filter(Boolean).join(j||" & ")}
+function INI(){return(seg(OC()?String(S.b||"").trim().replace(/^the\s+/i,""):S.b||"")[0]||"")+(seg(S.g||"")[0]||"")}
+function HTAG(){return S.tag||(OC()||!S.b||!S.g?"":"#"+cap(S.b)+"Weds"+cap(S.g))}
+/* as inviteTitle in lib/shaadi/occasions.ts */
+function OTTL(){var o=OC();return!o?NM()+" are getting married":S.occ=="engagement"?NM()+" are getting engaged":NM()+": "+o.wi}
 var S0=JSON.parse(JSON.stringify(S)),GPAGE=!!(window.PUB0&&PUB0.state);if(GPAGE)Object.assign(S,noDemo(PUB0.state));
 var ST={};
 var $=function(i){return document.getElementById(i)};
@@ -803,7 +822,7 @@ var LOT=(function(){var s='<svg class="lot" viewBox="-60 -62 120 66" fill="none"
 var CRS='<svg class="crs hv" style="--i:0" viewBox="0 0 80 60"><path d="M40 6a24 24 0 1 0 14 43A19 19 0 1 1 40 6z" fill="currentColor"/><path d="M63 12l2 5 5 .5-4 3.5 1.3 5-4.3-3-4.3 3 1.3-5-4-3.5 5-.5z" fill="currentColor"/></svg>';
 var MGC=mandala("currentColor");
 function OR(){return{rajwada:"❖",floral:"❀",minimal:"",nikah:"✦",starry:"✦",temple:"❁",retro:"★",sikh:"◆",christian:"✢",bengali:"❋",gulzar:"✿",darbar:"✥",jheel:"✧",rangeelo:"✺",paithani:"❃",kolam:"✤",sagar:"✶",boho:"✧"}[S.th]||"❖"}
-function OM(){var h=S.th;return h=="nikah"||h=="gulzar"?"﷽":h=="temple"?"ॐ":h=="sikh"?"ੴ":h=="bengali"?"শুভ বিবাহ":h=="rangeelo"?"॥ શ્રી ગણેશાય નમઃ ॥":h=="kolam"?"சுப முகூர்த்தம்":(h=="minimal"||h=="retro"||h=="christian"||h=="sagar"||h=="boho")?"":T[S.lang].om}
+function OM(){var h=S.th;return h=="nikah"||h=="gulzar"?"﷽":h=="temple"?"ॐ":h=="sikh"?"ੴ":h=="bengali"&&!OC()?"শুভ বিবাহ":h=="rangeelo"?"॥ શ્રી ગણેશાય નમઃ ॥":h=="kolam"?"சுப முகூர்த்தம்":(h=="minimal"||h=="retro"||h=="christian"||h=="sagar"||h=="boho")?"":TT().om}
 function DEC(){var h=S.th,d=new Date(S.date);
  if(h=="floral")return'<div class="arch hv" style="--i:0'+(S.ph[0]?";background-image:url('"+esc(isVid(S.ph[0])?ou(S.ph[0],800,"poster"):ou(S.ph[0],800))+"')":"")+'">'+(S.ph[0]?"":MG)+'</div>';
  if(h=="minimal")return'<div class="bign hv" style="--i:1">'+d.getFullYear()+'</div>';
@@ -828,26 +847,26 @@ rsvp:function(t,c){return'<section id="rsvpsec" class="sec'+c+'"><h2>'+t.rs+'</h
 var opened=false,still=false,seen={},ri=0;
 function rv(c,d){var k=ri++;return'class="rv '+(c||"")+(seen[k]?" in":"")+'" data-k="'+k+'" style="--d:'+(d||0)+'s"'}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;t.classList.add("in");seen[t.dataset.k]=1;io.unobserve(t);if(t.classList.contains("ec"))sfx("pop")}})},{root:$("sc"),threshold:.2});
-function render(){var t=T[S.lang],h="";ri=0;
+function render(){var t=TT(),h="";ri=0;
  var bn=seg(S.b).length;
- h+=ST[S.th]?STH():'<section class="hero">'+FRAME()+'<div class="mand"><div>'+MG+'</div></div>'+DEC()+ART()+'<div class="diya hv" style="--i:0"><s></s><u></u></div><div class="fm hv" style="--i:1;font-size:19px">'+GR()+'</div><div class="om hv" style="--i:1">'+esc(OM())+'</div><div class="arc">'+(S.fam?'<div class="sm hv" style="--i:2">'+esc(t.bl)+'</div><div class="fm hv" style="--i:3">'+esc(S.fam)+'</div>':"")+'<div class="sm hv" style="--i:4;margin-top:18px">'+esc(t.inv)+'</div><h1 class="nm">'+letters(S.b,0)+'<em class="hv" style="--i:7">'+esc(t.and)+'</em>'+letters(S.g,bn)+'</h1><div class="dt hv" style="--i:12">'+esc(new Date(S.date).toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</div></div><div class="arw hv" style="--i:14"><span>⌄</span></div></section>'+TICK();
+ h+=ST[S.th]?STH():'<section class="hero">'+FRAME()+'<div class="mand"><div>'+MG+'</div></div>'+DEC()+ART()+'<div class="diya hv" style="--i:0"><s></s><u></u></div><div class="fm hv" style="--i:1;font-size:19px">'+GR()+'</div><div class="om hv" style="--i:1">'+esc(OM())+'</div><div class="arc">'+(S.fam?'<div class="sm hv" style="--i:2">'+esc(t.bl)+'</div><div class="fm hv" style="--i:3">'+esc(S.fam)+'</div>':"")+'<div class="sm hv" style="--i:4;margin-top:18px">'+esc(t.inv)+'</div><h1 class="nm">'+letters(S.b,0)+(S.g?'<em class="hv" style="--i:7">'+esc(t.and)+'</em>'+letters(S.g,bn):"")+'</h1><div class="dt hv" style="--i:12">'+esc(new Date(S.date).toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</div></div><div class="arw hv" style="--i:14"><span>⌄</span></div></section>'+TICK();
  var alt=0;S.ord.forEach(function(o){if(!o.on||!SEC[o.k])return;if(o.k=="rsvp"&&(S.gst||GPAGE&&PUB0.guest)&&!EVS().length)return;if(secEmpty(o.k))return;var x=STS(o.k)(t,alt%2?" l jl":"");if(x){h+=x;alt++}});
- h+=ST[S.th]?STF():('<section class="foot"><div class="orn">'+OR()+'</div><div class="nm">'+esc(S.b)+' &amp; '+esc(S.g)+'</div><p>'+esc(t.fo)+'</p><button class="btn" id="shb" style="color:var(--hl)">'+t.sh+'</button></section>');
+ h+=ST[S.th]?STF():('<section class="foot"><div class="orn">'+OR()+'</div><div class="nm">'+esc(NM())+'</div><p>'+esc(t.fo)+'</p><button class="btn" id="shb" style="color:var(--hl)">'+t.sh+'</button></section>');
  var v=$("inv");v.innerHTML=h;v.className="jl "+(S.lang!="en"?"hi ":"")+(opened?"go ":"")+(still?"still":"");$("phn").setAttribute("data-c",S.c);$("phn").setAttribute("data-th",S.th);
- $("sl").textContent=t.o;$("ini").textContent=(seg(S.b)[0]||"")+(seg(S.g)[0]||"");if(window.cvBuild&&window.CVS&&CVS.rajwada)cvBuild();
+ $("sl").textContent=t.o;$("ini").textContent=INI();if(window.cvBuild&&window.CVS&&CVS.rajwada)cvBuild();
  [].forEach.call(v.querySelectorAll(".rv:not(.in)"),function(x){io.observe(x)});
  cdBuild();tick();sndUI();linkUI();if(typeof BSP!="undefined")bspUI();
  var r=$("rsb");if(r)r.onclick=function(){var n=$("gn").value||"Guest",c=$("gc").value,ev=[].slice.call(v.querySelectorAll(".ea:checked")).map(function(x){return EVS()[x.value].n}).join(", ");burst(r);sfx("burst");if(PVW){r.disabled=true;r.textContent=t.ty;toast("This is a preview, so the reply wasn’t saved.");return}var post=LIVE&&VIEW?api("POST","/rsvp/"+SLUGP,{name:n,guests:+c,events:ev,meal:($("gm")||{}).value||"",side:(document.querySelector("input[name=sd]:checked")||{}).value||"",message:($("gt")||{}).value||"",guest:GUEST||""}):null;
   /* No couple WhatsApp number: the reply only goes to the couple (and their planner); never open a WhatsApp chat with nobody in it. */
   if(!S.wa){if(!post){toast("Add your WhatsApp number in the editor so replies reach you.");return}r.disabled=true;post.then(function(){r.textContent=t.ty},function(){r.disabled=false;toast("Couldn’t send your reply. Please try again.")});return}
   if(post)post.catch(function(){});
-  var m="Namaste! "+n+" ("+c+" guests) will attend: "+ev+(($("gm")||{}).value?" · "+$("gm").value:"")+". – "+S.b+" & "+S.g+" wedding"+(($("gt")||{}).value?"\n\""+$("gt").value+"\"":"");setTimeout(function(){window.open("https://wa.me/"+String(S.wa).replace(/[^\d]/g,"")+"?text="+encodeURIComponent(m),"_blank")},900)};
+  var m="Namaste! "+n+" ("+c+" guests) will attend: "+ev+(($("gm")||{}).value?" · "+$("gm").value:"")+". – "+NM()+" "+(OC()?OC().f:"wedding")+(($("gt")||{}).value?"\n\""+$("gt").value+"\"":"");setTimeout(function(){window.open("https://wa.me/"+String(S.wa).replace(/[^\d]/g,"")+"?text="+encodeURIComponent(m),"_blank")},900)};
  var s=$("shb");if(s)s.onclick=function(){if(PVW){toast("This is a preview. The final link is ready after payment.");return}if(!S.paid){toast("Sharing unlocks after payment");plans();return}wsh()}}
 function burst(el){var p=$("phn").getBoundingClientRect(),b=el.getBoundingClientRect(),x=b.left+b.width/2-p.left,y=b.top+b.height/2-p.top;
  for(var i=0;i<30;i++){var d=document.createElement("i");d.className="bp";d.style.left=x+"px";d.style.top=y+"px";$("phn").appendChild(d);var a=Math.random()*Math.PI*2,r=80+Math.random()*130;
   d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+Math.cos(a)*r+"px,"+(Math.sin(a)*r-60+Math.random()*200)+"px) rotate("+(Math.random()*700)+"deg)",opacity:0}],{duration:1300+Math.random()*700,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=function(){this.effect.target.remove()}}}
 var last=[];
-function cdBuild(){var c=$("cd");if(!c)return;var t=T[S.lang];c.innerHTML=[t.d,t.h,t.m,t.s].map(function(l){return'<div><b>0</b><span>'+l+'</span></div>'}).join("");last=[]}
+function cdBuild(){var c=$("cd");if(!c)return;var t=TT();c.innerHTML=[t.d,t.h,t.m,t.s].map(function(l){return'<div><b>0</b><span>'+l+'</span></div>'}).join("");last=[]}
 function tick(){var c=$("cd");if(!c)return;var ms=new Date(S.date)-new Date();if(isNaN(ms)||ms<0)ms=0;
  var v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
  [].forEach.call(c.querySelectorAll("b"),function(b,i){if(last[i]!==v[i]){b.textContent=v[i];if(last[i]!==undefined&&!c.closest(".zz")){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}});last=v}
@@ -860,6 +879,22 @@ $("inv").addEventListener("click",function(e){if(e.target.closest(".btn,a"))sfx(
 function bind(id,k,ev){var e=$(id);e.value=S[k];e.addEventListener(ev||"input",function(){S[k]=e.value;render()})}
 var THC={chhatri:"maroon",gulzar:"emerald",darbar:"onyx",jheel:"royal",rangeelo:"rose",paithani:"plum",kolam:"maroon",sagar:"teal",boho:"saffron"};
 (function(){var t=(new URLSearchParams(location.search).get("theme")||"").replace(/[^a-z]/g,"");if(t&&$("th").querySelector('option[value="'+t+'"]')){S.th=t;if(THC[t])S.c=THC[t]}})();
+/* Changing the function: whatever is still the sample (or the standard message) becomes the new function's; anything typed stays. */
+/* These themes are pages of their own (BSP), written for a wedding. */
+var OCNO=["chhatri","jalrang","roshni","safar"];
+function ocDef(k){var o=k&&OCC[k],s=o?JSON.parse(JSON.stringify(o.s)):null;if(!o)return{b:S0.b,g:S0.g,fam:S0.fam,story:S0.story,hs:S0.hs,ev:S0.ev,js:S0.js,wm:S0.wm,rm:S0.rm};
+ s.ev.forEach(function(e){e.d=S.date});s.js=[];s.wm="Dear {name}, you are warmly invited to the "+o.f+" of {couple}. Please open your personal invitation here: {link}";s.rm="Dear {name}, a gentle reminder about the "+o.f+" of {couple}: please let us know if you can join us. You can reply here: {link}";return s}
+function occSet(k){if(k&&!OCC[k])return;var a=ocDef(S.occ),b=JSON.parse(JSON.stringify(ocDef(k))),same=function(x,y){var f=function(q){return JSON.stringify(q,function(n,v){return n=="d"?undefined:v})};return f(x)==f(y)};
+ Object.keys(b).forEach(function(i){if(same(S[i],a[i]))S[i]=b[i]});
+ if(k){S.occ=k;if(OCC[k].who=="one")S.g="";if(OCNO.indexOf(S.th)>=0){S.th="rajwada";S.c="maroon"}}else delete S.occ;occUI()}
+function occUI(){var o=OC(),two=!o||o.who!="one";$("occ").value=S.occ||"";$("cplg").textContent=o?"Function and names":"Couple";$("bl").textContent=o?o.one:"Bride";$("gl0").textContent=o?o.two||"":"Groom";$("gbx").style.display=two?"":"none";
+ $("datl").textContent=o?"Date and time":"Wedding date and time";$("tagl").textContent=o?"Hashtag (optional)":"Wedding hashtag (optional)";
+ OCNO.forEach(function(k){var c=$("th").querySelector('option[value="'+k+'"]');if(c){c.disabled=!!o;c.hidden=!!o}});
+ $("occf").style.display=EMB||window.PLN&&PLN.linked?"none":"";document.body.classList.toggle("occ",!!o)}
+Object.keys(OCC).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=OCC[k].label;$("occ").appendChild(o)});
+$("occ").onchange=function(){occSet(this.value);syncUI();reset()};
+/* /shaadi/create?occasion=engagement starts that invite. Not on an edit page: the saved invite knows its own. */
+var OCQ=/^\/i\//.test(location.pathname)?"":(new URLSearchParams(location.search).get("occasion")||"").replace(/[^a-z]/g,"");if(OCQ&&OCC[OCQ])occSet(OCQ);else OCQ="";
 bind("lang","lang","change");$("th").value=S.th;$("th").onchange=function(){S.th=this.value;if(THC[S.th]){S.c=THC[S.th];swUI()}reset()};
 var PAL={maroon:["#5e0f20","#e0b657","Maroon and gold"],teal:["#0e4a47","#e6c06a","Peacock teal"],rose:["#8a1650","#f0c36a","Rose"],emerald:["#124a2e","#e3c26b","Emerald"],royal:["#1b2a5e","#d9b85f","Royal blue"],saffron:["#b4501a","#ffd27a","Saffron"],plum:["#5b1b5e","#efc77a","Plum"],onyx:["#1d1d22","#d4af5a","Onyx"]};
 function swUI(){$("sw").innerHTML=Object.keys(PAL).map(function(k){return'<button type="button" class="swb'+(S.c==k?" on":"")+'" data-c="'+k+'" aria-label="'+PAL[k][2]+'" style="background:linear-gradient(135deg,'+PAL[k][0]+' 55%,'+PAL[k][1]+' 55%)"></button>'}).join("");[].forEach.call($("sw").children,function(b){b.onclick=function(){S.c=b.dataset.c;swUI();render()}})}
@@ -895,7 +930,7 @@ $("vol").value=S.vol;$("vol").oninput=function(){S.vol=+this.value;setVol()};
 $("os").value=S.os;$("os").onchange=function(){S.os=this.value;sfx("open")};
 $("cs").checked=S.cs;$("cs").onchange=function(){S.cs=this.checked};
 $("pv2").onclick=function(){prev=!prev;this.textContent=prev?"Stop preview":"Preview music";restartMusic()};
-var HP=[["Grandparents","दादा-दादी / नाना-नानी"],["Parents of the groom","वर के माता-पिता"],["Parents of the bride","वधू के माता-पिता"],["Eagerly awaiting (Darshanabhilashi)","दर्शनाभिलाषी"],["With regards (Nivedak)","निवेदक"],["Little ones (Bal Manuhar)","बाल मनुहार"],["Custom block",""]];
+var HP=[["Grandparents","दादा-दादी / नाना-नानी"],["Parents of the groom","वर के माता-पिता"],["Parents of the bride","वधू के माता-पिता"],["Eagerly awaiting (Darshanabhilashi)","दर्शनाभिलाषी"],["With regards (Nivedak)","निवेदक"],["Little ones (Bal Manuhar)","बाल मनुहार"],["Hosted by","निमंत्रक"],["Parents","माता-पिता"],["Custom block",""]];
 $("hp").innerHTML=HP.map(function(p,i){return'<option value="'+i+'">'+p[0]+'</option>'}).join("");
 function hsUI(){$("hs").innerHTML=S.hs.map(function(b,i){return'<div class="ev"><label>Heading</label><input data-i="'+i+'" data-k="t" value="'+esc(b.t)+'"><label>Names (one per line)</label><textarea data-i="'+i+'" data-k="l">'+esc(b.l)+'</textarea><button type="button" data-rm="'+i+'" style="font-size:12px">Remove</button></div>'}).join("");
  [].forEach.call($("hs").querySelectorAll("input,textarea"),function(x){x.oninput=function(){S.hs[x.dataset.i][x.dataset.k]=x.value;render()}});
@@ -918,9 +953,9 @@ function reset(){prev=false;$("pv2").textContent="Preview music";clearTimeout(tm
 $("seal").onclick=openIt;$("rp").onclick=function(){reset();document.body.dataset.v="pv";$("t2").className="on";$("t1").className=""};
 function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2800)}
 function GR(){return S.gst?(S.lang=="hi"?"प्रिय ":"Dear ")+esc(S.gst)+",":""}
-function gc(e){var d=new Date(e.d);if(isNaN(d))return"#";var p=function(n){return(n<10?"0":"")+n},f=function(x){return x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+"T"+p(x.getHours())+p(x.getMinutes())+"00"};return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.n+" – "+S.b+" & "+S.g)+"&dates="+f(d)+"/"+f(new Date(d.getTime()+108e5))+"&location="+encodeURIComponent(e.v)}
+function gc(e){var d=new Date(e.d);if(isNaN(d))return"#";var p=function(n){return(n<10?"0":"")+n},f=function(x){return x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+"T"+p(x.getHours())+p(x.getMinutes())+"00"};return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.n+" – "+NM())+"&dates="+f(d)+"/"+f(new Date(d.getTime()+108e5))+"&location="+encodeURIComponent(e.v)}
 function slug(x){return x.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
-function LINK(){var b=S.fin||S.sl||slug(S.b+" "+S.g)||"our-wedding";return"pandoratemplates.com/i/"+b+(S.fin||S.sl?"":"-"+S.code)}
+function LINK(){var b=S.fin||S.sl||slug(S.b+" "+S.g)||(OC()?"our-function":"our-wedding");return"pandoratemplates.com/i/"+b+(S.fin||S.sl?"":"-"+S.code)}
 var TK=["admin","demo","test","shaadi","wedding","sharma"],PL=[
 {id:"basic",n:"Basic",p:499,f:["Your own wedding link","Share on WhatsApp and a QR code for printed cards","All 25 themes and 8 colours","Events, maps, countdown, photos","10 Indian languages"]},
 {id:"premium",n:"Premium",p:999,tag:"Most chosen",f:["Everything in Basic","A personal link for every guest (“Dear Sharma family”)","RSVP tracker with headcount","Upload your own music"]},
@@ -939,7 +974,7 @@ function plans(){var r=rec(),u=used(),h='<button class="mx" id="mxb" aria-label=
  h+='<div class="pls">'+PL.map(function(p){return'<div class="pl'+(p.id==r?" rec":"")+'">'+(p.id==r?"<em>Recommended for you</em>":p.tag?"<em>"+p.tag+"</em>":"")+'<h4>'+p.n+'</h4><b>'+inr(p.p)+'</b><small>one-time'+VALID()+'</small><ul>'+p.f.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul><button type="button" class="p" data-id="'+p.id+'">Choose '+p.n+'</button></div>'}).join("")+'</div><ul class="gu"><li>Free to design and preview</li><li>Unlimited edits, same link</li><li>UPI, cards and netbanking</li></ul><p class="dm">'+(LIVE?"":"Demo prototype: no real payment is taken.")+'</p>';
  mdo(h);$("mxb").onclick=mdx;[].forEach.call($("mc").querySelectorAll("[data-id]"),function(b){b.onclick=function(){checkout(b.dataset.id)}})}
 function checkout(id){cur=id;var p=pf(id);
- mdo('<div class="nar"><button class="mx" id="mxb" aria-label="Close">×</button><h3>Checkout</h3><p class="ms">'+esc(S.b)+' &amp; '+esc(S.g)+' · '+esc(LINK())+'</p><div class="ckr"><span>'+p.n+' plan'+(MONTHS?' · '+MONTHS+' months':'')+'</span><b>'+inr(p.p)+'</b></div><div class="row" style="margin:6px 0"><input id="cpi" placeholder="Coupon code" aria-label="Coupon code" value="'+esc(cp)+'"><button type="button" id="cpa" style="flex:none">Apply</button></div><label id="cpm">'+(LIVE?"Have a promo code? Enter it above.":"Try SHAADI20 for 20% off")+'</label>'+(LIVE?'<input id="cem" type="email" placeholder="Your email (we send your edit link here)" aria-label="Email" style="margin:6px 0"><input id="cph" inputmode="tel" placeholder="Mobile number (optional)" aria-label="Mobile number" style="margin-bottom:6px">':"")+'<div class="tot"><span>Total</span><b id="tt">'+inr(price(p.p))+'</b></div><button type="button" class="p" id="payu">Pay with UPI</button><button type="button" id="payc" style="width:100%;margin-top:8px">Pay with card or netbanking</button><p class="dm">'+(LIVE?"":"Demo prototype: no real payment is taken.")+'</p><button type="button" id="bk" style="border:0;background:none;width:100%;color:var(--mut)">← Change plan</button></div>');
+ mdo('<div class="nar"><button class="mx" id="mxb" aria-label="Close">×</button><h3>Checkout</h3><p class="ms">'+esc(NM())+' · '+esc(LINK())+'</p><div class="ckr"><span>'+p.n+' plan'+(MONTHS?' · '+MONTHS+' months':'')+'</span><b>'+inr(p.p)+'</b></div><div class="row" style="margin:6px 0"><input id="cpi" placeholder="Coupon code" aria-label="Coupon code" value="'+esc(cp)+'"><button type="button" id="cpa" style="flex:none">Apply</button></div><label id="cpm">'+(LIVE?"Have a promo code? Enter it above.":"Try SHAADI20 for 20% off")+'</label>'+(LIVE?'<input id="cem" type="email" placeholder="Your email (we send your edit link here)" aria-label="Email" style="margin:6px 0"><input id="cph" inputmode="tel" placeholder="Mobile number (optional)" aria-label="Mobile number" style="margin-bottom:6px">':"")+'<div class="tot"><span>Total</span><b id="tt">'+inr(price(p.p))+'</b></div><button type="button" class="p" id="payu">Pay with UPI</button><button type="button" id="payc" style="width:100%;margin-top:8px">Pay with card or netbanking</button><p class="dm">'+(LIVE?"":"Demo prototype: no real payment is taken.")+'</p><button type="button" id="bk" style="border:0;background:none;width:100%;color:var(--mut)">← Change plan</button></div>');
  $("mxb").onclick=mdx;$("bk").onclick=plans;$("cpa").onclick=function(){if(LIVE){var code=$("cpi").value.trim().toUpperCase();api("POST","/quote",{plan:id,coupon:code}).then(function(r){cp=code;$("cpm").textContent=code?"Code applied":"";$("tt").textContent=inr(r.total)}).catch(function(e){cp="";$("cpm").textContent=(e&&e.error)||"That code isn’t valid";$("tt").textContent=inr(pf(id).p)});return}cp=$("cpi").value.trim().toUpperCase();var ok=cp=="SHAADI20";if(!ok)cp="";$("cpm").textContent=ok?"Coupon applied: 20% off":"That code isn’t valid";$("tt").textContent=inr(price(p.p))};$("payu").onclick=$("payc").onclick=pay}
 var SPIN='<div class="cen"><div class="spn"></div><h3>Processing payment…</h3><p class="ms">Please keep this window open</p></div>';
 function payDemo(){$("mc").innerHTML=SPIN;setTimeout(done,1600)}
@@ -954,7 +989,7 @@ function pay(){if(!LIVE)return payDemo();
 function conf(){for(var i=0;i<60;i++){var d=document.createElement("i");d.style.cssText="position:fixed;z-index:300;left:50%;top:40%;width:8px;height:12px;border-radius:2px;background:"+["#e0b657","#ff7a1a","#e0357a","#1f8f4e","#fff"][i%5];document.body.appendChild(d);var a=Math.random()*6.28,r=150+Math.random()*350;d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+Math.cos(a)*r+"px,"+(Math.sin(a)*r+200)+"px) rotate("+Math.random()*900+"deg)",opacity:0}],{duration:1600+Math.random()*900,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=function(){this.effect.target.remove()}}}
 function qr(el){try{var q=qrcode(0,"M");q.addData("https://"+LINK());q.make();el.innerHTML=q.createSvgTag(4,0)}catch(e){el.textContent="QR code appears here"}}
 function cpl(){var u="https://"+LINK();try{navigator.clipboard.writeText(u).then(function(){toast("Link copied")},function(){toast("Copy: "+u)})}catch(e){toast("Copy: "+u)}}
-function wsh(){window.open("https://wa.me/?text="+encodeURIComponent("You are invited to "+S.b+" & "+S.g+"’s wedding! https://"+LINK()),"_blank")}
+function wsh(){window.open("https://wa.me/?text="+encodeURIComponent((OC()?"You are invited. "+OTTL():"You are invited to "+NM()+"’s wedding!")+" https://"+LINK()),"_blank")}
 function done(){S.paid=true;S.plan=cur;sfx("burst");conf();payUI();
  mdo('<div class="cen"><div class="ok">✓</div><h3>Your invite is live!</h3><p style="font-weight:600;word-break:break-all">'+esc(LINK())+'</p><p class="ms">'+(MONTHS?"Valid "+MONTHS+" months · edit":"Edit")+' anytime, the link stays the same</p><div id="qrs" style="margin:12px 0"></div>'+EDL()+'<button type="button" class="p" id="cpy">Copy link</button><button type="button" id="wsh" style="width:100%;margin-top:8px">Share on WhatsApp</button><button type="button" id="cls" style="border:0;background:none;width:100%;margin-top:6px;color:var(--mut)">Continue editing</button></div>');
  qr($("qrs"));$("cpy").onclick=cpl;$("wsh").onclick=wsh;$("cls").onclick=mdx}
@@ -966,7 +1001,7 @@ function pvUI(){var x=$("pvbx");if(!x)return;if(!LIVE){x.innerHTML="";return}
  x.innerHTML='<div class="pvb"><b>Free preview link</b><p>See your invite on a phone, or send it to close family to check. It has a Pandora Templates watermark, and replies are not saved.</p>'+(PVC&&cred().slug?'<input readonly id="pvl" aria-label="Preview link" value="'+esc(pvUrl())+'"><div class="row"><button type="button" id="pvc">Copy</button><button type="button" id="pvw">WhatsApp</button><button type="button" id="pvo">Open</button></div>':'<button type="button" id="pvm" class="p">Make my free preview link</button>')+"</div>";
  if($("pvm"))$("pvm").onclick=pvMake;
  if($("pvc")){$("pvl").onclick=function(){this.select()};$("pvc").onclick=function(){var u=pvUrl();pvSave();navigator.clipboard.writeText(u).then(function(){toast("Preview link copied")},function(){$("pvl").select();toast("Press and hold the link to copy it")})};
-  $("pvw").onclick=function(){pvSave();window.open("https://wa.me/?text="+encodeURIComponent("Here is a preview of our wedding invite. Tell us if anything needs changing before we send the final one: "+pvUrl()),"_blank")};
+  $("pvw").onclick=function(){pvSave();window.open("https://wa.me/?text="+encodeURIComponent("Here is a preview of our "+(OC()?"":"wedding ")+"invite. Tell us if anything needs changing before we send the final one: "+pvUrl()),"_blank")};
   $("pvo").onclick=function(){pvSave();window.open(pvUrl(),"_blank")}}}
 /* The preview shows the draft: send any change that is still waiting. */
 function pvSave(){var c=cred();if(!touched||LOCKED||!c.slug)return Promise.resolve();clearTimeout(saveT);return api("PUT","/invites/"+c.slug,{state:stateOut()},c.token).then(function(){ss("Draft saved")}).catch(function(){})}
@@ -979,7 +1014,7 @@ function pubUI(){var ok=S.paid,pl=pf(S.plan),h='<div class="lkb'+(ok?" on":"")+'
 function gpUI(){var g=guests();$("gp").innerHTML='<option value="">No greeting</option>'+g.map(function(x){return"<option>"+esc(x)+"</option>"}).join("");if(g.indexOf(S.gst)<0&&!GPAGE)S.gst="";$("gp").value=S.gst}
 function gsUI(){var ok=S.paid&&S.plan!="basic",g=guests();
  $("gs").innerHTML=!ok?'<p style="font-size:13px;margin:8px 0 0">🔒 Sending each guest their own link unlocks with <b>Premium</b>. Previewing is free above.</p><button type="button" id="gu1" style="margin-top:6px">See plans</button>':g.length?g.map(function(x,i){return'<div class="gr2"><span>'+esc(x)+'</span><button type="button" data-g="'+i+'">WhatsApp</button></div>'}).join(""):'<p style="font-size:13px">Add names above to get a link for each guest.</p>';
- var u=$("gu1");if(u)u.onclick=plans;[].forEach.call($("gs").querySelectorAll("[data-g]"),function(b){b.onclick=function(){var x=g[b.dataset.g];window.open("https://wa.me/?text="+encodeURIComponent("Dear "+x+", "+S.b+" & "+S.g+" invite you to their wedding: https://"+LINK()+"/"+slug(x)),"_blank")}})}
+ var u=$("gu1");if(u)u.onclick=plans;[].forEach.call($("gs").querySelectorAll("[data-g]"),function(b){b.onclick=function(){var x=g[b.dataset.g];window.open("https://wa.me/?text="+encodeURIComponent("Dear "+x+", "+NM()+" "+(OC()?"– "+OC().wi+":":"invite you to their wedding:")+" https://"+LINK()+"/"+slug(x)),"_blank")}})}
 function dashDemo(){var ok=S.paid&&S.plan!="basic",n=guests().length||24,r=Math.round(n*.7),a=Math.round(r*.85);$("dsh").className="dsh"+(ok?"":" lk");
  $("dsh").innerHTML='<div class="cards"><div><b>'+n+'</b><span>Invited</span></div><div><b>'+r+'</b><span>Replied</span></div><div><b>'+a+'</b><span>Attending</span></div><div><b>'+a*3+'</b><span>Estimated headcount</span></div></div><div class="lkov"><button type="button" id="du">Unlock RSVP tracker</button></div><p style="font-size:11px;color:var(--mut);margin:8px 0 0">Sample numbers. Live replies appear here after launch.</p>';var u=$("du");if(u)u.onclick=plans}
 function dashUI(){if(!(S.paid&&S.plan!="basic"&&LIVE))return dashDemo();var c=cred();$("dsh").className="dsh";
@@ -1009,7 +1044,7 @@ function setKey(sl,t){if(EMB||(t&&t.length==64))return;var k=keys();if(t)k[sl]=t
 function cred(){if(EDK)return EDK;if(EM)return{};try{return JSON.parse(localStorage.getItem("shaadi")||"{}")}catch(e){return{}}}
 /* Remembers the invite being edited and shows its edit address (/i/<link>/edit) in the address bar. */
 function setCred(o){if(o&&o.preview)PVC=o.preview;else if(!o||!o.slug)PVC="";if(!EMB&&!(o&&o.token&&o.token.length==64))try{localStorage.setItem("shaadi",JSON.stringify(o))}catch(e){}
- if(o&&o.slug&&o.token){setKey(o.slug,o.token);EDK={slug:o.slug,token:o.token};if(!VIEW){var q=new URLSearchParams(location.search);q.delete("edit");var qs=q.toString(),to="/i/"+o.slug+"/edit"+(qs?"?"+qs:"");if(location.pathname+location.search!==to)history.replaceState(null,"",to)}if(LIVE&&!VIEW)lockStart()}else EDK=null}
+ if(o&&o.slug&&o.token){setKey(o.slug,o.token);EDK={slug:o.slug,token:o.token};if(!VIEW){var q=new URLSearchParams(location.search);q.delete("edit");q.delete("occasion");var qs=q.toString(),to="/i/"+o.slug+"/edit"+(qs?"?"+qs:"");if(location.pathname+location.search!==to)history.replaceState(null,"",to)}if(LIVE&&!VIEW)lockStart()}else EDK=null}
 function stateOut(){var o={};for(var k in S)if(["paid","plan","au","fin","code"].indexOf(k)<0)o[k]=S[k];if(/^https:\/\//.test(S.au||""))o.au=S.au;else if(o.pk=="custom")o.pk="raga";return o}
 function EDL(){var c=cred();return LIVE&&c.slug?'<p class="ms" style="margin-top:8px">Private edit link (keep it safe: anyone with it can edit). On this device you can also just open '+esc(location.host)+'/i/'+esc(c.slug)+'/edit</p><input readonly id="edl" value="'+esc(location.origin+"/i/"+c.slug+"/edit#k="+c.token)+'">':""}
 function ss(t){if($("svs"))$("svs").textContent=t}
@@ -1029,7 +1064,10 @@ api("GET","/ping").then(function(j){LIVE=true;loadPlans();
  var s1=document.createElement("script");s1.src="https://checkout.razorpay.com/v1/checkout.js";document.head.appendChild(s1);
  var q0=new URLSearchParams(location.search),pc=q0.get("code");if(pc)cp=pc.toUpperCase().replace(/[^A-Z0-9_-]/g,"");var pv0=q0.get("pv")=="1",e=q0.get("edit");if(e){var p=e.split(".");setCred({slug:p[0],token:p[1]})}
  if(edInit()===false)return;
- var c=cred();if(!c.slug){payUI();saveUI();return}
+ var c=cred();
+ /* Asked for a new function's invite while this device has another one saved: leave that one alone and start afresh. */
+ if(OCQ&&!EM&&!e&&c.slug){var h=$("occh"),u=location.origin+"/i/"+c.slug+"/edit";h.hidden=false;h.innerHTML='This is a new invite. Your other one is safe: <a href="'+esc(u)+'">open it</a>.';setKey(c.slug,c.token);setCred({});c=cred()}
+ if(!c.slug){payUI();saveUI();return}
  return api("GET","/mine/"+c.slug,null,c.token).then(function(r){Object.assign(S,noDemo(r.state));fixOrd();S.fin=r.slug;setCred({slug:r.slug,token:c.token});S.paid=r.paid;S.plan=r.plan||"";mineMeta(r);syncUI();payUI();render();if(pv0||PVH)setTimeout(fsOn,400)}).catch(function(x){if(EM){if(x&&x.error){setKey(c.slug,null);noKey(c.slug,true)}}else setCred({})})}).catch(function(){if(GM&&!VIEW)view(GM[1],GM[2])}).then(edShow,edShow);
 setInterval(function(){if(LIVE&&!VIEW&&S.paid)dashUI()},60000);
 /* ===== v7: richer hero art, new sections, admin-driven plans, upgrade flow ===== */
@@ -1041,7 +1079,7 @@ function lblUI(){[$("unl"),$("unl2")].forEach(function(b){if(b&&!S.paid)b.textCo
 function loadPlans(){if(!LIVE)return;api("GET","/plans").then(function(r){PL=r.plans.map(function(p){return{id:p.id,n:p.name,p:p.price,tag:p.badge,sub:p.tagline,f:p.features}});BANNER=r.banner||"";MONTHS=r.months||0;S.paid?payUI():lblUI()}).catch(function(){})}
 /* A saved invite that never set these (e.g. one the wedding planner made) shows them empty, never the sample's
    Sharma/Verma families, story, timeline or events. */
-function noDemo(st){var o={fam:"",story:"",hs:[],js:[],ph:[],ev:[]};Object.keys(st||{}).forEach(function(k){o[k]=st[k]});return o}
+function noDemo(st){var o={occ:undefined,fam:"",story:"",hs:[],js:[],ph:[],ev:[]};Object.keys(st||{}).forEach(function(k){o[k]=st[k]});return o}
 function fixOrd(){var have=S.ord.map(function(o){return o.k});["journey","calendar","gifts"].forEach(function(k){if(have.indexOf(k)<0)S.ord.push({k:k,on:true})})}
 function cap(x){x=String(x||"").trim().split(" ")[0];return x.charAt(0).toUpperCase()+x.slice(1)}
 function plans(){var pd=S.paid,fr=pd?rk(S.plan):-1,r=rec(),u=used(),list=PL.filter(function(p){return rk(p.id)>fr});
@@ -1052,7 +1090,7 @@ function plans(){var pd=S.paid,fr=pd?rk(S.plan):-1,r=rec(),u=used(),list=PL.filt
  h+='<div class="pls">'+list.map(function(p){var pr=pd?p.p-pf(S.plan).p:p.p,rc=!pd&&p.id==r;return'<div class="pl'+(rc?" rec":"")+'">'+(rc?"<em>Recommended for you</em>":p.tag?"<em>"+esc(p.tag)+"</em>":"")+'<h4>'+esc(p.n)+'</h4>'+(p.sub?'<small>'+esc(p.sub)+'</small>':"")+'<b>'+inr(pr)+'</b><small>'+(pd?"to upgrade":"one-time")+VALID()+'</small><ul>'+p.f.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul><button type="button" class="p" data-id="'+p.id+'">'+(pd?"Upgrade to ":"Choose ")+esc(p.n)+'</button></div>'}).join("")+'</div><ul class="gu"><li>Free to design and preview</li><li>Unlimited edits, same link</li><li>UPI, cards and netbanking</li></ul><p class="dm">'+(LIVE?"":"Demo prototype: no real payment is taken.")+'</p>';
  mdo(h);$("mxb").onclick=mdx;[].forEach.call($("mc").querySelectorAll("[data-id]"),function(b){b.onclick=function(){checkout(b.dataset.id)}})}
 function checkout(id){cur=id;var p=pf(id),fr=S.paid?S.plan:"",base=fr?p.p-pf(fr).p:p.p;
- mdo('<div class="nar"><button class="mx" id="mxb" aria-label="Close">×</button><h3>Checkout</h3><p class="ms">'+esc(S.b)+' &amp; '+esc(S.g)+' · '+esc(LINK())+'</p><div class="ckr"><span>'+esc(p.n)+(fr?" upgrade":" plan")+(MONTHS?' · '+MONTHS+' months':'')+'</span><b>'+inr(base)+'</b></div><div class="row" style="margin:6px 0"><input id="cpi" placeholder="Coupon code" aria-label="Coupon code" value="'+esc(cp)+'"><button type="button" id="cpa" style="flex:none">Apply</button></div><label id="cpm">'+(LIVE?"Have a promo code? Enter it above.":"Try SHAADI20 for 20% off")+'</label>'+(LIVE?'<input id="cem" type="email" placeholder="Your email (we send your edit link here)" aria-label="Email" style="margin:6px 0"><input id="cph" inputmode="tel" placeholder="Mobile number (optional)" aria-label="Mobile number" style="margin-bottom:6px">':"")+'<div class="tot"><span>Total</span><b id="tt">'+inr(price(base))+'</b></div><button type="button" class="p" id="payu">Pay with UPI</button><button type="button" id="payc" style="width:100%;margin-top:8px">Pay with card or netbanking</button><p class="dm">'+(LIVE?"":"Demo prototype: no real payment is taken. ")+'</p><button type="button" id="bk" style="border:0;background:none;width:100%;color:var(--mut)">← Change plan</button></div>');
+ mdo('<div class="nar"><button class="mx" id="mxb" aria-label="Close">×</button><h3>Checkout</h3><p class="ms">'+esc(NM())+' · '+esc(LINK())+'</p><div class="ckr"><span>'+esc(p.n)+(fr?" upgrade":" plan")+(MONTHS?' · '+MONTHS+' months':'')+'</span><b>'+inr(base)+'</b></div><div class="row" style="margin:6px 0"><input id="cpi" placeholder="Coupon code" aria-label="Coupon code" value="'+esc(cp)+'"><button type="button" id="cpa" style="flex:none">Apply</button></div><label id="cpm">'+(LIVE?"Have a promo code? Enter it above.":"Try SHAADI20 for 20% off")+'</label>'+(LIVE?'<input id="cem" type="email" placeholder="Your email (we send your edit link here)" aria-label="Email" style="margin:6px 0"><input id="cph" inputmode="tel" placeholder="Mobile number (optional)" aria-label="Mobile number" style="margin-bottom:6px">':"")+'<div class="tot"><span>Total</span><b id="tt">'+inr(price(base))+'</b></div><button type="button" class="p" id="payu">Pay with UPI</button><button type="button" id="payc" style="width:100%;margin-top:8px">Pay with card or netbanking</button><p class="dm">'+(LIVE?"":"Demo prototype: no real payment is taken. ")+'</p><button type="button" id="bk" style="border:0;background:none;width:100%;color:var(--mut)">← Change plan</button></div>');
  $("mxb").onclick=mdx;$("bk").onclick=plans;
  $("cpa").onclick=function(){var code=$("cpi").value.trim().toUpperCase();
   if(LIVE){api("POST","/quote",{plan:id,coupon:code,from:fr||undefined}).then(function(r){cp=code;$("cpm").textContent=code?"Code applied":"";$("tt").textContent=inr(r.total)}).catch(function(e){cp="";$("cpm").textContent=(e&&e.error)||"That code isn’t valid";$("tt").textContent=inr(base)});return}
@@ -1141,7 +1179,7 @@ function PRL(){var s='<svg class="toran prl" viewBox="0 0 400 110" preserveAspec
 function MANGO(){var s='<svg class="toran mgo" viewBox="0 0 400 90" preserveAspectRatio="xMidYMin slice"><path d="M-6 4Q200 28 406 4"/>';
  for(var i=0;i<20;i++){var x=10+i*20,t=(x+6)/412,y=4+48*t*(1-t);s+='<g class="sw" style="transform-origin:'+x+'px '+y.toFixed(1)+'px;animation-delay:-'+(i*.33).toFixed(2)+'s"><path class="lv" d="M'+x+' '+y.toFixed(1)+'c-7 11-7 28 0 40 7-12 7-29 0-40z"/><path class="vn" d="M'+x+' '+(y+2).toFixed(1)+'v36"/>'+(i%2?'<circle class="f1" cx="'+x+'" cy="'+(y+2).toFixed(1)+'" r="5"/><circle class="f2" cx="'+x+'" cy="'+(y+2).toFixed(1)+'" r="2.4"/>':"")+'</g>'}
  return s+'</svg>'}
-function TICK(){var d=new Date(S.date),row=[S.b+" ♥ "+S.g,d.toLocaleDateString(loc(),{day:"numeric",month:"long",year:"numeric"}),(EVS().slice(-1)[0]||{}).v||"",S.tag||("#"+cap(S.b)+"Weds"+cap(S.g))].filter(Boolean).map(esc).join('<b>✦</b>');return'<div class="tick"><div>'+[0,1,2,3].map(function(){return"<span>"+row+"<b>✦</b></span>"}).join("")+'</div></div>'}
+function TICK(){var d=new Date(S.date),row=[NM(' ♥ '),d.toLocaleDateString(loc(),{day:"numeric",month:"long",year:"numeric"}),(EVS().slice(-1)[0]||{}).v||"",HTAG()].filter(Boolean).map(esc).join('<b>✦</b>');return'<div class="tick"><div>'+[0,1,2,3].map(function(){return"<span>"+row+"<b>✦</b></span>"}).join("")+'</div></div>'}
 /* new sections */
 SEC.calendar=function(t,c){var d=new Date(S.date);if(isNaN(d))return"";var y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),mk={},lg=[];
  EVS().forEach(function(e){var x=new Date(e.d);if(x.getFullYear()==y&&x.getMonth()==m){mk[x.getDate()]=1;lg.push([x.getDate(),e.n])}});lg.sort(function(a,b){return a[0]-b[0]});
@@ -1152,7 +1190,7 @@ SEC.calendar=function(t,c){var d=new Date(S.date);if(isNaN(d))return"";var y=d.g
 SEC.journey=function(t,c){var js=S.js.filter(function(j){return j.t||j.x});if(!js.length)return"";var h='<section class="sec'+c+'"><h2>'+t.js+'</h2><div class="orn">'+OR()+'</div><div class="jt">';
  js.forEach(function(j,i){h+='<div '+rv("ji "+(i%2?"fr":"fl"),.05)+'><b>'+esc(j.y)+'</b><h3>'+esc(j.t)+'</h3><p>'+esc(j.x)+'</p></div>'});return h+'</div></section>'};
 SEC.gifts=function(t,c){var up=(S.upi||"").trim();if(!up)return"";return'<section class="sec'+c+'"><h2>'+t.gf+'</h2><div class="orn">'+OR()+'</div><div '+rv("",0)+'><p class="q" style="font-size:20px">'+esc(t.gft)+'</p><div class="upi"><div id="upq"></div><b>'+esc(up)+'</b><button type="button" class="btn" id="upc">'+t.cp+'</button></div></div></section>'};
-function afterRender(){var uq=$("upq");if(uq){try{var q=qrcode(0,"M");q.addData("upi://pay?pa="+encodeURIComponent(S.upi.trim())+"&pn="+encodeURIComponent(S.b+" & "+S.g)+"&cu=INR");q.make();uq.innerHTML=q.createSvgTag(4,0)}catch(e){}}
+function afterRender(){var uq=$("upq");if(uq){try{var q=qrcode(0,"M");q.addData("upi://pay?pa="+encodeURIComponent(S.upi.trim())+"&pn="+encodeURIComponent(NM())+"&cu=INR");q.make();uq.innerHTML=q.createSvgTag(4,0)}catch(e){}}
  var uc=$("upc");if(uc)uc.onclick=function(){try{navigator.clipboard.writeText(S.upi.trim()).then(function(){toast("UPI ID copied")},function(){toast(S.upi)})}catch(e){toast(S.upi)}};fabUI()}
 function fabUI(){var f=$("fab"),el=$("rsvpsec"),sc=$("sc");if(!f)return;var on=false;if(el&&sc.scrollTop>500){var r=el.getBoundingClientRect(),p=$("phn").getBoundingClientRect();on=r.top>p.bottom-40||r.bottom<p.top+40}f.classList.toggle("on",on)}
 $("sc").addEventListener("scroll",fabUI);$("fab").onclick=function(){var el=$("rsvpsec");if(el)el.scrollIntoView({behavior:"smooth"})};
@@ -1175,7 +1213,7 @@ T.kn={o:"ತೆರೆಯಲು ಮುದ್ರೆಯನ್ನು ಸ್ಪರ್
 T.ml={o:"തുറക്കാൻ മുദ്രയിൽ സ്പർശിക്കുക",bl:"ആശീർവാദത്തോടെ",inv:"വിവാഹ ചടങ്ങിലേക്ക് നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു",and:"ഒപ്പം",ce:"ആഘോഷങ്ങൾ",ph:"ഓർമ്മകൾ",rs:"നിങ്ങൾ വരുമോ?",nm:"നിങ്ങളുടെ പേര്",gu:"അതിഥികൾ",at:"പങ്കെടുക്കും",send:"WhatsApp-ൽ മറുപടി നൽകുക",sr:"മറുപടി അയയ്ക്കുക",ty:"നന്ദി! നിങ്ങളുടെ മറുപടി കുടുംബത്തിന് ലഭിച്ചു.",map:"മാപ്പ് തുറക്കുക",d:"ദിവസം",h:"മണിക്കൂർ",m:"മിനിറ്റ്",s:"സെക്കൻഡ്",sh:"ക്ഷണം പങ്കിടുക",om:"॥ ശ്രീ ഗണേശായ നമഃ ॥",fo:"നിങ്ങളോടൊപ്പം ആഘോഷിക്കാൻ ഞങ്ങൾ കാത്തിരിക്കുന്നു",hs:"ക്ഷണിക്കുന്നവർ",cal:"കലണ്ടറിൽ ചേർക്കുക",sd:"തീയതി ഓർത്തുവെക്കുക",js:"ഞങ്ങളുടെ കഥ",gf:"അനുഗ്രഹവും സമ്മാനവും",gft:"നിങ്ങളുടെ അനുഗ്രഹമാണ് ഞങ്ങളുടെ ഏറ്റവും വലിയ സമ്മാനം. അയയ്ക്കണമെങ്കിൽ കോഡ് സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ UPI ID പകർത്തുക.",cp:"UPI ID പകർത്തുക",wl:"തത്സമയം കാണുക",ml:"ഭക്ഷണ താൽപര്യം",ms:"വധൂവരന്മാർക്ക് ആശംസ എഴുതുക (ഓപ്ഷണൽ)",vg:"വെജിറ്റേറിയൻ",nv:"നോൺ-വെജിറ്റേറിയൻ",jn:"ജൈന",dr:"പ്രിയപ്പെട്ട "};
 var LOCS={en:"en-IN",hi:"hi-IN",gu:"gu-IN",mr:"mr-IN",ta:"ta-IN",te:"te-IN",bn:"bn-IN",pa:"pa-IN",kn:"kn-IN",ml:"ml-IN"};
 loc=function(){return LOCS[S.lang]||"en-IN"};
-function GR(){return S.gst?(T[S.lang].dr||"Dear ")+esc(S.gst)+",":""}
+function GR(){return S.gst?(TT().dr||"Dear ")+esc(S.gst)+",":""}
 /* ===== guests, groups, per-event audiences, bulk WhatsApp ===== */
 var RSVPED={},GP=0,GQ="",GMODE="invite";
 function normPhone(p){var d=String(p||"").replace(/[^\d]/g,"");if(!d)return"";if(d.length==11&&d[0]=="0")d=d.slice(1);if(d.length<7)return"";if(d.length==10)d="91"+d;return d}
@@ -1202,7 +1240,7 @@ function gtUI(){var q=GQ.toLowerCase(),rows=[];S.gu.forEach(function(g,i){if(!q|
  [].forEach.call($("gtab").querySelectorAll("[data-gi]"),function(x){x.onchange=function(){var g=S.gu[x.dataset.gi],v=x.value;g[x.dataset.k]=x.dataset.k=="p"?normPhone(v):v.trim();if(x.dataset.k=="p")x.value=g.p;gpUI();gsUI();render()}});
  [].forEach.call($("gtab").querySelectorAll("[data-gd]"),function(x){x.onclick=function(){S.gu.splice(x.dataset.gd,1);gtUI();gpUI();gsUI();dashUI();render()}});
  if($("gprev"))$("gprev").onclick=function(){if(GP>0){GP--;gtUI()}};if($("gnext"))$("gnext").onclick=function(){GP++;gtUI()}}
-function wmsg(i,mode){var g=S.gu[i];return(mode=="remind"?S.rm:S.wm).replace(/\{name\}/g,g.n).replace(/\{couple\}/g,S.b+" & "+S.g).replace(/\{link\}/g,"https://"+LINK()+"/"+gslugs()[i])}
+function wmsg(i,mode){var g=S.gu[i];return(mode=="remind"?S.rm:S.wm).replace(/\{name\}/g,g.n).replace(/\{couple\}/g,NM()).replace(/\{link\}/g,"https://"+LINK()+"/"+gslugs()[i])}
 function gsUI(){var ok=S.paid&&S.plan!="basic";
  if(!ok){$("gs").innerHTML='<p style="font-size:13px;margin:8px 0 0">🔒 Sending each guest their own link on WhatsApp unlocks with <b>Premium</b>. Previewing is free above.</p><button type="button" id="gu1" style="margin-top:6px">See plans</button>';$("gu1").onclick=plans;return}
  var key=GMODE=="remind"?"r":"s",sl=gslugs(),idx=[];S.gu.forEach(function(g,i){if(GMODE=="remind"&&RSVPED[sl[i]])return;idx.push(i)});
@@ -1349,7 +1387,7 @@ $("rcl").onclick=function(){rlClose()};
 $("rrp").onclick=function(){rlPlay(VIEW)};
 $("rdl").onclick=function(){if(!rlOK()){rlClose();toast("Downloading the video is part of the Royal plan");plans();return}rlRecord()};
 $("rcp").onclick=function(){if(!rlOK()){toast("The shareable reel link is part of the Royal plan");plans();return}var u="https://"+LINK()+"?reel=1";try{navigator.clipboard.writeText(u).then(function(){toast("Reel link copied")},function(){toast(u)})}catch(e){toast(u)}};
-function syncUI(){["lang","th","b","g","fam","date","story","wa","pk","vol","os"].forEach(function(k){var e=$(k);if(e)e.value=S[k]});$("mu").checked=S.mu;$("cs").checked=S.cs;$("aw").style.display=S.pk=="custom"?"":"none";["upi","live","tag"].forEach(function(k){$(k).value=S[k]||""});migrateGuests();$("gg").value=S.grp.join(", ");$("wmt").value=S.wm;$("rmt").value=S.rm;jsUI();evUI();swUI();hsUI();ordUI();gpUI();gtUI();mlUI()}
+function syncUI(){["lang","th","b","g","fam","date","story","wa","pk","vol","os"].forEach(function(k){var e=$(k);if(e)e.value=S[k]});$("mu").checked=S.mu;$("cs").checked=S.cs;$("aw").style.display=S.pk=="custom"?"":"none";["upi","live","tag"].forEach(function(k){$(k).value=S[k]||""});migrateGuests();$("gg").value=S.grp.join(", ");$("wmt").value=S.wm;$("rmt").value=S.rm;jsUI();evUI();swUI();hsUI();ordUI();gpUI();gtUI();mlUI();occUI()}
 
 migrateGuests();$("gg").value=S.grp.join(", ");$("wmt").value=S.wm;$("rmt").value=S.rm;jsUI();lblUI();evUI();swUI();hsUI();ordUI();gpUI();gtUI();mlUI();payUI();render();
 
@@ -1365,7 +1403,7 @@ T.en.wi="Wedding Invitation";T.en.mbg="Meet the Bride & Groom";T.en.brd="Bride";
 T.en.cdt="Counting down to forever";T.en.rgs="Warm regards";T.en.svd="Save the date";T.en.scr="Scratch to reveal the date";T.en.sv="Shubh Vivah";T.en.bls="Share your blessings";T.en.hsh="Share your moments";T.en.vn="Venue";T.en.dy="Day";T.en.mo="Month";T.en.yr="Year";
 T.hi.wi="विवाह निमंत्रण";T.hi.mbg="वर-वधू से मिलिए";T.hi.brd="वधू";T.hi.grm="वर";T.hi.sbr="वधू पक्ष";T.hi.sgr="वर पक्ष";T.hi.wsd="आप किस पक्ष से हैं?";
 T.hi.cdt="शुभ घड़ी की उलटी गिनती";T.hi.rgs="सादर निवेदन";T.hi.svd="तारीख़ याद रखें";T.hi.scr="तारीख़ देखने के लिए रगड़ें";T.hi.sv="शुभ विवाह";T.hi.bls="अपना आशीर्वाद दें";T.hi.hsh="अपने पल साझा करें";T.hi.vn="स्थान";T.hi.dy="दिन";T.hi.mo="माह";T.hi.yr="वर्ष";
-function X(k){var l=T[S.lang];return(l&&l[k])||T.en[k]||""}
+function X(k){var l=TT();return(l&&l[k])||T.en[k]||""}
 function sdt(d,o){return new Date(d).toLocaleDateString(loc(),o)}
 function pimg(i,w){var u=S.ph[i];return u?'<img alt="" loading="lazy" decoding="async" src="'+esc(isVid(u)?ou(u,w,"poster"):ou(u,w))+'">':""}
 function A(x,c){return'<div class="sart '+(c||"")+'">'+x+'</div>'}
@@ -1407,7 +1445,7 @@ function lantern(c){return'<svg class="lan" viewBox="0 0 40 80"><path d="M20 0v1
 function fig(kind){/* chibi bride / groom, original */
  var skin="#f2c29b";if(kind=="g")return'<svg class="fg" viewBox="0 0 80 150"><path d="M26 54h28l8 60H18z" fill="#f4e3b8"/><path d="M26 54h28l4 60H22z" fill="#e8c36a" opacity=".5"/><path d="M40 54v60" stroke="#c99a3b" stroke-width="2"/><rect x="22" y="112" width="16" height="30" rx="4" fill="#fff"/><rect x="42" y="112" width="16" height="30" rx="4" fill="#fff"/><circle cx="40" cy="30" r="22" fill="'+skin+'"/><path d="M16 26c0-18 10-26 24-26s24 8 24 26c-10-6-38-6-48 0z" fill="#e8590c"/><path d="M16 26c14-8 34-8 48 0v6c-14-6-34-6-48 0z" fill="#ffd23f"/><circle cx="32" cy="34" r="2" fill="#222"/><circle cx="48" cy="34" r="2" fill="#222"/><path d="M34 43q6 5 12 0" stroke="#a33" stroke-width="2" fill="none"/><path d="M30 60q10 10 20 0" stroke="#e9506b" stroke-width="5" fill="none"/></svg>';
  return'<svg class="fg" viewBox="0 0 80 150"><path d="M14 56C14 24 66 24 66 56l8 88H6z" fill="#d6263f"/><path d="M6 144l4-34h60l4 34z" fill="#b3182f"/><path d="M10 120h60M12 132h56" stroke="#ffd23f" stroke-width="2" stroke-dasharray="5 4"/><path d="M26 56h28l2 54H24z" fill="#d6263f"/><circle cx="40" cy="30" r="21" fill="'+skin+'"/><path d="M17 32C14 6 66 6 63 32c-4-14-42-14-46 0z" fill="#2a1a14"/><path d="M40 8l-2 8h4z" fill="#ffd23f"/><circle cx="33" cy="34" r="2" fill="#222"/><circle cx="47" cy="34" r="2" fill="#222"/><circle cx="40" cy="26" r="2" fill="#d6263f"/><path d="M35 43q5 4 10 0" stroke="#a33" stroke-width="2" fill="none"/><path d="M14 36c-8 30-8 60 0 80M66 36c8 30 8 60 0 80" stroke="#f08aa6" stroke-width="6" fill="none" opacity=".8"/></svg>'}
-function couple(c){return'<div class="cpl '+(c||"")+'">'+fig("g")+'<i class="hrt">♥</i>'+fig("b")+'</div>'}
+function couple(c){return OC()&&OC().who!="two"?(c?"":'<div class="cpl"><i class="hrt">♥</i></div>'):'<div class="cpl '+(c||"")+'">'+fig("g")+'<i class="hrt">♥</i>'+fig("b")+'</div>'}
 function mand(){return'<svg class="mnd" viewBox="0 0 200 180"><path d="M100 4l8 14h-16z" fill="#e8590c"/><path d="M30 24h140l-8 14H38z" fill="#f2b84b"/><path d="M40 38h120v10H40z" fill="#c8553d"/><rect x="48" y="48" width="8" height="112" fill="#f6e7c8" stroke="#d9a441"/><rect x="144" y="48" width="8" height="112" fill="#f6e7c8" stroke="#d9a441"/><rect x="92" y="48" width="8" height="40" fill="none"/><path d="M60 48q40 26 80 0" fill="none" stroke="#e9506b" stroke-width="3"/><ellipse cx="100" cy="146" rx="16" ry="6" fill="#7a2f22"/><path class="fire" d="M100 140c-10-6-8-18 0-26 8 8 10 20 0 26z" fill="#ff8a1f"/><rect x="40" y="160" width="120" height="10" fill="#d9a441"/></svg>'}
 function dhol(){return'<svg class="dh" viewBox="0 0 120 80"><path d="M14 18c12-8 80-8 92 0v44c-12 8-80 8-92 0z" fill="#b3263c"/><ellipse cx="14" cy="40" rx="8" ry="22" fill="#f3d9a4" stroke="#7a1f2b" stroke-width="2"/><ellipse cx="106" cy="40" rx="8" ry="22" fill="#f3d9a4" stroke="#7a1f2b" stroke-width="2"/><path d="M26 22l12 36M50 24l12 32M74 24l12 32M92 22l-4 36" stroke="#ffd23f" stroke-width="2"/></svg>'}
 function henna(){return'<svg class="hn" viewBox="0 0 120 130"><path d="M40 126V70c-6-6-8-16-4-24l4-10c4-6 12-4 12 2v-12c0-8 12-8 12 0v-6c0-8 12-8 12 0v8c0-8 12-6 12 0v34c8 4 14 12 14 28 0 20-12 40-24 42z" fill="#f2c29b"/><g fill="none" stroke="#8a2b10" stroke-width="2"><circle cx="72" cy="86" r="14"/><circle cx="72" cy="86" r="7"/><path d="M52 50v-22M64 44v-24M76 44v-18M88 52v-14"/><path d="M52 112c8-4 14-6 20-6s14 2 20 6"/></g></svg>'}
@@ -1419,7 +1457,7 @@ function pond(){return'<div class="pondw"><div class="pnd"></div><div class="lts
 /* ---------- shared builders ---------- */
 function fl(){var d=new Date(S.date),it=[[X("dy"),d.getDate()],[X("mo"),sdt(d,{month:"short"})],[X("yr"),d.getFullYear()]];return'<div class="hrts">'+it.map(function(x,i){return'<div '+rv("hf",i*.15)+'><div class="hflip" style="--i:'+i+'"><div class="hfc fr"><svg viewBox="0 0 100 92"><path d="M50 88C10 58 2 38 2 24 2 10 14 2 26 2c10 0 20 6 24 14C54 8 64 2 74 2c12 0 24 8 24 22 0 14-8 34-48 64z"/></svg><b>♥</b></div><div class="hfc bk"><svg viewBox="0 0 100 92"><path d="M50 88C10 58 2 38 2 24 2 10 14 2 26 2c10 0 20 6 24 14C54 8 64 2 74 2c12 0 24 8 24 22 0 14-8 34-48 64z"/></svg><b>'+esc(String(x[1]))+'</b><small>'+esc(String(x[0]))+'</small></div></div></div>'}).join("")+'</div>'}
 function cdBlk(t){return'<div class="cdb"><h3 class="sch">'+esc(t.cdt)+'</h3><div class="cd rv" data-k="c" id="cd"></div></div>'}
-function sideBlk(){return'<p class="sdq">'+X("wsd")+'</p><div class="sds"><label><input type="radio" name="sd" value="bride" checked><span>'+X("sbr")+'</span></label><label><input type="radio" name="sd" value="groom"><span>'+X("sgr")+'</span></label></div>'}
+function sideBlk(){return OC()?"":'<p class="sdq">'+X("wsd")+'</p><div class="sds"><label><input type="radio" name="sd" value="bride" checked><span>'+X("sbr")+'</span></label><label><input type="radio" name="sd" value="groom"><span>'+X("sgr")+'</span></label></div>'}
 function rsvpBlk(t){return'<div class="rs">'+sideBlk()+'<input type="text" id="gn" placeholder="'+t.nm+'" aria-label="'+t.nm+'"><label for="gc" style="margin-top:10px">'+t.gu+'</label><input type="number" id="gc" min="1" value="2"><label for="gm" style="margin-top:10px">'+t.ml+'</label><select id="gm"><option value="">—</option><option>'+t.vg+'</option><option>'+t.nv+'</option><option>'+t.jn+'</option></select><p style="margin:12px 0 2px;font-weight:600">'+t.at+'</p>'+EVS().map(function(e,i){return'<label><input type="checkbox" class="ea" value="'+i+'" checked>'+esc(e.n)+'</label>'}).join("")+'<textarea id="gt" rows="2" maxlength="500" placeholder="'+t.ms+'" aria-label="'+t.ms+'" style="width:100%;margin-top:10px"></textarea><button class="btn wa" id="rsb">'+(S.wa?t.send:t.sr)+'</button></div>'}
 function evLinks(e,t){return(e.v||mapsOk(e.mp)?'<a target="_blank" rel="noopener" href="'+esc(mapUrl(e))+'">'+t.map+'</a> ':"")+'<a target="_blank" rel="noopener" href="'+gc(e)+'">'+t.cal+'</a>'}
 function evWhen(e){var d=new Date(e.d);return sdt(d,{weekday:"long",day:"numeric",month:"long"})+" · "+d.toLocaleTimeString(loc(),{hour:"numeric",minute:"2-digit"})}
@@ -1429,45 +1467,46 @@ function galGrid(){var h='<div class="gal2">';if(S.ph.length)S.ph.forEach(functi
 function giftBlk(t,c){return(S.upi||"").trim()?SEC.gifts(t,"").replace('class="sec"','class="scn gfs '+c+'"'):""}
 function secT(t,c,inner,cls,art){return'<section class="scn '+(cls||"")+'">'+(art||"")+'<div class="scc">'+inner+'</div></section>'}
 function brideGroom(t){return'<div class="mbg"><div '+rv("fl",0)+'><div class="frm"><div class="pimg">'+(S.ph[0]?pimg(0,500):fig("b"))+'</div></div><h3>'+esc(S.b)+'</h3><small>'+X("brd")+'</small></div><i class="amp">&</i><div '+rv("fr",0)+'><div class="frm"><div class="pimg">'+(S.ph[1]?pimg(1,500):fig("g"))+'</div></div><h3>'+esc(S.g)+'</h3><small>'+X("grm")+'</small></div></div>'}
-function names(){return'<h1 class="snm"><span>'+esc(S.b)+'</span><em>&amp;</em><span>'+esc(S.g)+'</span></h1>'}
+function mbg(t){return OC()?'<h2 class="h2s">'+t.ph+'</h2>':'<h2 class="h2s">'+X("mbg")+'</h2>'+brideGroom(t)+'<h2 class="h2s sp">'+t.ph+'</h2>'}
+function names(){return'<h1 class="snm"><span>'+esc(S.b)+'</span>'+(S.g?'<em>&amp;</em><span>'+esc(S.g)+'</span>':"")+'</h1>'}
 function dateLine(){return'<div class="sdt">'+esc(sdt(S.date,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</div>'}
-function footS(t,art){return'<section class="scn foot2">'+(art||"")+'<div class="scc"><p class="rg">'+X("rgs")+'</p><div class="fnm">'+esc(S.b)+' &amp; '+esc(S.g)+'</div><p>'+esc(t.fo)+'</p>'+(S.tag||S.b?'<p class="hsh">'+esc(S.tag||("#"+cap(S.b)+"Weds"+cap(S.g)))+'</p>':"")+'<button class="btn" id="shb">'+t.sh+'</button></div></section>'}
+function footS(t,art){return'<section class="scn foot2">'+(art||"")+'<div class="scc"><p class="rg">'+X("rgs")+'</p><div class="fnm">'+esc(NM())+'</div><p>'+esc(t.fo)+'</p>'+(HTAG()?'<p class="hsh">'+esc(HTAG())+'</p>':"")+'<button class="btn" id="shb">'+t.sh+'</button></div></section>'}
 /* ---------- 1. MANDIR: temple garden ---------- */
 ST.mandir={
  hero:function(t){return'<section class="scn hero2 h-mandir"><div class="sky"></div><div class="cloud c1"></div><div class="cloud c2"></div>'+garland(3)+'<div class="scc"><div class="eyebrow hv" style="--i:1">'+X("wi")+'</div>'+names().replace('<h1 class="snm">','<h1 class="snm hv" style="--i:3">')+'<div class="hv" style="--i:5">'+dateLine()+'</div></div><div class="stage">'+A(temple(),"tw")+A(elephant(0),"e1")+A(elephant(1),"e2")+pond()+'</div></section>'},
- hosts:function(t){return secT(t,"", '<div '+rv("oval",0)+'><div class="oval"><small>'+esc(t.bl)+'</small><div class="hl2">'+hostLines()+'</div><small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(S.b)+' &amp; '+esc(S.g)+'</h2></div></div>',"s-mandir s-sky",garland(2))},
+ hosts:function(t){return secT(t,"", '<div '+rv("oval",0)+'><div class="oval"><small>'+esc(t.bl)+'</small><div class="hl2">'+hostLines()+'</div><small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(NM())+'</h2></div></div>',"s-mandir s-sky",garland(2))},
  story:function(t){return secT(t,"",'<div '+rv("",0)+'>'+(S.story?'<p class="q2">'+esc(S.story)+'</p>':"")+'</div>'+cdBlk(t),"s-mandir s-grass",A(elephant(0),"e3")+A(lotus(80,1),"lo1"))},
  journey:function(t){return secT(t,"",'<h2 class="h2s">'+t.js+'</h2>'+journeyList(t),"s-mandir s-cream")},
  calendar:function(t){return secT(t,"",'<h2 class="h2s">'+X("svd")+'</h2>'+fl()+'<p class="hint2">'+esc(sdt(S.date,{weekday:"long"}))+' · '+esc(new Date(S.date).toLocaleTimeString(loc(),{hour:"numeric",minute:"2-digit"}))+'</p>',"s-mandir s-sky",twinkle(0))},
  events:function(t){return secT(t,"",'<h2 class="h2s">'+t.ce+'</h2>'+EVS().map(function(e,i){return'<div '+rv("evc",i*.1)+'>'+(e.im?evPic(e,"evpic"):'<div class="evi">'+evArt2(e)+'</div>')+'<h3>'+evIco(e)+' '+esc(e.n)+'</h3><p>'+esc(evWhen(e))+'</p><p>'+esc(e.v)+'</p>'+(e.x?'<p class="nt">'+esc(e.x)+'</p>':"")+'<div class="lk">'+evLinks(e,t)+'</div></div>'}).join(""),"s-mandir s-cream")},
- gallery:function(t){return secT(t,"",'<h2 class="h2s">'+X("mbg")+'</h2>'+brideGroom(t)+'<h2 class="h2s sp">'+t.ph+'</h2>'+galGrid(),"s-mandir s-grass")},
+ gallery:function(t){return secT(t,"",mbg(t)+galGrid(),"s-mandir s-grass")},
  gifts:function(t){return giftBlk(t,"s-mandir s-cream")},
  rsvp:function(t){return'<section id="rsvpsec" class="scn s-mandir s-sky"><div class="scc"><h2 class="h2s">'+t.rs+'</h2><div '+rv("",0)+'>'+rsvpBlk(t)+'</div></div></section>'},
  foot:function(t){return footS(t,'')+'<div class="endpond">'+A(elephant(0),"e1")+A(elephant(1),"e2")+pond()+'</div>'}
 };
 /* ---------- 2. UTSAV: arch scenes ---------- */
 ST.utsav={
- hero:function(t){return'<section class="scn hero2 h-utsav">'+twinkle(14)+'<div class="archf"><div class="archi"><div class="scc"><div class="mono hv" style="--i:1"><b>'+esc(seg(S.b)[0]||"")+'</b><i>&amp;</i><b>'+esc(seg(S.g)[0]||"")+'</b></div><div class="cali hv" style="--i:3">'+X("sv")+'</div><div class="hv" style="--i:5">'+names()+'</div><div class="hv" style="--i:7">'+dateLine()+'</div></div></div></div>'+A(lantern("#e8590c"),"ln1")+A(lantern("#d6263f"),"ln2")+A(lantern("#f2b84b"),"ln3")+'</section>'},
- hosts:function(t){return secT(t,"",'<div '+rv("",0)+'><div class="arcb"><small>'+esc(t.bl)+'</small>'+hostLines()+'<small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(S.b)+' &amp; '+esc(S.g)+'</h2></div></div>',"s-utsav s-cream",A(peacock(0),"pk1")+A(peacock(1),"pk2"))},
+ hero:function(t){return'<section class="scn hero2 h-utsav">'+twinkle(14)+'<div class="archf"><div class="archi"><div class="scc"><div class="mono hv" style="--i:1"><b>'+esc(seg(S.b)[0]||"")+'</b>'+(S.g?'<i>&amp;</i><b>'+esc(seg(S.g)[0]||"")+'</b>':"")+'</div><div class="cali hv" style="--i:3">'+X("sv")+'</div><div class="hv" style="--i:5">'+names()+'</div><div class="hv" style="--i:7">'+dateLine()+'</div></div></div></div>'+A(lantern("#e8590c"),"ln1")+A(lantern("#d6263f"),"ln2")+A(lantern("#f2b84b"),"ln3")+'</section>'},
+ hosts:function(t){return secT(t,"",'<div '+rv("",0)+'><div class="arcb"><small>'+esc(t.bl)+'</small>'+hostLines()+'<small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(NM())+'</h2></div></div>',"s-utsav s-cream",A(peacock(0),"pk1")+A(peacock(1),"pk2"))},
  story:function(t){return secT(t,"",'<div '+rv("",0)+'>'+(S.story?'<p class="q2">'+esc(S.story)+'</p>':"")+'</div>'+cdBlk(t),"s-utsav s-blue",twinkle(12))},
  journey:function(t){return secT(t,"",'<h2 class="h2s">'+t.js+'</h2>'+journeyList(t),"s-utsav s-cream")},
  calendar:function(t){return secT(t,"",'<h2 class="h2s">'+X("svd")+'</h2>'+fl(),"s-utsav s-blue",twinkle(10))},
  events:function(t){return EVS().map(function(e,i){return'<section class="scn s-utsav '+(i%2?"s-blue":"s-cream")+' evs"><div class="scc"><div '+rv("",0)+'><div class="arche'+(e.im?" im":"")+'">'+(e.im?evPic(e,"evpic"):'<div class="evi">'+evArt2(e)+'</div>'+couple("sm"))+'</div><h2 class="h2s">'+evIco(e)+' '+esc(e.n)+'</h2><p>'+esc(evWhen(e))+'</p><p>'+esc(e.v)+'</p>'+(e.x?'<p class="nt">'+esc(e.x)+'</p>':"")+'<div class="lk">'+evLinks(e,t)+'</div></div></div></section>'}).join("")},
- gallery:function(t){return secT(t,"",'<h2 class="h2s">'+X("mbg")+'</h2>'+brideGroom(t)+'<h2 class="h2s sp">'+t.ph+'</h2>'+galGrid(),"s-utsav s-cream")},
+ gallery:function(t){return secT(t,"",mbg(t)+galGrid(),"s-utsav s-cream")},
  gifts:function(t){return giftBlk(t,"s-utsav s-cream")},
  rsvp:function(t){return'<section id="rsvpsec" class="scn s-utsav s-blue"><div class="scc"><div '+rv("",0)+'><div class="arcr"><h2 class="h2s">'+t.rs+'</h2>'+rsvpBlk(t)+'</div></div></div></section>'},
- foot:function(t){return'<section class="scn foot2 f-utsav"><div class="dooro"><div class="dl"></div><div class="dr2"></div></div><div class="scc"><p class="rg">'+X("rgs")+'</p><div class="fnm">'+esc(S.b)+' &amp; '+esc(S.g)+'</div><p>'+esc(t.fo)+'</p><p class="hsh">'+esc(S.tag||("#"+cap(S.b)+"Weds"+cap(S.g)))+'</p><button class="btn" id="shb">'+t.sh+'</button></div></section>'}
+ foot:function(t){return'<section class="scn foot2 f-utsav"><div class="dooro"><div class="dl"></div><div class="dr2"></div></div><div class="scc"><p class="rg">'+X("rgs")+'</p><div class="fnm">'+esc(NM())+'</div><p>'+esc(t.fo)+'</p>'+(HTAG()?'<p class="hsh">'+esc(HTAG())+'</p>':"")+'<button class="btn" id="shb">'+t.sh+'</button></div></section>'}
 };
 /* ---------- 3. MAHAL: palace, scratch date, night sky ---------- */
 function scratch(t){var d=new Date(S.date);return'<div class="scrw"><div class="scrv"><small>'+esc(sdt(d,{weekday:"long"}))+'</small><b>'+d.getDate()+'</b><span>'+esc(sdt(d,{month:"long",year:"numeric"}))+'</span><em>'+esc(d.toLocaleTimeString(loc(),{hour:"numeric",minute:"2-digit"}))+'</em></div><canvas class="scv" width="300" height="190"></canvas><div class="scp">'+X("scr")+'</div></div>'}
 ST.mahal={
  hero:function(t){return'<section class="scn hero2 h-mahal"><div class="sky2"></div>'+petals(16,["#f4a0b8","#fbd0dc","#ffd6a5"])+'<div class="scc"><div class="eyebrow hv" style="--i:1">'+X("wi")+'</div><div class="hv" style="--i:3">'+names()+'</div><div class="hv" style="--i:5">'+dateLine()+'</div></div><div class="stage">'+A(palace(),"pw")+A(peacock(0),"pk1")+A(peacock(1),"pk2")+'<div class="lakeb"><div class="lk2"></div>'+lotus(56,0)+lotus(44,1)+lotus(64,2)+'</div></div></section>'},
- hosts:function(t){return secT(t,"",'<div '+rv("",0)+'><div class="pbox"><small>'+esc(t.bl)+'</small>'+hostLines()+'<small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(S.b)+' &amp; '+esc(S.g)+'</h2></div></div>',"s-mahal s-blush",A(chhatri(),"ch1")+A(chhatri(),"ch2"))},
+ hosts:function(t){return secT(t,"",'<div '+rv("",0)+'><div class="pbox"><small>'+esc(t.bl)+'</small>'+hostLines()+'<small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(NM())+'</h2></div></div>',"s-mahal s-blush",A(chhatri(),"ch1")+A(chhatri(),"ch2"))},
  story:function(t){return secT(t,"",'<div '+rv("",0)+'>'+(S.story?'<p class="q2">'+esc(S.story)+'</p>':"")+'</div>'+cdBlk(t),"s-mahal s-blush",petals(8,["#f4a0b8","#fbd0dc"]))},
  journey:function(t){return secT(t,"",'<h2 class="h2s">'+t.js+'</h2>'+journeyList(t),"s-mahal s-rose")},
  calendar:function(t){return secT(t,"",'<h2 class="h2s">'+X("svd")+'</h2>'+scratch(t),"s-mahal s-blush")},
  events:function(t){return EVS().map(function(e,i){return'<section class="scn s-mahal '+(i%2?"s-rose":"s-blush")+' evs"><div class="scc"><div '+rv("",0)+'><div class="pbox">'+(e.im?evPic(e,"evpic"):'<div class="evi">'+evArt2(e)+'</div>')+'<h2 class="h2s">'+evIco(e)+' '+esc(e.n)+'</h2><p>'+esc(evWhen(e))+'</p><p>'+esc(e.v)+'</p>'+(e.x?'<p class="nt">'+esc(e.x)+'</p>':"")+'<div class="lk">'+evLinks(e,t)+'</div></div>'+couple("sm")+'</div></div></section>'}).join("")},
- gallery:function(t){return secT(t,"",'<h2 class="h2s">'+X("mbg")+'</h2>'+brideGroom(t)+'<h2 class="h2s sp">'+t.ph+'</h2>'+galGrid(),"s-mahal s-blush")},
+ gallery:function(t){return secT(t,"",mbg(t)+galGrid(),"s-mahal s-blush")},
  gifts:function(t){return giftBlk(t,"s-mahal s-blush")},
  rsvp:function(t){return'<section id="rsvpsec" class="scn s-mahal s-night">'+twinkle(26)+'<div class="scc"><h2 class="h2s">'+X("bls")+'</h2><div '+rv("",0)+'>'+rsvpBlk(t)+'</div></div></section>'},
  foot:function(t){return footS(t,'<div class="lakef"><div class="lk2"></div>'+lotus(56,0)+lotus(70,1)+lotus(48,2)+'</div>')}
@@ -1476,19 +1515,19 @@ ST.mahal={
 function tiles(){var d=new Date(S.date),ms=d-new Date();return'<div class="tls" id="cd">'+["d","h","m","s"].map(function(k){return'<div><b>0</b><span></span></div>'}).join("")+'</div>'}
 ST.shahi={
  hero:function(t){return'<section class="scn hero2 h-shahi">'+twinkle(10)+'<div class="jhw">'+A(jharokha("#0b4a63","#0f6f86"),"jh1")+'<div class="jhc scc hv" style="--i:3">'+names()+'</div></div><div class="scc under"><div class="eyebrow hv" style="--i:2">'+X("wi")+'</div><div class="hv" style="--i:5">'+dateLine()+'</div></div>'+A(peacock(0),"pk1")+A(peacock(1),"pk2")+'</section>'},
- hosts:function(t){return secT(t,"",'<div '+rv("",0)+'><div class="scrl"><small>'+esc(t.bl)+'</small>'+hostLines()+'<small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(S.b)+' &amp; '+esc(S.g)+'</h2></div></div>',"s-shahi s-sand",A(chhatri(),"ch1")+A(chhatri(),"ch2"))},
+ hosts:function(t){return secT(t,"",'<div '+rv("",0)+'><div class="scrl"><small>'+esc(t.bl)+'</small>'+hostLines()+'<small>'+esc(t.inv)+'</small><h2 class="on2">'+esc(NM())+'</h2></div></div>',"s-shahi s-sand",A(chhatri(),"ch1")+A(chhatri(),"ch2"))},
  story:function(t){return secT(t,"",'<div '+rv("",0)+'>'+(S.story?'<p class="q2">'+esc(S.story)+'</p>':"")+'</div><h3 class="sch">'+esc(t.cdt)+'</h3><div class="tls rv" data-k="c" id="cd"></div>',"s-shahi s-blue",twinkle(14))},
  journey:function(t){return secT(t,"",'<h2 class="h2s">'+t.js+'</h2>'+journeyList(t),"s-shahi s-sand")},
  calendar:function(t){return secT(t,"",'<h2 class="h2s">'+X("svd")+'</h2>'+scratch(t),"s-shahi s-blue",twinkle(10))},
  events:function(t){return secT(t,"",'<h2 class="h2s">'+t.ce+'</h2>'+EVS().map(function(e,i){return'<div '+rv("ban",i*.1)+'><div class="rope"></div><div class="bnr">'+(e.im?evPic(e,"evpic"):'<div class="evi">'+evArt2(e)+'</div>')+'<h3>'+evIco(e)+' '+esc(e.n)+'</h3><p>'+esc(evWhen(e))+'</p><p>'+esc(e.v)+'</p>'+(e.x?'<p class="nt">'+esc(e.x)+'</p>':"")+'<div class="lk">'+evLinks(e,t)+'</div></div></div>'}).join(""),"s-shahi s-sand")},
- gallery:function(t){return secT(t,"",'<h2 class="h2s">'+X("mbg")+'</h2>'+brideGroom(t)+'<h2 class="h2s sp">'+t.ph+'</h2>'+galGrid(),"s-shahi s-blue")},
+ gallery:function(t){return secT(t,"",mbg(t)+galGrid(),"s-shahi s-blue")},
  gifts:function(t){return giftBlk(t,"s-shahi s-sand")},
  rsvp:function(t){return'<section id="rsvpsec" class="scn s-shahi s-sand"><div class="scc"><div '+rv("",0)+'><div class="arcr"><h2 class="h2s">'+t.rs+'</h2>'+rsvpBlk(t)+'</div></div></div></section>'},
  foot:function(t){return footS(t,'<div class="dune"></div>'+A(camel(),"cm1")+A(camel(),"cm2"))}
 };
 /* ---------- wiring ---------- */
-function STH(){return ST[S.th].hero(T[S.lang])}
-function STF(){return ST[S.th].foot(T[S.lang])}
+function STH(){return ST[S.th].hero(TT())}
+function STF(){return ST[S.th].foot(TT())}
 function STS(k){var f=ST[S.th]&&ST[S.th][k];return f||SEC[k]}
 function scratchInit(){[].forEach.call(document.querySelectorAll("#inv .scv"),function(cv){var x=cv.getContext("2d",{willReadFrequently:true}),w=cv.width,h=cv.height,g=x.createLinearGradient(0,0,w,h);var cs=S.th=="shahi"?["#e8c15a","#b98a22","#f6dc8a"]:["#e9b9c6","#c98aa0","#f6d6e0"];g.addColorStop(0,cs[0]);g.addColorStop(.5,cs[1]);g.addColorStop(1,cs[2]);x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="rgba(255,255,255,.35)";for(var i=0;i<60;i++)x.fillRect((i*47)%w,(i*29)%h,2,2);
  var done=false,down=false,wrap=cv.parentNode;
@@ -1572,8 +1611,8 @@ function lockClose(){clearInterval(lkT);var sl=(cred().slug||"");try{window.clos
  setTimeout(function(){document.body.className="";document.body.innerHTML='<div class="nl"><h1>Editing continues in your other tab</h1><p style="font-family:Inter,sans-serif;font-size:15px">You can close this tab.</p>'+(sl?'<p><a style="color:#f0c04a" href="/i/'+encodeURIComponent(sl)+'">View the invite</a></p>':"")+'</div>'},150)}
 
 /* ===== v16: event icons, photos, Google Maps links; link preview image; the reel covers the whole invite ===== */
-var ICN=[["ring","💍","Engagement"],["puja","🪔","Puja"],["haldi","🌼","Haldi"],["mehendi","🌿","Mehendi"],["sangeet","🎶","Sangeet"],["dance","💃","Dance night"],["baraat","🐎","Baraat"],["pheras","🔥","Pheras"],["varmala","💐","Varmala"],["wedding","🪷","Wedding"],["nikah","🌙","Nikah"],["church","⛪","Church"],["temple","🛕","Temple"],["reception","🥂","Reception"],["dinner","🍽️","Dinner"],["cocktail","🍸","Cocktail"],["party","🎉","Party"],["brunch","☕","Brunch"]];
-function icnOf(k){for(var i=0;i<ICN.length;i++)if(ICN[i][0]==k)return ICN[i];return null}
+var ICN=[["ring","💍","Engagement"],["puja","🪔","Puja"],["haldi","🌼","Haldi"],["mehendi","🌿","Mehendi"],["sangeet","🎶","Sangeet"],["dance","💃","Dance night"],["baraat","🐎","Baraat"],["pheras","🔥","Pheras"],["varmala","💐","Varmala"],["wedding","🪷","Wedding"],["nikah","🌙","Nikah"],["church","⛪","Church"],["temple","🛕","Temple"],["reception","🥂","Reception"],["dinner","🍽️","Dinner"],["cocktail","🍸","Cocktail"],["party","🎉","Party"],["brunch","☕","Brunch"],["baby","🍼","Baby"],["cake","🎂","Birthday"],["home","🏠","House"]];
+function icnOf(k){for(var i=0;ICN&&i<ICN.length;i++)if(ICN[i][0]==k)return ICN[i];return null}
 function evIco(e){var x=e&&e.ic&&icnOf(e.ic);return x?x[1]:ico((e&&e.n)||"")}
 /* Story-theme art follows the chosen icon; other icons show as a medallion. */
 function evArt2(e){var k=e.ic;if(!k||!icnOf(k))return evArt(e.n);return k=="haldi"?haldi():k=="mehendi"?henna():/sangeet|dance|baraat/.test(k)?dhol():/pheras|wedding|varmala|temple|nikah|church/.test(k)?mand():'<div class="evem">'+evIco(e)+'</div>'}
@@ -1598,7 +1637,7 @@ function ogBlurb(){var ev=S.ev.filter(function(e){return!(e.a||[]).length}),ok=f
  m=ev.filter(function(e){return/wedding|shaadi|vivah|phera|lagan|nikah|anand karaj/i.test(e.n||"")&&String(e.v||"").trim()})[0]||ev.filter(function(e){return String(e.v||"").trim()})[0],
  p=[d?d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"",m?String(m.v).trim().slice(0,80):""].filter(Boolean);return(p.length?p.join(" · ")+" · ":"")+"Tap to open your invitation"}
 function ogUI(){var c=$("ogc");if(!c)return;var first=S.ph.filter(function(u){return!isVid(u)})[0],img=S.og?ou(S.og,600):first?ou(first,600):"/shaadi/og.jpg",d=new Date(S.date);
- c.innerHTML='<div class="im" style="background-image:url(\''+esc(img)+'\')"></div><div class="tx"><b>'+esc(S.b+" & "+S.g)+' are getting married</b><span>'+esc(ogBlurb())+'</span><small>'+esc(location.host||"pandoratemplates.com")+'</small></div>';
+ c.innerHTML='<div class="im" style="background-image:url(\''+esc(img)+'\')"></div><div class="tx"><b>'+esc(OTTL())+'</b><span>'+esc(ogBlurb())+'</span><small>'+esc(location.host||"pandoratemplates.com")+'</small></div>';
  $("ogx").style.display=S.og?"":"none";$("ogs").textContent=S.og?"Your own picture is used. Press Save to update it for new shares.":first?"Using your first photo. Upload a picture to choose your own.":"Upload a picture, or add photos, to replace the default."}
 $("ogf").onchange=function(){var f=this.files[0];this.value="";if(!f)return;$("ogs").textContent="Uploading…";upImg(f,1600).then(function(u){S.og=u;ogUI();render();toast("Preview picture set. Press Save so new shares use it.")}).catch(function(x){ogUI();toast((x&&x.error)||"Couldn’t upload the picture. Please try again.")})};
 $("ogx").onclick=function(){delete S.og;ogUI();render()};
@@ -1636,8 +1675,8 @@ var RLS={
  intro:function(c,lt,A,o,W,H,P,L,bf,mw){var y=H*.27;rlT(c,OM()||L.om,W/2,y,bf(27,"600"),P.hl,A*rlE(lt,.1,.9),18);rlDiv(c,W/2,y+44,150,P.a,A*rlE(lt,.3,.9),(lt-.3)/1.1);
   y=rlW(c,L.bl,W/2,y+96,bf(25),P.tx,A*rlE(lt,.6,1.4),34,mw);if(S.fam)rlW(c,S.fam,W/2,y+12,"italic "+bf(36),P.hl,A*rlE(lt,1,1.8),44,mw)},
  names:function(c,lt,A,o,W,H,P,L,bf,mw){var d=new Date(S.date);rlW(c,L.inv,W/2,H*.2,bf(23),P.tx,A*rlE(lt,.1,.8),32,mw);
-  rlName(c,S.b,W/2,H*.37,112,P.hl,.7,lt,mw,A);var aa=A*rlE(lt,1.6,2.2);rlT(c,L.and,W/2,H*.465,"italic "+bf(32),P.tx,aa,10);c.save();c.globalAlpha=aa;c.strokeStyle=P.a;c.lineWidth=1.4;c.beginPath();c.moveTo(W/2-120,H*.465);c.lineTo(W/2-56,H*.465);c.moveTo(W/2+56,H*.465);c.lineTo(W/2+120,H*.465);c.stroke();c.restore();
-  rlName(c,S.g,W/2,H*.56,112,P.hl,2,lt,mw,A);rlDiv(c,W/2,H*.645,190,P.a,A*rlE(lt,3,3.4),(lt-3)/1);rlSpark(c,W/2,H*.47,lt-3.1,P,A);
+  if(!S.g){rlName(c,S.b,W/2,H*.46,112,P.hl,.7,lt,mw,A)}else{rlName(c,S.b,W/2,H*.37,112,P.hl,.7,lt,mw,A);var aa=A*rlE(lt,1.6,2.2);rlT(c,L.and,W/2,H*.465,"italic "+bf(32),P.tx,aa,10);c.save();c.globalAlpha=aa;c.strokeStyle=P.a;c.lineWidth=1.4;c.beginPath();c.moveTo(W/2-120,H*.465);c.lineTo(W/2-56,H*.465);c.moveTo(W/2+56,H*.465);c.lineTo(W/2+120,H*.465);c.stroke();c.restore();
+  rlName(c,S.g,W/2,H*.56,112,P.hl,2,lt,mw,A)}rlDiv(c,W/2,H*.645,190,P.a,A*rlE(lt,3,3.4),(lt-3)/1);rlSpark(c,W/2,H*.47,lt-3.1,P,A);
   if(!isNaN(d)){rlT(c,d.toLocaleDateString(loc(),{weekday:"long"}).toUpperCase(),W/2,H*.69,bf(19,"600"),P.tx,A*rlE(lt,3.3,4),12);rlT(c,d.toLocaleDateString(loc(),{day:"numeric",month:"long",year:"numeric"}),W/2,H*.735,bf(32,"600"),P.hl,A*rlE(lt,3.5,4.2),12)}},
  hosts:function(c,lt,A,o,W,H,P,L,bf,mw){var lh=40,tot=o.p.n*lh+(o.p.b.length-1)*24,y=Math.max(H*.27,H*.5-tot/2),k=0;rlT(c,L.hs,W/2,y-88,"italic "+bf(38),P.hl,A*rlE(lt,0,.6),10);rlDiv(c,W/2,y-48,150,P.a,A*rlE(lt,.2,.7),(lt-.2)/1);
   o.p.b.forEach(function(b){if(b.t){rlT(c,b.t.toUpperCase(),W/2,y,bf(18,"700"),P.hl,A*rlE(lt,.3+k*.12,.9+k*.12),12);y+=lh;k++}nl(b.l).forEach(function(l){y=rlW(c,l,W/2,y,bf(27),P.tx,A*rlE(lt,.3+k*.12,.9+k*.12),lh,mw);k++});y+=24})},
@@ -1671,7 +1710,7 @@ var RLS={
   c.save();c.globalAlpha=A;rlArch(c,ax,ay,aw,ah);c.clip();if(k>0)rlCover(c,RL.gal[k-1],ax,ay,aw,ah,1.1);var xa=k>0?rlIO(fr*per/.6):1;c.globalAlpha=A*xa;rlCover(c,RL.gal[k],ax,ay,aw,ah,1.03+.07*fr);c.restore();
   c.save();c.globalAlpha=A;c.strokeStyle=P.a;c.lineWidth=3;rlArch(c,ax,ay,aw,ah);c.stroke();c.globalAlpha=A*.6;c.lineWidth=1;rlArch(c,ax-10,ay-10,aw+20,ah+20);c.stroke();
   for(var i=0;i<n;i++){c.globalAlpha=A*(i==k?1:.45);c.fillStyle=i==k?P.hl:P.a;c.beginPath();c.arc(W/2+(i-(n-1)/2)*20,H*.84,i==k?5:3.5,0,7);c.fill()}c.restore()},
- close:function(c,lt,A,o,W,H,P,L,bf,mw){rlW(c,L.fo,W/2,H*.2,"italic "+bf(33),P.tx,A*rlE(lt,0,.8),44,mw);var nm=S.b+" & "+S.g;c.save();var z=rlFit(c,nm,84,mw);c.restore();
+ close:function(c,lt,A,o,W,H,P,L,bf,mw){rlW(c,L.fo,W/2,H*.2,"italic "+bf(33),P.tx,A*rlE(lt,0,.8),44,mw);var nm=NM();c.save();var z=rlFit(c,nm,84,mw);c.restore();
   c.save();c.font="400 "+z+"px "+RL.nf;var tw=c.measureText(nm).width;c.restore();var na=A*rlE(lt,.4,1.3);c.save();c.globalAlpha=na;c.font="400 "+z+"px "+RL.nf;c.textAlign="center";c.textBaseline="middle";c.fillStyle=rlFoil(c,W/2-tw/2,W/2+tw/2,P.hl,lt);if(RL.tsh){c.shadowColor=RL.tsh;c.shadowBlur=16}c.fillText(nm,W/2,H*.4+(1-na)*20);c.restore();
   rlDiv(c,W/2,H*.48,200,P.a,A*rlE(lt,1,1.4),(lt-1)/1);rlT(c,"♥",W/2,H*.48,bf(26),P.pt2,A*rlE(lt,1.2,1.6),0);if(S.tag)rlT(c,S.tag,W/2,H*.545,bf(26,"600"),P.hl,A*rlE(lt,1.4,2),10);
   rlT(c,L.rs,W/2,H*.62,"italic "+bf(30),P.tx,A*rlE(lt,1.7,2.3),10);var ln=LINK(),la=A*rlE(lt,2,2.6);c.save();c.font=bf(21,"600");var lw=Math.min(mw+40,c.measureText(ln).width+60);c.restore();
@@ -1709,10 +1748,10 @@ function rlDoors(c,W,H,t,P){if(t>2.8)return;var o=rlIO((t-1.05)/1.5),dw=W/2*o,go
   c.globalAlpha=1;c.fillStyle=gold;c.fillRect(sd<0?W/2-3:0,0,3,H);c.restore()});
  var la=Math.sin(Math.PI*rlCl(o*1.1));if(la>0){var lg=c.createLinearGradient(W/2-dw-40,0,W/2+dw+40,0);lg.addColorStop(0,"rgba(255,240,200,0)");lg.addColorStop(.5,"rgba(255,240,200,"+(.55*la)+")");lg.addColorStop(1,"rgba(255,240,200,0)");c.fillStyle=lg;c.fillRect(W/2-dw-40,0,dw*2+80,H)}
  var sa=1-rlE(t,.95,1.45);if(sa>0){var s=1+.04*Math.sin(t*3)+.25*(1-sa),R=66;c.save();c.globalAlpha=sa;c.translate(W/2,H/2);c.scale(s,s);c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=24;var sg=c.createRadialGradient(-20,-24,6,0,0,R);sg.addColorStop(0,rlMix(gold,"#ffffff",.55));sg.addColorStop(.7,gold);sg.addColorStop(1,rlMix(gold,"#000000",.3));c.fillStyle=sg;c.beginPath();c.arc(0,0,R,0,7);c.fill();c.shadowColor="transparent";
-  c.strokeStyle=rlMix(gold,"#ffffff",.4);c.globalAlpha=sa*.8;c.lineWidth=1.5;c.beginPath();c.arc(0,0,R+12,0,7);c.stroke();c.globalAlpha=sa;var ini=(seg(S.b)[0]||"")+(seg(S.g)[0]||"");c.font="400 52px "+RL.nf;c.textAlign="center";c.textBaseline="middle";c.fillStyle=rlMix(dc,"#000000",.2);c.fillText(ini,0,4);c.restore()}}
+  c.strokeStyle=rlMix(gold,"#ffffff",.4);c.globalAlpha=sa*.8;c.lineWidth=1.5;c.beginPath();c.arc(0,0,R+12,0,7);c.stroke();c.globalAlpha=sa;var ini=INI();c.font="400 52px "+RL.nf;c.textAlign="center";c.textBaseline="middle";c.fillStyle=rlMix(dc,"#000000",.2);c.fillText(ini,0,4);c.restore()}}
 function rlVign(c,W,H,P){var g=c.createRadialGradient(W/2,H*.46,H*.25,W/2,H*.5,H*.78);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,P.light?"rgba(90,50,20,.06)":"rgba(0,0,0,.42)");c.fillStyle=g;c.fillRect(0,0,W,H)}
 function rlGlint(c,W,H,t,P){for(var i=0;i<7;i++){var a=Math.pow(Math.max(0,Math.sin(t*1.1+i*2.3)),10);if(a<.02)continue;var x=(i*173+60)%(W-80)+40,y=(i*311+120)%(H-200)+80,r=9+i%3*4;c.save();c.globalAlpha=a*.9;c.fillStyle=P.light?P.a:"#fff6dc";c.translate(x,y);c.rotate(t*.4+i);c.beginPath();c.moveTo(0,-r);c.quadraticCurveTo(0,0,r,0);c.quadraticCurveTo(0,0,0,r);c.quadraticCurveTo(0,0,-r,0);c.quadraticCurveTo(0,0,0,-r);c.fill();c.restore()}}
-var rlDraw=function(t,c,k){if(!c){var cv=$("reelc");c=cv.getContext("2d");k=cv.width/RW}var W=RW,H=RH,P=RL.pal,L=T[S.lang],bf=function(sz,w){return(w||"400")+" "+sz+"px "+RL.bf},mw=rlCfg().frame=="arch"?W-150:W-110,zt=Math.min(1,t/(RL.dur+1));
+var rlDraw=function(t,c,k){if(!c){var cv=$("reelc");c=cv.getContext("2d");k=cv.width/RW}var W=RW,H=RH,P=RL.pal,L=TT(),bf=function(sz,w){return(w||"400")+" "+sz+"px "+RL.bf},mw=rlCfg().frame=="arch"?W-150:W-110,zt=Math.min(1,t/(RL.dur+1));
  c.setTransform(k,0,0,k,0,0);c.globalAlpha=1;c.shadowColor="transparent";
  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,P.bg1);g.addColorStop(1,P.bg2);c.fillStyle=g;c.fillRect(0,0,W,H);
  c.save();var z=1+.07*zt;c.translate(W/2,H*.45);c.scale(z,z);c.translate(-W/2,-H*.45);
@@ -1795,10 +1834,10 @@ function rlEncode(vcfg,acfg,au,nf,fps,prog){var err=null,vs=[],as=[],vdesc=null,
   return ae.flush().then(function(){ae.close();if(err)throw err})}).then(function(){prog(.97);
   return rlMP4({w:vcfg.width,h:vcfg.height,fps:fps,vs:vs,vdesc:vdesc,as:au?as:null,adesc:adesc,acodec:acfg&&acfg.codec=="opus"?"opus":"aac",sr:au?au.sampleRate:48000})})}
 /* the finished file: share straight to WhatsApp where the phone allows it, or save it */
-function rlReady(blob){var type=(blob.type||"video/mp4").split(";")[0],ext=type.indexOf("mp4")>=0?"mp4":"webm",name=(slug(S.b+"-weds-"+S.g)||"invite")+"-video."+ext,file=null,u=URL.createObjectURL(blob);
+function rlReady(blob){var type=(blob.type||"video/mp4").split(";")[0],ext=type.indexOf("mp4")>=0?"mp4":"webm",name=(slug(OC()?NM()+" "+OC().f:S.b+"-weds-"+S.g)||"invite")+"-video."+ext,file=null,u=URL.createObjectURL(blob);
  try{file=new File([blob],name,{type:type})}catch(e){}var canShare=false;try{canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
  $("rls").innerHTML='Your video is ready ('+(blob.size/1048576).toFixed(1)+' MB, '+rlFmt(RL.dur+1.2)+')'+(ext=="webm"?'. This browser saves WebM; for WhatsApp, make it on a phone or in Chrome.':"")+'<span class="rlx">'+(canShare?'<button type="button" class="p" id="rlsh">Share video</button>':"")+'<a class="btn" id="rlsv" href="'+u+'" download="'+esc(name)+'">Save video</a></span>';
- if(canShare)$("rlsh").onclick=function(){navigator.share({files:[file],title:S.b+" & "+S.g,text:"https://"+LINK()}).catch(function(){})};
+ if(canShare)$("rlsh").onclick=function(){navigator.share({files:[file],title:NM(),text:"https://"+LINK()}).catch(function(){})};
  $("rdl").disabled=false;rlPlay(false)}
 function rlProg(p){$("rls").innerHTML='Making your video… '+Math.round(p*100)+'%<span class="rlpb"><i style="width:'+Math.round(p*100)+'%"></i></span>'}
 var rlRecord=function(){if(!RL.sc)return;$("rdl").disabled=true;cancelAnimationFrame(RL.raf);stopMusic();
@@ -1836,10 +1875,10 @@ function plPull(){var c=cred();if(PLPULL||!c.slug)return;PLPULL=true;
  _api17("GET","/mine/"+c.slug,null,c.token).then(function(r){PLPULL=false;var st=r.state||{};["b","g","date","ev","gu","grp"].forEach(function(k){if(k in st)S[k]=st[k]});PLN=r.planner||PLN;PSA=PLN.psa||null;
   fixOrd();syncUI();if(typeof evUI=="function")evUI();if(typeof gtUI=="function"){gtUI();gpUI();gsUI()}render();plUI();toast("Updated from your wedding planner")}).catch(function(){PLPULL=false})}
 function plSignup(src){var c=cred();return"/planner/signup?utm_source="+src+(c.slug&&c.token?"#ik="+encodeURIComponent(c.slug)+"."+c.token:"")}
-function plPitch(src){return'<div class="plc" style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:rgba(224,182,87,.08);font-family:Inter,sans-serif;font-size:13px;line-height:1.5;text-align:left"><b style="font-size:14px">📋 Plan the whole wedding, not just the invite</b><br>The Pandora Wedding Planner keeps your guest list, who is coming to which function, rooms, cabs, vendors and budget in one place, shared with family. Connect this invite and every RSVP lands in your guest list by itself.<br><a href="'+esc(plSignup(src))+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 16px;border-radius:999px;text-decoration:none;background:#7b1e3a;color:#fff;font-weight:600">Try the planner free for 31 days</a></div>'}
+function plPitch(src){return OC()?"":'<div class="plc" style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:rgba(224,182,87,.08);font-family:Inter,sans-serif;font-size:13px;line-height:1.5;text-align:left"><b style="font-size:14px">📋 Plan the whole wedding, not just the invite</b><br>The Pandora Wedding Planner keeps your guest list, who is coming to which function, rooms, cabs, vendors and budget in one place, shared with family. Connect this invite and every RSVP lands in your guest list by itself.<br><a href="'+esc(plSignup(src))+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:9px 16px;border-radius:999px;text-decoration:none;background:#7b1e3a;color:#fff;font-weight:600">Try the planner free for 31 days</a></div>'}
 /* Linked: guests are edited in the planner, so the rows here are read-only. */
 var _gt17=gtUI;gtUI=function(){_gt17();if(PLN.linked)[].forEach.call($("gtab").querySelectorAll("[data-gi],[data-gd]"),function(x){if(x.hasAttribute("data-gd"))x.style.display="none";else x.disabled=true})};
-function plUI(){if(VIEW)return;if(PLN.linked&&$("gtab"))gtUI();
+function plUI(){if(VIEW)return;occUI();if(PLN.linked&&$("gtab"))gtUI();
  var gf=$("gimp")&&$("gimp").closest("fieldset");
  if(gf){var hide=PLN.linked;["gg","gimp","gadd"].forEach(function(id){var e=$(id);if(!e)return;var box=id=="gadd"?e.parentNode:e;box.style.display=hide?"none":"";var lb=gf.querySelector('label[for="'+id+'"]');if(lb)lb.style.display=hide?"none":""});
   var hint=gf.querySelector(".hint");if(hint&&hint.textContent.indexOf("Tip:")==0)hint.style.display=hide?"none":"";
@@ -2307,14 +2346,14 @@ CVT.boho={k:"wi",plain:1};
 
 /* builds the cover for the current theme, names and date (only when one of them changed) */
 var cvKey="";
-function cvBuild(){var cv=$("cv");if(!cv)return;var th=CVS[S.th]?S.th:"rajwada",d=new Date(S.date),ev=EVS(),city=((ev[ev.length-1]||{}).v||"").split(",").pop().trim(),key=[th,S.b,S.g,S.date,S.lang,city].join("|");if(key==cvKey)return;cvKey=key;
+function cvBuild(){var cv=$("cv");if(!cv)return;var th=CVS[S.th]?S.th:"rajwada",d=new Date(S.date),ev=EVS(),city=((ev[ev.length-1]||{}).v||"").split(",").pop().trim(),key=[th,S.b,S.g,S.date,S.lang,S.occ||"",city].join("|");if(key==cvKey)return;cvKey=key;
  var art=CVS[th](),dl=cv.querySelector(".dr.l"),dr=cv.querySelector(".dr.r"),vert=th=="floral";
  var svg=function(vb,par){return'<svg class="cva" viewBox="'+vb+'" preserveAspectRatio="'+par+' slice" aria-hidden="true"><defs>'+CV_DEF+'</defs>'+art+'</svg>'};
  dl.innerHTML=vert?svg("0 0 400 400","xMidYMax"):svg("0 0 200 800","xMaxYMid");dr.innerHTML=vert?svg("0 400 400 400","xMidYMin"):svg("200 0 200 800","xMinYMid");
- var t=CVT[th]||{},L=T[S.lang]||T.en,k=t.k=="sv"?X("sv")||"Shubh Vivah":t.k=="wi"||S.lang!="en"?X("wi")||"Wedding invitation":t.k,
+ var t=CVT[th]||{},L=TT(),k=OC()?X("wi"):t.k=="sv"?X("sv")||"Shubh Vivah":t.k=="wi"||S.lang!="en"?X("wi")||"Wedding invitation":t.k,
   dt=isNaN(d)?"":th=="minimal"||th=="retro"?[d.getDate(),d.getMonth()+1,d.getFullYear()].map(function(n){return n<10?"0"+n:n}).join(th=="retro"?" · ":"."):d.toLocaleDateString(loc(),{day:"numeric",month:"long",year:"numeric"});
  var el=$("cvt");if(!el){el=document.createElement("div");el.id="cvt";el.className="cvt";cv.insertBefore(el,$("seal"))}
- el.innerHTML=(t.ic||"")+'<div class="cvk">'+esc(k)+'</div><div class="cvn '+(t.cls||"")+'">'+esc(S.b)+'</div><div class="cvx">'+esc(L.and||"&")+'</div><div class="cvn '+(t.cls||"")+'">'+esc(S.g)+'</div>'+(dt?'<div class="cvd">'+esc(dt)+'</div>':"")+(t.city&&city?'<div class="cvd cvc">'+esc(city)+'</div>':"");
+ el.innerHTML=(t.ic||"")+'<div class="cvk">'+esc(k)+'</div><div class="cvn '+(t.cls||"")+'">'+esc(S.b)+'</div>'+(S.g?'<div class="cvx">'+esc(L.and||"&")+'</div><div class="cvn '+(t.cls||"")+'">'+esc(S.g)+'</div>':"")+(dt?'<div class="cvd">'+esc(dt)+'</div>':"")+(t.city&&city?'<div class="cvd cvc">'+esc(city)+'</div>':"");
  var sl=$("seal"),old=sl.querySelector(".sr");if(old)old.remove();if(CVSEAL[th])sl.insertAdjacentHTML("afterbegin",CVSEAL[th])}
 cvBuild();
 /* the reel opens on the invite's own designed cover: its artwork, names and seal, which split open like the invite */
@@ -2342,5 +2381,5 @@ rlDoors=function(c,W,H,t,P){if(!rlOk(RL.cov)||RL.covTh!=(CVS[S.th]?S.th:"rajwada
   var g=c.createRadialGradient(-R*.3,-R*.4,4,0,0,R);if(sd.col){g.addColorStop(0,rlMix(sd.col,"#ffffff",.25));g.addColorStop(1,sd.col)}else{g.addColorStop(0,rlMix(gold,"#ffffff",.55));g.addColorStop(.6,gold);g.addColorStop(1,rlMix(gold,"#000000",.3))}c.fillStyle=g;c.beginPath();
   if(sd.sq)c.rect(-R*.82,-R*.82,R*1.64,R*1.64);else if(sd.star){for(var i=0;i<=24;i++){var a=i/24*Math.PI*2,r=i%2?R*.8:R*1.15;c[i?"lineTo":"moveTo"](Math.sin(a)*r,-Math.cos(a)*r)}c.closePath()}else c.arc(0,0,R,0,7);c.fill();c.shadowColor="transparent";
   if(!sd.sq&&!sd.star){c.strokeStyle=sd.col?rlMix(sd.col,"#ffffff",.4):rlMix(gold,"#ffffff",.4);c.globalAlpha=sa*.7;c.lineWidth=1.5;c.beginPath();c.arc(0,0,R+10,0,7);c.stroke();c.globalAlpha=sa}
-  c.font="400 "+(sd.sq?30:44)*k+"px "+(sd.font||RL.nf);c.textAlign="center";c.textBaseline="middle";c.fillStyle=sd.ink||rlMix(gold,"#000000",.6);c.fillText((seg(S.b)[0]||"")+(seg(S.g)[0]||""),0,3*k);c.restore()}};
+  c.font="400 "+(sd.sq?30:44)*k+"px "+(sd.font||RL.nf);c.textAlign="center";c.textBaseline="middle";c.fillStyle=sd.ink||rlMix(gold,"#000000",.6);c.fillText(INI(),0,3*k);c.restore()}};
 </script></body></html>

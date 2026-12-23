@@ -189,3 +189,8 @@ body.screen{padding:0;background:#1d0a0e;color:#fff;overflow:hidden;cursor:point
 .sbar span{position:absolute;left:0;top:0;bottom:0;background:rgba(201,154,59,.45);transition:width .8s}.sbar em,.sbar b{position:relative;font-style:normal}
 .scrmain blockquote{font-size:32px;margin:0 0 22px;line-height:1.35}.scrmain cite{display:block;font-size:20px;color:var(--g2);font-style:normal;margin-top:6px}
 .tug.big{height:22px}.joota.big b{font-size:56px;color:var(--g2)}.joota.big>div:not(.vs){background:rgba(255,255,255,.08)}.joota.big span{font-size:20px;color:#ddd}.joota.big .vs{font-size:48px}
+
+.tbl{margin-top:4px;color:var(--m)}
+.idl{list-style:none;margin:0 0 12px;padding:0}.idl li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #f0e6d6;padding:8px 0}.idl .lnk{border:0;background:none;color:var(--m);text-decoration:underline;min-height:40px;cursor:pointer}
+#ids summary{cursor:pointer;font-weight:600;color:var(--m);padding:6px 0 10px}#ids .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 14px}#ids .chk input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--m)}
+#ids [data-idbtn]{min-height:46px;position:relative}#ids [data-idbtn]:focus-within{outline:3px solid var(--g2);outline-offset:2px}

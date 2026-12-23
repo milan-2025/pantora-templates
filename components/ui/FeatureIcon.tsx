@@ -12,12 +12,15 @@ import {
   FileText,
   Gift,
   HandCoins,
+  Hash,
   Heart,
   House,
+  IdCard,
   Image as ImageIcon,
   ListChecks,
   Mail,
   MapPin,
+  MessageCircle,
   PiggyBank,
   RefreshCw,
   Scale,
@@ -60,6 +63,9 @@ const icons = {
   UtensilsCrossed,
   Wine,
   PiggyBank,
+  Hash,
+  MessageCircle,
+  IdCard,
 };
 
 export function FeatureIcon({ name, className }: { name?: string | null; className?: string }) {

@@ -164,7 +164,7 @@ describe("savings planner", () => {
 
 describe("the wedding tools hub (/wedding-tools)", () => {
   it("lists every wedding tool and app, and each tool has an example answer", () => {
-    expect(WEDDING_TOOLS.length).toBe(7);
+    expect(WEDDING_TOOLS.length).toBe(10);
     expect(WEDDING_APPS.map((a) => a.key)).toEqual(expect.arrayContaining(["planner", "invites", "photos", "shaadi-pack"]));
     const ex = toolExamples();
     for (const t of WEDDING_TOOLS) expect(ex[t.key], t.key).toBeTruthy();

@@ -162,7 +162,7 @@ const subjectFor = (doc: Doc, role: Role, subject = "") => subject || (role === 
 
 /** How a family member is shown to the owner in Sharing, with what they may edit on the Photos and Invite pages. */
 export const collabOut = (c: Doc, madeHere?: Set<string>) => ({
-  email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite"), hide: hideList(c.hide),
+  email: c.email, role: c.role ?? "editor", photos: sectionAccess(c, "photos"), invite: sectionAccess(c, "invite"), ids: sectionAccess(c, "ids"), hide: hideList(c.hide),
   /** Their password was made on this planner (Sharing), so the owner or admin may change it. */
   ...(madeHere ? { login: madeHere.has(normEmail(c.email)) } : {}),
 });
@@ -173,7 +173,7 @@ async function collabList(payload: Payload, doc: Doc, list: Doc[] = (doc.collabo
 }
 const madeBy = (doc: Doc) => `planner:${doc.id}`;
 /** What a family member keeps when the list is saved again. */
-const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null, hide: c.hide ?? null });
+export const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null, ids: c.ids ?? null, hide: c.hide ?? null });
 
 export async function meta(payload: Payload, doc: Doc, role: Role, subject = "") {
   const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
@@ -195,28 +195,34 @@ export async function meta(payload: Payload, doc: Doc, role: Role, subject = "")
     hidden: hiddenFor(doc, subjectFor(doc, role, subject)),
     collaborators: role === "owner" || role === "support" ? await collabList(payload, doc) : [],
     /** May the signed-in person edit the photo gallery / the invite (Photos and Invite pages)? */
-    sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite") },
+    sections: { photos: canEditSection(doc, subjectFor(doc, role, subject), "photos"), invite: canEditSection(doc, subjectFor(doc, role, subject), "invite"), ids: !subjectFor(doc, role, subject).startsWith("admin:") && canEditSection(doc, subjectFor(doc, role, subject), "ids") },
     shareToken: role === "owner" || role === "editor" ? doc.shareToken || null : null,
     /** Unread notifications for the signed-in person (the 🔔 badge). */
     ...(role === "support" ? { unread: 0, me: "" } : await import("./notifyServer").then((m) => m.notifyMeta(payload, String(doc.id), subjectFor(doc, role, subject))).catch(() => ({ unread: 0, me: "" }))),
+    /** The wedding planner running this wedding (Planner Pro): their name and logo show in the app. */
+    ...(doc.studio ? { studio: await studioBrand(payload, doc) } : {}),
     rev: doc.rev ?? 0,
   };
 }
+const studioBrand = (payload: Payload, doc: Doc) => import("./pro").then((m) => m.brandOf(payload, doc)).catch(() => null);
 
 const myPlannersWhere = (email: string): Where => ({ or: [{ ownerEmail: { equals: email } }, { "collaborators.email": { equals: email } }] });
 
 export async function listMine(payload: Payload, email: string) {
-  const res = await payload.find({ collection: "planners", where: myPlannersWhere(email), limit: 50, depth: 0, overrideAccess: true, select: { names: true, ownerEmail: true, collaborators: true, status: true, expiresAt: true, plan: true } });
+  const res = await payload.find({ collection: "planners", where: myPlannersWhere(email), limit: 300, depth: 0, overrideAccess: true, select: { names: true, ownerEmail: true, collaborators: true, status: true, expiresAt: true, plan: true, studio: true } });
+  const plans = new Map((await getPlans(payload)).map((p) => [p.id, p.name]));
   return Promise.all(
     res.docs.map(async (d: Doc) => ({
-      id: String(d.id), names: d.names || "Our wedding", role: roleFor(d, email), status: effectiveStatus(d), plan: (await getPlan(payload, d.plan))?.name ?? "",
+      id: String(d.id), names: d.names || "Our wedding", role: roleFor(d, email), status: effectiveStatus(d), plan: plans.get(String(typeof d.plan === "object" ? d.plan?.id : d.plan)) ?? "",
+      ...(d.studio ? { studio: String(d.studio) } : {}),
     })),
   );
 }
 
 /** A new planner on the free trial. One per email: more weddings need a word with us (or the admin). */
 export async function createPlanner(payload: Payload, email: string, state: State, source = "") {
-  const owned = await payload.count({ collection: "planners", where: { ownerEmail: { equals: email } }, overrideAccess: true });
+  // Weddings run in Planner Pro belong to the business, so they don't use up a wedding planner's own.
+  const owned = await payload.count({ collection: "planners", where: { and: [{ ownerEmail: { equals: email } }, { or: [{ studio: { exists: false } }, { studio: { equals: null } }] }] }, overrideAccess: true });
   if (owned.totalDocs > 0) throw new PlannerError("You already have a planner. Open it from the list.", 409);
   // A login someone else made for them (as family on another planner) isn't theirs to keep for their own planner:
   // they sign in with codes, or set their own password in Account.
@@ -353,7 +359,7 @@ export async function restore(payload: Payload, plannerId: string, by: string, r
  * on another planner): nobody can take over an account someone already uses. Those people are added as usual
  * and sign in with their own password or an emailed code. The password itself is never emailed.
  */
-export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unknown, rawRole: unknown, opts: { password?: unknown; by?: Role } = {}) {
+export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unknown, rawRole: unknown, opts: { password?: unknown; by?: Role; sender?: string } = {}) {
   const email = normEmail(rawEmail);
   const support = opts.by === "support";
   if (!validEmail(email)) throw new PlannerError("Please enter a valid email");
@@ -374,11 +380,12 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
   }
   const loginMade = wantsLogin && !(await usesPlanner(payload, email, doc.id));
   const role = rawRole === "viewer" ? "viewer" : "editor";
-  const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null, hide: null }];
+  const collaborators = [...list.map(collabKeep), { email, role, addedAt: new Date().toISOString(), photos: null, invite: null, ids: null, hide: null }];
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
   if (loginMade) await setPassword(payload, "planner", email, opts.password, madeBy(doc));
   const who = doc.names || "a wedding";
-  const by = support ? "Pandora Templates" : String(doc.ownerEmail ?? "");
+  const brand = doc.studio ? await studioBrand(payload, doc) : null;
+  const by = support ? "Pandora Templates" : opts.sender || brand?.name || String(doc.ownerEmail ?? "");
   await sendWithBrevo({
     to: [{ email }],
     subject: `You're invited to plan ${who} 💐`,
@@ -438,7 +445,7 @@ export async function removeCollaborator(payload: Payload, doc: Doc, rawEmail: u
 }
 
 /** The owner chooses who may edit the photo gallery and the invite (Sharing). Passes already handed out run out within hours. */
-export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail: unknown, b: { photos?: unknown; invite?: unknown; hide?: unknown }) {
+export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail: unknown, b: { photos?: unknown; invite?: unknown; ids?: unknown; hide?: unknown }) {
   const email = normEmail(rawEmail);
   const list = (doc.collaborators ?? []) as Doc[];
   if (!list.some((c) => normEmail(c.email) === email)) throw new PlannerError("That person isn't on this planner", 404);
@@ -446,7 +453,7 @@ export async function setCollaboratorAccess(payload: Payload, doc: Doc, rawEmail
   const collaborators = list.map((c) => {
     const k = collabKeep(c);
     const hide = Array.isArray(b.hide) ? hideList(b.hide.join(",")).join(",") || null : k.hide;
-    return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite), hide } : k;
+    return normEmail(c.email) === email ? { ...k, photos: yn(b.photos, k.photos), invite: yn(b.invite, k.invite), ids: yn(b.ids, k.ids), hide } : k;
   });
   await payload.update({ collection: "planners", id: doc.id, data: { collaborators } as never, overrideAccess: true });
   return collabList(payload, doc, collaborators);
@@ -467,10 +474,11 @@ export async function setShareLink(payload: Payload, doc: Doc, role: Role, onOff
 /** The run sheet behind a link, or null when the link is off, unknown or the planner is paused. */
 export async function sharedRunSheet(payload: Payload, token: string) {
   if (!/^[A-Za-z0-9_-]{16,40}$/.test(token)) return null;
-  const res = await payload.find({ collection: "planners", where: { shareToken: { equals: token } }, limit: 1, depth: 0, overrideAccess: true, select: { state: true, status: true, expiresAt: true } });
+  const res = await payload.find({ collection: "planners", where: { shareToken: { equals: token } }, limit: 1, depth: 0, overrideAccess: true, select: { state: true, status: true, expiresAt: true, studio: true } });
   const doc = res.docs[0] as Doc | undefined;
   if (!doc || effectiveStatus(doc) === "suspended") return null;
-  return runSheetView(doc.state as State);
+  const view = runSheetView(doc.state as State), brand = doc.studio ? await studioBrand(payload, doc) : null;
+  return view && brand ? { ...view, brand } : view;
 }
 
 /* ---------- payments ---------- */

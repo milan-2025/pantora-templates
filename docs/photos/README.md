@@ -96,6 +96,15 @@ New Premium/Royal videos are then also sent to Bunny (Bunny fetches them from R2
 - **Sample gallery tracking:** clicks on links to `/photos/demo` send the Meta custom event `SampleGalleryClick` (with `placement`), the page itself sends `SampleGalleryView`, and its button `SampleGalleryCta`. A couple who saw it before signing up gets *Saw the sample gallery before signing up* ticked on their gallery (admin → Photo galleries → filter by it), and their `CompleteRegistration` event carries `saw_sample: yes`.
 - **QR codes** use `public/vendor/qrcode-generator-1.4.4.min.js` (MIT), served from this site; the invite maker uses the same file.
 
+## Photo book
+
+The dashboard's **Photo book** tab turns the gallery into an album: a cover, a chapter per album, photo pages and a closing page, in 12 × 12 in, 8 × 8 in or A4. The couple can swap and crop photos, change layouts, move pages and add words. It saves by itself (`book` on the gallery).
+
+- **Who can download the PDF:** plans with *Photo book included* ticked (Royal to start with) while they are paid, and anyone who buys the book once (*Photo book price* in *Photo gallery plans & prices*, ₹999 to start with). Buying it sets `bookPaidAt` and nothing else: the plan and the end date don't change. To give it free, fill in *Photo book bought* on the gallery. Promo codes can target it ("Photo book" under the photo gallery plans).
+- **The file:** one JPEG per page at 300 dpi in a PDF, with 3 mm bleed and a trim box for print shops, or the exact page size for home printing. It is made in the couple's browser from storage, one photo at a time (`public/photos/book.js`), so there is no server work. It needs `GET` in the bucket's CORS policy, like ZIP downloads. Colours are RGB; most album labs want that, and a press that needs CMYK converts it.
+- **Sharpness:** the display copies are 2560 px, which prints well up to a full 12 in page. Royal's full-size originals are used when kept. Photos that would print soft are counted at the top.
+- The unlock is checked by the dashboard, not by storage: someone technical could make a PDF from photos they can already see.
+
 ## Face sorting (People, "Find my photos")
 
 Premium and Royal (tick **Face sorting** per plan in *Photo gallery plans & prices*). The couple turns it on in their dashboard's **People** tab (with a consent tick, saved as `faceSettings.consentAt`) and chooses which parts to use:

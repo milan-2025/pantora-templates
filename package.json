@@ -15,6 +15,7 @@
     "upgrade-home:apply": "npm run payload run scripts/upgrade-home.ts apply",
     "publish-content": "npm run payload run scripts/publish-content.ts",
     "publish-content:apply": "npm run payload run scripts/publish-content.ts apply",
+    "wa-templates": "npm run payload run scripts/wa-templates.ts",
     "build-studio": "node scripts/build-studio.mjs",
     "test": "vitest run",
     "build-planner": "node scripts/build-planner.mjs",

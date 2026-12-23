@@ -7,7 +7,7 @@ import { getPlans as hostbookPlans, getSettings as hostbookSettings } from "@/li
 import { getPlans as workoutPlans, getSettings as workoutSettings } from "@/lib/workout/server";
 import {
   FOLLOW_UP_DAYS, type Found, type FollowUp, type LogEntry, type Person, type Status, groupPeople, guestAppItem, hostbookItem, inviteItem,
-  leadflowItem, normEmail, photosItem, plannerItem, relId, shopItems, workoutItem,
+  leadflowItem, normEmail, photosItem, plannerItem, proItem, relId, shopItems, workoutItem,
 } from "./core";
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -30,7 +30,7 @@ const loaders: Record<string, (payload: Payload) => Promise<Found[]>> = {
   },
   async "Wedding planner, invites and guest app"(payload) {
     const [planners, invites, guestApps] = await Promise.all([
-      all(payload, "planners", ["names", "ownerEmail", "status", "expiresAt", "paidAt", "amount", "orderId", "orderAmount", "orderPaid", "orderBundle", "orderPack", "checkoutAt"]),
+      all(payload, "planners", ["names", "ownerEmail", "status", "expiresAt", "paidAt", "amount", "orderId", "orderAmount", "orderPaid", "orderBundle", "orderPack", "checkoutAt", "studio"]),
       all(payload, "invites", ["slug", "editToken", "names", "contactEmail", "contactPhone", "planner", "paymentStatus", "plan", "paidAt", "amount", "orderId", "orderPlan", "checkoutAt"]),
       all(payload, "guest-apps", ["planner", "invite", "plan", "paymentStatus", "expiresAt", "trialUsed", "orderId", "orderPlan", "orderAmount", "orderPaid", "paidAt", "amount", "checkoutAt"]),
     ]);
@@ -50,6 +50,10 @@ const loaders: Record<string, (payload: Payload) => Promise<Found[]>> = {
         return { ...contact, item: guestAppItem(g) };
       }),
     ];
+  },
+  async "Planner Pro"(payload) {
+    const docs = await all(payload, "planner-studios", ["name", "ownerEmail", "phone", "plan", "status", "expiresAt", "paidAt", "amount", "orderId", "orderPlan", "orderAmount", "orderPaid", "checkoutAt"]);
+    return docs.map((s) => ({ email: s.ownerEmail, phone: s.phone, name: s.name, item: proItem(s) }));
   },
   async "Photo galleries"(payload) {
     const docs = await all(payload, "photo-galleries", ["names", "contactEmail", "phone", "paymentStatus", "expiresAt", "state", "photoCount", "orderId", "orderPlan", "amount", "lastPaidOrder", "paidAt", "checkoutAt"]);

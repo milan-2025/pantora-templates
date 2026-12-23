@@ -37,6 +37,7 @@ export function dialDigits(p: string) {
 const CSS = `:root{--plum:#3B1F4A;--marigold:#F2A93B;--cream:#FBF5EA;--teal:#1F7A74;--line:#EADFC9;--muted:#7A6F80}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:#2A2A2A;font:15px/1.5 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--plum);color:var(--cream);padding:22px 18px 20px}header small{letter-spacing:.18em;text-transform:uppercase;font-size:11px;opacity:.75}
+.by{display:flex;align-items:center;gap:10px;margin:0 0 14px}.by img{height:34px;width:auto;max-width:120px;background:#fff;border-radius:8px;padding:3px;object-fit:contain}.by a{color:inherit;margin-left:auto;text-decoration:none;font-size:13px}
 h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0}h1{font-size:30px;line-height:1.15}h2{color:var(--plum);font-size:22px}
 main{max-width:760px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
@@ -73,5 +74,5 @@ export function runSheetPage(v: SharedRunSheet | null): { status: number; html: 
       }).join("") + `</section>`
     : "";
   const sub = [showDate(v.date), v.city].filter(Boolean).map(esc).join(" · ");
-  return { status: 200, html: shell(`Run sheet · ${v.names}`, `<header><small>Run sheet</small><h1>${esc(v.names)}</h1>${sub ? `<div>${sub}</div>` : ""}</header><main>${contacts}${fns}</main>`) };
+  return { status: 200, html: shell(`Run sheet · ${v.names}`, `<header>${v.brand ? `<div class="by">${v.brand.logo ? `<img src="${esc(v.brand.logo)}" alt="">` : ""}<b>${esc(v.brand.name)}</b>${dialDigits(v.brand.phone) ? `<a href="tel:+${dialDigits(v.brand.phone)}">📞 ${esc(v.brand.phone)}</a>` : ""}</div>` : ""}<small>Run sheet</small><h1>${esc(v.names)}</h1>${sub ? `<div>${sub}</div>` : ""}</header><main>${contacts}${fns}</main>`) };
 }

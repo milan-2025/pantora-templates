@@ -7,6 +7,7 @@ import { quoteWithCode } from "@/lib/pricing";
 import type { Invite } from "@/payload-types";
 
 import { cleanEventPdf, cleanPdf, invitedTo } from "@/lib/pdfInvite/design";
+import { isOccasion, namesOf } from "@/lib/shaadi/occasions";
 import { DEFAULT_PLANS, PLAN_ORDER, type PlanId } from "@/lib/invitePlanDefaults";
 
 export type { PlanId };
@@ -141,6 +142,8 @@ export function cleanState(input: unknown): InviteState | null {
   const o = { ...(input as InviteState) };
   for (const k of ["paid", "plan", "fin", "code"]) delete o[k];
   if (!audioOk(o.au)) delete o.au;
+  // What the invite is for: none means a wedding (lib/shaadi/occasions.ts).
+  if (!isOccasion(o.occ)) delete o.occ;
   if (Array.isArray(o.ph)) o.ph = o.ph.filter(mediaOk).slice(0, 14);
   if (o.og !== undefined && !cloudImageOk(o.og)) delete o.og;
   // Bespoke themes (lib/shaadi/themes): monogram artwork (our upload, or a theme file we ship), helpline
@@ -260,7 +263,7 @@ export const lockAge = (invite: Lock, now = Date.now()) => (invite.editAt ? Math
 export const editLink = (invite: Pick<Invite, "slug" | "editToken">, query = "") =>
   `${siteUrl()}/i/${invite.slug}/edit${query}#k=${invite.editToken}`;
 
-export const coupleNames = (st: InviteState) => `${String(st.b ?? "")} & ${String(st.g ?? "")}`.slice(0, 190);
+export const coupleNames = (st: InviteState) => namesOf(st).slice(0, 190);
 
 /** The invite at this link. Old links (after a rename) still find it, so shared links and edit links never break. */
 export async function findInvite(payload: Payload, slug: string) {

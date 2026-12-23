@@ -1,6 +1,7 @@
 import "server-only";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { coupleNames, findInvite, inviteBlurb, isLive, liveState, ogImage, previewOk, previewState, publicView } from "@/lib/invites";
+import { inviteTitle } from "@/lib/shaadi/occasions";
 import { studioResponse } from "@/lib/shaadi/page";
 import { isBespokeTheme, themeResponse } from "@/lib/shaadi/themes";
 
@@ -14,7 +15,7 @@ const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
  * Live invites in a bespoke theme (lib/shaadi/themes) get that theme's own page.
  */
 export async function inviteResponse(req: Request, slug: string) {
-  let title = "Wedding invitation";
+  let title = "Invitation";
   const og: { image?: string | null; description?: string | null } = {};
   let inline: unknown, preview = false;
   const url = new URL(req.url);
@@ -33,12 +34,12 @@ export async function inviteResponse(req: Request, slug: string) {
       const st = preview ? previewState(invite) : liveState(invite);
       // A preview plays the couple's own song too, so they can hear it before paying.
       const plan = preview ? "premium" : invite.plan ?? "basic";
-      title = preview ? `Preview: ${coupleNames(st)}` : `${coupleNames(st)} are getting married`;
+      title = preview ? `Preview: ${coupleNames(st)}` : inviteTitle(st);
       og.image = ogImage(st);
       const gs = (() => { try { return decodeURIComponent(url.pathname.split("/")[3] ?? ""); } catch { return ""; } })();
       const view = publicView(st, gs || null, plan);
       og.description = inviteBlurb(view.state);
-      if (isBespokeTheme(st.th)) {
+      if (isBespokeTheme(st.th) && !st.occ) {
         return themeResponse(
           st.th,
           { title, description: og.description || "You are invited. Tap to open your invitation.", image: og.image || `${site()}/shaadi/og.jpg`, url: site() + url.pathname },

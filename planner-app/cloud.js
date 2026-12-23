@@ -21,7 +21,7 @@ async function api(path, opts) {
 }
 
 /* ---------- diffing (what changed since the last save) ---------- */
-const TOPK = ['settings', 'totalBudget', 'cat', 'team', 'msg', 'lists', 'cols', 'features', 'msgs'];
+const TOPK = ['settings', 'totalBudget', 'cat', 'team', 'msg', 'lists', 'cols', 'features', 'msgs', 'sangeet', 'guestIds'];
 function diffOps(base, cur) {
   if (!base || CLOUD.forceReplace) return [{ replace: stripLocal(cur) }];
   const ops = [];
@@ -46,7 +46,7 @@ function applyOpsJs(state, ops) {
 }
 const stripLocal = st => { const o = {}; COLLS.concat(TOPK).forEach(k => { if (st[k] !== undefined) o[k] = st[k]; }); return copy(o); };
 
-const NOUN = { functions: ['function', 'functions'], guests: ['guest', 'guests'], hotels: ['hotel room type', 'hotel room types'], vehicles: ['vehicle', 'vehicles'], roomAlloc: ['room allocation', 'room allocations'], transAlloc: ['transport allocation', 'transport allocations'], budgetCats: ['budget category', 'budget categories'], budgetLines: ['budget line', 'budget lines'], vendors: ['vendor quote', 'vendor quotes'], payments: ['payment', 'payments'], tasks: ['task', 'tasks'], rituals: ['ritual item', 'ritual items'], runsheet: ['run sheet activity', 'run sheet activities'], shagun: ['shagun entry', 'shagun entries'], milni: ['milni pair', 'milni pairs'], shopping: ['shopping item', 'shopping items'], people: ['contact', 'contacts'], features: ['features'], msgs: ['WhatsApp messages'], settings: ['wedding details'], totalBudget: ['total budget'], cat: ['catering settings'], team: ['family & team list'], msg: ['invite message'], lists: ['dropdown options'], cols: ['columns'] };
+const NOUN = { tables: ['table', 'tables'], seats: ['seat', 'seats'], perfs: ['performance', 'performances'], rehears: ['rehearsal', 'rehearsals'], sangeet: ['sangeet timings'], guestIds: ['guest ID settings'], functions: ['function', 'functions'], guests: ['guest', 'guests'], hotels: ['hotel room type', 'hotel room types'], vehicles: ['vehicle', 'vehicles'], roomAlloc: ['room allocation', 'room allocations'], transAlloc: ['transport allocation', 'transport allocations'], budgetCats: ['budget category', 'budget categories'], budgetLines: ['budget line', 'budget lines'], vendors: ['vendor quote', 'vendor quotes'], payments: ['payment', 'payments'], tasks: ['task', 'tasks'], rituals: ['ritual item', 'ritual items'], runsheet: ['run sheet activity', 'run sheet activities'], shagun: ['shagun entry', 'shagun entries'], milni: ['milni pair', 'milni pairs'], shopping: ['shopping item', 'shopping items'], people: ['contact', 'contacts'], features: ['features'], msgs: ['WhatsApp messages'], settings: ['wedding details'], totalBudget: ['total budget'], cat: ['catering settings'], team: ['family & team list'], msg: ['invite message'], lists: ['dropdown options'], cols: ['columns'] };
 const rowName = r => r && (r.name || r.task || r.vendor || r.item || r.line || r.activity || r.payee || r.pair || r.group || r.hotel || r.operator || '');
 function summarize(ops, base) {
   if (ops.some(o => o.replace)) return CLOUD.replaceNote || 'Replaced the whole planner';
@@ -194,7 +194,8 @@ function ungate() { document.body.classList.remove('gated'); $('#gate').style.di
 const SIGN_PAGE = () => (location.pathname.match(/^\/planner\/(signup|login)\/?$/) || [])[1] || '';
 function signInScreen(msg) {
   const page = SIGN_PAGE(), login = page === 'login';
-  const head = login ? '<h1>Welcome back</h1><p class="note">Sign in with a code we email you, or with your password if you have set one.</p>'
+  const pro = !login && page && PRO_WANT();
+  const head = pro ? '<h1>Every wedding,<br><em class="gem">in one place.</em></h1><ul class="gperks"><li>Free trial, no card needed</li><li>Your logo on each couple’s planner</li><li>What’s late and due, across all of them</li></ul>' : login ? '<h1>Welcome back</h1><p class="note">Sign in with a code we email you, or with your password if you have set one.</p>'
     : '<h1>Start planning,<br><em class="gem">free for <span data-trial-days>14</span> days.</em></h1><ul class="gperks"><li>Every screen unlocked</li><li>No card needed</li><li>Your guests, budget and vendors saved to the cloud</li></ul>';
   const g = gate((page ? '<a class="gx" href="/planner" aria-label="Back to the planner page">←</a>' : '') + head + (msg ? '<div class="banner">' + esc(msg) + '</div>' : '') +
     '<form data-f1><label class="field">Your email<input class="inp" type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label><label class="field" data-pwf style="display:none">Password<span class="pwrow"><input class="inp" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="pweye" data-eye aria-label="Show password">Show</button></span></label><button class="btn pri wide" data-go1>Send me a sign-in code</button><button type="button" class="btn ghost wide sm" data-mode>Sign in with a password instead</button></form>' +
@@ -290,9 +291,10 @@ async function startCloud(noAuto) {
   try {
     const me = await api('/me');
     if (me.token) store.set(TOKEN_KEY, me.token); // still using the planner: stay signed in
-    CLOUD.email = me.email; CLOUD.list = me.planners || []; CLOUD.hasPassword = !!me.hasPassword;
+    CLOUD.email = me.email; CLOUD.list = me.planners || []; CLOUD.hasPassword = !!me.hasPassword; CLOUD.studio = me.studio || null;
     if (me.support) return openPlanner(CLOUD.list[0].id);
     const last = store.get('pp_last');
+    if (proRoute(noAuto, last)) return; // a wedding planner's list of weddings (pro.js)
     if (!noAuto && last && CLOUD.list.some(p => p.id === last)) return openPlanner(last);
     if (CLOUD.list.length === 1 && !noAuto) return openPlanner(CLOUD.list[0].id);
     if (CLOUD.list.length) return pickScreen(CLOUD.list);
@@ -315,7 +317,7 @@ function signOut(expired) {
   clearInterval(CLOUD.pollT); clearTimeout(CLOUD.pushT);
   if (CLOUD.on && CLOUD.id) store.del('pp_cache_' + CLOUD.id);
   store.del(TOKEN_KEY); store.del('pp_last'); try { sessionStorage.removeItem('pp_support'); } catch (e) { /* ignore */ }
-  CLOUD.on = false; CLOUD.meta = null; CLOUD.readOnly = false; document.body.classList.remove('ro');
+  CLOUD.on = false; CLOUD.meta = null; CLOUD.studio = null; PRO = null; CLOUD.readOnly = false; document.body.classList.remove('ro');
   signInScreen(expired ? 'Please sign in again.' : '');
 }
 
@@ -401,7 +403,7 @@ VIEWS.sharing = function () {
     const ls = CLOUD.meta.collaborators || [];
     wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? ls.length + ' of ' + max + ' invites used' : support ? 'plan allows ' + max : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
       ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + ' the planner' + (c.login ? ' · 🔑 Login made here' : '') + '</small>' +
-        (manage ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label></div>' +
+        (manage ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label>' + (owner ? '<label title="May see and download the photo IDs guests send (Guest IDs page)"><input type="checkbox" data-free data-sec="ids" data-em="' + esc(c.email) + '"' + (c.ids ? ' checked' : '') + '> 🪪 Can see guest IDs</label>' : '') + '</div>' +
           '<div class="secs hidep"><span>🙈 Hide from them:</span>' + HIDE_PAGE_LIST.map(([k, l]) => '<label><input type="checkbox" data-free data-hide="' + k + '" data-em="' + esc(c.email) + '"' + ((c.hide || []).indexOf(k) >= 0 ? ' checked' : '') + '> ' + l + '</label>').join('') + '</div>' : '') +
         '</div>' + (manage ? '<div class="bar" style="gap:6px">' + (c.login ? '<button class="btn sm keep" data-cpw="' + esc(c.email) + '">Change password</button>' : '') + '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button></div>' : '') + '</li>').join('') + '</ul>' +
       (manage && ls.length ? '<p class="note">Tick who may edit the <b>photo gallery</b> and the <b>wedding invite</b>. Everyone else can still see them. Pages ticked under “Hide from them” disappear for that person, and their data isn’t sent to them at all.</p>' : '') +
@@ -429,7 +431,7 @@ VIEWS.sharing = function () {
       catch (err) { b.checked = !b.checked; toast(err.message); }
     });
     $$('[data-sec]', wrap).forEach(b => b.onchange = async () => {
-      try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'PATCH', body: { email: b.dataset.em, [b.dataset.sec]: b.checked } }); CLOUD.meta.collaborators = r.collaborators; toast(b.dataset.em + (b.checked ? ' can now edit the ' : ' can no longer edit the ') + (b.dataset.sec === 'photos' ? 'photo gallery' : 'invite')); draw(); }
+      try { const r = await api('/planners/' + CLOUD.id + '/collaborators', { method: 'PATCH', body: { email: b.dataset.em, [b.dataset.sec]: b.checked } }); CLOUD.meta.collaborators = r.collaborators; toast(b.dataset.sec === 'ids' ? b.dataset.em + (b.checked ? ' can now see guest IDs' : ' can no longer see guest IDs') : b.dataset.em + (b.checked ? ' can now edit the ' : ' can no longer edit the ') + (b.dataset.sec === 'photos' ? 'photo gallery' : 'invite')); draw(); }
       catch (err) { b.checked = !b.checked; toast(err.message); }
     });
     $$('[data-cpw]', wrap).forEach(b => b.onclick = () => {

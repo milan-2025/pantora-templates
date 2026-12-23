@@ -1,5 +1,6 @@
 import "server-only";
 import type { Payload } from "payload";
+import { brandOf } from "@/lib/planner/pro";
 import { coupleNames, findInvite, guestSlugs, isLive, liveState, publicView, slugify, type InviteState } from "@/lib/invites";
 import { PlannerError } from "@/lib/planner/core";
 import { ensurePlannerGallery } from "@/lib/plannerPhotos";
@@ -9,9 +10,11 @@ import { PhotosError } from "@/lib/photos/core";
 import { cleanGuestAppConfig, type GuestAppFeature, type GuestAppPlanConfig } from "@/lib/guestApp/plans";
 import {
   type AppSettings, type GuestStats, REACTIONS, SCREEN, TRIAL_HOURS, badgesOf, bingoBoard, bingoLines, bingoPool, cameraOpen, cleanMarks, cleanSettings, effectivePlan, emptyStats,
-  featuresOn, freeCell, fullCard, guessValue, guessWinners, letterFor, makeKey, readKey, readStamp, scoreOf, sideOf, stampCode, stayOf, swapCandidates, swapWait, weddingOver,
+  featuresOn, freeCell, fullCard, guessValue, guessWinners, letterFor, makeKey, readKey, readStamp, scoreOf, sideOf, stampCode, stayOf, tablesOf, swapCandidates, swapWait, weddingOver,
 } from "@/lib/guestApp/core";
 import { GAME_PACKS } from "@/lib/guestApp/packs";
+import { GuestIdError, addId, idsOfFamily, removeId } from "@/lib/guestIds/server";
+import { ID_TYPES, idSettings } from "@/lib/guestIds/core";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload docs are read field by field
 type Doc = Record<string, any>;
@@ -124,10 +127,15 @@ const rooms = (ctx: Pick<GuestCtx, "side">) => ["all", ...(ctx.side ? [ctx.side]
 export async function startView(payload: Payload, ctx: GuestCtx) {
   const on = (f: GuestAppFeature) => ctx.features.includes(f);
   const couple = coupleNames(ctx.state);
-  let stay = null;
-  if (on("stay") && ctx.family) {
+  let stay = null, ids = null, table: Record<string, string> = {};
+  if (ctx.family) {
     const ps = await plannerState(payload, ctx.invite);
-    stay = stayOf(ps?.state, ctx.family);
+    if (on("stay")) {
+      stay = stayOf(ps?.state, ctx.family);
+      const set = idSettings(ps?.state?.guestIds);
+      if (ps && set.on) ids = { note: set.note, days: set.days, types: ID_TYPES, list: await idsOfFamily(payload, ps.planner, ctx.who), ...(ps.planner.studio ? { by: (await brandOf(payload, ps.planner))?.name ?? "" } : {}) };
+    }
+    table = tablesOf(ps?.state, ctx.family);
   }
   const s = ctx.settings;
   const bingo: Record<string, string[]> = {};
@@ -147,6 +155,8 @@ export async function startView(payload: Payload, ctx: GuestCtx) {
     events: ctx.events,
     letter: on("letter") ? letterFor(ctx.settings.letter, ctx.name, couple) : "",
     stay,
+    ids,
+    table,
     shots: ctx.settings.shots,
     camAlways: ctx.settings.camAlways,
     camOpen: Object.fromEntries(ctx.events.map((e) => [e.id, ctx.settings.camAlways || cameraOpen(e.d)])),
@@ -601,6 +611,26 @@ export async function bid(payload: Payload, ctx: GuestCtx, b: Doc) {
   await upsert(payload, await mineOf(payload, ctx, "bid"), { app: ctx.app.id, kind: "bid", by: ctx.who, name: shownName(ctx, b.as), side, status: "shown", data: { amt } });
   bust(ctx.app.id);
   return { ok: true };
+}
+
+/* ---------- photo IDs for the hotel ---------- */
+const idsPlanner = async (payload: Payload, ctx: GuestCtx) => {
+  need(ctx, "stay");
+  const ps = ctx.family ? await plannerState(payload, ctx.invite) : null;
+  if (!ps || !idSettings(ps.state.guestIds).on) throw new GuestAppError("The couple isn't collecting IDs here.", 403);
+  return ps.planner;
+};
+const asGuestError = (e: unknown): never => { throw e instanceof GuestIdError ? new GuestAppError(e.message, e.status) : e; };
+/** A family sends one photo ID. The reply lists what they have sent (names only: pictures never come back to the guest app). */
+export async function sendId(payload: Payload, ctx: GuestCtx, b: Doc) {
+  const p = await idsPlanner(payload, ctx);
+  await addId(payload, p, b, { by: ctx.who, family: ctx.family }).catch(asGuestError);
+  return { ok: true, list: await idsOfFamily(payload, p, ctx.who) };
+}
+export async function dropId(payload: Payload, ctx: GuestCtx, b: Doc) {
+  const p = await idsPlanner(payload, ctx);
+  await removeId(payload, p, b.id, ctx.who).catch(asGuestError);
+  return { ok: true, list: await idsOfFamily(payload, p, ctx.who) };
 }
 
 /* ---------- the venue screen (projector or TV): photos, scores, the live poll and blessings ---------- */

@@ -76,9 +76,13 @@ export interface Config {
     'guest-app-posts': GuestAppPost;
     planners: Planner;
     'planner-plans': PlannerPlan;
+    'planner-studios': PlannerStudio;
     'planner-history': PlannerHistory;
     'planner-logins': PlannerLogin;
     'planner-notify': PlannerNotify;
+    'guest-ids': GuestId;
+    'wa-sends': WaSend;
+    'wa-optouts': WaOptout;
     'app-passwords': AppPassword;
     'photo-galleries': PhotoGallery;
     'photo-items': PhotoItem;
@@ -120,9 +124,13 @@ export interface Config {
     'guest-app-posts': GuestAppPostsSelect<false> | GuestAppPostsSelect<true>;
     planners: PlannersSelect<false> | PlannersSelect<true>;
     'planner-plans': PlannerPlansSelect<false> | PlannerPlansSelect<true>;
+    'planner-studios': PlannerStudiosSelect<false> | PlannerStudiosSelect<true>;
     'planner-history': PlannerHistorySelect<false> | PlannerHistorySelect<true>;
     'planner-logins': PlannerLoginsSelect<false> | PlannerLoginsSelect<true>;
     'planner-notify': PlannerNotifySelect<false> | PlannerNotifySelect<true>;
+    'guest-ids': GuestIdsSelect<false> | GuestIdsSelect<true>;
+    'wa-sends': WaSendsSelect<false> | WaSendsSelect<true>;
+    'wa-optouts': WaOptoutsSelect<false> | WaOptoutsSelect<true>;
     'app-passwords': AppPasswordsSelect<false> | AppPasswordsSelect<true>;
     'photo-galleries': PhotoGalleriesSelect<false> | PhotoGalleriesSelect<true>;
     'photo-items': PhotoItemsSelect<false> | PhotoItemsSelect<true>;
@@ -162,6 +170,8 @@ export interface Config {
     'invite-plans': InvitePlan;
     'guest-app-plans': GuestAppPlan;
     'planner-landing': PlannerLanding;
+    'pro-plans': ProPlan;
+    'wa-settings': WaSetting;
     'workout-settings': WorkoutSetting;
     'photo-plans': PhotoPlan;
     'hostbook-settings': HostbookSetting;
@@ -172,6 +182,8 @@ export interface Config {
     'invite-plans': InvitePlansSelect<false> | InvitePlansSelect<true>;
     'guest-app-plans': GuestAppPlansSelect<false> | GuestAppPlansSelect<true>;
     'planner-landing': PlannerLandingSelect<false> | PlannerLandingSelect<true>;
+    'pro-plans': ProPlansSelect<false> | ProPlansSelect<true>;
+    'wa-settings': WaSettingsSelect<false> | WaSettingsSelect<true>;
     'workout-settings': WorkoutSettingsSelect<false> | WorkoutSettingsSelect<true>;
     'photo-plans': PhotoPlansSelect<false> | PhotoPlansSelect<true>;
     'hostbook-settings': HostbookSettingsSelect<false> | HostbookSettingsSelect<true>;
@@ -801,9 +813,9 @@ export interface Affiliate {
          */
         workoutPlan?: (string | null) | WorkoutPlan;
         /**
-         * Empty = every photo gallery plan and renewal
+         * Empty = every photo gallery plan, the renewal and the photo book
          */
-        photosPlan?: ('basic' | 'premium' | 'royal' | 'renew') | null;
+        photosPlan?: ('basic' | 'premium' | 'royal' | 'renew' | 'book') | null;
         /**
          * Empty = every paid HostBook plan
          */
@@ -1175,6 +1187,11 @@ export interface Planner {
    */
   source?: string | null;
   /**
+   * Set when a wedding planner runs this wedding in Planner Pro. It ends when their plan does.
+   */
+  studio?: string | null;
+  studioDone?: boolean | null;
+  /**
    * Only you see this. E.g. “Paid ₹1,499 by UPI”.
    */
   adminNote?: string | null;
@@ -1198,6 +1215,10 @@ export interface Planner {
          * The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'.
          */
         invite?: ('yes' | 'no') | null;
+        /**
+         * The couple sets this in Sharing. Empty = no.
+         */
+        ids?: ('yes' | 'no') | null;
         /**
          * The couple sets this in Sharing. Comma-separated: budget, vendors, payments, shagun. The server leaves those pages' data out for this person.
          */
@@ -1239,6 +1260,19 @@ export interface Planner {
    * The wedding photo gallery used from the planner's Photos page (or that came with the Shaadi pack). Opens at /p/<this>.
    */
   photoGallery?: string | null;
+  /**
+   * Messages they can still send. Change it to give credits by hand.
+   */
+  waCredits?: number | null;
+  /**
+   * When they pressed “Tell me when it's ready”.
+   */
+  waInterestAt?: string | null;
+  waOrderId?: string | null;
+  waOrderCredits?: number | null;
+  waOrderAmount?: number | null;
+  waOrderPaid?: boolean | null;
+  waPaymentId?: string | null;
   /**
    * Set when the couple shares their run sheet by link (pandoratemplates.com/planner/share/<code>). Empty = no link. The couple turns it on or off in the planner.
    */
@@ -1383,6 +1417,51 @@ export interface GuestAppPost {
   createdAt: string;
 }
 /**
+ * Wedding planners running many weddings in one login. To extend or change a plan here, set the plan, status and date, then save: their open weddings follow the new date the next time they open their list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planner-studios".
+ */
+export interface PlannerStudio {
+  id: string;
+  name: string;
+  ownerEmail: string;
+  /**
+   * Prices and limits: Planner Pro plans
+   */
+  plan?: ('solo' | 'studio' | 'agency') | null;
+  status: 'trial' | 'paid' | 'suspended';
+  expiresAt?: string | null;
+  team?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  phone?: string | null;
+  website?: string | null;
+  color?: string | null;
+  logo?: string | null;
+  logoAt?: string | null;
+  paidAt?: string | null;
+  amount?: number | null;
+  orderId?: string | null;
+  orderPlan?: string | null;
+  orderAmount?: number | null;
+  orderPaid?: boolean | null;
+  /**
+   * When they last opened the payment window. Used by Follow-ups.
+   */
+  checkoutAt?: string | null;
+  paymentId?: string | null;
+  /**
+   * Only you see this.
+   */
+  adminNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Every save in every planner. Customers see their own planner's activity and restore points in the app.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1470,6 +1549,83 @@ export interface PlannerNotify {
   createdAt: string;
 }
 /**
+ * Photo IDs guests sent for hotel check-in. For privacy, pictures can only be opened by the couple in their planner. They delete themselves a few days after the wedding.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-ids".
+ */
+export interface GuestId {
+  id: string;
+  planner: string | Planner;
+  family?: string | null;
+  name?: string | null;
+  type?: string | null;
+  /**
+   * The guest app link it came from, or 'planner' when the couple added it
+   */
+  by?: string | null;
+  /**
+   * When the sender agreed to it being shared with the hotel
+   */
+  consentAt?: string | null;
+  ref?: string | null;
+  size?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Messages sent by the planner's automatic WhatsApp. Failed ones give the couple their credit back.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-sends".
+ */
+export interface WaSend {
+  id: string;
+  planner: string | Planner;
+  kind?: string | null;
+  lang?: string | null;
+  phone?: string | null;
+  name?: string | null;
+  guests?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  params?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status?: ('queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled') | null;
+  answer?: string | null;
+  error?: string | null;
+  waId?: string | null;
+  tries?: number | null;
+  claimedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People who replied STOP to an automatic message. They never get another one, from any wedding, unless they reply START.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-optouts".
+ */
+export interface WaOptout {
+  id: string;
+  phone: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-passwords".
  */
@@ -1539,9 +1695,21 @@ export interface PhotoGallery {
     | number
     | boolean
     | null;
+  /**
+   * The pages the couple arranged in the Photo book tab.
+   */
+  book?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   orderId?: string | null;
   /**
-   * The plan (or 'renew') being paid for in the last order.
+   * The plan (or 'renew' or 'book') being paid for in the last order.
    */
   orderPlan?: string | null;
   /**
@@ -1551,6 +1719,10 @@ export interface PhotoGallery {
   amount?: number | null;
   promoCode?: string | null;
   paymentId?: string | null;
+  /**
+   * Set when the book is bought on its own. Fill it in to give the book for free.
+   */
+  bookPaidAt?: string | null;
   /**
    * When they last opened the payment window. Used by Follow-ups.
    */
@@ -2580,6 +2752,10 @@ export interface PayloadLockedDocument {
         value: string | PlannerPlan;
       } | null)
     | ({
+        relationTo: 'planner-studios';
+        value: string | PlannerStudio;
+      } | null)
+    | ({
         relationTo: 'planner-history';
         value: string | PlannerHistory;
       } | null)
@@ -2590,6 +2766,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'planner-notify';
         value: string | PlannerNotify;
+      } | null)
+    | ({
+        relationTo: 'guest-ids';
+        value: string | GuestId;
+      } | null)
+    | ({
+        relationTo: 'wa-sends';
+        value: string | WaSend;
+      } | null)
+    | ({
+        relationTo: 'wa-optouts';
+        value: string | WaOptout;
       } | null)
     | ({
         relationTo: 'app-passwords';
@@ -3136,6 +3324,8 @@ export interface PlannersSelect<T extends boolean = true> {
   amount?: T;
   promoCode?: T;
   source?: T;
+  studio?: T;
+  studioDone?: T;
   adminNote?: T;
   notifyEmail?: T;
   collaborators?:
@@ -3146,6 +3336,7 @@ export interface PlannersSelect<T extends boolean = true> {
         addedAt?: T;
         photos?: T;
         invite?: T;
+        ids?: T;
         hide?: T;
         id?: T;
       };
@@ -3162,6 +3353,13 @@ export interface PlannersSelect<T extends boolean = true> {
   orderPack?: T;
   packAt?: T;
   photoGallery?: T;
+  waCredits?: T;
+  waInterestAt?: T;
+  waOrderId?: T;
+  waOrderCredits?: T;
+  waOrderAmount?: T;
+  waOrderPaid?: T;
+  waPaymentId?: T;
   shareToken?: T;
   invite?: T;
   crossSellAt?: T;
@@ -3211,6 +3409,39 @@ export interface PlannerPlansSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planner-studios_select".
+ */
+export interface PlannerStudiosSelect<T extends boolean = true> {
+  name?: T;
+  ownerEmail?: T;
+  plan?: T;
+  status?: T;
+  expiresAt?: T;
+  team?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  phone?: T;
+  website?: T;
+  color?: T;
+  logo?: T;
+  logoAt?: T;
+  paidAt?: T;
+  amount?: T;
+  orderId?: T;
+  orderPlan?: T;
+  orderAmount?: T;
+  orderPaid?: T;
+  checkoutAt?: T;
+  paymentId?: T;
+  adminNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "planner-history_select".
  */
 export interface PlannerHistorySelect<T extends boolean = true> {
@@ -3248,6 +3479,52 @@ export interface PlannerNotifySelect<T extends boolean = true> {
   inbox?: T;
   lastDaily?: T;
   calToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guest-ids_select".
+ */
+export interface GuestIdsSelect<T extends boolean = true> {
+  planner?: T;
+  family?: T;
+  name?: T;
+  type?: T;
+  by?: T;
+  consentAt?: T;
+  ref?: T;
+  size?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-sends_select".
+ */
+export interface WaSendsSelect<T extends boolean = true> {
+  planner?: T;
+  kind?: T;
+  lang?: T;
+  phone?: T;
+  name?: T;
+  guests?: T;
+  params?: T;
+  status?: T;
+  answer?: T;
+  error?: T;
+  waId?: T;
+  tries?: T;
+  claimedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-optouts_select".
+ */
+export interface WaOptoutsSelect<T extends boolean = true> {
+  phone?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3292,12 +3569,14 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   allowDownload?: T;
   inviteSlug?: T;
   faceSettings?: T;
+  book?: T;
   orderId?: T;
   orderPlan?: T;
   manualNote?: T;
   amount?: T;
   promoCode?: T;
   paymentId?: T;
+  bookPaidAt?: T;
   checkoutAt?: T;
   lastPaidOrder?: T;
   paidAt?: T;
@@ -4289,6 +4568,62 @@ export interface PlannerLanding {
   createdAt?: string | null;
 }
 /**
+ * For wedding planners who run many weddings (/planner-pro). Changes apply to new payments; weddings and team limits apply straight away.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-plans".
+ */
+export interface ProPlan {
+  id: string;
+  trialDays?: number | null;
+  trialWeddings?: number | null;
+  plans?:
+    | {
+        /**
+         * Leave as it is
+         */
+        planId: 'solo' | 'studio' | 'agency';
+        name: string;
+        price: number;
+        days: number;
+        weddings: number;
+        team: number;
+        tagline?: string | null;
+        badge?: string | null;
+        on?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Invitations, reminders and updates sent by WhatsApp itself, with one-tap RSVP buttons. Set it up first with docs/planner/AUTOMATIC_WHATSAPP.md, try it with your own planner in Testing, then switch it on.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-settings".
+ */
+export interface WaSetting {
+  id: string;
+  mode: 'soon' | 'test' | 'on';
+  /**
+   * One per line: the emails that own the planners you're testing with. Give them credits under Customer planners → WhatsApp credits.
+   */
+  testers?: string | null;
+  /**
+   * One credit = one message to one number. Meta charges you for each message delivered, so keep the price per credit above that.
+   */
+  packs?:
+    | {
+        credits: number;
+        price: number;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Changes apply within a minute. Prices, friends and photos a week are set per plan under Workout plans.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4368,6 +4703,10 @@ export interface WorkoutSetting {
 export interface PhotoPlan {
   id: string;
   /**
+   * For plans that don't include the photo book. Couples arrange the book free and pay to download the print-ready PDF.
+   */
+  bookPrice?: number | null;
+  /**
    * Optional line above the plans, e.g. “Wedding season offer: 20% off with code PHOTOS20”.
    */
   banner?: string | null;
@@ -4406,6 +4745,7 @@ export interface PhotoPlan {
         guestUploads?: boolean | null;
         originals?: boolean | null;
         faces?: boolean | null;
+        book?: boolean | null;
         tagline?: string | null;
         badge?: string | null;
         features?:
@@ -4630,6 +4970,49 @@ export interface PlannerLandingSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-plans_select".
+ */
+export interface ProPlansSelect<T extends boolean = true> {
+  trialDays?: T;
+  trialWeddings?: T;
+  plans?:
+    | T
+    | {
+        planId?: T;
+        name?: T;
+        price?: T;
+        days?: T;
+        weddings?: T;
+        team?: T;
+        tagline?: T;
+        badge?: T;
+        on?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wa-settings_select".
+ */
+export interface WaSettingsSelect<T extends boolean = true> {
+  mode?: T;
+  testers?: T;
+  packs?:
+    | T
+    | {
+        credits?: T;
+        price?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "workout-settings_select".
  */
 export interface WorkoutSettingsSelect<T extends boolean = true> {
@@ -4690,6 +5073,7 @@ export interface WorkoutSettingsSelect<T extends boolean = true> {
  * via the `definition` "photo-plans_select".
  */
 export interface PhotoPlansSelect<T extends boolean = true> {
+  bookPrice?: T;
   banner?: T;
   renewalPrice?: T;
   reminderDays?: T;
@@ -4709,6 +5093,7 @@ export interface PhotoPlansSelect<T extends boolean = true> {
         guestUploads?: T;
         originals?: T;
         faces?: T;
+        book?: T;
         tagline?: T;
         badge?: T;
         features?:

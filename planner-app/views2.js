@@ -349,4 +349,3 @@ function boot() {
 }
 // Small handle for support and automated tests (browser console: PP.state()).
 window.PP = { state: () => S, dirty, renderAll, uid, api, upgradeModal, cloud: CLOUD };
-boot();

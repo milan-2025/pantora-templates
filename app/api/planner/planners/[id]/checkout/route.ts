@@ -17,6 +17,7 @@ export const POST = route(async (req, { id }) => {
   const payload = await getPayloadClient();
   const { doc, role } = await openPlanner(req, payload, id);
   if (role !== "owner") throw new PlannerError("Only the planner's owner can change the plan", 403);
+  if (doc.studio) throw new PlannerError("This wedding is on your Planner Pro plan. Renew or change that from All weddings.", 400);
   const b = await body(req);
   const isPack = b.plan === "pack";
   const isBundle = b.plan === "bundle" || isPack;

@@ -326,6 +326,7 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
   <div class="tgrid">
     ${THEMES.map((t) => `<a class="tcard" href="${esc(withTheme(t.id))}"><div class="tprev" style="background:linear-gradient(170deg,${t.bg1},${t.bg2});color:${t.tx}"><small style="color:${t.hl}">Save the date</small><strong>Aanya <span style="color:${t.hl}">&amp;</span> Rohan</strong><em>14 February 2027</em></div><div class="tmeta"><b>${esc(t.name)}</b><small class="ttag">${esc(t.tag)}</small><span>Try this theme →</span></div></a>`).join("")}
   </div>
+  <p class="intro">Not a wedding? The same editor makes invites for a <a href="/function-invites">roka, engagement, godh bharai, naamkaran, griha pravesh, birthday, anniversary or puja</a>.</p>
 </div></section>
 
 <section class="pricing" id="prices"><div class="w">

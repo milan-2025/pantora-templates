@@ -1,7 +1,7 @@
 /* ---------- Pandora Indian Wedding Planner (web app) ---------- */
 const SEED = /*SEED*/null;
 const KEY = 'pandora_wedding_planner_v1';
-const COLLS = ['functions','guests','hotels','vehicles','roomAlloc','transAlloc','budgetCats','budgetLines','vendors','payments','tasks','rituals','runsheet','shagun','milni','shopping','people'];
+const COLLS = ['functions','guests','hotels','vehicles','roomAlloc','transAlloc','budgetCats','budgetLines','vendors','payments','tasks','rituals','runsheet','shagun','milni','shopping','people','tables','seats','perfs','rehears'];
 const MEM = {}; // fallback when storage is blocked
 let S = null, D = null, saveT = null;
 
@@ -70,7 +70,21 @@ function demoState() {
   st.msg = defaultMsg();
   st.msgs = defaultMsgs();
   st.demo = true;
-  return withIds(st);
+  return demoExtras(withIds(st));
+}
+
+/** Sample tables and sangeet acts for the sample wedding (the two pages' own code is in seating.js and sangeet.js). */
+function demoExtras(st) {
+  const fn = n => (st.functions.find(f => f.name === n) || {}).id || '';
+  st.tables = [['Stage side', 6], ['Table 2', 6], ['Table 3', 4]].map((t, i) => ({ id: 'tb' + (i + 1), fn: fn('Reception'), name: t[0], seats: t[1], side: '' }));
+  st.seats = st.guests.filter(g => g.group === 'Sharma Family' && (g.fn || {}).Reception).slice(0, 6).map((g, i) => ({ id: 'st' + (i + 1), table: 'tb1', guest: g.id, n: 1 }));
+  st.perfs = [
+    ['Ganesh vandana', 'Kavya', 'Classical piece', 4, 'Bride Side', 'Ready'], ['Groom’s brothers', 'Rohan, Karan, Dev', 'Bhangra mix', 5, 'Groom Side', 'Practising'],
+    ['Bride’s friends', 'Meera, Tara, Kavya', 'Retro medley', 5, 'Bride Side', 'Practising'], ['Parents’ dance', 'Both sets of parents', 'Old love song', 4, '', 'Idea'], ['The couple', 'Ananya, Arjun', 'It’s a surprise', 4, '', 'Practising']
+  ].map((x, i) => ({ id: 'pf' + (i + 1), title: x[0], who: x[1], song: x[2], mins: x[3], side: x[4], status: x[5], ord: i + 1 }));
+  st.rehears = [{ id: 'rh1', date: '2027-02-14', time: '18:00', place: 'Dance studio, C-Scheme', perf: '', notes: '' }];
+  st.sangeet = { fn: fn('Sangeet'), start: '20:30', gap: 1 };
+  return st;
 }
 
 function defaultMsg() {
@@ -157,7 +171,8 @@ function freshState() {
   st.settings = { bride: '', groom: '', date: '', city: '', start: fd(today()) };
   st.totalBudget = 0;
   st.functions = st.functions.map(f => ({ id: f.id, name: f.name, active: f.active, time: f.time || '' }));
-  ['guests','hotels','vehicles','roomAlloc','transAlloc','vendors','payments','runsheet','shagun','shopping'].forEach(c => { st[c] = []; });
+  ['guests','hotels','vehicles','roomAlloc','transAlloc','vendors','payments','runsheet','shagun','shopping','tables','seats','perfs','rehears'].forEach(c => { st[c] = []; });
+  st.sangeet = {};
   st.tasks.forEach(t => { t.status = 'Not Started'; t.who = rep(t.who); });
   st.rituals.forEach(r => { r.status = 'To arrange'; r.who = rep(r.who); });
   st.milni.forEach(m => { m.bride = ''; m.groom = ''; m.amount = ''; m.done = 'No'; m.gift = m.gift || ''; });
@@ -181,6 +196,7 @@ function normalize(st) {
   st.msgs = Object.assign(defaultMsgs(), st.msgs && typeof st.msgs === 'object' ? st.msgs : {});
   if (st.totalBudget == null) st.totalBudget = 0;
   if (!st.msg) st.msg = defaultMsg();
+  if (!st.sangeet || typeof st.sangeet !== 'object' || Array.isArray(st.sangeet)) st.sangeet = {};
   if (!st.cols || typeof st.cols !== 'object') st.cols = {};
   return withIds(st);
 }

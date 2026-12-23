@@ -135,6 +135,7 @@ export const PhotoGalleries: CollectionConfig = {
           label: "Face sorting (People)",
           admin: { description: "{ on, scanUploads, guestScan, findMe, arrange, download, consentAt }. The couple changes these in the People tab." },
         },
+        { name: "book", type: "json", label: "Photo book", admin: { readOnly: true, description: "The pages the couple arranged in the Photo book tab." } },
       ],
     },
     {
@@ -143,11 +144,12 @@ export const PhotoGalleries: CollectionConfig = {
       admin: { initCollapsed: true },
       fields: [
         { name: "orderId", type: "text", index: true, admin: { readOnly: true } },
-        { name: "orderPlan", type: "text", admin: { readOnly: true, description: "The plan (or 'renew') being paid for in the last order." } },
+        { name: "orderPlan", type: "text", admin: { readOnly: true, description: "The plan (or 'renew' or 'book') being paid for in the last order." } },
         { name: "manualNote", type: "textarea", label: "Admin note", admin: { description: "Optional, only you see it. \"Shaadi pack\" is added when the gallery came with a wedding planner Shaadi pack." } },
         { name: "amount", type: "number", admin: { readOnly: true } },
         { name: "promoCode", type: "text", admin: { readOnly: true } },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
+        { name: "bookPaidAt", type: "date", label: "Photo book bought", admin: { description: "Set when the book is bought on its own. Fill it in to give the book for free." } },
         { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
         { name: "lastPaidOrder", type: "text", admin: { readOnly: true } },
         { name: "paidAt", type: "date", admin: { readOnly: true } },

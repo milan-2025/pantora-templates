@@ -2,6 +2,7 @@ import "server-only";
 import { trackingScript } from "@/lib/tracking";
 import { esc, jsonScript, page } from "@/lib/photos/pages/shared";
 import { FACE_JS } from "@/lib/photos/pages/faceJs";
+import { BOOK_BODY, BOOK_CSS, BOOK_DIALOGS, BOOK_JS } from "@/lib/photos/pages/bookTab";
 
 /** /p/<link>/manage: the couple's dashboard. The private key arrives after "#k=" (never sent to the server in the URL). */
 export function manageHtml(o: { slug: string; names: string }) {
@@ -15,7 +16,7 @@ export function manageHtml(o: { slug: string; names: string }) {
 <header class="bar"><div class="w bar-in"><a class="logo" href="/photos"><img src="/icon.svg" alt="" width="26" height="26"></a>
  <div class="sp"><h1 id="tNames"></h1><p class="hint" id="tPlan"></p></div>
  <a class="btn btn-g btn-s" id="viewBtn" target="_blank" rel="noopener">View gallery</a></div>
- <nav class="w nav" role="tablist"><button type="button" data-tab="photos" aria-selected="true">Photos</button><button type="button" data-tab="people">People</button><button type="button" data-tab="share">Share</button><button type="button" data-tab="settings">Settings</button><button type="button" data-tab="plan">Plan</button></nav>
+ <nav class="w nav" role="tablist"><button type="button" data-tab="photos" aria-selected="true">Photos</button><button type="button" data-tab="people">People</button><button type="button" data-tab="book">Photo book</button><button type="button" data-tab="share">Share</button><button type="button" data-tab="settings">Settings</button><button type="button" data-tab="plan">Plan</button></nav>
 </header>
 <div class="w"><div id="notice" class="notice" hidden></div></div>
 
@@ -79,6 +80,7 @@ export function manageHtml(o: { slug: string; names: string }) {
  </div>
 </section>
 
+${BOOK_BODY}
 <section id="tab-share" hidden>
  <div class="two">
   <div class="card"><h2>Your gallery link</h2><p class="lnk" id="link"></p>
@@ -110,7 +112,7 @@ export function manageHtml(o: { slug: string; names: string }) {
  <div class="plans" id="plans"></div>
  <div class="card"><div class="row"><div class="field sp"><label for="coupon">Have a code?</label><input id="coupon" maxlength="30" placeholder="CODE" style="text-transform:uppercase"></div></div><p class="hint">It's applied when you choose a plan.</p></div>
 </section>
-</main>
+</main>${BOOK_DIALOGS}
 <dialog id="pv" class="pv" aria-label="Preview"><div class="pv-top"><div class="sp"><b id="pvName"></b><p class="hint" id="pvInfo"></p></div><button class="btn btn-x" type="button" id="pvClose" aria-label="Close">✕</button></div>
  <div class="pv-stage" id="pvStage"></div>
  <div class="pv-bot"><button class="btn btn-x" type="button" id="pvPrev" aria-label="Previous">‹ Prev</button><span class="sp"></span>
@@ -124,7 +126,7 @@ export function manageHtml(o: { slug: string; names: string }) {
 .gate{min-height:100vh;display:grid;place-items:center;padding:20px}.mini{max-width:420px;width:100%}.mini h1{font-size:36px;margin-bottom:8px}
 .bar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
 .bar-in{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:8px}.bar h1{font-size:28px}.bar .hint{margin:0}
-.nav{display:flex;gap:4px;overflow-x:auto}.nav button{border:0;background:none;font:600 16px Mukta,sans-serif;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;color:var(--mut)}
+.nav{display:flex;gap:4px;overflow-x:auto}.nav button{white-space:nowrap;border:0;background:none;font:600 16px Mukta,sans-serif;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;color:var(--mut)}
 .nav button:hover{color:var(--ink)}.nav button[aria-selected=true]{color:var(--sindoor);border-color:var(--sindoor)}
 main{padding-top:20px;padding-bottom:80px}main .card{margin-bottom:16px}h2{font-size:28px;margin-bottom:6px}
 .notice{background:#fff4dc;border:1px solid #f0d58a;border-radius:14px;padding:12px 16px;margin-top:14px}
@@ -189,7 +191,7 @@ var SLUG=${jsonScript(o.slug)},TK="pt-photos:"+SLUG,token="",M=null,filter="all"
 function tell(t,d){if(EMB)try{window.parent.postMessage({type:"pt-photos-"+t,slug:SLUG,data:d||null},location.origin)}catch(e){}}
 window.addEventListener("message",function(e){if(!EMB||e.origin!==location.origin||!e.data)return;
  if(e.data.type==="pt-photos-key"&&e.data.key){token=e.data.key;boot()}
- else if(e.data.type==="pt-photos-tab"&&M&&/^(photos|people|share|settings|plan)$/.test(e.data.tab))tab(e.data.tab)});
+ else if(e.data.type==="pt-photos-tab"&&M&&/^(photos|people|book|share|settings|plan)$/.test(e.data.tab))tab(e.data.tab)});
 function A(p,body){return api("manage/"+encodeURIComponent(SLUG)+(p?"/"+p:""),{headers:{"x-edit-token":token},body:body})}
 function boot(){if(!token){if(EMB)tell("pass");else gate();return}A("").then(function(r){M=r;$("gate").hidden=true;$("app").hidden=false;render();tell("changed",{plan:r.gallery.plan,paid:r.gallery.paid,photos:r.usage.photos,expiresAt:r.gallery.expiresAt,online:r.gallery.online})}).catch(function(e){if(e.status===403){if(EMB){token="";tell("pass");return}lsDel(TK);token="";gate()}else toast(e.message)})}
 function gate(){$("gate").hidden=false;$("app").hidden=true;$("gEmail").focus()}
@@ -201,7 +203,7 @@ $("gVerify").onclick=function(){$("gErr2").textContent="";api("auth/verify",{bod
  var mine=r.galleries.find(function(g){return g.slug===SLUG});if(mine){token=mine.token;boot()}else if(r.galleries[0]){location.href="/p/"+r.galleries[0].slug+"/manage"}else $("gErr2").textContent="This email has no gallery."}).catch(function(e){$("gErr2").textContent=e.message})};
 
 document.querySelectorAll(".nav button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".nav button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
- ["photos","people","share","settings","plan"].forEach(function(t){$("tab-"+t).hidden=t!==b.dataset.tab});if(b.dataset.tab==="share")drawQr();if(b.dataset.tab==="people")peopleTab()}});
+ ["photos","people","book","share","settings","plan"].forEach(function(t){$("tab-"+t).hidden=t!==b.dataset.tab});if(b.dataset.tab==="share")drawQr();if(b.dataset.tab==="people")peopleTab();if(b.dataset.tab==="book")bookTab()}});
 function tab(t){document.querySelector('.nav button[data-tab="'+t+'"]').click()}
 
 function fmtDay(d){return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
@@ -220,7 +222,7 @@ function render(){var g=M.gallery,p=M.plan,u=M.usage;$("tNames").textContent=g.n
  $("vidText").textContent=p.videoGb>0?"Video: "+fmtBytes(u.videoBytes)+" of "+p.videoGb+" GB":"Videos: available on Premium and Royal";
  $("origWrap").hidden=!p.originals;
  var opts=g.albums.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+"</option>"}).join("");$("upAlbum").innerHTML=opts;$("moveTo").innerHTML='<option value="">Move to album…</option>'+opts;
- chips();grid();share();settings();plans();fRender();barH()}
+ chips();grid();share();settings();plans();fRender();if(!$("tab-book").hidden)bookTab();barH()}
 
 function chips(){var g=M.gallery,c={all:0,review:0,hidden:0};M.items.forEach(function(it){c.all++;c[it.a]=(c[it.a]||0)+1;if(it.s==="review")c.review++;if(it.s==="hidden")c.hidden++});
  var list=[["all","All",c.all]].concat(g.albums.map(function(a){return["a:"+a.id,a.name,c[a.id]||0]}));if(c.review)list.push(["review","To approve",c.review]);if(c.hidden)list.push(["hidden","Hidden",c.hidden]);
@@ -462,5 +464,5 @@ $("tab-people").querySelectorAll("[data-go]").forEach(function(b){b.onclick=func
 boot();
 `;
 
-  return page({ title: `${o.names} · Gallery dashboard`, body, css, js: FACE_JS + js, noindex: true, head: trackingScript("photos", { view: false }) + `<script src="/pt-review.js" data-product="photos" data-app="your photo gallery" data-auto defer></script>` });
+  return page({ title: `${o.names} · Gallery dashboard`, body, css: css + BOOK_CSS, js: FACE_JS + js + BOOK_JS, noindex: true, head: trackingScript("photos", { view: false }) + `<script src="/pt-review.js" data-product="photos" data-app="your photo gallery" data-auto defer></script>` });
 }

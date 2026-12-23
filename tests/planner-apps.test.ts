@@ -255,15 +255,15 @@ describe("planner ↔ photo gallery and invite, through the API", () => {
     const out = await patch("e@x.in", "o@x.in", { invite: false, photos: true });
     expect(out.json.collaborators).toEqual([
       // login: whether a password login was made for them from this planner's Sharing page (shown to the couple)
-      { email: "e@x.in", role: "editor", photos: true, invite: false, login: false, hide: [] },
-      { email: "v@x.in", role: "viewer", photos: false, invite: true, login: false, hide: [] },
+      { email: "e@x.in", role: "editor", photos: true, invite: false, ids: false, login: false, hide: [] },
+      { email: "v@x.in", role: "viewer", photos: false, invite: true, ids: false, login: false, hide: [] },
     ]);
     expect((await inviteApi(p.id, "e@x.in", { op: "open" })).status).toBe(403);
     expect((await inviteApi(p.id, "e@x.in")).json).toMatchObject({ canEdit: false, embed: null });
     expect((await photos(p.id, "e@x.in", { op: "open" })).status).toBe(200);
     // The planner tells each person what they may edit
     const m = await server.meta(fakePayload as never, planner(p.id), "editor", "e@x.in");
-    expect(m.sections).toEqual({ photos: true, invite: false });
+    expect(m.sections).toEqual({ photos: true, invite: false, ids: false });
   });
 
   it("Shaadi pack checkout: open to a couple using the free gallery, refused once the pack is bought", async () => {

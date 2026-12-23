@@ -18,6 +18,7 @@ export const STAGE_ORDER = Object.keys(STAGES) as OpenStage[];
 
 export const APPS = {
   planner: "Wedding planner",
+  pro: "Planner Pro",
   invite: "Wedding invite",
   guestapp: "Wedding guest app",
   photos: "Wedding photo gallery",
@@ -122,7 +123,8 @@ export function shopItems(orders: Doc[], products: Map<string, { name: string; s
 }
 
 export function plannerItem(d: Doc, now = Date.now()): Item | null {
-  if (d.status === "suspended") return null;
+  // A wedding inside Planner Pro is paid for by the business (see proItem), not bought on its own.
+  if (d.status === "suspended" || d.studio) return null;
   const base = { product: "planner", label: APPS.planner, admin: `/admin/collections/planners/${d.id}`, link: "/planner" };
   const paid = d.status === "paid";
   const left = abandoned({ orderId: d.orderId, settled: Boolean(d.orderPaid), startedAt: d.checkoutAt, fallbackAt: d.updatedAt, paidAt: d.paidAt, hasPlan: paid });
@@ -133,6 +135,17 @@ export function plannerItem(d: Doc, now = Date.now()): Item | null {
   if (paid) return { ...base, stage: "paid", at: iso(d.paidAt ?? d.createdAt), exact: true, amount: d.amount ?? undefined };
   const ended = time(d.expiresAt) > 0 && time(d.expiresAt) <= now;
   return { ...base, stage: ended ? "trial-ended" : "trial", at: iso(ended ? d.expiresAt : d.createdAt), exact: true, endsAt: d.expiresAt ?? undefined };
+}
+
+/** A wedding planner's business on Planner Pro. */
+export function proItem(d: Doc, now = Date.now()): Item | null {
+  if (d.status === "suspended") return null;
+  const base = { product: "pro", label: APPS.pro, admin: `/admin/collections/planner-studios/${d.id}`, link: "/planner/login" };
+  const paid = d.status === "paid", ended = time(d.expiresAt) > 0 && time(d.expiresAt) <= now, endsAt = d.expiresAt ?? undefined;
+  const left = abandoned({ orderId: d.orderId, settled: Boolean(d.orderPaid), startedAt: d.checkoutAt, fallbackAt: d.updatedAt, paidAt: d.paidAt, hasPlan: paid });
+  if (left) return { ...base, ...left, stage: "unpaid", amount: d.orderAmount ?? undefined, detail: d.orderPlan ? `${d.orderPlan} plan` : undefined, endsAt };
+  if (paid) return { ...base, stage: ended ? "plan-ended" : "paid", at: iso(ended ? d.expiresAt : d.paidAt ?? d.createdAt), exact: true, amount: ended ? undefined : d.amount ?? undefined, endsAt };
+  return { ...base, stage: ended ? "trial-ended" : "trial", at: iso(ended ? d.expiresAt : d.createdAt), exact: true, endsAt };
 }
 
 const INVITE_RANK = ["basic", "premium", "royal"];
@@ -166,7 +179,7 @@ export function photosItem(d: Doc, now = Date.now()): Item | null {
   const paid = d.paymentStatus === "paid";
   const ended = time(d.expiresAt) > 0 && time(d.expiresAt) <= now;
   const left = abandoned({ orderId: d.orderId, settled: d.lastPaidOrder === d.orderId, startedAt: d.checkoutAt, fallbackAt: d.updatedAt, paidAt: d.paidAt, hasPlan: paid });
-  if (left) return { ...base, ...left, stage: "unpaid", amount: d.amount ?? undefined, detail: d.orderPlan === "renew" ? "renewal" : d.orderPlan ? `${d.orderPlan} plan` : undefined, endsAt: d.expiresAt ?? undefined };
+  if (left) return { ...base, ...left, stage: "unpaid", amount: d.amount ?? undefined, detail: d.orderPlan === "renew" ? "renewal" : d.orderPlan === "book" ? "photo book" : d.orderPlan ? `${d.orderPlan} plan` : undefined, endsAt: d.expiresAt ?? undefined };
   if (paid) return { ...base, stage: ended ? "plan-ended" : "paid", at: iso(ended ? d.expiresAt : d.paidAt ?? d.createdAt), exact: true, amount: ended ? undefined : d.amount ?? undefined, endsAt: d.expiresAt ?? undefined };
   return { ...base, stage: ended ? "trial-ended" : "trial", at: iso(ended ? d.expiresAt : d.createdAt), exact: true, endsAt: d.expiresAt ?? undefined, detail: d.photoCount ? `${d.photoCount} photos` : "no photos added yet" };
 }

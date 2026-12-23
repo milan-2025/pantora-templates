@@ -132,6 +132,35 @@ export async function renderPdf(input: PdfInput): Promise<Uint8Array> {
   return doc.save();
 }
 
+/**
+ * Plain lettering for other PDFs (guest IDs, photo books): the same fonts, in every script the invites support, without
+ * needing any font on the server. `all` is all the text that will be written, so only the scripts in it are loaded.
+ */
+export async function writer(doc: PDFDocument, all: string, faces: FontId[] = ["serif"]) {
+  doc.registerFontkit(pdfFontkit);
+  const fonts = new Map<FontId, { pdf: PDFFont; kit: Kit }>();
+  for (const id of faces) fonts.set(id, { pdf: await doc.embedFont(await file(FONT_FILE[id]), { subset: true }), kit: await kit(FONT_FILE[id]) });
+  const indic = new Map<string, Kit>();
+  for (const [a, b, name] of SCRIPTS) if ([...all].some((ch) => ch.codePointAt(0)! >= a && ch.codePointAt(0)! <= b)) indic.set(name, await kit(`fonts/noto-${name}.ttf`));
+  const f = (id: FontId) => fonts.get(id) ?? fonts.get(faces[0])!;
+  const runs = (v: string, id: FontId) => runsOf(v, (c) => f(id).kit.hasGlyphForCodePoint(c)).filter((r) => !r.script || indic.has(r.script));
+  const w = (r: Run, id: FontId, s: number) => (r.script ? (indic.get(r.script)!.layout(r.v).positions.reduce((a, p) => a + p.xAdvance, 0) * s) / indic.get(r.script)!.unitsPerEm : f(id).pdf.widthOfTextAtSize(r.v, s));
+  const width = (v: string, s: number, id: FontId = faces[0]) => runs(v, id).reduce((a, r) => a + w(r, id, s), 0);
+  return {
+    width,
+    /** Writes one line with its baseline at y, and shrinks it to fit `max` if it is wider. align is where x is on the line. */
+    line(page: PDFPage, v: string, x: number, y: number, s: number, o: { color?: string; face?: FontId; max?: number; align?: "left" | "center" } = {}) {
+      const id = o.face ?? faces[0], full = width(v, s, id), size = o.max && full > o.max ? (s * o.max) / full : s;
+      let at = o.align === "center" ? x - width(v, size, id) / 2 : x;
+      for (const r of runs(v, id)) {
+        if (!r.script) page.drawText(r.v, { x: at, y, size, font: f(id).pdf, color: hex(o.color ?? "#2b1f2f") });
+        else drawOutline(page, indic.get(r.script)!, r.v, at, y, size, o.color ?? "#2b1f2f");
+        at += w(r, id, size);
+      }
+    },
+  };
+}
+
 /** Small, see-through marks spread over the finished page. The buttons under them still work. */
 function mark(page: PDFPage, font: PDFFont) {
   const { width: w, height: h } = page.getSize(), turn = 28, a = (turn * Math.PI) / 180;
