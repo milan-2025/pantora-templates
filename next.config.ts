@@ -1,3 +1,5 @@
+// First: in a pull request preview, swap the live settings for preview ones before anything reads them.
+import "./lib/previewMode";
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 import { LEGACY_REDIRECTS } from "./lib/siteLinks";

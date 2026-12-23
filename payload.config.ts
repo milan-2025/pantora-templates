@@ -1,3 +1,5 @@
+// First: in a pull request preview, swap the live settings for preview ones before anything reads them.
+import "./lib/previewMode";
 import path from "path";
 import { fileURLToPath } from "url";
 import { buildConfig } from "payload";
