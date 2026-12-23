@@ -42,13 +42,20 @@ Paid plans (feature `emailImport`). The host forwards Airbnb's emails to a priva
 - Fields are filled only when empty or still holding the last email's value, so the host's own edits stay. Emails Cloudflare can't verify as airbnb.com (DMARC), or that can't be placed, wait under "Needs a look". Log kept 30 days.
 
 ## Quick check-in
-**Quick check-in** (Today, Guests and on a booking; every plan) is for a guest at the door: ID photos, one phone number, Save. The screen is `components/hostbook/screens/QuickCheckin.tsx`; the rules are in `lib/hostbook/quick.ts`.
-- **Photos**: take or upload up to 12 guests' IDs together, one guest per photo. The back of an Aadhaar joins its front by itself; "Add back photo" or "This is the back of the ID above" does it by hand.
+**Quick check-in** (Today, Guests and on a booking; every plan) is for a guest at the door: a name, a phone number, ID photos, Save. **Everything is optional, the IDs too**; a phone or ID number that is typed must still be a valid one. The screen is `components/hostbook/screens/QuickCheckin.tsx`; the rules are in `lib/hostbook/quick.ts`.
+- **Guests**: the main guest's card is always there; "Add another guest" adds one without an ID.
+- **Photos**: take or upload up to 12 guests' IDs together, one guest per photo (guests without a photo first). The back of an Aadhaar joins its front by itself; "Add back photo" or "This is the back of the ID above" does it by hand.
 - **Reading the ID** happens on the host's own device (`components/hostbook/readId.ts`, Tesseract; the photo isn't sent anywhere to be read). It fills in name, ID type and number, and saves age, gender and nationality when it finds them. It reads Aadhaar, PAN, voter ID, driving licence and the two lines at the bottom of any passport. A number is only filled in if it passes the same check as the check-in form. PDFs aren't read. **Skip** stops it.
 - **The reader's files** are in `public/ocr/<version>/` (about 7 MB, downloaded once per device, cached for a year). The version must match `tesseract.js` in `package.json`: when updating it, copy `worker.min.js` from `tesseract.js/dist` and `tesseract-core-simd-lstm.wasm.js` from `tesseract.js-core` into a new folder and change `FILES` in `readId.ts`. `eng.traineddata.gz` is `4.0.0_best_int` from `@tesseract.js-data/eng`.
-- **Saved to**: the booking that arrived today or last night and has no ID yet is suggested; or any stay here now or arriving tomorrow; or a new **Walk-in** booking from today for the chosen nights.
+- **Saved to**: the booking that arrived today or last night and has no ID yet is suggested (not one already saved here without an ID, so the next walk-in isn't added to it); or any stay here now or arriving tomorrow; or a new **Walk-in** booking for the chosen nights, from today or a past check-in date (back-dated stays). If those dates already have a booking, "Add to that booking" uses it instead of making a second one.
 - **Nobody is added twice**: the same ID number, the same phone with a matching name, or the person the booking is under is updated instead. "Someone else" adds a new guest. Do-not-host guests are pointed out before saving.
 - **Skipped details**: without a name the guest is saved as "Guest 22 Dec". Guests with no name or ID number keep `needsDetails: true` and show **Add details** on Today, the Guests list and the booking until both are filled in (by the host, or by the guest through the check-in link). When nothing is missing and the guest hasn't sent a form, the booking is marked "Details OK".
+
+## Filling in forms from an ID
+The same on-device reading is on the normal forms: **New / Edit booking** and **New / Edit guest** ("Fill in from an ID", `components/hostbook/IdScan.tsx`; the photos are saved to the guest with the form) and the guest's **online check-in** (when they add their ID front or back). Rules in `lib/hostbook/quick.ts` (`fillFromId`, `applyId`, `undoFill`):
+- Only empty fields are filled; anything typed stays. Removing or replacing a photo takes back what it filled in. An ID in another name than the one typed is pointed out.
+- **Booking**: an ID number already on file picks that guest instead of adding them again. For a guest on file, age, gender and nationality are only added when missing.
+- **Online check-in**: which fields and photos guests must send is still set by the host (Settings → Check-in form).
 
 ## Check-in form
 - **Required fields**: the host picks them in the app (Settings → Check-in form): phone, email, address, city, nationality, gender, age, ID type & number, ID photo front/back; for the main guest or every adult. Default: phone, ID number, ID front photo. Name is always required. Stored on the host account (`checkinRequired`, `checkinAllGuests`).
