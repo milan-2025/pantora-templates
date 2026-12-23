@@ -3,6 +3,9 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import { LEGACY_REDIRECTS } from "./lib/siteLinks";
 import { safeFilename } from "./lib/chunkNames";
 import { CSP_REPORT_ONLY, PERMISSIONS_POLICY } from "./lib/securityHeaders";
+// @ts-expect-error temporary probe, plain .mjs
+import { hostingEnvReport } from "./scripts/hosting-env-report.mjs";
+hostingEnvReport("next.config");
 
 /** Sent with every response. Pages that must never be framed add X-Frame-Options: DENY below (later rules win). */
 const SECURITY_HEADERS = [
