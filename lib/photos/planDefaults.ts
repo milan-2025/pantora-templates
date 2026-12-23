@@ -22,6 +22,8 @@ export type PhotoPlanDefault = {
   originals: boolean;
   /** Face sorting: People in the dashboard, and guests' "Find my photos" with a selfie. */
   faces: boolean;
+  /** The photo book's print file is included (other plans can buy it on its own). */
+  book: boolean;
   /** This plan's own price for one more year (₹). Leave out to use the general renewal price. */
   renewalPrice?: number;
   features: { text: string }[];
@@ -41,6 +43,7 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     guestUploads: false,
     originals: false,
     faces: false,
+    book: false,
     features: [{ text: "Up to 300 photos" }, { text: "Online for 30 days" }, { text: "Albums, QR code and WhatsApp sharing" }],
   },
   {
@@ -55,6 +58,7 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     guestUploads: false,
     originals: false,
     faces: false,
+    book: false,
     features: [
       { text: "Up to 3,000 photos" },
       { text: "Albums for every function (Haldi, Sangeet, Wedding…)" },
@@ -75,6 +79,7 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     guestUploads: true,
     originals: false,
     faces: true,
+    book: false,
     features: [
       { text: "Everything in Basic" },
       { text: "Up to 8,000 photos" },
@@ -96,12 +101,14 @@ export const DEFAULT_PHOTO_PLANS: PhotoPlanDefault[] = [
     guestUploads: true,
     originals: true,
     faces: true,
+    book: true,
     // Full-size originals make a Royal gallery far costlier to keep online, so its renewal costs more.
     renewalPrice: 999,
     features: [
       { text: "Everything in Premium" },
       { text: "Up to 20,000 photos and 25 GB of video" },
       { text: "Full-size camera originals to download" },
+      { text: "Photo book: a print-ready album PDF" },
       { text: "Online for 5 years" },
     ],
   },

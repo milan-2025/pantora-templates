@@ -37,6 +37,7 @@ export default defineConfig([
     "app/(payload)/admin/importMap.js",
     "migrations/**",
     // third-party, minified
+    "public/ocr/**",
     "public/planner/xlsx.mini.min.js",
     "public/vendor/**",
     // built from planner-app/ and workout-app/ by scripts/build-*.mjs (their sources are linted)

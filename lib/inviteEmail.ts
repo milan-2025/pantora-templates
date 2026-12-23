@@ -2,6 +2,7 @@ import "server-only";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
 import { getPlanConfig } from "@/lib/invites";
+import { isOccasion } from "@/lib/shaadi/occasions";
 import { asCoupon, findAffiliate } from "@/lib/pricing";
 import { dealFor, dealLabel } from "@/lib/coupons";
 import type { Invite } from "@/payload-types";
@@ -30,7 +31,8 @@ export async function emailCouple(payload: Payload, invite: Invite, opts: { kind
     : null;
   const offer = deal?.d ? dealLabel(deal.d) + (deal.d.fromDefault ? "" : ` on ${cfg.plans.find((p) => p.id === deal.plan)?.name ?? deal.plan}`) : "";
   const link = draftLink(invite, affiliate ? promoCode : undefined);
-  const names = invite.names ? esc(invite.names) : "your wedding";
+  const names = invite.names ? esc(invite.names) : "your function";
+  const kind = isOccasion((invite.state as { occ?: unknown } | null | undefined)?.occ) ? "" : "wedding ";
   const saved = opts.kind === "saved";
 
   const promoBox = affiliate && offer
@@ -48,5 +50,5 @@ export async function emailCouple(payload: Payload, invite: Invite, opts: { kind
     <p><a href="${link}" style="display:inline-block;padding:12px 22px;background:#3B1F4A;color:#fff;border-radius:999px;text-decoration:none;font-weight:600">${saved ? "Continue my invite" : "Finish my invite"}</a></p>
     <p style="font-size:12px;color:#666">Keep this email safe: anyone with the link can edit your draft.</p></div></div></body></html>`;
 
-  return sendWithBrevo({ to: [{ email: invite.contactEmail }], subject: saved ? "Your wedding invite draft is saved" : "Your wedding invite is almost ready ✨", html });
+  return sendWithBrevo({ to: [{ email: invite.contactEmail }], subject: saved ? `Your ${kind}invite draft is saved` : `Your ${kind}invite is almost ready ✨`, html });
 }

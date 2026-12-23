@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "../../components/pdfInvite/fonts.css";
+@source "../../components/pdfInvite";
+@source "./";
+
+/* PDF invite maker and RSVP page: the site's palette, with the cards' own maroon and gold. */
+:root {
+  --plum: #3b1f4a;
+  --cream: #fbf5ea;
+  --paper: #fffdf8;
+  --card: #f9f2e6;
+  --ink: #2a2a2a;
+  --muted: #6d6070;
+  --maroon: #98202d;
+  --gold: #94651a;
+  --line: rgb(59 31 74 / 0.14);
+}
+@theme inline {
+  --color-plum: var(--plum);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-maroon: var(--maroon);
+  --color-gold: var(--gold);
+  --color-line: var(--line);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-dm-serif), ui-serif, Georgia, serif;
+}
+[hidden] { display: none !important; }
+body { background: var(--cream); color: var(--ink); }
+
+@layer components {
+  .field { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/15 disabled:bg-plum/5 disabled:text-muted sm:text-sm; }
+  .lbl { @apply mb-1 block text-sm font-medium text-plum; }
+  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-plum transition hover:border-plum/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:cursor-default disabled:opacity-50; }
+  .btn-pri { @apply border-plum bg-plum text-white hover:bg-plum/90; }
+  .btn-sm { @apply min-h-9 px-3 text-xs; }
+  .box { @apply rounded-2xl border border-line bg-paper p-4 sm:p-5; }
+}

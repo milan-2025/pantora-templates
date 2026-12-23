@@ -1,11 +1,14 @@
 import type { Payload } from "payload";
 import { DEFAULT_GRACE, mergePlans, type PhotoPlan } from "@/lib/photos/core";
+import { DEFAULT_BOOK_PRICE } from "@/lib/photos/book";
 import { DEFAULT_RENEWAL_PRICE } from "@/lib/photos/planDefaults";
 
 export type PhotoPlanConfig = {
   plans: PhotoPlan[];
   banner: string;
   renewalPrice: number;
+  /** One-time price of the photo book on plans that don't include it. */
+  bookPrice: number;
   reminderDays: number;
   /** Days photos are kept after a free / paid gallery goes offline, before they are deleted for good. */
   freeGraceDays: number;
@@ -18,6 +21,7 @@ export async function getPhotoPlans(payload: Payload): Promise<PhotoPlanConfig> 
     | {
         banner?: string | null;
         renewalPrice?: number | null;
+        bookPrice?: number | null;
         reminderDays?: number | null;
         freeGraceDays?: number | null;
         paidGraceDays?: number | null;
@@ -28,6 +32,7 @@ export async function getPhotoPlans(payload: Payload): Promise<PhotoPlanConfig> 
     plans: mergePlans(doc?.plans),
     banner: doc?.banner?.trim() ?? "",
     renewalPrice: doc?.renewalPrice && doc.renewalPrice > 0 ? Math.round(doc.renewalPrice) : DEFAULT_RENEWAL_PRICE,
+    bookPrice: doc?.bookPrice && doc.bookPrice > 0 ? Math.round(doc.bookPrice) : DEFAULT_BOOK_PRICE,
     reminderDays: doc?.reminderDays && doc.reminderDays > 0 ? doc.reminderDays : 14,
     freeGraceDays: doc?.freeGraceDays && doc.freeGraceDays > 0 ? Math.round(doc.freeGraceDays) : DEFAULT_GRACE.free,
     paidGraceDays: doc?.paidGraceDays && doc.paidGraceDays > 0 ? Math.round(doc.paidGraceDays) : DEFAULT_GRACE.paid,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pixelProductId, slugAndAliases } from "../lib/siteLinks";
 import { CATEGORIES, LANDING_PAGES, LEGACY_REDIRECTS, PRODUCT_PATHS, PRODUCT_SLUG_ALIASES, productPath, productSlugForPath, ROBOTS_DISALLOW, SITEMAP_LANDING_PAGES, categoryByKey, isStandalonePage, productCategory, relatedLandingPages } from "../lib/siteLinks";
 import robots from "../app/robots";
-import nextConfig from "../next.config";
+import type { NextConfig } from "next";
 import { fixUrl, PRODUCT_HUB_BLOCK, planHomeLayout, planMenu } from "../lib/cms/homeUpgrade";
 import { clip, mainHeadingPlan, pageDescription, withMainHeading } from "../lib/cms/pageText";
 
@@ -60,7 +60,7 @@ describe("link map", () => {
     for (const u of ["/", "/stays", "/blog", "/plannerx", "/wedding_planner_sheet", "/contact", "/#products", "/information"]) expect(isStandalonePage(u), u).toBe(false);
   });
   it("suggests the apps in the same category on a product's page", () => {
-    expect(relatedLandingPages("weddings").map((p) => p.key)).toEqual(["planner", "invites", "photos", "shaadi-pack"]);
+    expect(relatedLandingPages("weddings").map((p) => p.key)).toEqual(["planner", "invites", "pdf-invites", "function-invites", "photos", "shaadi-pack"]);
     expect(relatedLandingPages("self-improvement").map((p) => p.key)).toEqual(["workout"]);
     expect(relatedLandingPages("hospitality").map((p) => p.key)).toEqual(["hostbook", "stays"]);
   });
@@ -77,7 +77,7 @@ describe("categories", () => {
     }
   });
   it("sells LeadFlow as two products: the CRM and LeadFlow for Real Estate", () => {
-    expect(LANDING_PAGES.filter((p) => p.category === "business").map((p) => [p.key, p.url])).toEqual([
+    expect(LANDING_PAGES.filter((p) => p.key.startsWith("crm")).map((p) => [p.key, p.url])).toEqual([
       ["crm", "/crm-software"],
       ["crm-real-estate", "/real-estate-crm"],
     ]);
@@ -107,9 +107,17 @@ describe("categories", () => {
   });
 });
 
+/**
+ * next.config.ts, loaded the way Next loads it. It is imported inside the tests and typed here, not with a static
+ * `import nextConfig from "../next.config"`: the production build type-checks this file too, and Hostinger's build
+ * stages its own next.config, which made that import a type error there (TS1192) and stopped the deploy.
+ */
+type Route = { source: string; destination: string };
+const loadNextConfig = async () => ((await import("../next.config")) as unknown as { default: NextConfig }).default;
+
 describe("next.config routes", () => {
   it("permanently redirects the old addresses", async () => {
-    const redirects = await nextConfig.redirects!();
+    const redirects = await (await loadNextConfig()).redirects!();
     expect(redirects).toEqual(
       expect.arrayContaining([
         { source: "/wedding_planner", destination: "/wedding-planner-spreadsheet", permanent: true },
@@ -122,8 +130,8 @@ describe("next.config routes", () => {
     );
   });
   it("serves the CRM sales page at /crm-software and keeps the CRM app and planner where they were", async () => {
-    const rewrites = await nextConfig.rewrites!();
-    const before = (Array.isArray(rewrites) ? rewrites : rewrites.beforeFiles) ?? [];
+    const rewrites = await (await loadNextConfig()).rewrites!();
+    const before: Route[] = (Array.isArray(rewrites) ? rewrites : rewrites.beforeFiles) ?? [];
     const to = (source: string) => before.find((r) => r.source === source)?.destination;
     expect(to("/crm-software")).toBe("/crm-software.html");
     expect(to("/real-estate-crm")).toBe("/real-estate-crm.html");

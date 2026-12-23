@@ -2355,7 +2355,7 @@
           if (!INV.live) $(".hint", box).textContent = T.rf_preview[LANG];
           window.partyPoppers && window.partyPoppers();
           // 2. As on the original card: the reply, ready to send, in the family's WhatsApp.
-          if (!wa || INV.preview) return;
+          if (!wa || INV.preview || !INV.live) return; // a preview never messages the family
           const text =
             `Namaste 🙏\nRSVP for the wedding of ${CONFIG.brideName} & ${CONFIG.groomName} 💍\n\n` +
             `Name: ${nm}\nAttending: ${att === "yes" ? "Yes, with pleasure ✅" : "No, with regret"}\n` +

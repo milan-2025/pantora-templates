@@ -52,11 +52,13 @@ function dockShow(sec, url) {
   if (!DOCK[sec] || DOCK[sec].base !== base || DOCK[sec].pid !== CLOUD.id) {
     if (DOCK[sec]) DOCK[sec].frame.remove();
     const f = document.createElement('iframe');
-    f.className = 'appframe'; f.src = url; f.title = sec === 'photos' ? 'Photo gallery dashboard' : 'Invite editor';
+    f.className = 'appframe'; f.src = url; f.title = sec === 'photos' ? 'Photo gallery dashboard' : sec === 'pdfinvite' ? 'PDF invite maker' : 'Invite editor';
     f.setAttribute('allow', 'clipboard-write; fullscreen; web-share; payment');
     d.appendChild(f);
     DOCK[sec] = { base, frame: f, pid: CLOUD.id };
   }
+  // The PDF maker reads the invite again when its page is opened (the invite or the planner may have changed meanwhile).
+  if (sec === 'pdfinvite' && DOCK[sec].frame.hidden) toFrame(sec, { type: 'pt-pdf-show' });
   DOCK[sec].frame.hidden = false; d.hidden = false;
 }
 function dockHide() { const d = $('#appdock'); if (!d) return; d.hidden = true; dockFull(false); Object.keys(DOCK).forEach(s => { if (DOCK[s]) DOCK[s].frame.hidden = true; }); }
@@ -64,6 +66,7 @@ function dockHide() { const d = $('#appdock'); if (!d) return; d.hidden = true; 
 function dockSync() {
   if (route === 'photos' && routeOn('photos') && CLOUD.on && PH.loaded && PH.linked && PH.embed) dockShow('photos', PH.embed);
   else if (route === 'invite' && routeOn('invite') && CLOUD.on && INV.loaded && INV.linked && INV.embed) dockShow('invite', INV.embed);
+  else if (route === 'pdfinvite' && routeOn('pdfinvite') && CLOUD.on && INV.loaded && secCanEdit('invite') && pdfEmbed()) dockShow('pdfinvite', pdfEmbed());
   else dockHide();
 }
 const _appsRenderAll = renderAll;
@@ -78,6 +81,12 @@ window.addEventListener('message', e => {
   else if (t === 'pt-photos-changed') { if (Date.now() - PH_AT > 3000) phLoad(true); }
   else if (t === 'pt-invite-pass') invLoad(true).then(() => toFrame('invite', { type: 'pt-invite-key', key: keyOf(INV.embed) }));
   else if (t === 'pt-invite-changed') { invLoad(true); track('InvitePublish'); }
+  else if (t === 'pt-pdf-pass') invLoad(true).then(() => toFrame('pdfinvite', { type: 'pt-pdf-key', key: keyOf(INV.embed) }));
+  else if (t === 'pt-pdf-changed') {
+    invLoad(true); track('PdfInvitePublish');
+    // The invite editor loaded before this change: it opens fresh next time, so it can't save the old details back.
+    if (DOCK.invite && DOCK.invite.frame.hidden) { DOCK.invite.frame.remove(); delete DOCK.invite; }
+  }
 });
 
 /* ---------- the Photo Gallery page ---------- */

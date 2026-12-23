@@ -32,7 +32,7 @@ type Feature = { id?: string; text?: string | null };
 export function trialFeatures(features: Feature[] | null | undefined, family: number): Feature[] | null {
   const list = features ?? [];
   if (list.some((f) => /family/i.test(f.text ?? ""))) return null;
-  return [...list, { text: `Invite ${family} family members to plan with you` }];
+  return [...list, { text: `You + ${family} family members` }];
 }
 
 export async function planPricesRelease(payload: Payload): Promise<ContentPlan> {

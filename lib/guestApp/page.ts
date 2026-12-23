@@ -6,7 +6,7 @@ import { scriptJson } from "@/lib/shaadi/themes";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /** Bump when public/guest-app/app.js or app.css change, so phones fetch the new files. */
-export const ASSET_VERSION = "5";
+export const ASSET_VERSION = "7";
 
 export type PageHead = { title: string; description: string; manifest?: string; devNotice?: string };
 

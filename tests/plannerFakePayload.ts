@@ -34,7 +34,7 @@ const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const unique: Record<string, string[]> = { "planner-plans": ["planId"], "workout-plans": ["planId"], "workout-profiles": ["email"], "workout-groups": ["code"] };
 export const fakePayload: any = {
   db,
-  async find({ collection, where, sort, limit = 10 }: any) {
+  async find({ collection, where, sort, pagination, limit = pagination === false ? 1e6 : 10 }: any) {
     const docs = sortDocs(match(collection, where), sort);
     return { docs: clone(docs.slice(0, limit)), totalDocs: docs.length };
   },

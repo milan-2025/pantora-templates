@@ -17,10 +17,16 @@ import { Pages } from "./collections/Pages";
 import { Posts } from "./collections/Posts";
 import { Affiliates } from "./collections/Affiliates";
 import { Orders } from "./collections/Orders";
+import { FollowUps } from "./collections/FollowUps";
 import { Invites } from "./collections/Invites";
 import { InviteRsvps } from "./collections/InviteRsvps";
 import { GuestApps } from "./collections/GuestApps";
 import { GuestAppPosts } from "./collections/GuestAppPosts";
+import { GuestIds } from "./collections/GuestIds";
+import { WaOptOuts, WaSends } from "./collections/WaMessages";
+import { ProPlans } from "./globals/ProPlans";
+import { PlannerStudios } from "./collections/PlannerStudios";
+import { WaSettings } from "./globals/WaSettings";
 import { ContactSubmissions } from "./collections/ContactSubmissions";
 import { Reviews } from "./collections/Reviews";
 import { BuyerOffers } from "./globals/BuyerOffers";
@@ -78,8 +84,12 @@ export default buildConfig({
         Logo: "/components/admin/AdminBrand#AdminLogo",
         Icon: "/components/admin/AdminBrand#AdminIcon",
       },
-      afterNavLinks: ["/components/admin/EarningsNavLink#EarningsNavLink"],
+      afterNavLinks: ["/components/admin/FollowUpsNavLink#FollowUpsNavLink", "/components/admin/EarningsNavLink#EarningsNavLink"],
       views: {
+        followUps: {
+          Component: "/components/admin/FollowUps#FollowUps",
+          path: "/follow-ups",
+        },
         affiliateEarnings: {
           Component: "/components/admin/AffiliateEarnings#AffiliateEarnings",
           path: "/affiliate-earnings",
@@ -87,8 +97,8 @@ export default buildConfig({
       },
     },
   },
-  collections: [Products, Orders, Invites, InviteRsvps, GuestApps, GuestAppPosts, Planners, PlannerPlans, PlannerHistory, PlannerLogins, PlannerNotify, AppPasswords, PhotoGalleries, PhotoItems, PhotoFaces, PhotoPeople, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
-  globals: [SiteSettings, InvitePlans, GuestAppPlans, PlannerLanding, WorkoutSettings, PhotoPlans, HostBookSettings, BuyerOffers],
+  collections: [Products, Orders, FollowUps, Invites, InviteRsvps, GuestApps, GuestAppPosts, Planners, PlannerPlans, PlannerStudios, PlannerHistory, PlannerLogins, PlannerNotify, GuestIds, WaSends, WaOptOuts, AppPasswords, PhotoGalleries, PhotoItems, PhotoFaces, PhotoPeople, Affiliates, Pages, Posts, Reviews, Media, ProductFiles, ContactSubmissions, ...WORKOUT_COLLECTIONS, ...HOSTBOOK_COLLECTIONS, Users],
+  globals: [SiteSettings, InvitePlans, GuestAppPlans, PlannerLanding, ProPlans, WaSettings, WorkoutSettings, PhotoPlans, HostBookSettings, BuyerOffers],
   editor: lexicalEditor(),
   // Admin emails (e.g. "forgot password") go through Brevo, like the rest of the site's email.
   email: brevoAdapter,

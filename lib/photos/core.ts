@@ -1,6 +1,7 @@
 /**
  * Wedding photo galleries: rules with no database, so they are easy to test.
  */
+import { DEFAULT_BOOK_PRICE } from "@/lib/photos/book";
 import { DEFAULT_PHOTO_PLANS, PHOTO_PLAN_ORDER, type PhotoPlanId } from "@/lib/photos/planDefaults";
 
 export type PhotoPlan = {
@@ -16,6 +17,7 @@ export type PhotoPlan = {
   guestUploads: boolean;
   originals: boolean;
   faces: boolean;
+  book: boolean;
   /** This plan's own renewal price (₹ per extra year), or null to use the general renewal price. */
   renewalPrice: number | null;
   features: string[];
@@ -59,6 +61,7 @@ export function mergePlans(rows: Record<string, unknown>[] | null | undefined): 
       guestUploads: typeof r.guestUploads === "boolean" ? r.guestUploads : d.guestUploads,
       originals: typeof r.originals === "boolean" ? r.originals : d.originals,
       faces: typeof r.faces === "boolean" ? r.faces : d.faces,
+      book: typeof r.book === "boolean" ? r.book : d.book,
       // Not saved yet → the plan's starting value; emptied in the admin → the general renewal price.
       renewalPrice: d.planId === "free" ? null : !("renewalPrice" in r) ? (d.renewalPrice ?? null) : typeof r.renewalPrice === "number" && r.renewalPrice >= 1 ? Math.round(r.renewalPrice) : null,
       features: feats.length ? feats : d.features.map((f) => f.text),
@@ -206,9 +209,11 @@ export const addMonths = (from: Date, months: number) => {
  * - A Free gallery buying a plan pays its price.
  * - A paid gallery buying a higher plan pays the difference.
  * - "renew" (paid galleries only) adds a year at the plan's renewal price.
+ * - "book" unlocks the photo book's print file, on any plan. It doesn't change the plan or how long it stays online.
  */
-export function orderBase(plans: PhotoPlan[], renewalPrice: number, current: { plan?: string | null; paymentStatus?: string | null }, want: string) {
+export function orderBase(plans: PhotoPlan[], renewalPrice: number, current: { plan?: string | null; paymentStatus?: string | null }, want: string, bookPrice = DEFAULT_BOOK_PRICE) {
   const paid = current.paymentStatus === "paid";
+  if (want === "book") return { base: bookPrice, full: bookPrice, name: "Photo book" };
   if (want === "renew") {
     if (!paid) throw new PhotosError("Choose a plan first");
     const price = renewalFor(plans, renewalPrice, current.plan);

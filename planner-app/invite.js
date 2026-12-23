@@ -15,7 +15,7 @@ function invLoad(force) {
   INV_BUSY = api('/planners/' + CLOUD.id + '/invite').then(r => {
     const was = JSON.stringify(INV); INV = Object.assign({ loaded: true }, r); INV_AT = Date.now();
     const same = JSON.stringify(Object.assign({}, JSON.parse(was), { embed: null })) === JSON.stringify(Object.assign({}, INV, { embed: null }));
-    if (!same && (route === 'dash' || route === 'guests' || route === 'invite')) requestRender(); else if (route === 'invite' && typeof dockSync === 'function') dockSync();
+    if (!same && (route === 'dash' || route === 'guests' || route === 'invite' || route === 'pdfinvite')) requestRender(); else if ((route === 'invite' || route === 'pdfinvite') && typeof dockSync === 'function') dockSync();
     return INV;
   }).catch(() => INV).finally(() => { INV_BUSY = null; });
   return INV_BUSY;
@@ -38,12 +38,13 @@ function invReplies() {
 }
 
 /* opening the editor: it opens inside the planner, on the Wedding Invite page (apps.js) */
-async function invOpen(op) {
+async function invOpen(op, page) {
+  const to = page || 'invite';
   if (!invCanEdit()) { toast('Ask the planner’s owner to let you edit the invite (Sharing).'); return; }
-  if (op !== 'create' && INV.linked) { go('invite'); return; }
+  if (op !== 'create' && INV.linked) { go(to); return; }
   try {
     const r = await api('/planners/' + CLOUD.id + '/invite', { method: 'POST', body: { op: op || 'open' } });
-    invSet(r); track('InviteOpen'); go('invite');
+    invSet(r); track(to === 'pdfinvite' ? 'PdfInviteOpen' : 'InviteOpen'); go(to);
   } catch (e) { toast(e.message); }
 }
 
@@ -116,29 +117,30 @@ function invCard(onPage) {
   if (!INV.linked) {
     if (!invCanEdit()) return null;
     const b = INV.bundle || {};
-    card.innerHTML = '<h3>💌 Wedding invite <small>new</small></h3><p>Send every family a beautiful digital invite with its own link. Names, date, functions and your guest list are filled in from this planner, and <b>RSVPs and blessings come back here by themselves</b>.</p>' +
-      '<div class="bar" style="margin-top:10px"><button class="btn pri" data-inv="create">✨ Make my invite</button><button class="btn" data-inv="connect">I already have an invite</button>' +
-      (b.on && CLOUD.meta.role === 'owner' && CLOUD.meta.status !== 'active' ? '<span class="note" style="margin-left:6px">Bundle: Planner Family + Invite Premium for <b>' + inr(b.price) + '</b> <a data-upgrade>See bundle</a></span>' : '') + '</div>';
+    card.innerHTML = '<h3>💌 Wedding invite <small>new</small></h3><p>Send every family a beautiful invite, as a <b>website</b>, a <b>PDF</b> or both. Names, date, functions and your guest list are filled in from this planner, and <b>RSVPs and blessings come back here by themselves</b>.</p>' +
+      '<div class="bar" style="margin-top:10px"><button class="btn pri" data-inv="create">✨ Make my invite website</button>' + (routeOn('pdfinvite') ? '<button class="btn pri" data-inv="createpdf">📄 Make my PDF invites</button>' : '') + '<button class="btn" data-inv="connect">I already have an invite</button>' +
+      (b.on && CLOUD.meta.role === 'owner' && CLOUD.meta.status !== 'active' ? '<span class="note" style="margin-left:6px">Bundle: Planner Family + Invite Premium (website and PDF) for <b>' + inr(b.price) + '</b> <a data-upgrade>See bundle</a></span>' : '') + '</div>';
   } else {
     const o = d(), rep = invReplies(), coming = rep.reduce((a, x) => a + (x.ir.n || 0), 0), bl = rep.filter(x => x.ir.msg), todo = bl.filter(x => !x.ir.thanked).length;
     // Sent from the planner (Sent? = Yes) or from the invite editor's send list: one count, the same in both.
     const invSent = new Set((INV.sent || []).map(x => String(x).trim().toLowerCase()));
     const sentFam = Array.from(o.groups.entries()).filter(([k, ms]) => ms.some(g => g.invited === 'Yes') || invSent.has(String(k).trim().toLowerCase())).length;
-    const checks = rep.filter(x => x.ir.n && x.ir.n !== x.members.length).slice(0, 3);
+    const checks = rep.filter(x => x.ir.n && x.ir.n !== headsOf(x.members)).slice(0, 3);
     const rv = (INV.review || []).length;
     card.innerHTML = '<h3>💌 Wedding invite <small>' + esc(INV.url.replace(/^https?:\/\//, '')) + '</small></h3>' +
       '<div class="grid g4" style="margin:6px 0 10px">' + kpi('Families on the invite', INV.families, o.nGroups + ' in your Guest List') + kpi('Invites sent', sentFam, 'families, from the Guest List', 'm') + kpi('Replied', rep.length, coming + ' people coming', 't') + kpi('Blessings', bl.length, todo ? todo + ' to thank' : 'all thanked', 'c') + '</div>' +
       '<p class="note">' + invStatusLine() + '</p>' +
+      (routeOn('pdfinvite') ? '<p class="note">' + (INV.live ? '📄 <b>PDF invites are included in this plan.</b> Send the website, the PDF or both.' : '📄 One invite plan covers both the website and the PDF invites.') + '</p>' : '') +
       (INV.note ? '<div class="banner" style="margin:8px 0"><span>📋 Planner changes waiting in the invite draft: <b>' + esc(INV.note) + '</b>. Open the editor to check them and press <b>Save &amp; publish</b>.</span></div>' : '') +
       (rv ? '<div class="banner" style="margin:8px 0"><span>📨 <b>' + rv + ' new RSVP' + (rv > 1 ? 's' : '') + '</b> from the general link ' + (rv > 1 ? 'need' : 'needs') + ' matching to a family.</span><span class="sp"></span><button class="btn sm pri" data-inv="review">Review</button></div>' : '') +
-      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + x.members.length + ' listed').join(' · ') + '</p>' : '') +
-      '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Open invite editor</button>' : '') + '<a class="btn" href="' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
+      (checks.length ? '<p class="note" style="margin-top:6px">Check headcount: ' + checks.map(x => '<a data-pg="' + esc(x.g.id) + '">' + esc(x.k) + '</a> said ' + x.ir.n + ', ' + headsOf(x.members) + ' listed').join(' · ') + '</p>' : '') +
+      '<div class="bar" style="margin-top:10px">' + (invCanEdit() && !onPage ? '<button class="btn pri" data-inv="open">✎ Edit invite website</button>' : '') + (invCanEdit() && routeOn('pdfinvite') ? '<button class="btn' + (onPage ? '' : ' pri') + '" data-inv="pdf">📄 Edit or send PDF invites</button>' : '') + '<a class="btn" href=""' + esc(INV.url) + '" target="_blank" rel="noopener">👁 View invite</a>' + (bl.length ? '<button class="btn" data-inv="bless">🙏 Blessings</button>' : '') + (routeOn('photos') ? '<button class="btn" data-go="photos">📸 Photo gallery</button>' : '') + '<button class="btn ghost" data-go="guests">Send invites from the Guest List</button></div>';
   }
   card.onclick = e => {
     const pg = e.target.closest('[data-pg]'); if (pg) { openProfile('guest', pg.dataset.pg); return; }
     const b = e.target.closest('[data-inv]'); if (!b) return;
     const a = b.dataset.inv;
-    if (a === 'create') invOpen('create'); else if (a === 'open') invOpen('open'); else if (a === 'connect') invConnectModal(); else if (a === 'review') invReviewModal(); else if (a === 'bless') invBlessingsModal();
+    if (a === 'create') invOpen('create'); else if (a === 'createpdf') invOpen('create', 'pdfinvite'); else if (a === 'open') invOpen('open'); else if (a === 'pdf') invOpen('open', 'pdfinvite'); else if (a === 'connect') invConnectModal(); else if (a === 'review') invReviewModal(); else if (a === 'bless') invBlessingsModal();
   };
   return card;
 }
@@ -193,13 +195,13 @@ function invPackCard(owner) {
   const k = INV.pack;
   if (!k || !k.on) return '';
   const ph = PHOTO_PLAN_NAME[k.photoPlan] || 'Premium';
-  return '<div class="plan hot"><span class="pb">Shaadi pack</span><h3>Planner + Invite + Photos</h3><div class="pp">' + inr(k.price) + '</div><div class="note">One payment for all three · Family plan, invite Premium, photo gallery ' + esc(ph) + '</div><ul><li>Everything in Family</li><li>Digital wedding invite on Premium, a link for every family</li><li>Wedding photo gallery (' + esc(ph) + '): albums, QR code for the venue' + (k.photoPlan === 'basic' ? '' : ', guest uploads and videos') + '</li><li>RSVPs land in your Guest List</li></ul>' +
+  return '<div class="plan hot"><span class="pb">Shaadi pack</span><h3>Planner + Invite + Photos</h3><div class="pp">' + inr(k.price) + '</div><div class="note">One payment for all three · Family plan, invite Premium, photo gallery ' + esc(ph) + '</div><ul><li>Everything in Family</li><li>Wedding invite website on Premium, a link for every family</li><li>PDF wedding invites included, a PDF for every family</li><li>Wedding photo gallery (' + esc(ph) + '): albums, QR code for the venue' + (k.photoPlan === 'basic' ? '' : ', guest uploads and videos') + '</li><li>RSVPs land in your Guest List</li></ul>' +
     (owner ? '<button class="btn pri wide keep" data-buy="pack">Choose the Shaadi pack</button>' : '') + '</div>';
 }
 function invPlainBundleCard(owner) {
   const b = INV.bundle;
   if (!b || !b.on || INV.premium) return '';
-  return '<div class="plan hot"><span class="pb">Best value</span><h3>Planner + Invite</h3><div class="pp">' + inr(b.price) + '</div><div class="note">Family plan + wedding invite Premium · valid 1 year</div><ul><li>Everything in Family</li><li>Digital wedding invite on Premium</li><li>A personal link for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' +
+  return '<div class="plan hot"><span class="pb">Best value</span><h3>Planner + Invite</h3><div class="pp">' + inr(b.price) + '</div><div class="note">Family plan for 1 year + wedding invite Premium' + (b.months ? ' for ' + b.months + ' months' : '') + '</div><ul><li>Everything in Family</li><li>Wedding invite website on Premium, a link for every family</li><li>PDF wedding invites included, a PDF for every family</li><li>RSVPs and blessings land in your Guest List</li></ul>' +
     (owner ? '<button class="btn pri wide keep" data-buy="bundle">Choose the bundle</button>' : '') + '</div>';
 }
 
@@ -212,8 +214,8 @@ function invAfterOpen() {
     if (pk && Date.now() - pk.t < 30 * 864e5) {
       store.del('pp_pack');
       if (INV.pack && INV.pack.on && CLOUD.meta.role === 'owner') {
-        if (pk.buy) upgradeModal('🎁 Your Shaadi pack: Planner + Invite + Photo gallery in one payment.', 'pack');
-        else upgradeModal('🎁 Shaadi pack: Planner + Invite + Photo gallery in one payment. Choose it below, or start with the free trial and upgrade any time.');
+        if (pk.buy) upgradeModal('🎁 Your Shaadi pack: Planner + Invite (website and PDF) + Photo gallery in one payment.', 'pack');
+        else upgradeModal('🎁 Shaadi pack: Planner + Invite (website and PDF) + Photo gallery in one payment. Choose it below, or start with the free trial and upgrade any time.');
       }
     }
     if (!ik) return;

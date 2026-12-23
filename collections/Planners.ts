@@ -87,6 +87,8 @@ export const Planners: CollectionConfig = {
           ],
         },
         { name: "source", type: "text", label: "Came from", admin: { readOnly: true, description: "The ad or link that brought them (utm_source / campaign / content), when known." } },
+        { name: "studio", type: "text", index: true, label: "Planner Pro business (id)", admin: { readOnly: true, description: "Set when a wedding planner runs this wedding in Planner Pro. It ends when their plan does." } },
+        { name: "studioDone", type: "checkbox", defaultValue: false, label: "Marked done in Planner Pro", admin: { readOnly: true } },
         { name: "adminNote", type: "textarea", label: "Admin note", admin: { description: "Only you see this. E.g. “Paid ₹1,499 by UPI”." } },
         {
           name: "notifyEmail", type: "checkbox", defaultValue: false, label: "Also send notifications by email",
@@ -125,6 +127,13 @@ export const Planners: CollectionConfig = {
               options: [{ label: "Yes", value: "yes" }, { label: "No", value: "no" }],
               admin: { width: "50%", description: "The couple sets this in Sharing. Empty = yes for 'Can edit', no for 'View only'." },
             },
+            {
+              name: "ids",
+              type: "select",
+              label: "Can see guest IDs",
+              options: [{ label: "Yes", value: "yes" }, { label: "No", value: "no" }],
+              admin: { width: "50%", description: "The couple sets this in Sharing. Empty = no." },
+            },
           ],
         },
         {
@@ -152,11 +161,28 @@ export const Planners: CollectionConfig = {
         { name: "orderPlan", type: "relationship", relationTo: "planner-plans", admin: { readOnly: true, description: "Plan being paid for; becomes the plan once payment is confirmed." } },
         { name: "orderAmount", type: "number", admin: { readOnly: true } },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
+        { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
         { name: "orderPaid", type: "checkbox", defaultValue: false, admin: { readOnly: true, description: "Ticked once this order's payment was applied." } },
         { name: "orderBundle", type: "checkbox", defaultValue: false, label: "Order includes the wedding invite", admin: { readOnly: true, description: "Planner + Invite bundle: paying also unlocks the linked invite on Premium." } },
         { name: "orderPack", type: "checkbox", defaultValue: false, label: "Order is the Shaadi pack", admin: { readOnly: true, description: "Shaadi pack: paying also unlocks the invite on Premium and a wedding photo gallery." } },
         { name: "packAt", type: "date", label: "Shaadi pack paid on", admin: { readOnly: true } },
         { name: "photoGallery", type: "text", label: "Photo gallery (its link)", admin: { readOnly: true, description: "The wedding photo gallery used from the planner's Photos page (or that came with the Shaadi pack). Opens at /p/<this>." } },
+      ],
+    },
+    {
+      type: "collapsible",
+      label: "Automatic WhatsApp",
+      admin: { initCollapsed: true },
+      fields: [
+        { type: "row", fields: [
+          { name: "waCredits", type: "number", label: "WhatsApp credits", admin: { width: "50%", description: "Messages they can still send. Change it to give credits by hand." } },
+          { name: "waInterestAt", type: "date", label: "Asked for auto WhatsApp", admin: { width: "50%", readOnly: true, description: "When they pressed “Tell me when it's ready”." } },
+        ] },
+        { name: "waOrderId", type: "text", index: true, label: "Credits order", admin: { readOnly: true } },
+        { name: "waOrderCredits", type: "number", admin: { hidden: true } },
+        { name: "waOrderAmount", type: "number", label: "Credits order amount (₹)", admin: { readOnly: true } },
+        { name: "waOrderPaid", type: "checkbox", label: "Credits order paid", admin: { readOnly: true } },
+        { name: "waPaymentId", type: "text", admin: { hidden: true } },
       ],
     },
     {

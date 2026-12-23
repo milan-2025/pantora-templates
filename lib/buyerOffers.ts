@@ -43,6 +43,16 @@ export async function optOut(payload: Payload, email: string) {
   await optouts.updateOne({ _id: norm(email) }, { $setOnInsert: { at: new Date() } }, { upsert: true });
 }
 
+/** Every address that unsubscribed (also used by Follow-ups in the admin). */
+export async function optedOut(payload: Payload): Promise<Set<string>> {
+  const { optouts } = await db(payload);
+  return new Set(((await optouts.find({}).toArray()) as Doc[]).map((x) => String(x._id)));
+}
+export async function isOptedOut(payload: Payload, email: string): Promise<boolean> {
+  const { optouts } = await db(payload);
+  return Boolean(await optouts.findOne({ _id: norm(email) }));
+}
+
 export type OfferSettings = { on: boolean; dailyLimit: number; plannerOn: boolean; plannerCode: string; plannerOffer: string; workoutOn: boolean; workoutCode: string; workoutOffer: string };
 
 export async function getOfferSettings(payload: Payload): Promise<OfferSettings> {

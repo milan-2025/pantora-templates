@@ -1,5 +1,6 @@
 import "server-only";
 import type { Payload } from "payload";
+import { brandOf } from "@/lib/planner/pro";
 import { coupleNames, findInvite, guestSlugs, isLive, liveState, publicView, slugify, type InviteState } from "@/lib/invites";
 import { PlannerError } from "@/lib/planner/core";
 import { ensurePlannerGallery } from "@/lib/plannerPhotos";
@@ -8,9 +9,13 @@ import { publicUrl } from "@/lib/photos/s3";
 import { PhotosError } from "@/lib/photos/core";
 import { cleanGuestAppConfig, type GuestAppFeature, type GuestAppPlanConfig } from "@/lib/guestApp/plans";
 import {
-  type AppSettings, bingoBoard, bingoLines, cameraOpen, cleanMarks, cleanSettings, effectivePlan, featuresOn, letterFor, makeKey, readKey, sideOf, stayOf,
+  type AppSettings, type GuestStats, REACTIONS, SCREEN, TRIAL_HOURS, badgesOf, bingoBoard, bingoLines, bingoPool, cameraOpen, cleanMarks, cleanSettings, effectivePlan, emptyStats,
+  featuresOn, freeCell, fullCard, guessValue, guessWinners, letterFor, makeKey, readKey, readStamp, scoreOf, sideOf, stampCode, stayOf, tablesOf, swapCandidates, swapWait, weddingOver,
 } from "@/lib/guestApp/core";
 import { appSecret } from "@/lib/appSecret";
+import { GAME_PACKS } from "@/lib/guestApp/packs";
+import { GuestIdError, addId, idsOfFamily, removeId } from "@/lib/guestIds/server";
+import { ID_TYPES, idSettings } from "@/lib/guestIds/core";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload docs are read field by field
 type Doc = Record<string, any>;
@@ -23,7 +28,8 @@ const str = (v: unknown, max: number) => String(v ?? "").replace(/\r/g, "").trim
 const idOf = (v: unknown) => String(v && typeof v === "object" ? (v as Doc).id : (v ?? ""));
 
 export class GuestAppError extends Error {
-  constructor(message: string, public status = 400) {
+  /** extra: more fields for the reply, e.g. how long to wait. */
+  constructor(message: string, public status = 400, public extra?: Record<string, unknown>) {
     super(message);
   }
 }
@@ -122,13 +128,22 @@ const rooms = (ctx: Pick<GuestCtx, "side">) => ["all", ...(ctx.side ? [ctx.side]
 export async function startView(payload: Payload, ctx: GuestCtx) {
   const on = (f: GuestAppFeature) => ctx.features.includes(f);
   const couple = coupleNames(ctx.state);
-  let stay = null;
-  if (on("stay") && ctx.family) {
+  let stay = null, ids = null, table: Record<string, string> = {};
+  if (ctx.family) {
     const ps = await plannerState(payload, ctx.invite);
-    stay = stayOf(ps?.state, ctx.family);
+    if (on("stay")) {
+      stay = stayOf(ps?.state, ctx.family);
+      const set = idSettings(ps?.state?.guestIds);
+      if (ps && set.on) ids = { note: set.note, days: set.days, types: ID_TYPES, list: await idsOfFamily(payload, ps.planner, ctx.who), ...(ps.planner.studio ? { by: (await brandOf(payload, ps.planner))?.name ?? "" } : {}) };
+    }
+    table = tablesOf(ps?.state, ctx.family);
   }
+  const s = ctx.settings;
   const bingo: Record<string, string[]> = {};
-  if (on("games")) for (const e of ctx.events) bingo[e.id] = bingoBoard(ctx.settings.bingo, `${ctx.app.id}:${ctx.who}:${e.id}`);
+  if (on("games")) {
+    const cards = await myCards(payload, ctx);
+    for (const e of ctx.events) bingo[e.id] = boardFor(ctx, e.id, cards[e.id]?.data?.swaps);
+  }
   return {
     slug: ctx.invite.slug,
     couple,
@@ -141,6 +156,8 @@ export async function startView(payload: Payload, ctx: GuestCtx) {
     events: ctx.events,
     letter: on("letter") ? letterFor(ctx.settings.letter, ctx.name, couple) : "",
     stay,
+    ids,
+    table,
     shots: ctx.settings.shots,
     camAlways: ctx.settings.camAlways,
     camOpen: Object.fromEntries(ctx.events.map((e) => [e.id, ctx.settings.camAlways || cameraOpen(e.d)])),
@@ -148,20 +165,147 @@ export async function startView(payload: Payload, ctx: GuestCtx) {
     rooms: on("chat") ? rooms(ctx) : [],
     invite: `${siteUrl()}/i/${encodeURIComponent(ctx.invite.slug)}${ctx.guestSlug ? `/${ctx.guestSlug}` : ""}`,
     guestSlug: ctx.guestSlug ?? "",
+    // games
+    bingoSize: s.bingoSize,
+    freeCell: freeCell(s.bingoSize, s.bingoFree),
+    swapMins: s.swapMins,
+    prizes: s.prizes,
+    quiz: on("games") ? s.quiz.map((q) => ({ q: q.q, o: q.o })) : [],
+    hunt: on("games") ? s.hunt : [],
+    joota: on("games") && s.joota,
+    songs: on("games") && s.songs,
+    prompt: on("camera") ? s.prompt : "",
+    prompts: on("camera") ? s.prompts : {},
+    qotd: on("chat") ? s.qotd : "",
+    blessings: s.blessings,
+    reactions: REACTIONS,
   };
 }
 
+/* ---------- bingo boards ---------- */
+const seedOf = (ctx: Pick<GuestCtx, "app" | "who">, fn: string) => `${ctx.app.id}:${ctx.who}:${fn}`;
+/** This guest's board for a function, with the squares they swapped. */
+const boardFor = (ctx: Pick<GuestCtx, "app" | "who" | "settings">, fn: string, swaps?: unknown) =>
+  bingoBoard(bingoPool(ctx.settings, fn), seedOf(ctx, fn), ctx.settings.bingoSize, ctx.settings.bingoFree, swaps && typeof swaps === "object" ? (swaps as Record<string, number>) : {});
+async function myCards(payload: Payload, ctx: GuestCtx) {
+  const r = await payload.find({ collection: P, where: { and: [{ app: { equals: ctx.app.id } }, { kind: { equals: "bingo" } }, { by: { equals: ctx.who } }] }, pagination: false, depth: 0, overrideAccess: true });
+  return Object.fromEntries((r.docs as Doc[]).map((c) => [String(c.fn), c])) as Record<string, Doc>;
+}
+
 /* ---------- the feed (polled every few seconds while the app is open) ---------- */
-const postOut = (p: Doc) => ({ id: String(p.id), name: str(p.name, 90), text: str(p.text, 600), room: p.room ?? "", at: p.createdAt, mine: false });
+const postOut = (p: Doc) => ({ id: String(p.id), name: str(p.name, 90), text: str(p.text, 600), room: p.room ?? "", at: p.createdAt, mine: false, pin: Boolean(p.data?.pin), re: p.data?.re ? String(p.data.re) : "" });
+
+/* ---------- everything the games add up (shared by every guest's feed for a few seconds) ---------- */
+const GAME_KINDS = ["bingo", "vote", "quiz", "stamp", "bless", "song", "bid", "react", "poll"];
+type Tally = { at: number; posts: Doc[]; chatBy: string[]; photos: Doc[] };
+const TALLY = new Map<string, Tally>();
+const bust = (appId: unknown) => TALLY.delete(String(appId));
+async function tally(payload: Payload, appId: string): Promise<Tally> {
+  const have = TALLY.get(appId);
+  if (have && Date.now() - have.at < 4000) return have;
+  const [posts, chats, photos] = await Promise.all([
+    payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { in: GAME_KINDS } }] }, pagination: false, depth: 0, overrideAccess: true }),
+    payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "chat" } }, { status: { equals: "shown" } }] }, pagination: false, depth: 0, overrideAccess: true, select: { by: true } as never }),
+    payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { status: { in: ["ready", "review"] } }] }, pagination: false, depth: 0, overrideAccess: true, select: { appBy: true, status: true, guestName: true } as never }),
+  ]);
+  const t = { at: Date.now(), posts: posts.docs as Doc[], chatBy: (chats.docs as Doc[]).map((c) => String(c.by ?? "")), photos: photos.docs as Doc[] };
+  if (TALLY.size > 200) TALLY.clear();
+  TALLY.set(appId, t);
+  return t;
+}
+
+type Family = { by: string; name: string; side: string; stats: GuestStats; pts: number; at: number };
+/** Points, badges and sides for every family that has played, from the tally. */
+function scores(t: Tally, s: AppSettings) {
+  const fam = new Map<string, Family>();
+  const of = (by: string, name?: string, side?: string) => {
+    let f = fam.get(by);
+    if (!f) fam.set(by, (f = { by, name: "", side: "", stats: emptyStats(), pts: 0, at: 0 }));
+    if (name) f.name = str(name, 90);
+    if (side === "bride" || side === "groom") f.side = side;
+    return f;
+  };
+  const size = s.bingoSize, free = freeCell(size, s.bingoFree);
+  const polls = new Map<string, Doc>();
+  for (const p of t.posts) if (p.kind === "poll" && p.status !== "hidden") polls.set(String(p.id), p);
+  const guesses = new Map<string, { by: string; v: number }[]>();
+  for (const p of t.posts) {
+    const by = String(p.by ?? "");
+    if (!by || by === "host" || p.status === "hidden" || p.kind === "poll" || p.kind === "react") continue;
+    const f = of(by, p.name, p.side);
+    f.at = Math.max(f.at, Date.parse(p.updatedAt) || 0);
+    const st = f.stats;
+    if (p.kind === "bingo") {
+      const marks = cleanMarks(p.data?.marks, size * size).filter((i) => i !== free);
+      st.marks += marks.length;
+      st.lines += bingoLines(marks, size, free);
+      if (marks.length && fullCard(marks, size, free)) st.full++;
+    } else if (p.kind === "quiz") {
+      const ans = Array.isArray(p.data?.ans) ? p.data.ans : [];
+      st.quiz += s.quiz.filter((q, i) => ans[i] === q.a).length;
+    } else if (p.kind === "stamp") {
+      if (Number(p.fn) < s.hunt.length) st.stamps++;
+    } else if (p.kind === "vote") {
+      const poll = polls.get(String(p.fn));
+      if (!poll) continue;
+      st.votes++;
+      if (poll.data?.type === "guess") (guesses.get(String(p.fn)) ?? guesses.set(String(p.fn), []).get(String(p.fn))!).push({ by, v: Number(p.data?.v) });
+    } else if (p.kind === "bless") st.blessed++;
+    else if (p.kind === "song") st.songs++;
+  }
+  const winners = new Map<string, string[]>();
+  for (const [id, poll] of polls) {
+    if (poll.data?.type !== "guess" || poll.data?.answer === undefined || poll.data?.answer === null) continue;
+    const w = guessWinners(guesses.get(id) ?? [], Number(poll.data.answer));
+    winners.set(id, w);
+    for (const by of w) fam.get(by)!.stats.guessWins++;
+  }
+  for (const by of t.chatBy) if (fam.has(by)) fam.get(by)!.stats.chats++;
+  for (const ph of t.photos) if (ph.appBy && fam.has(String(ph.appBy))) fam.get(String(ph.appBy))!.stats.photos++;
+  // Photo-only families (they took pictures but haven't played) still score.
+  for (const ph of t.photos) if (ph.appBy && !fam.has(String(ph.appBy))) of(String(ph.appBy), ph.guestName).stats.photos++;
+  const game = { quiz: s.quiz.length, hunt: s.hunt.length };
+  const list = [...fam.values()];
+  for (const f of list) f.pts = scoreOf(f.stats);
+  list.sort((a, b) => b.pts - a.pts || a.at - b.at);
+  const sides = { bride: 0, groom: 0 };
+  for (const f of list) if (f.side === "bride" || f.side === "groom") sides[f.side] += f.pts;
+  const row = (f: Family, who?: string) => {
+    const b = badgesOf(f.stats, game);
+    return { name: f.name || "A family", pts: f.pts, side: f.side, title: b[0] ? `${b[0].icon} ${b[0].name}` : "", me: f.by === who };
+  };
+  return { list, sides, winners, polls, game, row };
+}
 
 export async function feed(payload: Payload, ctx: GuestCtx) {
   const on = (f: GuestAppFeature) => ctx.features.includes(f);
+  const s = ctx.settings;
   const appId = String(ctx.app.id);
-  const news = (await payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "news" } }, { status: { equals: "shown" } }] }, sort: "-createdAt", limit: 20, depth: 0, overrideAccess: true })).docs as Doc[];
+  const [newsDocs, t] = await Promise.all([
+    payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "news" } }, { status: { equals: "shown" } }] }, sort: "-createdAt", limit: 20, depth: 0, overrideAccess: true }),
+    tally(payload, appId),
+  ]);
+  const news = newsDocs.docs as Doc[];
   const out: Doc = { news: news.map(postOut) };
+  // Reactions on announcements and photos: counts for everyone, and this family's own.
+  const reacts: Record<string, Record<string, number>> = {}, myReacts: Record<string, string> = {};
+  for (const r of t.posts) {
+    if (r.kind !== "react" || !REACTIONS.includes(String(r.text))) continue;
+    const m = (reacts[String(r.fn)] ??= {});
+    m[r.text] = (m[r.text] ?? 0) + 1;
+    if (r.by === ctx.who) myReacts[String(r.fn)] = r.text;
+  }
+  out.reacts = reacts;
+  out.myReacts = myReacts;
   if (on("chat")) {
     const chat = (await payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "chat" } }, { status: { equals: "shown" } }, { room: { in: rooms(ctx) } }] }, sort: "-createdAt", limit: 120, depth: 0, overrideAccess: true })).docs as Doc[];
-    out.chat = chat.reverse().map((p) => ({ ...postOut(p), mine: p.by === ctx.who }));
+    const byId = new Map(chat.map((p) => [String(p.id), p]));
+    out.chat = chat.reverse().map((p) => {
+      const o = { ...postOut(p), mine: p.by === ctx.who };
+      const re = o.re ? byId.get(o.re) : null;
+      return { ...o, re: re ? { name: str(re.name, 60), text: str(re.text, 90) } : null };
+    });
+    out.pinned = out.chat.filter((m: Doc) => m.pin).slice(-3);
   }
   if (on("camera")) {
     const mine = (await payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { appBy: { equals: ctx.who } }, { status: { not_equals: "pending" } }] }, pagination: false, depth: 0, overrideAccess: true, select: { appFn: true, status: true } as never })).docs as Doc[];
@@ -173,28 +317,113 @@ export async function feed(payload: Payload, ctx: GuestCtx) {
   }
   if (on("gallery")) {
     const pics = (await payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { status: { equals: "ready" } }] }, sort: "-createdAt", limit: 150, depth: 0, overrideAccess: true })).docs as Doc[];
-    out.gallery = pics.map((p) => ({ id: String(p.id), t: p.files?.t?.key ? publicUrl(p.files.t.key) : "", d: p.files?.d?.key ? publicUrl(p.files.d.key) : "", by: str(p.guestName, 90), fn: p.appFn ?? "", w: p.width, h: p.height, mine: p.appBy === ctx.who }));
+    out.gallery = pics.map(picOut(ctx.who));
   }
+  const sc = scores(t, s);
+  const meFam = sc.list.find((f) => f.by === ctx.who);
+  out.board = sc.list.slice(0, 15).map((f) => sc.row(f, ctx.who));
+  out.me = meFam ? { pts: meFam.pts, rank: sc.list.indexOf(meFam) + 1, of: sc.list.length, badges: badgesOf(meFam.stats, sc.game), stats: meFam.stats } : { pts: 0, rank: 0, of: sc.list.length, badges: [], stats: emptyStats() };
+  out.sides = sc.sides.bride || sc.sides.groom ? sc.sides : null;
   if (on("games")) {
-    const cards = (await payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "bingo" } }] }, pagination: false, depth: 0, overrideAccess: true })).docs as Doc[];
+    const size = s.bingoSize, free = freeCell(size, s.bingoFree);
     const board: Record<string, { name: string; lines: number; marks: number; at: number }> = {};
-    const myMarks: Record<string, number[]> = {};
-    for (const c of cards) {
-      const marks = cleanMarks(c.data?.marks);
-      if (c.by === ctx.who) myMarks[c.fn] = marks;
+    const myMarks: Record<string, number[]> = {}, swapAt: Record<string, number> = {};
+    for (const c of t.posts) {
+      if (c.kind !== "bingo") continue;
+      const marks = cleanMarks(c.data?.marks, size * size).filter((i) => i !== free);
+      if (c.by === ctx.who) {
+        myMarks[c.fn] = marks;
+        if (c.data?.swapAt) swapAt[c.fn] = Number(c.data.swapAt);
+      }
       const b = (board[c.by] ??= { name: str(c.name, 90), lines: 0, marks: 0, at: 0 });
-      b.lines += bingoLines(marks);
+      b.lines += bingoLines(marks, size, free);
       b.marks += marks.length;
       b.at = Math.max(b.at, Date.parse(c.updatedAt) || 0);
     }
     out.marks = myMarks;
+    out.swapAt = swapAt;
     out.leaders = Object.entries(board)
       .filter(([, b]) => b.marks > 0)
       .sort(([, x], [, y]) => y.lines - x.lines || y.marks - x.marks || x.at - y.at)
       .slice(0, 15)
       .map(([by, b]) => ({ name: b.name, lines: b.lines, marks: b.marks, me: by === ctx.who }));
+    out.polls = pollsOut(t, sc, ctx.who);
+    const myQuiz = t.posts.find((p) => p.kind === "quiz" && p.by === ctx.who);
+    const ans: number[] = s.quiz.map((_, i) => (Array.isArray(myQuiz?.data?.ans) && Number.isInteger(myQuiz.data.ans[i]) ? myQuiz.data.ans[i] : -1));
+    out.quiz = { ans, right: s.quiz.map((q, i) => (ans[i] >= 0 ? q.a : -1)) };
+    out.quizBoard = sc.list.filter((f) => f.stats.quiz > 0).sort((a, b) => b.stats.quiz - a.stats.quiz || a.at - b.at).slice(0, 5).map((f) => ({ name: f.name || "A family", n: f.stats.quiz, me: f.by === ctx.who }));
+    out.stamps = t.posts.filter((p) => p.kind === "stamp" && p.by === ctx.who).map((p) => Number(p.fn)).filter((i) => i < s.hunt.length);
+    if (s.songs) out.songs = songsOut(t, ctx.who);
+    if (s.joota) out.joota = jootaOut(t, s, ctx.who);
   }
+  if (on("chat")) {
+    const show = s.blessings === "now" || recapOpen(ctx);
+    const bl = t.posts.filter((p) => p.kind === "bless" && p.status === "shown");
+    const mine = bl.find((p) => p.by === ctx.who);
+    out.blessings = { open: show, n: bl.length, list: show ? bl.slice(-60).reverse().map((p) => ({ id: String(p.id), name: str(p.name, 90), text: str(p.text, 300) })) : [], mine: mine ? str(mine.text, 300) : "" };
+  }
+  if (recapOpen(ctx)) out.recap = recapOf(t, sc, out.gallery ?? [], reacts);
   return out;
+}
+
+const picOut = (who: string) => (p: Doc) => ({ id: String(p.id), t: p.files?.t?.key ? publicUrl(p.files.t.key) : "", d: p.files?.d?.key ? publicUrl(p.files.d.key) : "", by: str(p.guestName, 90), fn: p.appFn ?? "", w: p.width, h: p.height, mine: p.appBy === who });
+
+const recapOpen = (ctx: Pick<GuestCtx, "settings" | "events">) => ctx.settings.recap || weddingOver(ctx.events.map((e) => e.d));
+
+type Scores = ReturnType<typeof scores>;
+function pollsOut(t: Tally, sc: Scores, who: string) {
+  const votes = t.posts.filter((p) => p.kind === "vote");
+  return [...sc.polls.values()]
+    .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
+    .slice(0, 10)
+    .map((p) => {
+      const id = String(p.id), type = p.data?.type === "guess" ? "guess" : "poll";
+      const opts: string[] = Array.isArray(p.data?.opts) ? p.data.opts : [];
+      const mine = votes.find((v) => v.fn === id && v.by === who);
+      const vs = votes.filter((v) => v.fn === id);
+      const counts = opts.map((_, i) => vs.filter((v) => v.data?.c === i).length);
+      const answered = p.data?.answer !== undefined && p.data?.answer !== null;
+      const w = sc.winners.get(id) ?? [];
+      return {
+        id, q: str(p.text, 200), type, o: opts, closed: Boolean(p.data?.closed) || answered, total: vs.length,
+        counts: type === "poll" && (mine || p.data?.closed) ? counts : null,
+        mine: mine ? (type === "poll" ? mine.data?.c : str(mine.data?.g, 30)) : null,
+        answer: answered ? str(p.data?.answerText ?? p.data?.answer, 30) : null,
+        winners: answered ? w.map((by) => sc.list.find((f) => f.by === by)?.name || "A family").slice(0, 5) : [],
+        won: answered && w.includes(who),
+      };
+    });
+}
+
+function songsOut(t: Tally, who: string) {
+  return t.posts
+    .filter((p) => p.kind === "song" && p.status === "shown")
+    .map((p) => { const v: string[] = Array.isArray(p.data?.v) ? p.data.v : []; return { id: String(p.id), text: str(p.text, 80), name: str(p.name, 90), votes: v.length, mine: v.includes(who), own: p.by === who }; })
+    .sort((a, b) => b.votes - a.votes)
+    .slice(0, 30);
+}
+
+function jootaOut(t: Tally, s: AppSettings, who: string) {
+  const bids = t.posts.filter((p) => p.kind === "bid" && p.status === "shown");
+  const top = (side: string) => bids.filter((b) => b.side === side).reduce((m, b) => Math.max(m, Number(b.data?.amt) || 0), 0);
+  const mine = bids.find((b) => b.by === who);
+  return { bride: top("bride"), groom: top("groom"), n: bids.length, deal: s.jootaDeal, mine: mine ? Number(mine.data?.amt) || 0 : 0 };
+}
+
+/** The after-wedding recap: numbers, winners and the most-loved photos. */
+function recapOf(t: Tally, sc: Scores, gallery: Doc[], reacts: Record<string, Record<string, number>>) {
+  const love = (id: string) => Object.values(reacts[id] ?? {}).reduce((a, b) => a + b, 0);
+  return {
+    photos: t.photos.length,
+    bingos: sc.list.reduce((a, f) => a + f.stats.lines, 0),
+    messages: t.chatBy.length,
+    blessings: t.posts.filter((p) => p.kind === "bless" && p.status === "shown").length,
+    families: sc.list.length,
+    votes: t.posts.filter((p) => p.kind === "vote").length,
+    top: sc.list.slice(0, 3).map((f) => sc.row(f)),
+    sides: sc.sides,
+    best: [...gallery].sort((a, b) => love(b.id) - love(a.id)).slice(0, 9),
+  };
 }
 
 /* ---------- what guests do ---------- */
@@ -212,20 +441,227 @@ export async function postChat(payload: Payload, ctx: GuestCtx, b: Doc) {
   const room = String(b.room ?? "all");
   if (!text) throw new GuestAppError("Type a message first");
   if (!rooms(ctx).includes(room)) throw new GuestAppError("You can't post in that chat");
-  await payload.create({ collection: P, data: { app: ctx.app.id, kind: "chat", room, status: "shown", by: ctx.who, name: shownName(ctx, b.as), text } as never, overrideAccess: true, depth: 0 });
+  const re = /^[\w-]{1,40}$/.test(String(b.re ?? "")) ? String(b.re) : "";
+  await payload.create({ collection: P, data: { app: ctx.app.id, kind: "chat", room, status: "shown", by: ctx.who, name: shownName(ctx, b.as), side: ctx.side, text, ...(re ? { data: { re } } : {}) } as never, overrideAccess: true, depth: 0 });
+  bust(ctx.app.id);
   return { ok: true };
 }
 
-export async function saveBingo(payload: Payload, ctx: GuestCtx, b: Doc) {
-  need(ctx, "games");
+/** One post per family for a kind (and function, poll or photo): find it to update it. */
+async function mineOf(payload: Payload, ctx: GuestCtx, kind: string, fn?: string) {
+  const where: Doc[] = [{ app: { equals: ctx.app.id } }, { kind: { equals: kind } }, { by: { equals: ctx.who } }];
+  if (fn !== undefined) where.push({ fn: { equals: fn } });
+  return ((await payload.find({ collection: P, where: { and: where } as never, limit: 1, depth: 0, overrideAccess: true })).docs[0] as Doc | undefined) ?? null;
+}
+async function upsert(payload: Payload, have: Doc | null, data: Doc) {
+  if (have) return (await payload.update({ collection: P, id: have.id, data: data as never, overrideAccess: true, depth: 0 })) as Doc;
+  return (await payload.create({ collection: P, data: data as never, overrideAccess: true, depth: 0 })) as Doc;
+}
+const fnOf = (ctx: GuestCtx, b: Doc) => {
   const fn = String(b.fn ?? "");
   if (!ctx.events.some((e) => e.id === fn)) throw new GuestAppError("Pick one of your functions");
-  const marks = cleanMarks(b.marks);
-  const have = (await payload.find({ collection: P, where: { and: [{ app: { equals: ctx.app.id } }, { kind: { equals: "bingo" } }, { by: { equals: ctx.who } }, { fn: { equals: fn } }] }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as Doc | undefined;
-  const data = { app: ctx.app.id, kind: "bingo", fn, by: ctx.who, name: shownName(ctx, b.as), status: "shown", data: { marks } };
-  if (have) await payload.update({ collection: P, id: have.id, data: data as never, overrideAccess: true, depth: 0 });
-  else await payload.create({ collection: P, data: data as never, overrideAccess: true, depth: 0 });
-  return { ok: true, lines: bingoLines(marks) };
+  return fn;
+};
+
+export async function saveBingo(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "games");
+  const fn = fnOf(ctx, b);
+  const size = ctx.settings.bingoSize, free = freeCell(size, ctx.settings.bingoFree);
+  const marks = cleanMarks(b.marks, size * size).filter((i) => i !== free);
+  const have = await mineOf(payload, ctx, "bingo", fn);
+  await upsert(payload, have, { app: ctx.app.id, kind: "bingo", fn, by: ctx.who, name: shownName(ctx, b.as), side: ctx.side, status: "shown", data: { ...(have?.data ?? {}), marks } });
+  bust(ctx.app.id);
+  return { ok: true, lines: bingoLines(marks, size, free), full: fullCard(marks, size, free) };
+}
+
+/**
+ * Swap a bingo square the guest can't do for a new one. One swap per `swapMins` minutes per function (the couple
+ * sets it; 5 by default). A done (marked) square can't be swapped, and the free square never can.
+ */
+export async function swapSquare(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "games");
+  const fn = fnOf(ctx, b);
+  const s = ctx.settings;
+  if (!s.swapMins) throw new GuestAppError("The couple has turned off swapping squares.", 403);
+  const size = s.bingoSize, free = freeCell(size, s.bingoFree), cell = Math.round(Number(b.cell));
+  if (!Number.isInteger(cell) || cell < 0 || cell >= size * size || cell === free) throw new GuestAppError("Pick a square to swap");
+  const have = await mineOf(payload, ctx, "bingo", fn);
+  const marks = cleanMarks(have?.data?.marks, size * size);
+  if (marks.includes(cell)) throw new GuestAppError("You've done that one! Swap a square you haven't done yet.");
+  const wait = swapWait(have?.data?.swapAt, s.swapMins);
+  if (wait > 0) {
+    const mins = Math.ceil(wait / 60_000);
+    throw new GuestAppError(`You can swap another square in ${mins} min.`, 429, { retryIn: wait });
+  }
+  const swaps: Record<string, number> = { ...(have?.data?.swaps && typeof have.data.swaps === "object" ? have.data.swaps : {}) };
+  const before = boardFor(ctx, fn, swaps);
+  if (!swapCandidates(bingoPool(s, fn), before).length) throw new GuestAppError("There are no new squares left to swap in.", 409);
+  swaps[cell] = (Number(swaps[cell]) || 0) + 1;
+  const board = boardFor(ctx, fn, swaps);
+  const swapAt = Date.now();
+  await upsert(payload, have, { app: ctx.app.id, kind: "bingo", fn, by: ctx.who, name: have?.name || shownName(ctx, b.as), side: ctx.side, status: "shown", data: { ...(have?.data ?? {}), marks, swaps, swapAt } });
+  bust(ctx.app.id);
+  return { ok: true, board, swapAt, nextIn: s.swapMins * 60_000, square: board[cell] };
+}
+
+/** A vote in a live poll, or a guess in a prediction. One per family; they can change it until the poll closes. */
+export async function vote(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "games");
+  const id = String(b.poll ?? "");
+  const poll = (await payload.findByID({ collection: P, id, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
+  if (!poll || poll.kind !== "poll" || idOf(poll.app) !== String(ctx.app.id) || poll.status === "hidden") throw new GuestAppError("That poll has gone.", 404);
+  if (poll.data?.closed || (poll.data?.answer !== undefined && poll.data?.answer !== null)) throw new GuestAppError("This poll has closed.", 409);
+  let data: Doc;
+  if (poll.data?.type === "guess") {
+    const g = str(b.g, 30), v = guessValue(g);
+    if (!Number.isFinite(v)) throw new GuestAppError("Type a number, or a time like 7:45 pm");
+    data = { g, v };
+  } else {
+    const c = Math.round(Number(b.c)), n = Array.isArray(poll.data?.opts) ? poll.data.opts.length : 0;
+    if (!Number.isInteger(c) || c < 0 || c >= n) throw new GuestAppError("Pick one of the answers");
+    data = { c };
+  }
+  await upsert(payload, await mineOf(payload, ctx, "vote", id), { app: ctx.app.id, kind: "vote", fn: id, by: ctx.who, name: shownName(ctx, b.as), side: ctx.side, status: "shown", data });
+  bust(ctx.app.id);
+  return { ok: true };
+}
+
+/** One quiz answer. Each question can be answered once, and the reply says whether it was right. */
+export async function answerQuiz(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "games");
+  const quiz = ctx.settings.quiz, i = Math.round(Number(b.i)), c = Math.round(Number(b.c));
+  if (!quiz[i]) throw new GuestAppError("That question has gone.", 404);
+  if (!Number.isInteger(c) || c < 0 || c >= quiz[i].o.length) throw new GuestAppError("Pick an answer");
+  const have = await mineOf(payload, ctx, "quiz");
+  const ans: number[] = quiz.map((_, k) => (Array.isArray(have?.data?.ans) && Number.isInteger(have.data.ans[k]) ? have.data.ans[k] : -1));
+  if (ans[i] >= 0) throw new GuestAppError("You've answered this one.", 409);
+  ans[i] = c;
+  await upsert(payload, have, { app: ctx.app.id, kind: "quiz", by: ctx.who, name: shownName(ctx, b.as), side: ctx.side, status: "shown", data: { ans } });
+  bust(ctx.app.id);
+  return { ok: true, right: c === quiz[i].a, a: quiz[i].a, score: quiz.filter((q, k) => ans[k] === q.a).length };
+}
+
+/** A reaction on an announcement or a photo (e = "" takes it back). */
+export async function react(payload: Payload, ctx: GuestCtx, b: Doc) {
+  const id = String(b.id ?? ""), e = String(b.e ?? "");
+  if (!/^[\w-]{1,40}$/.test(id)) throw new GuestAppError("Not found", 404);
+  if (e && !REACTIONS.includes(e)) throw new GuestAppError("Pick a reaction");
+  const have = await mineOf(payload, ctx, "react", id);
+  if (!e) { if (have) await payload.delete({ collection: P, id: have.id, overrideAccess: true, depth: 0 }); }
+  else await upsert(payload, have, { app: ctx.app.id, kind: "react", fn: id, by: ctx.who, name: ctx.name, side: ctx.side, status: "shown", text: e });
+  bust(ctx.app.id);
+  return { ok: true };
+}
+
+/** A song request for the sangeet (up to 5 per family), or an upvote on one (id). */
+export async function song(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "games");
+  if (!ctx.settings.songs) throw new GuestAppError("The couple hasn't turned on song requests.", 403);
+  if (b.id) {
+    const p = (await payload.findByID({ collection: P, id: String(b.id), depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
+    if (!p || p.kind !== "song" || idOf(p.app) !== String(ctx.app.id) || p.status !== "shown") throw new GuestAppError("That song has gone.", 404);
+    const v: string[] = Array.isArray(p.data?.v) ? p.data.v : [];
+    const next = v.includes(ctx.who) ? v.filter((x) => x !== ctx.who) : [...v, ctx.who];
+    await payload.update({ collection: P, id: p.id, data: { data: { ...p.data, v: next } } as never, overrideAccess: true, depth: 0 });
+    bust(ctx.app.id);
+    return { ok: true, votes: next.length };
+  }
+  const text = str(b.text, 80);
+  if (text.length < 2) throw new GuestAppError("Type a song name");
+  const mine = await payload.count({ collection: P, where: { and: [{ app: { equals: ctx.app.id } }, { kind: { equals: "song" } }, { by: { equals: ctx.who } }] }, overrideAccess: true });
+  if (mine.totalDocs >= 5) throw new GuestAppError("That's 5 songs from your family. Upvote others' songs!", 429);
+  await payload.create({ collection: P, data: { app: ctx.app.id, kind: "song", by: ctx.who, name: shownName(ctx, b.as), side: ctx.side, status: "shown", text, data: { v: [ctx.who] } } as never, overrideAccess: true, depth: 0 });
+  bust(ctx.app.id);
+  return { ok: true };
+}
+
+/** A scavenger hunt stamp from a QR code at the venue. */
+export async function collectStamp(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "games");
+  const hunt = ctx.settings.hunt;
+  const i = readStamp(secret(), String(ctx.app.id), b.s, hunt.length);
+  if (i < 0) throw new GuestAppError("That code isn't one of this wedding's stamps.", 404);
+  const have = await mineOf(payload, ctx, "stamp", String(i));
+  if (!have) await payload.create({ collection: P, data: { app: ctx.app.id, kind: "stamp", fn: String(i), by: ctx.who, name: ctx.name, side: ctx.side, status: "shown" } as never, overrideAccess: true, depth: 0 });
+  bust(ctx.app.id);
+  const n = await payload.count({ collection: P, where: { and: [{ app: { equals: ctx.app.id } }, { kind: { equals: "stamp" } }, { by: { equals: ctx.who } }] }, overrideAccess: true });
+  return { ok: true, i, name: hunt[i], already: Boolean(have), have: Math.min(n.totalDocs, hunt.length), total: hunt.length };
+}
+
+/** A blessing for the couple's wall: one per family (sending again changes it). */
+export async function bless(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "chat");
+  const text = str(b.text, 300);
+  if (text.length < 2) throw new GuestAppError("Write your blessing first");
+  const have = await mineOf(payload, ctx, "bless");
+  if (have?.status === "hidden") throw new GuestAppError("The couple has hidden your blessing.", 403);
+  await upsert(payload, have, { app: ctx.app.id, kind: "bless", by: ctx.who, name: shownName(ctx, b.as), side: ctx.side, status: "shown", text });
+  bust(ctx.app.id);
+  return { ok: true };
+}
+
+/** Joota chupai: a family's bid for the groom's shoes (the bride's side asks, the groom's side offers). */
+export async function bid(payload: Payload, ctx: GuestCtx, b: Doc) {
+  need(ctx, "games");
+  if (!ctx.settings.joota) throw new GuestAppError("Joota chupai isn't on.", 403);
+  if (ctx.settings.jootaDeal) throw new GuestAppError("The deal is done! 🤝", 409);
+  const amt = Math.round(Number(b.amt));
+  if (!Number.isFinite(amt) || amt < 1 || amt > 10_000_000) throw new GuestAppError("Type an amount in rupees");
+  const side = ctx.side || (b.side === "bride" || b.side === "groom" ? b.side : "");
+  if (!side) throw new GuestAppError("Pick your side first");
+  await upsert(payload, await mineOf(payload, ctx, "bid"), { app: ctx.app.id, kind: "bid", by: ctx.who, name: shownName(ctx, b.as), side, status: "shown", data: { amt } });
+  bust(ctx.app.id);
+  return { ok: true };
+}
+
+/* ---------- photo IDs for the hotel ---------- */
+const idsPlanner = async (payload: Payload, ctx: GuestCtx) => {
+  need(ctx, "stay");
+  const ps = ctx.family ? await plannerState(payload, ctx.invite) : null;
+  if (!ps || !idSettings(ps.state.guestIds).on) throw new GuestAppError("The couple isn't collecting IDs here.", 403);
+  return ps.planner;
+};
+const asGuestError = (e: unknown): never => { throw e instanceof GuestIdError ? new GuestAppError(e.message, e.status) : e; };
+/** A family sends one photo ID. The reply lists what they have sent (names only: pictures never come back to the guest app). */
+export async function sendId(payload: Payload, ctx: GuestCtx, b: Doc) {
+  const p = await idsPlanner(payload, ctx);
+  await addId(payload, p, b, { by: ctx.who, family: ctx.family }).catch(asGuestError);
+  return { ok: true, list: await idsOfFamily(payload, p, ctx.who) };
+}
+export async function dropId(payload: Payload, ctx: GuestCtx, b: Doc) {
+  const p = await idsPlanner(payload, ctx);
+  await removeId(payload, p, b.id, ctx.who).catch(asGuestError);
+  return { ok: true, list: await idsOfFamily(payload, p, ctx.who) };
+}
+
+/* ---------- the venue screen (projector or TV): photos, scores, the live poll and blessings ---------- */
+export async function openScreen(payload: Payload, slug: string, key: unknown) {
+  if (!String(key ?? "").startsWith(`${SCREEN}.`)) return null;
+  const base = await openApp(payload, slug);
+  if (readKey(secret(), String(base.app.id), key) !== SCREEN) return null;
+  const state = liveState(base.invite);
+  return { ...base, state, events: eventsOf(state) };
+}
+export const screenLink = (app: Doc, slug: string) => `${appUrl(slug)}/${encodeURIComponent(makeKey(secret(), String(app.id), SCREEN))}`;
+
+export async function screenFeed(payload: Payload, scr: NonNullable<Awaited<ReturnType<typeof openScreen>>>) {
+  const appId = String(scr.app.id), s = scr.settings, on = (f: GuestAppFeature) => scr.features.includes(f);
+  const t = await tally(payload, appId);
+  const sc = scores(t, s);
+  const out: Doc = { board: sc.list.slice(0, 8).map((f) => sc.row(f)), sides: sc.sides.bride || sc.sides.groom ? sc.sides : null };
+  const news = (await payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "news" } }, { status: { equals: "shown" } }] }, sort: "-createdAt", limit: 3, depth: 0, overrideAccess: true })).docs as Doc[];
+  out.news = news.map(postOut);
+  if (on("gallery")) {
+    const pics = (await payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { status: { equals: "ready" } }] }, sort: "-createdAt", limit: 40, depth: 0, overrideAccess: true })).docs as Doc[];
+    out.gallery = pics.map(picOut(""));
+  }
+  if (on("games")) {
+    out.polls = pollsOut(t, sc, "").filter((p) => !p.closed || p.answer).slice(0, 1).map((p) => ({ ...p, counts: p.o.map((_, i) => t.posts.filter((v) => v.kind === "vote" && v.fn === p.id && v.data?.c === i).length) }));
+    if (s.songs) out.songs = songsOut(t, "").slice(0, 8);
+    if (s.joota) out.joota = jootaOut(t, s, "");
+  }
+  if (on("chat") && (s.blessings === "now" || recapOpen(scr))) out.blessings = t.posts.filter((p) => p.kind === "bless" && p.status === "shown").slice(-20).reverse().map((p) => ({ name: str(p.name, 90), text: str(p.text, 300) }));
+  return out;
 }
 
 async function galleryFor(payload: Payload, ctx: GuestCtx) {
@@ -302,12 +738,16 @@ export async function hostSummary(payload: Payload, invite: Doc | null, canEdit:
   const settings = cleanSettings(app.settings);
   const plan = effectivePlan(cfg, app);
   const appId = String(app.id);
-  const [joins, posts, photos, counts] = await Promise.all([
+  const [joins, posts, photos, counts, t] = await Promise.all([
     payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "join" } }, { status: { in: ["pending", "approved"] } }] }, sort: "-createdAt", limit: 100, depth: 0, overrideAccess: true }),
     payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { in: ["chat", "news"] } }] }, sort: "-createdAt", limit: 60, depth: 0, overrideAccess: true }),
     payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { status: { not_equals: "pending" } }] }, sort: "-createdAt", limit: 60, depth: 0, overrideAccess: true }),
     payload.count({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "chat" } }] }, overrideAccess: true }),
+    tally(payload, appId),
   ]);
+  const sc = scores(t, settings);
+  const votes = t.posts.filter((p) => p.kind === "vote");
+  const slug = String(invite.slug);
   return {
     cfg,
     invite: inv,
@@ -323,7 +763,28 @@ export async function hostSummary(payload: Payload, invite: Doc | null, canEdit:
       posts: (posts.docs as Doc[]).map((p) => ({ ...postOut(p), kind: p.kind, status: p.status })),
       photos: (photos.docs as Doc[]).map((p) => ({ id: String(p.id), t: p.files?.t?.key ? publicUrl(p.files.t.key) : "", by: str(p.guestName, 90), fn: p.appFn ?? "", status: p.status })),
       chats: counts.totalDocs,
+      events: eventsOf(liveState(invite)).map((e) => ({ id: e.id, n: e.n, d: e.d })),
+      trialUsed: Boolean(app.trialUsed),
+      trialHours: TRIAL_HOURS,
+      screen: canEdit ? screenLink(app, slug) : "",
+      stamps: canEdit ? settings.hunt.map((name, i) => ({ name, link: `${appUrl(slug)}#s=${stampCode(secret(), appId, i)}` })) : [],
+      polls: [...t.posts.filter((p) => p.kind === "poll")]
+        .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
+        .slice(0, 30)
+        .map((p) => {
+          const id = String(p.id), opts: string[] = Array.isArray(p.data?.opts) ? p.data.opts : [], vs = votes.filter((v) => v.fn === id);
+          return {
+            id, q: str(p.text, 200), type: p.data?.type === "guess" ? "guess" : "poll", o: opts, status: p.status, closed: Boolean(p.data?.closed), total: vs.length,
+            counts: opts.map((_, i) => vs.filter((v) => v.data?.c === i).length), guesses: p.data?.type === "guess" ? vs.slice(-40).map((v) => ({ name: str(v.name, 60), g: str(v.data?.g, 30) })) : [],
+            answer: p.data?.answer ?? null, winners: (sc.winners.get(id) ?? []).map((by) => sc.list.find((f) => f.by === by)?.name || "A family"),
+          };
+        }),
+      blessings: t.posts.filter((p) => p.kind === "bless").reverse().slice(0, 100).map((p) => ({ id: String(p.id), name: str(p.name, 90), text: str(p.text, 300), status: p.status, at: p.createdAt })),
+      songs: t.posts.filter((p) => p.kind === "song").map((p) => ({ id: String(p.id), text: str(p.text, 80), name: str(p.name, 90), status: p.status, votes: Array.isArray(p.data?.v) ? p.data.v.length : 0 })).sort((a, b) => b.votes - a.votes).slice(0, 60),
+      joota: settings.joota ? jootaOut(t, settings, "") : null,
+      scores: { board: sc.list.slice(0, 20).map((f) => sc.row(f)), sides: sc.sides, players: sc.list.length },
     },
+    packs: GAME_PACKS,
   };
 }
 
@@ -347,6 +808,7 @@ export async function hostAction(payload: Payload, planner: Doc, invite: Doc | n
     case "settings": {
       const s = cleanSettings({ ...cleanSettings(app.settings), ...(b.settings && typeof b.settings === "object" ? b.settings : {}) });
       await payload.update({ collection: A, id: appId, data: { settings: s, slug: invite.slug } as never, overrideAccess: true, depth: 0 });
+      bust(appId);
       return { ok: true };
     }
     case "news": {
@@ -359,6 +821,7 @@ export async function hostAction(payload: Payload, planner: Doc, invite: Doc | n
     case "show": {
       const p = await postOf(b.id);
       await payload.update({ collection: P, id: p.id, data: { status: op === "hide" ? "hidden" : "shown" } as never, overrideAccess: true, depth: 0 });
+      bust(appId);
       return { ok: true };
     }
     case "approve":
@@ -367,6 +830,59 @@ export async function hostAction(payload: Payload, planner: Doc, invite: Doc | n
       if (p.kind !== "join") throw new PlannerError("Not found", 404);
       await payload.update({ collection: P, id: p.id, data: { status: op === "approve" ? "approved" : "declined" } as never, overrideAccess: true, depth: 0 });
       return { ok: true };
+    }
+    case "poll": {
+      const q = str(b.q, 200), type = b.type === "guess" ? "guess" : "poll";
+      const opts = (Array.isArray(b.o) ? b.o : []).map((x: unknown) => str(x, 60)).filter(Boolean).slice(0, 6);
+      if (!q) throw new PlannerError("Write the question first");
+      if (type === "poll" && opts.length < 2) throw new PlannerError("Give at least two answers");
+      await payload.create({ collection: P, data: { app: appId, kind: "poll", status: "shown", by: "host", name: coupleNames(liveState(invite)), text: q, data: { type, opts: type === "poll" ? opts : [], closed: false } } as never, overrideAccess: true, depth: 0 });
+      bust(appId);
+      return { ok: true };
+    }
+    case "pollClose":
+    case "pollOpen":
+    case "pollAnswer": {
+      const p = await postOf(b.id);
+      if (p.kind !== "poll") throw new PlannerError("Not found", 404);
+      const data: Doc = { ...(p.data ?? {}), closed: op !== "pollOpen" };
+      if (op === "pollAnswer") {
+        const v = guessValue(b.answer);
+        if (!Number.isFinite(v)) throw new PlannerError("Type the answer as a number, or a time like 7:45 pm");
+        data.answer = v;
+        data.answerText = str(b.answer, 30);
+      }
+      if (op === "pollOpen") { delete data.answer; delete data.answerText; }
+      await payload.update({ collection: P, id: p.id, data: { data } as never, overrideAccess: true, depth: 0 });
+      bust(appId);
+      return { ok: true };
+    }
+    case "pin": {
+      const p = await postOf(b.id);
+      if (p.kind !== "chat" && p.kind !== "news") throw new PlannerError("Not found", 404);
+      await payload.update({ collection: P, id: p.id, data: { data: { ...(p.data ?? {}), pin: Boolean(b.on) } } as never, overrideAccess: true, depth: 0 });
+      return { ok: true };
+    }
+    case "winners": {
+      // Posts the current top families (and the sides' score) as an announcement.
+      const s = cleanSettings(app.settings);
+      const sc = scores(await tally(payload, appId), s);
+      if (!sc.list.length) throw new PlannerError("Nobody has played yet");
+      const medal = ["🥇", "🥈", "🥉"];
+      const lines = sc.list.slice(0, 3).map((f, i) => `${medal[i]} ${f.name || "A family"}: ${f.pts} points`);
+      const sides = sc.sides.bride || sc.sides.groom ? `\n\nBride's side ${sc.sides.bride} · Groom's side ${sc.sides.groom}: ${sc.sides.bride === sc.sides.groom ? "it's a tie!" : `${sc.sides.bride > sc.sides.groom ? "the bride's" : "the groom's"} side leads!`}` : "";
+      const prize = s.prizes.overall ? `\n\n🎁 ${s.prizes.overall}` : "";
+      await payload.create({ collection: P, data: { app: appId, kind: "news", status: "shown", by: "host", name: coupleNames(liveState(invite)), text: str(`🏆 The leaderboard right now\n${lines.join("\n")}${sides}${prize}`, 600) } as never, overrideAccess: true, depth: 0 });
+      return { ok: true };
+    }
+    case "trial": {
+      // A one-time free Royal trial, so a couple can see the games and camera with their guests before paying.
+      if (app.trialUsed) throw new PlannerError("You've already used your free trial.", 409);
+      const cfg = await getGuestAppConfig(payload);
+      if (effectivePlan(cfg, app).planId !== "free") throw new PlannerError("Your plan already has everything in the trial.", 409);
+      const until = new Date(Date.now() + TRIAL_HOURS * 3600_000).toISOString();
+      await payload.update({ collection: A, id: appId, data: { plan: "royal", expiresAt: until, trialUsed: true } as never, overrideAccess: true, depth: 0 });
+      return { ok: true, until };
     }
     case "photo": {
       const item = (await payload.findByID({ collection: "photo-items", id: String(b.id ?? ""), depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;

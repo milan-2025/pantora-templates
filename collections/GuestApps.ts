@@ -40,6 +40,7 @@ export const GuestApps: CollectionConfig = {
       ],
     },
     { name: "settings", type: "json", admin: { description: "The couple's settings (letter, camera shots, bingo, which parts are on)." } },
+    { name: "trialUsed", type: "checkbox", label: "Free trial used", admin: { description: "The couple has started their one free 48-hour Royal trial." } },
     {
       type: "collapsible",
       label: "Payment",
@@ -48,6 +49,7 @@ export const GuestApps: CollectionConfig = {
         { name: "orderId", type: "text", index: true, admin: { readOnly: true } },
         { name: "orderPlan", type: "text", admin: { readOnly: true } },
         { name: "orderAmount", type: "number", admin: { readOnly: true } },
+        { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
         { name: "orderPaid", type: "checkbox", admin: { readOnly: true } },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
         { name: "paidAt", type: "date", admin: { readOnly: true } },

@@ -1,4 +1,5 @@
 import "server-only";
+import { isOccasion } from "@/lib/shaadi/occasions";
 import { randomBytes, timingSafeEqual } from "crypto";
 import type { Payload } from "payload";
 import { sendWithBrevo } from "@/lib/brevo";
@@ -34,7 +35,9 @@ export const inviteUrl = (slug: string) => `${siteUrl()}/i/${slug}`;
 export async function bundleInfo(payload: Payload) {
   const g = (await payload.findGlobal({ slug: "planner-landing" as never, depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
   const price = Math.max(1, Math.round(Number(g?.bundlePrice) || 2499));
-  return { on: g?.bundleOn !== false, price, crossSell: g?.crossSellOn !== false };
+  // The invite in the bundle lasts as long as any invite plan, not as long as the planner.
+  const { months } = await getPlanConfig(payload);
+  return { on: g?.bundleOn !== false, price, crossSell: g?.crossSellOn !== false, months };
 }
 
 /** Shaadi pack (Planner Family + Invite Premium + a photo gallery plan), set in Admin → Planner landing page & promo codes. */
@@ -43,6 +46,19 @@ export async function packInfo(payload: Payload) {
   const price = Math.max(1, Math.round(Number(g?.packPrice) || 4499));
   const photoPlan = ["basic", "premium", "royal"].includes(String(g?.packPhotoPlan)) ? String(g?.packPhotoPlan) : "premium";
   return { on: g?.packOn !== false, price, photoPlan };
+}
+
+/**
+ * Has this planner bought the Shaadi pack? It is offered, and can be paid for, until then. Every planner can have a
+ * (free) gallery on its Photos page, so a linked gallery alone doesn't mean the pack was bought: packAt does (older
+ * pack orders left "Shaadi pack" on the gallery).
+ */
+export async function packBought(payload: Payload, planner: Doc) {
+  if (planner.packAt) return true;
+  if (!planner.photoGallery) return false;
+  const { findGallery } = await import("@/lib/photos/server");
+  const g = await findGallery(payload, String(planner.photoGallery)).catch(() => null);
+  return String(g?.manualNote ?? "").includes("Shaadi pack");
 }
 
 /** Shaadi pack paid: the invite goes live on Premium (made now if needed) and the couple gets a paid photo gallery. */
@@ -115,7 +131,8 @@ const sameToken = (a: string, b: string) => {
 /** "https://…/i/<link>/edit#k=<key>" (or just the two parts) → { slug, token }. */
 export function parseEditLink(link: unknown, slug?: unknown, token?: unknown) {
   if (typeof slug === "string" && typeof token === "string" && slug && token) return { slug: slug.trim(), token: token.trim() };
-  const m = /\/i\/([^/#?\s]+)\/edit\/?(?:\?[^#]*)?#(?:.*&)?k=([A-Za-z0-9]+)/.exec(String(link ?? ""));
+  const m = /\/i\/([^/#?\s]+)\/edit\/?(?:\?[^#]*)?#(?:.*&)?k=([A-Za-z0-9]+)/.exec(String(link ?? ""))
+    ?? /\/pdf-invites\/edit\/([^/#?\s]+)\/?(?:\?[^#]*)?#(?:.*&)?k=([A-Za-z0-9]+)/.exec(String(link ?? ""));
   return m ? { slug: decodeURIComponent(m[1]), token: m[2] } : null;
 }
 
@@ -141,6 +158,8 @@ export async function linkInvite(payload: Payload, planner: Doc, by: string, rol
   const theirs = idOf(invite.planner);
   if (theirs && theirs !== String(planner.id)) throw new PlannerError("That invite is already connected to another planner.", 409);
   if (mine === String(invite.id)) return invite;
+  // The planner keeps its invite's names, date and functions in step with the wedding, which would overwrite these.
+  if (isOccasion((invite.state as Doc | undefined)?.occ)) throw new PlannerError("That invite is for another function. Only a wedding invite can be connected to the planner.", 409);
 
   const st = (invite.state ?? {}) as Doc;
   let n = 0;
@@ -242,22 +261,37 @@ export async function reviewReply(payload: Payload, planner: Doc, by: string, ro
   throw new PlannerError("Unknown action");
 }
 
+/**
+ * Families marked as sent (or not) in the invite or PDF editor: the same in the planner's "Sent?" column, so its counts,
+ * "to send" list and reminders agree. If the planner can't be saved (e.g. its plan ended), the invite keeps the mark.
+ */
+export async function markSentInPlanner(payload: Payload, invite: Doc, families: InvGuest[], on = true) {
+  const pid = idOf(invite.planner);
+  if (!pid || !families.length) return;
+  try {
+    const planner = await reload(payload, pid), want = new Set(families.map((g) => String(g.k || g.n).trim().toLowerCase())), to = on ? "Yes" : "No";
+    const fams = familiesOf((planner.state ?? {}) as PState).filter((f) => want.has(f.k.trim().toLowerCase()) && f.members.some((m) => (m.invited === "Yes") !== on));
+    const ops = fams.flatMap((f) => f.members.filter((m) => (m.invited === "Yes") !== on).map((m) => ({ c: "guests" as const, id: m.id, r: { ...m, invited: to } })));
+    if (ops.length) await savePlanner(payload, pid, BY, "owner", ops, `${on ? "Invite sent to" : "Invite not sent yet to"} ${fams.length > 3 ? `${fams.length} families` : fams.map((f) => f.n).join(", ")}`);
+  } catch (e) {
+    console.error("[invite-sent]", e instanceof Error ? e.message : e);
+  }
+}
+/** Families that have a "sent" mark now and had none before. */
+export const newlySent = (before: unknown, after: unknown): InvGuest[] => {
+  const list = (v: unknown) => (Array.isArray(v) ? (v as InvGuest[]) : []), key = (g: InvGuest) => g.k || g.n;
+  const had = new Set(list(before).filter((g) => g.s).map(key));
+  return list(after).filter((g) => g.s && !had.has(key(g)));
+};
+
 /* ---------- what the planner shows ---------- */
 
 export async function inviteSummary(payload: Payload, planner: Doc) {
   const [bundle, pk] = await Promise.all([bundleInfo(payload), packInfo(payload)]);
-  // The Shaadi pack is offered until it's bought. Every planner can have a (free) gallery on its Photos page now, so a
-  // linked gallery alone doesn't mean the pack was bought: packAt does (older pack orders left "Shaadi pack" on the gallery).
-  let packBought = Boolean(planner.packAt);
-  if (!packBought && planner.photoGallery) {
-    const { findGallery } = await import("@/lib/photos/server");
-    const g = await findGallery(payload, String(planner.photoGallery)).catch(() => null);
-    packBought = String(g?.manualNote ?? "").includes("Shaadi pack");
-  }
-  const pack = { on: pk.on && !packBought, price: pk.price, photoPlan: pk.photoPlan };
+  const pack = { on: pk.on && !(await packBought(payload, planner)), price: pk.price, photoPlan: pk.photoPlan };
   const photos = planner.photoGallery ? { url: `${siteUrl()}/p/${planner.photoGallery}` } : null;
   const invite = await linkedInvite(payload, planner);
-  if (!invite) return { linked: false as const, bundle: { on: bundle.on, price: bundle.price }, pack, photos };
+  if (!invite) return { linked: false as const, bundle: { on: bundle.on, price: bundle.price, months: bundle.months }, pack, photos };
   const live = isLive(invite as never);
   const premium = live && planRank(invite.plan) >= planRank("premium");
   const url = inviteUrl(invite.slug);
@@ -277,7 +311,7 @@ export async function inviteSummary(payload: Payload, planner: Doc) {
     sent: (Array.isArray(st.gu) ? (st.gu as Doc[]) : []).filter((g) => g?.s).map((g) => String(g.k || g.n || "")).filter(Boolean).slice(0, 600),
     replies: replies.totalDocs,
     review: (review.docs as Doc[]).map((r) => ({ id: String(r.id), name: r.name, guests: r.guests, events: r.events ?? "", meal: r.meal ?? "", message: r.message ?? "", side: r.side ?? "", at: r.createdAt })),
-    bundle: { on: bundle.on && !premium, price: bundle.price },
+    bundle: { on: bundle.on && !premium, price: bundle.price, months: bundle.months },
     pack,
     photos,
   };
@@ -287,7 +321,7 @@ export const editUrlOf = (invite: Doc) => editLink(invite as never);
 
 /* ---------- bundle ---------- */
 
-/** Planner + Invite bundle paid: the planner's invite (made now if needed) goes live on Premium. */
+/** Planner + Invite bundle paid: the planner's invite (made now if needed) goes live on Premium, as a website (/i) and as PDFs (/pdf). */
 export async function grantBundleInvite(payload: Payload, planner: Doc, note = "Planner + Invite bundle") {
   const invite = await createInviteFor(payload, planner);
   if (isLive(invite as never) && planRank(invite.plan) >= planRank("premium")) return invite;
@@ -355,7 +389,7 @@ export async function sendCrossSells(payload: Payload, now = Date.now()) {
 
   const pl = await payload.find({
     collection: "planners",
-    where: { and: [{ status: { equals: "paid" } }, { paidAt: { less_than: before } }, { paidAt: { greater_than: after } }, { invite: { exists: false } }, { crossSellAt: { exists: false } }] },
+    where: { and: [{ status: { equals: "paid" } }, { paidAt: { less_than: before } }, { paidAt: { greater_than: after } }, { invite: { exists: false } }, { crossSellAt: { exists: false } }, { or: [{ studio: { exists: false } }, { studio: { equals: null } }] }] },
     limit: 40, depth: 0, overrideAccess: true,
   });
   for (const p of pl.docs as Doc[]) {
@@ -365,7 +399,7 @@ export async function sendCrossSells(payload: Payload, now = Date.now()) {
         subject: "Send your guests a beautiful invite, straight from your planner 💌",
         html: shell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Your guest list is ready. Time to invite them!</h2>
           <p>Make a digital wedding invite from your planner in one tap: names, date, functions and families are filled in for you.</p>
-          <ul style="padding-left:18px;line-height:1.6"><li>A personal link for every family, showing only their functions</li><li>Send it from the planner's WhatsApp button</li><li>RSVPs and blessings come back into your guest list by themselves</li></ul>
+          <ul style="padding-left:18px;line-height:1.6"><li>A personal link for every family, showing only their functions</li><li>Send it as a website, a PDF or both: every invite plan includes the two</li><li>Send it from the planner's WhatsApp button</li><li>RSVPs and blessings come back into your guest list by themselves</li></ul>
           <p>${btn(`${siteUrl()}/planner#invite`, "Make my invite")}</p>`),
       });
       planners++;

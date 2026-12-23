@@ -14,6 +14,17 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
   );
 }
 
+/** Like Field, for a set of buttons: not a <label>, so tapping the space around them doesn't press the first one. */
+export function Group({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="mb-1.5 text-sm font-semibold text-plum">{label}</p>
+      {children}
+      {hint ? <p className="mt-1 text-xs text-charcoal/70">{hint}</p> : null}
+    </div>
+  );
+}
+
 export function Money({ value, onChange, step = 100, suffix }: { value: number; onChange: (n: number) => void; step?: number; suffix?: string }) {
   return (
     <span className="flex items-center rounded-xl border border-plum/15 bg-paper focus-within:border-plum/50">
@@ -236,4 +247,58 @@ export function useSaved<T extends object>(key: string, initial: T) {
     } catch {}
   }, [key, value]);
   return [value, setValue] as const;
+}
+
+/** A plain text, date or time box. */
+export function TextBox({
+  value, onChange, placeholder, max, type = "text", numeric, label,
+}: { value: string; onChange: (s: string) => void; placeholder?: string; max?: number; type?: "text" | "date" | "time" | "tel"; numeric?: boolean; label?: string }) {
+  return (
+    <input
+      type={type}
+      value={value}
+      maxLength={max}
+      placeholder={placeholder}
+      inputMode={numeric ? "numeric" : undefined}
+      aria-label={label}
+      autoComplete="off"
+      onChange={(e) => onChange(e.target.value)}
+      className="min-h-11 w-full min-w-0 rounded-xl border border-plum/15 bg-paper px-3 py-2.5 outline-none placeholder:text-charcoal/35 focus:border-plum/50"
+    />
+  );
+}
+
+/** Copies text and says so for a moment. Falls back to a hidden box where the clipboard isn't allowed (in-app browsers). */
+export function CopyButton({ text, dark, big }: { text: string; dark?: boolean; big?: boolean }) {
+  const [state, setState] = useState<"" | "ok" | "no">("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const copy = async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = text;
+      t.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(t);
+      t.select();
+      try { ok = document.execCommand("copy"); } catch {}
+      t.remove();
+    }
+    setState(ok ? "ok" : "no");
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState(""), 1800);
+  };
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={big ? undefined : `Copy ${text}`}
+      className={`shrink-0 rounded-full font-semibold ${big ? "px-5 py-2.5" : "min-h-10 px-3 text-sm"} ${dark ? "text-cream ring-1 ring-cream/40 hover:bg-cream/10" : "text-plum hover:bg-plum/5"}`}
+    >
+      {state === "ok" ? "Copied" : state === "no" ? "Couldn't copy" : "Copy"}
+    </button>
+  );
 }

@@ -8,6 +8,7 @@ import {
 } from "@/lib/hostbook/server";
 import { dbs, hostFrom } from "@/lib/stays/server";
 import { mailResolve, mailRotate, mailStatus, readRawMail, receiveMail } from "@/lib/hostbook/mailbox";
+import { runWaQueue } from "@/lib/waAuto/server";
 import { runPlannerSoon } from "@/lib/planner/notifyServer";
 import { bearerMatches } from "@/lib/bearer";
 
@@ -103,11 +104,13 @@ async function handle(req: NextRequest, ctx: Ctx) {
     if (!secret) throw new HostBookError("CRON_SECRET is not set on the server. Add it in Hostinger → Node.js → Environment variables.", 503);
     if (!bearerMatches(req, secret)) throw new HostBookError("Not allowed: send Authorization: Bearer <CRON_SECRET>", 401);
     // The wedding planner's run sheet alerts and morning summary ride on this 5-minute job (lib/planner/notifyServer.ts).
-    const [hostbook, planner] = await Promise.all([
+    const [hostbook, planner, whatsapp] = await Promise.all([
       runCron(payload, { daily: url.searchParams.get("daily") === "1" }),
       runPlannerSoon(payload).catch((e) => { console.error("[planner-soon]", e); return { error: "failed" }; }),
+      // Automatic WhatsApp messages still waiting (lib/waAuto/server.ts); does nothing until it is switched on.
+      runWaQueue(payload).catch((e) => { console.error("[wa] queue", e); return { error: "failed" }; }),
     ]);
-    return { ...hostbook, planner };
+    return { ...hostbook, planner, whatsapp };
   }
 
   /* ----- signed in ----- */

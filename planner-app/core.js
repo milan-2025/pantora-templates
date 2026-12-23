@@ -1,7 +1,7 @@
 /* ---------- Pandora Indian Wedding Planner (web app) ---------- */
 const SEED = /*SEED*/null;
 const KEY = 'pandora_wedding_planner_v1';
-const COLLS = ['functions','guests','hotels','vehicles','roomAlloc','transAlloc','budgetCats','budgetLines','vendors','payments','tasks','rituals','runsheet','shagun','milni','shopping','people'];
+const COLLS = ['functions','guests','hotels','vehicles','roomAlloc','transAlloc','budgetCats','budgetLines','vendors','payments','tasks','rituals','runsheet','shagun','milni','shopping','people','tables','seats','perfs','rehears'];
 const MEM = {}; // fallback when storage is blocked
 let S = null, D = null, saveT = null;
 
@@ -70,7 +70,21 @@ function demoState() {
   st.msg = defaultMsg();
   st.msgs = defaultMsgs();
   st.demo = true;
-  return withIds(st);
+  return demoExtras(withIds(st));
+}
+
+/** Sample tables and sangeet acts for the sample wedding (the two pages' own code is in seating.js and sangeet.js). */
+function demoExtras(st) {
+  const fn = n => (st.functions.find(f => f.name === n) || {}).id || '';
+  st.tables = [['Stage side', 6], ['Table 2', 6], ['Table 3', 4]].map((t, i) => ({ id: 'tb' + (i + 1), fn: fn('Reception'), name: t[0], seats: t[1], side: '' }));
+  st.seats = st.guests.filter(g => g.group === 'Sharma Family' && (g.fn || {}).Reception).slice(0, 6).map((g, i) => ({ id: 'st' + (i + 1), table: 'tb1', guest: g.id, n: 1 }));
+  st.perfs = [
+    ['Ganesh vandana', 'Kavya', 'Classical piece', 4, 'Bride Side', 'Ready'], ['Groom’s brothers', 'Rohan, Karan, Dev', 'Bhangra mix', 5, 'Groom Side', 'Practising'],
+    ['Bride’s friends', 'Meera, Tara, Kavya', 'Retro medley', 5, 'Bride Side', 'Practising'], ['Parents’ dance', 'Both sets of parents', 'Old love song', 4, '', 'Idea'], ['The couple', 'Ananya, Arjun', 'It’s a surprise', 4, '', 'Practising']
+  ].map((x, i) => ({ id: 'pf' + (i + 1), title: x[0], who: x[1], song: x[2], mins: x[3], side: x[4], status: x[5], ord: i + 1 }));
+  st.rehears = [{ id: 'rh1', date: '2027-02-14', time: '18:00', place: 'Dance studio, C-Scheme', perf: '', notes: '' }];
+  st.sangeet = { fn: fn('Sangeet'), start: '20:30', gap: 1 };
+  return st;
 }
 
 function defaultMsg() {
@@ -104,8 +118,8 @@ function defaultMsgs() {
   };
 }
 const MSG_HELP = { invite: '{name} {link} {bride} {groom} {date} {city}', remind: '{name} {bride} {groom} {date} {city}', stay: '{name} {hotel} {room} {checkin} {checkout} {pickup} {bride} {groom} {date} {city}', thanks: '{name} {gift} {bride} {groom} {date} {city}', pay: '{vendor} {payment} {amount} {due} {item} {bride} {groom} {date} {city}', task: '{name} {task} {deadline} {daysleft} {priority} {function} {category} {notes} {bride} {groom} {date} {city}', tasklist: '{name} {count} {tasks} {bride} {groom} {date} {city}' };
-/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link}. */
-function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
+/** The invitation; with a connected, live wedding invite, a line with the family's invite link is added if the template has no {link} or {pdf}. */
+function inviteText() { const t = S.msg || ''; return typeof INV !== 'undefined' && INV && INV.linked && INV.live && t.indexOf('{link}') < 0 && t.indexOf('{pdf}') < 0 ? t + '\n\n💌 Your invitation: {link}' : t; }
 const msgText = k => k === 'invite' ? inviteText() : ((S.msgs || {})[k] || defaultMsgs()[k] || '');
 function fillMsg(tpl, vals) {
   const s = S.settings, all = Object.assign({ bride: s.bride || '', groom: s.groom || '', date: dlong(s.date), city: s.city || '' }, vals || {});
@@ -157,7 +171,8 @@ function freshState() {
   st.settings = { bride: '', groom: '', date: '', city: '', start: fd(today()) };
   st.totalBudget = 0;
   st.functions = st.functions.map(f => ({ id: f.id, name: f.name, active: f.active, time: f.time || '' }));
-  ['guests','hotels','vehicles','roomAlloc','transAlloc','vendors','payments','runsheet','shagun','shopping'].forEach(c => { st[c] = []; });
+  ['guests','hotels','vehicles','roomAlloc','transAlloc','vendors','payments','runsheet','shagun','shopping','tables','seats','perfs','rehears'].forEach(c => { st[c] = []; });
+  st.sangeet = {};
   st.tasks.forEach(t => { t.status = 'Not Started'; t.who = rep(t.who); });
   st.rituals.forEach(r => { r.status = 'To arrange'; r.who = rep(r.who); });
   st.milni.forEach(m => { m.bride = ''; m.groom = ''; m.amount = ''; m.done = 'No'; m.gift = m.gift || ''; });
@@ -181,6 +196,7 @@ function normalize(st) {
   st.msgs = Object.assign(defaultMsgs(), st.msgs && typeof st.msgs === 'object' ? st.msgs : {});
   if (st.totalBudget == null) st.totalBudget = 0;
   if (!st.msg) st.msg = defaultMsg();
+  if (!st.sangeet || typeof st.sangeet !== 'object' || Array.isArray(st.sangeet)) st.sangeet = {};
   if (!st.cols || typeof st.cols !== 'object') st.cols = {};
   return withIds(st);
 }
@@ -196,6 +212,18 @@ function dirty() { if (typeof CLOUD !== 'undefined' && CLOUD.readOnly) return; s
 
 /* ---------- derived numbers (the "formulas" of the Excel) ---------- */
 const d = () => D || (D = compute());
+
+/* A guest row can stand for a whole party: the head's name and number, and `plus`, how many come with them (not named). */
+const PLUS_MAX = 49;
+const plusOf = g => Math.min(PLUS_MAX, Math.max(0, Math.floor(num(g && g.plus))));
+/** People on one guest row, and on several. */
+const heads = g => 1 + plusOf(g);
+const headsOf = gs => gs.reduce((t, g) => t + heads(g), 0);
+/** One answer for the whole party: v is 'C' (coming) or 'N' (not coming), for every function they are invited to. */
+function partyAnswer(g, v) {
+  g.rsvp = v === 'C' ? 'Confirmed' : 'Declined';
+  Object.keys(g.fn || {}).forEach(f => { if (g.fn[f]) g.fn[f] = v; });
+}
 
 function fnState(g, fn) {
   const c = (g.fn || {})[fn];
@@ -231,22 +259,23 @@ function compute() {
   /* groups */
   o.groups = new Map();
   G.forEach(g => { const k = gk(g); if (!o.groups.has(k)) o.groups.set(k, []); o.groups.get(k).push(g); });
-  o.nGuests = G.length; o.nGroups = o.groups.size;
-  o.sent = G.filter(g => g.invited === 'Yes').length;
-  o.conf = G.filter(g => g.rsvp === 'Confirmed').length;
-  o.decl = G.filter(g => g.rsvp === 'Declined').length;
+  o.nGuests = headsOf(G); o.nGroups = o.groups.size;
+  /* invitations go to rows (one message for a whole party); everything else counts people */
+  o.nInvites = G.length; o.sent = G.filter(g => g.invited === 'Yes').length;
+  o.conf = headsOf(G.filter(g => g.rsvp === 'Confirmed'));
+  o.decl = headsOf(G.filter(g => g.rsvp === 'Declined'));
   o.await = o.nGuests - o.conf - o.decl;
   /* functions */
   const fns = S.functions.filter(f => f.active !== 'No' && f.name);
   o.fns = fns.map(f => {
     const r = { f, inv: 0, conf: 0, pend: 0, decl: 0, a: { Confirmed: 0, Pending: 0 }, k: { Confirmed: 0, Pending: 0 }, diet: {} };
     G.forEach(g => {
-      const s = fnState(g, f.name); if (!s) return;
-      r.inv++; if (s === 'Confirmed') r.conf++; else if (s === 'Pending') r.pend++; else r.decl++;
+      const s = fnState(g, f.name), n = heads(g); if (!s) return;
+      r.inv += n; if (s === 'Confirmed') r.conf += n; else if (s === 'Pending') r.pend += n; else r.decl += n;
       if (s !== 'Declined') {
         const age = g.age || 'Adult';
-        if (age === 'Adult') r.a[s]++; else if (age === 'Child') r.k[s]++;
-        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : 1);
+        if (age === 'Adult') r.a[s] += n; else if (age === 'Child') r.k[s] += n;
+        const dt = g.diet || 'Not specified'; r.diet[dt] = (r.diet[dt] || 0) + (age === 'Infant' ? 0 : n);
       }
     });
     const c = S.cat, pf = c.perFn[f.name] || { meal: 'Dinner', cost: 0 };
@@ -260,7 +289,7 @@ function compute() {
   const hk = h => h.hotel + ' - ' + h.type;
   o.hotelKey = hk;
   o.stayNeed = new Map();
-  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.stay === 'Yes') o.stayNeed.set(gk(g), (o.stayNeed.get(gk(g)) || 0) + heads(g)); });
   o.stayNeedN = Array.from(o.stayNeed.values()).reduce((a, b) => a + b, 0);
   o.roomCalc = {};
   /* beds per family per night, added up across all its rows (a family can be split across room types or hotels) */
@@ -314,7 +343,7 @@ function compute() {
   const vk = v => v.operator + ' - ' + v.type;
   o.vehKey = vk;
   o.trNeed = new Map();
-  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + 1); });
+  G.forEach(g => { if (g.transport === 'Yes') o.trNeed.set(gk(g), (o.trNeed.get(gk(g)) || 0) + heads(g)); });
   o.trNeedN = Array.from(o.trNeed.values()).reduce((a, b) => a + b, 0);
   o.trCalc = {};
   /* seats per family per day, added up across its rows */

@@ -1,4 +1,5 @@
 import "server-only";
+import { markPreview } from "@/lib/previewMark";
 import { STUDIO_HTML } from "./studioHtml";
 import { trackingScript } from "@/lib/tracking";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
@@ -16,7 +17,8 @@ export function studioResponse(
   og: { image?: string | null; description?: string | null } = {},
   /** Only the public invite maker (/shaadi) is a landing page; guests' invites and edit links stay out of search. */
   /** inline: a live invite's public view (what /api/shaadi/public returns), so a guest page needs no first fetch. */
-  opts: { indexable?: boolean; inline?: unknown } = {},
+  /** preview: the free preview link, with the watermark over the page. */
+  opts: { indexable?: boolean; inline?: unknown; preview?: boolean } = {},
 ) {
   const description = og.description || "You are invited. Tap to open your invitation.";
   const image = og.image || `${site()}/shaadi/og.jpg`;
@@ -40,5 +42,5 @@ export function studioResponse(
   else html = html.replace("</head>", () => `${trackingScript("invites", { view: false })}<script src="/pt-review.js" data-product="invites" data-app="your invite" data-auto defer></script></head>`);
   const headers: Record<string, string> = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
   if (!opts.indexable) headers["x-robots-tag"] = "noindex";
-  return new Response(html, { headers });
+  return new Response(opts.preview ? markPreview(html) : html, { headers });
 }

@@ -175,8 +175,9 @@ export const Affiliates: CollectionConfig = {
                 { label: "Premium", value: "premium" },
                 { label: "Royal", value: "royal" },
                 { label: "Renewal (1 more year)", value: "renew" },
+                { label: "Photo book", value: "book" },
               ],
-              admin: { width: "60%", condition: (_, row) => row?.kind === "photos", description: "Empty = every photo gallery plan and renewal" },
+              admin: { width: "60%", condition: (_, row) => row?.kind === "photos", description: "Empty = every photo gallery plan, the renewal and the photo book" },
             },
             {
               name: "hostbookPlan",

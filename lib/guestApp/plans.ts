@@ -52,7 +52,7 @@ export const DEFAULT_GUEST_APP_PLANS: GuestAppPlan[] = [
     tagline: "For most weddings",
     families: 120,
     unlocks: [...BASE_FEATURES, "letter", "chat", "stay"],
-    features: [{ text: "Up to 120 families" }, { text: "A personal letter to each family" }, { text: "Guest chat: everyone, bride's side, groom's side" }, { text: "Each family's hotel, room and pickup" }],
+    features: [{ text: "Up to 120 families" }, { text: "A personal letter to each family" }, { text: "Guest chat: everyone, bride's side, groom's side" }, { text: "Each family's hotel, room and pickup" }, { text: "Guests send their photo IDs for the hotel" }],
   },
   {
     planId: "royal",

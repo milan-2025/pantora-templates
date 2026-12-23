@@ -43,5 +43,10 @@ describe("guest invite page (end-to-end test fixes)", () => {
     expect(STUDIO_HTML).not.toContain('"https://wa.me/"+(S.wa||"")');
     expect(STUDIO_HTML).not.toContain("paid add-on");
     expect(STUDIO_HTML).toContain('if(GM&&keys()[decodeURIComponent(GM[1])])');
+    // Before the guest opens the invite: no empty photos, no RSVP form for a family with no functions.
+    expect(STUDIO_HTML).toContain("GPAGE=!!(window.PUB0&&PUB0.state)");
+    // Editor: a sparse saved version (made by the planner) is compared as the editor holds it, and the preview card names the venue.
+    expect(STUDIO_HTML).toContain("function pubKey(");
+    expect(STUDIO_HTML).toContain("esc(ogBlurb())");
   });
 });

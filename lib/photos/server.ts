@@ -13,6 +13,7 @@ import {
 import { getPhotoPlans, planOf } from "@/lib/photos/plans";
 import { deleteObjects, objectSize, publicUrl, readUrl, uploadUrl } from "@/lib/photos/s3";
 import { passValid } from "@/lib/embedPass";
+import { bookUnlocked, cleanBook } from "@/lib/photos/book";
 import { faceSettingsOf } from "@/lib/photos/faces";
 import { appSecret } from "@/lib/appSecret";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
@@ -195,8 +196,15 @@ export async function manageView(payload: Payload, g: Doc) {
     usage: { photos: u.photos, videos: u.videos, videoBytes: u.videoBytes, bytes: u.bytes },
     bunny: bunnyEnabled(),
     faces: { allowed: plan.faces, ...faceSettingsOf(g.faceSettings) },
+    book: { saved: g.book ?? null, unlocked: bookUnlocked(g, plan), price: cfg.bookPrice, included: cfg.plans.filter((p) => p.book && p.id !== "free").map((p) => p.name) },
     items: items.map((d) => itemOut(d, { originals: true, full: true })),
   };
+}
+
+/** Keeps the couple's photo book as they arrange it. Sending no pages clears it. */
+export async function saveBook(payload: Payload, g: Doc, raw: unknown) {
+  await payload.update({ collection: G, id: g.id, data: { book: cleanBook(raw) } as never, overrideAccess: true, depth: 0 });
+  return { ok: true };
 }
 
 /** Settings the couple can change. */
@@ -538,9 +546,9 @@ export async function publicView(payload: Payload, g: Doc, opts: { pass: string 
 
 export async function quote(payload: Payload, g: Doc, want: string, coupon?: string) {
   const cfg = await getPhotoPlans(payload);
-  const { base, full, name } = orderBase(cfg.plans, cfg.renewalPrice, g, want);
+  const { base, full, name } = orderBase(cfg.plans, cfg.renewalPrice, g, want, cfg.bookPrice);
   if (!coupon) return { total: base, discount: 0, name };
-  const q = await quoteWithCode(payload, coupon, { kind: "photos", plan: want, name: want === "renew" ? "renewals" : `the ${name} plan` }, base, full);
+  const q = await quoteWithCode(payload, coupon, { kind: "photos", plan: want, name: want === "renew" ? "renewals" : want === "book" ? "the photo book" : `the ${name} plan` }, base, full);
   if (q.error) throw new PhotosError(q.error);
   return { total: q.total, discount: q.discount, name, label: q.label };
 }
@@ -553,6 +561,13 @@ export async function markPhotosPaid(payload: Payload, orderId: string, paymentI
   if (g.lastPaidOrder === orderId) return { found: true as const, alreadyPaid: true };
   const cfg = await getPhotoPlans(payload);
   const bought = String(g.orderPlan ?? "basic");
+  if (bought === "book") {
+    // On its own the book unlocks the print file and nothing else: the plan and the end date stay as they were.
+    const at = new Date().toISOString();
+    await payload.update({ collection: G, id: g.id, data: { bookPaidAt: at, lastPaidOrder: orderId, ...(paymentId ? { paymentId } : {}) } as never, overrideAccess: true, depth: 0 });
+    await sendBookPaid(g).catch((e) => console.error("[photos] book email", e));
+    return { found: true as const, alreadyPaid: false };
+  }
   const next = afterPayment(cfg.plans, g, bought);
   const plan = planOf(cfg, next.plan);
   await payload.update({
@@ -780,6 +795,17 @@ async function sendPaid(g: Doc, planName: string, renewal: boolean) {
     html: shell(`<h2 style="margin:0 0 8px">Thank you!</h2>
       <p>${renewal ? "Your gallery stays online" : `Your gallery is now on the ${esc(planName)} plan and stays online`} until <b>${until}</b>.</p>
       ${button(manageLink(g), "Open my dashboard")}<p>Share with guests: <a href="${guestLink(g)}">${guestLink(g)}</a></p>`),
+  });
+}
+
+async function sendBookPaid(g: Doc) {
+  if (!g.contactEmail) return;
+  await sendWithBrevo({
+    to: [{ email: g.contactEmail }],
+    subject: "Your photo book is ready to download",
+    html: shell(`<h2 style="margin:0 0 8px">Thank you!</h2>
+      <p>The print-ready PDF of your photo book is unlocked. Open the <b>Photo book</b> tab in your dashboard, make any last changes and choose <b>Download</b>. You can change the book and download it again whenever you like while your photos are in the gallery.</p>
+      ${button(manageLink(g), "Open my photo book")}`),
   });
 }
 
