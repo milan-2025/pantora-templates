@@ -42,7 +42,7 @@
     "Wedding recap": "शादी की यादें", "See the recap": "यादें देखें", "Save as PDF": "PDF में सेव करें", "Share": "शेयर करें", "photos": "फ़ोटो", "bingos": "बिंगो", "messages": "संदेश", "blessings": "आशीर्वाद", "families played": "परिवार खेले",
     "Sounds": "आवाज़", "Snap a photo as proof?": "सबूत के लिए फ़ोटो लें?", "uses 1 camera shot": "1 कैमरा शॉट लगेगा", "Snap": "फ़ोटो लें", "Skip": "छोड़ें",
     "1 square to bingo!": "बिंगो से 1 खाना दूर!", "A poll is live": "एक पोल चल रहा है", "The camera is open": "कैमरा खुला है", "Vote": "वोट करें",
-    "Free": "फ़्री", "Tap a square when you've done it. A full row, column or diagonal is a bingo!": "काम पूरा होने पर खाने पर टैप करें। पूरी लाइन (आड़ी, खड़ी या तिरछी) = बिंगो!"
+    "Free": "फ़्री", "right": "सही", "to go": "बाकी", "All done": "सब पूरे", "Live": "लाइव", "bid": "बोली", "bids": "बोलियाँ", "Gap": "फ़ासला", "Play any game to get on the board": "कोई भी खेल खेलिए और बोर्ड पर आइए", "Tap a square when you've done it. A full row, column or diagonal is a bingo!": "काम पूरा होने पर खाने पर टैप करें। पूरी लाइन (आड़ी, खड़ी या तिरछी) = बिंगो!"
   };
   var t = function (s) { return LANG === "hi" && HI[s] ? HI[s] : s; };
   var on = function (f) { return (D.features || []).indexOf(f) >= 0; };
@@ -499,11 +499,34 @@
   function gamesOn() {
     return GAMES.filter(function (g) { var k = g[0]; return k === "quiz" ? (D.quiz || []).length : k === "hunt" ? (D.hunt || []).length : k === "songs" ? D.songs : k === "joota" ? D.joota : true; });
   }
+  /** The little progress line under each game in the picker: "3/9", "1/3", "#2"… */
+  function gameNote(k) {
+    if (!READY) return "";
+    if (k === "bingo") { var e = bingoEvent(); return e ? ((FEED.marks || {})[e.id] || []).length + "/" + cellsN() : ""; }
+    if (k === "quiz") return ((FEED.quiz || {}).ans || []).filter(function (a) { return a >= 0; }).length + "/" + (D.quiz || []).length;
+    if (k === "hunt") return (FEED.stamps || []).length + "/" + (D.hunt || []).length;
+    if (k === "songs") return (FEED.songs || []).length ? String(FEED.songs.length) : "";
+    if (k === "scores") return FEED.me && FEED.me.rank ? "#" + FEED.me.rank : "";
+    return "";
+  }
+  /** Your points and rank, on top of every game; tap for the family leaderboard. */
+  function meBar() {
+    if (!READY || !FEED.me || GAME === "scores") return "";
+    var me = FEED.me, side = D.side === "bride" ? t("Bride's side") : D.side === "groom" ? t("Groom's side") : "";
+    return '<button class="mebar" data-game="scores"><span class="mepts"><b>' + me.pts + "</b> " + esc(t("points")) + "</span>" +
+      '<span class="sp mut">' + (me.rank ? esc(t("Rank")) + " #" + me.rank + " / " + me.of : esc(t("Play any game to get on the board"))) + "</span>" +
+      (side ? '<span class="side ' + esc(D.side) + '">' + esc(side) + "</span>" : "") + '<span aria-hidden="true">›</span></button>';
+  }
   function games(m) {
     var list = gamesOn();
     if (!list.some(function (g) { return g[0] === GAME; })) GAME = "bingo";
     var open = (FEED.polls || []).filter(function (p) { return !p.closed && p.mine == null; }).length;
-    m.innerHTML = '<div class="gtabs">' + list.map(function (g) { return '<button class="chip' + (g[0] === GAME ? " on" : "") + '" data-game="' + g[0] + '">' + g[1] + " " + esc(t(g[2])) + (g[0] === "polls" && open ? ' <i class="dot"></i>' : "") + "</button>"; }).join("") + '</div><div id="g"></div>';
+    m.innerHTML = meBar() + '<div class="gpick" role="tablist" style="--n:' + list.length + '">' + list.map(function (g) {
+      var sel = g[0] === GAME, note = gameNote(g[0]);
+      return '<button class="gt' + (sel ? " on" : "") + '" role="tab" aria-selected="' + sel + '" data-game="' + g[0] + '"><i>' + g[1] + (g[0] === "polls" && open ? '<s class="dot" aria-label="' + esc(t("A poll is live")) + '"></s>' : "") + "</i><span>" + esc(t(g[2])) + "</span>" + (note ? "<em>" + esc(note) + "</em>" : "") + "</button>";
+    }).join("") + '</div><div id="g"></div>';
+    var pick = $(".gpick", m), sel = $(".gt.on", m);
+    if (pick && sel && pick.scrollWidth > pick.clientWidth) pick.scrollLeft = Math.max(0, sel.offsetLeft - (pick.clientWidth - sel.offsetWidth) / 2);
     Array.prototype.forEach.call(m.querySelectorAll("[data-game]"), function (b) { b.onclick = function () { GAME = b.getAttribute("data-game"); ls.set("ga_game", GAME); swapMode = false; chime("tap"); draw(); }; });
     ({ bingo: bingo, quiz: quiz, polls: polls, hunt: hunt, songs: songs, joota: joota, scores: scoresTab }[GAME] || bingo)($("#g", m));
   }
@@ -512,6 +535,10 @@
   /* ----- bingo ----- */
   function sizeN() { return D.bingoSize || 3; }
   function freeN() { return D.freeCell == null ? -1 : D.freeCell; }
+  /** Squares a guest can mark (the free middle square doesn't count). */
+  function cellsN() { return sizeN() * sizeN() - (freeN() >= 0 ? 1 : 0); }
+  /** The function whose board is showing: the one picked, else the live one, else the next. */
+  function bingoEvent() { var list = D.events || []; return list.filter(function (x) { return x.id === gameFn; })[0] || liveEvent() || nextEvent() || list[0] || null; }
   function winLines() {
     var n = sizeN(), out = [], r, c, a, b;
     for (r = 0; r < n; r++) { a = []; for (c = 0; c < n; c++) a.push(r * n + c); out.push(a); }
@@ -542,18 +569,27 @@
   function bingo(m) {
     var list = D.events || [];
     if (!list.length) { m.innerHTML = '<div class="card empty">🎯 Bingo starts once the couple adds the functions. Check back soon!</div>'; return; }
-    var e = list.filter(function (x) { return x.id === gameFn; })[0] || liveEvent() || nextEvent() || list[0]; gameFn = e.id;
+    var e = bingoEvent(); gameFn = e.id;
     var size = sizeN(), free = freeN(), board = (D.bingo || {})[e.id] || [], marks = ((FEED.marks || {})[e.id] || []).slice();
     var lines = countLines(marks), full = marks.length > 0 && fullOf(marks), left = swapLeft(e.id);
+    // Squares in a finished line glow gold; the one square missing from an almost-done line gets a hint.
+    var done = function (i) { return i === free || marks.indexOf(i) >= 0; }, win = {}, hot = {};
+    winLines().forEach(function (l) {
+      var miss = l.filter(function (i) { return !done(i); });
+      if (!miss.length) l.forEach(function (i) { win[i] = 1; }); else if (miss.length === 1) hot[miss[0]] = 1;
+    });
     var hint = swapMode ? t("Tap a square you can't do to swap it for a new one.") : size === 3 ? t("Tap a square when you've done it. Three in a row is a bingo!") : t("Tap a square when you've done it. A full row, column or diagonal is a bingo!");
     var swapUi = !D.swapMins ? "" : swapMode ? '<button class="btn sm" data-swap>' + esc(t("Cancel")) + "</button>" : left > 0 ? '<span class="pill">🔄 ' + esc(t("Next swap in")) + ' <b data-swapt>' + mmss(left) + "</b></span>" : '<button class="btn sm ghost" data-swap>🔄 ' + esc(t("Swap a square")) + "</button>";
+    var pct = Math.round((marks.length / cellsN()) * 100);
     var h = '<div class="card"><h2>🎯 ' + esc(t("Wedding bingo")) + '</h2><p class="mut">' + esc(hint) + "</p>" + prize("bingo") +
-      '<div class="chips" style="margin-bottom:12px">' + list.map(function (x) { return '<button class="chip' + (x.id === e.id ? " on" : "") + '" data-gfn="' + esc(x.id) + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" +
+      (list.length > 1 ? '<div class="seg">' + list.map(function (x) { return '<button class="' + (x.id === e.id ? "on" : "") + '" aria-pressed="' + (x.id === e.id) + '" data-gfn="' + esc(x.id) + '">' + esc(x.ic ? x.ic + " " : "") + esc(x.n) + "</button>"; }).join("") + "</div>" : "") +
+      '<div class="bstat"><span><b>' + marks.length + "</b> / " + cellsN() + " " + esc(t("squares")) + '</span><span class="sp"></span><span>🎯 <b>' + lines + "</b> " + esc(t(lines === 1 ? "line" : "lines")) + '</span></div><div class="prog"><span style="width:' + pct + '%"></span></div>' +
       '<div class="board s' + size + (swapMode ? " swapping" : "") + '">' + board.map(function (sq, i) {
-        if (i === free) return '<div class="sq on free">★<small>' + esc(t("Free")) + "</small></div>";
-        return '<button class="sq' + (marks.indexOf(i) >= 0 ? " on" : "") + (i === justSwapped ? " new" : "") + '" data-sq="' + i + '">' + esc(sq) + "</button>";
+        if (i === free) return '<div class="sq on free' + (win[i] ? " win" : "") + '">★<small>' + esc(t("Free")) + "</small></div>";
+        var mk = marks.indexOf(i) >= 0;
+        return '<button class="sq' + (mk ? " on" : "") + (win[i] ? " win" : "") + (hot[i] && !swapMode ? " hot" : "") + (i === justSwapped ? " new" : "") + '" aria-pressed="' + mk + '" data-sq="' + i + '">' + esc(sq) + "</button>";
       }).join("") + "</div>" +
-      (full ? '<div class="bingo">🃏 ' + esc(t("Full house!")) + "</div>" : lines ? '<div class="bingo">BINGO! ×' + lines + "</div>" : "") +
+      (full ? '<div class="bingo">🃏 ' + esc(t("Full house!")) + "</div>" : lines ? '<div class="bingo">BINGO!' + (lines > 1 ? " ×" + lines : "") + "</div>" : "") +
       (swapUi ? '<div class="row" style="justify-content:center;margin-top:12px">' + swapUi + "</div>" : "") + "</div>";
     justSwapped = -1;
     var lb = FEED.leaders || [];
@@ -580,7 +616,7 @@
       };
     });
   }
-  function medal(i) { return i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1; }
+  function medal(i) { return i < 3 ? '<span class="md">' + ["🥇", "🥈", "🥉"][i] + "</span>" : '<span class="rk">' + (i + 1) + "</span>"; }
   function doSwap(e, i) {
     if (swapLeft(e.id) > 0) { toast(t("Next swap in") + " " + mmss(swapLeft(e.id))); return; }
     api({ op: "swap", fn: e.id, cell: i }).then(function (r) {
@@ -609,12 +645,14 @@
   function quiz(m) {
     var Q = D.quiz || [], F = FEED.quiz || { ans: [], right: [] }, A = F.ans || [], R = F.right || [];
     var score = Q.filter(function (q, i) { return A[i] >= 0 && A[i] === R[i]; }).length, done = A.filter(function (a) { return a >= 0; }).length;
-    var h = '<div class="card"><h2>🧠 ' + esc(t("How well do you know the couple?")) + '</h2><p class="mut">' + score + " / " + Q.length + (done < Q.length ? " · " + (Q.length - done) + " to go" : "") + "</p>" + prize("quiz") +
+    var h = '<div class="card"><h2>🧠 ' + esc(t("How well do you know the couple?")) + "</h2>" +
+      '<div class="bstat"><span>✅ <b>' + score + "</b> / " + Q.length + " " + esc(t("right")) + '</span><span class="sp"></span><span class="mut">' + (done < Q.length ? (Q.length - done) + " " + esc(t("to go")) : "🎉 " + esc(t("All done"))) + '</span></div><div class="prog"><span style="width:' + (Q.length ? Math.round((done / Q.length) * 100) : 0) + '%"></span></div>' + prize("quiz") +
       Q.map(function (q, i) {
         var a = A[i] == null ? -1 : A[i];
-        return '<div class="qq"><b>' + (i + 1) + ". " + esc(q.q) + '</b><div class="opts">' + q.o.map(function (o, k) {
-          if (a < 0) return '<button class="opt" data-q="' + i + '" data-c="' + k + '">' + esc(o) + "</button>";
-          return '<div class="opt' + (k === R[i] ? " right" : k === a ? " wrong" : "") + '">' + (k === R[i] ? "✅ " : k === a ? "❌ " : "") + esc(o) + "</div>";
+        return '<div class="qq' + (a < 0 ? "" : " done") + '"><div class="qh"><span class="qn">' + (i + 1) + "</span><b>" + esc(q.q) + '</b></div><div class="opts">' + q.o.map(function (o, k) {
+          var L = '<i class="ol">' + "ABCDEFGH".charAt(k) + "</i>";
+          if (a < 0) return '<button class="opt" data-q="' + i + '" data-c="' + k + '">' + L + esc(o) + "</button>";
+          return '<div class="opt' + (k === R[i] ? " right" : k === a ? " wrong" : "") + '">' + (k === R[i] ? '<i class="ol">✓</i>' : k === a ? '<i class="ol">✕</i>' : L) + esc(o) + "</div>";
         }).join("") + "</div></div>";
       }).join("") + "</div>";
     var qb = FEED.quizBoard || [];
@@ -637,19 +675,19 @@
 
   /* ----- live polls and predictions ----- */
   function pollHtml(p) {
-    var h = '<div class="poll" data-poll="' + esc(p.id) + '"><div class="pq">' + (p.type === "guess" ? "🔮 " : "🗳️ ") + esc(p.q) + "</div>";
+    var h = '<div class="poll" data-poll="' + esc(p.id) + '"><div class="pq"><span class="sp">' + (p.type === "guess" ? "🔮 " : "🗳️ ") + esc(p.q) + "</span>" + (p.closed ? '<span class="pill">' + esc(t("Closed")) + "</span>" : '<span class="livetag">' + esc(t("Live")) + "</span>") + "</div>";
     if (p.type === "guess") {
       if (p.answer != null) h += '<p><b>' + esc(t("Answer")) + ":</b> " + esc(p.answer) + (p.winners.length ? "<br><b>" + esc(t("Closest")) + ":</b> " + p.winners.map(esc).join(", ") : "") + "</p>" + (p.won ? '<div class="bingo" style="font-size:20px">🎉 ' + esc(t("You won!")) + " +10</div>" : "") + (p.mine != null ? '<p class="mut">' + esc(t("Your guess")) + ": " + esc(p.mine) + "</p>" : "");
       else if (p.closed) h += '<p class="mut">' + esc(t("Closed")) + (p.mine != null ? " · " + esc(t("Your guess")) + ": " + esc(p.mine) : "") + "</p>";
       else h += '<div class="send"><input class="inp" maxlength="30" data-guess placeholder="e.g. 7:45 pm, or 120" value="' + esc(p.mine == null ? "" : p.mine) + '"><button class="btn" data-g>' + esc(t("Send guess")) + "</button></div>";
     } else {
       h += '<div class="opts">' + p.o.map(function (o, k) {
-        if (!p.counts) return '<button class="opt" data-v="' + k + '"' + (p.closed ? " disabled" : "") + ">" + esc(o) + "</button>";
+        if (!p.counts) return '<button class="opt vote" data-v="' + k + '"' + (p.closed ? " disabled" : "") + ">" + esc(o) + "</button>";
         var pct = p.total ? Math.round((p.counts[k] / p.total) * 100) : 0;
         return '<button class="bar' + (p.mine === k ? " on" : "") + '" data-v="' + k + '"' + (p.closed ? " disabled" : "") + '><span style="width:' + pct + '%"></span><em>' + (p.mine === k ? "✓ " : "") + esc(o) + "</em><b>" + pct + "%</b></button>";
       }).join("") + "</div>";
     }
-    return h + '<div class="mut" style="font-size:12px;margin-top:6px">' + p.total + " " + esc(t("votes")) + (p.closed ? " · " + esc(t("Closed")) : "") + "</div></div>";
+    return h + '<div class="mut" style="font-size:12px;margin-top:6px">' + p.total + " " + esc(t("votes")) + "</div></div>";
   }
   function bindPolls(m) {
     Array.prototype.forEach.call(m.querySelectorAll("[data-poll]"), function (box) {
@@ -678,14 +716,14 @@
     var names = D.hunt || [], have = FEED.stamps || [], n = names.filter(function (x, i) { return have.indexOf(i) >= 0; }).length;
     m.innerHTML = '<div class="card"><h2>🗺️ ' + esc(t("Scavenger hunt")) + '</h2><p class="mut">' + esc(t("Find the QR codes at the venue and scan them with your phone camera.")) + "</p>" +
       '<div class="prog"><span style="width:' + (names.length ? Math.round((n / names.length) * 100) : 0) + '%"></span></div><p><b>' + n + " / " + names.length + "</b> " + esc(t("stamps")) + (n === names.length && n ? " · 🗺️ Explorer!" : "") + "</p>" +
-      '<div class="stamps">' + names.map(function (x, i) { var ok = have.indexOf(i) >= 0; return '<div class="stamp' + (ok ? " on" : "") + '"><i>' + (ok ? "✅" : "❔") + "</i>" + esc(x) + "</div>"; }).join("") + "</div></div>";
+      '<div class="stamps">' + names.map(function (x, i) { var ok = have.indexOf(i) >= 0; return '<div class="stamp' + (ok ? " on" : "") + '"><i>' + (ok ? "✓" : "?") + "</i><span>" + esc(x) + "</span></div>"; }).join("") + "</div></div>";
   }
 
   /* ----- song requests ----- */
   function songs(m) {
     var S = FEED.songs || [];
     m.innerHTML = '<div class="card"><h2>🎶 ' + esc(t("Song requests")) + '</h2><div class="send"><input class="inp" maxlength="80" data-song placeholder="' + esc(t("Request a song")) + '"><button class="btn" data-add>' + esc(t("Add")) + "</button></div>" +
-      (S.length ? '<div class="songs">' + S.map(function (x) { return '<div class="song"><button class="up' + (x.mine ? " on" : "") + '" data-up="' + esc(x.id) + '">▲<b>' + x.votes + '</b></button><div class="sp"><b>' + esc(x.text) + '</b><div class="mut" style="font-size:12px">' + esc(x.name) + "</div></div></div>"; }).join("") + "</div>" : '<div class="empty">' + esc(t(READY ? "No requests yet. Add the first song!" : "Loading…")) + "</div>") + "</div>";
+      (S.length ? '<div class="songs">' + S.map(function (x) { return '<div class="song"><button class="up' + (x.mine ? " on" : "") + '" aria-pressed="' + !!x.mine + '" data-up="' + esc(x.id) + '">▲<b>' + x.votes + '</b></button><div class="sp"><b>' + esc(x.text) + '</b><div class="mut" style="font-size:12px">' + esc(x.name) + "</div></div></div>"; }).join("") + "</div>" : '<div class="empty">' + esc(t(READY ? "No requests yet. Add the first song!" : "Loading…")) + "</div>") + "</div>";
     var add = function () {
       var i = $("[data-song]", m), v = i.value.trim(); if (v.length < 2) return;
       api({ op: "song", text: v, as: ls.get("ga_as") || "" }).then(function () { i.value = ""; chime(); return load(true); }).catch(function (e) { toast(e.message); });
@@ -700,7 +738,8 @@
   function joota(m) {
     var J = FEED.joota || { bride: 0, groom: 0, deal: 0, mine: 0, n: 0 }, inr = function (n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); };
     var h = '<div class="card"><h2>👟 ' + esc(t("Joota chupai")) + '</h2><p class="mut">The bride\'s side has hidden the groom\'s shoes! Bid what it should cost to get them back.</p>' +
-      '<div class="joota"><div><span>' + esc(t("Bride's side asks")) + "</span><b>" + inr(J.bride) + '</b></div><div class="vs">⚔️</div><div><span>' + esc(t("Groom's side offers")) + "</span><b>" + inr(J.groom) + "</b></div></div>";
+      '<div class="joota"><div class="jb' + (D.side === "bride" ? " mine" : "") + '"><span>' + esc(t("Bride's side asks")) + "</span><b>" + inr(J.bride) + '</b></div><div class="vs">⚔️</div><div class="jg' + (D.side === "groom" ? " mine" : "") + '"><span>' + esc(t("Groom's side offers")) + "</span><b>" + inr(J.groom) + "</b></div></div>" +
+      (J.n ? '<p class="mut" style="text-align:center;margin:0 0 6px">' + J.n + " " + esc(t(J.n === 1 ? "bid" : "bids")) + (J.bride && J.groom && !J.deal ? " · " + esc(t("Gap")) + " " + inr(Math.abs(J.bride - J.groom)) : "") + "</p>" : "");
     if (J.deal) h += '<div class="bingo">🤝 ' + esc(t("Deal done!")) + " " + inr(J.deal) + "</div>";
     else {
       if (!D.side) h += '<div class="chips" style="margin:10px 0"><button class="chip' + (bidSide === "bride" ? " on" : "") + '" data-bs="bride">' + esc(t("Bride's side")) + '</button><button class="chip' + (bidSide === "groom" ? " on" : "") + '" data-bs="groom">' + esc(t("Groom's side")) + "</button></div>";
@@ -717,16 +756,22 @@
   /* ----- scores: the two sides and every family ----- */
   function sidesHtml(sd) {
     var tot = (sd.bride || 0) + (sd.groom || 0), pct = tot ? Math.round((sd.bride / tot) * 100) : 50;
-    return '<h2>⚔️ ' + esc(t("Bride's side vs groom's side")) + '</h2><div class="tug"><span style="width:' + pct + '%"></span></div><div class="row"><b class="sp">' + esc(t("Bride's side")) + " · " + (sd.bride || 0) + '</b><b>' + (sd.groom || 0) + " · " + esc(t("Groom's side")) + "</b></div>";
+    return '<h2>⚔️ ' + esc(t("Bride's side vs groom's side")) + '</h2><div class="row sides"><div class="sp"><span>' + esc(t("Bride's side")) + "</span><b>" + (sd.bride || 0) + '</b></div><div style="text-align:right"><span>' + esc(t("Groom's side")) + "</span><b>" + (sd.groom || 0) + '</b></div></div><div class="tug"><span style="width:' + pct + '%"></span></div>';
   }
   function scoresTab(m) {
     var B = FEED.board || [], me = FEED.me;
     var h = FEED.sides ? '<div class="card">' + sidesHtml(FEED.sides) + "</div>" : "";
     if (me && me.pts) h += scoreCard().replace(/<button[^]*?<\/button>/, "");
-    h += '<div class="card"><h2>🏆 ' + esc(t("Family leaderboard")) + "</h2>" + prize("overall") + (B.length ? '<table class="lb">' + B.map(function (x, i) {
-      var up = PREV_RANK && PREV_RANK[x.name] != null && i < PREV_RANK[x.name];
+    // The top three stand on a podium (2nd, 1st, 3rd); everyone else is in the table under it.
+    var pod = B.length >= 3 ? '<div class="podium">' + [1, 0, 2].map(function (i) {
+      var x = B[i];
+      return '<div class="pp p' + (i + 1) + (x.me ? " me" : "") + '"><i>' + ["🥇", "🥈", "🥉"][i] + "</i><b>" + esc(x.name) + "</b><span>" + x.pts + " " + esc(t("points")) + '</span><div class="step">' + (i + 1) + "</div></div>";
+    }).join("") + "</div>" : "";
+    var rest = pod ? B.slice(3) : B, off = pod ? 3 : 0;
+    h += '<div class="card"><h2>🏆 ' + esc(t("Family leaderboard")) + "</h2>" + prize("overall") + (B.length ? pod + (rest.length ? '<table class="lb">' + rest.map(function (x, j) {
+      var i = j + off, up = PREV_RANK && PREV_RANK[x.name] != null && i < PREV_RANK[x.name];
       return "<tr class=\"" + (x.me ? "me " : "") + (up ? "up" : "") + "\"><td>" + medal(i) + "</td><td>" + esc(x.name) + (x.title ? '<div class="mut" style="font-size:12px">' + esc(x.title) + "</div>" : "") + '</td><td style="text-align:right"><b>' + x.pts + "</b> " + esc(t("points")) + "</td></tr>";
-    }).join("") + "</table>" : '<div class="empty">' + esc(t(READY ? "Be the first on the board!" : "Loading…")) + "</div>") + "</div>";
+    }).join("") + "</table>" : "") : '<div class="empty">' + esc(t(READY ? "Be the first on the board!" : "Loading…")) + "</div>") + "</div>";
     PREV_RANK = {}; B.forEach(function (x, i) { PREV_RANK[x.name] = i; });
     h += '<div class="card"><h3>' + esc(t("How to earn points")) + '</h3><div class="kv" style="font-size:14px"><span>🎯 Bingo</span><div>1 a square · 5 a line · 10 a full card</div><span>🧠 Quiz</span><div>3 a right answer</div><span>📸 Camera</span><div>1 a photo</div><span>🗺️ Hunt</span><div>3 a stamp</div><span>🗳️ Polls</span><div>1 a vote · 10 for the closest guess</div><span>💌 Blessing</span><div>2</div><span>🎶 Songs</span><div>1 a request (up to 3)</div></div></div>';
     m.innerHTML = h;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Rec } from "@/lib/hostbook/core";
-import { isQuickName, matchGuest, quickBookings, quickName, readIdText, realName, sameName, stillNeeds } from "@/lib/hostbook/quick";
+import { applyId, fillFromId, isQuickName, matchGuest, quickBookings, quickName, readIdText, realName, sameName, stillNeeds, undoFill, type IdRead } from "@/lib/hostbook/quick";
 
 // Made-up people and numbers; 2341 2341 2346 only has a valid check digit.
 const today = "2026-12-22";
@@ -63,6 +63,10 @@ describe("quick check-in: which stay", () => {
     expect(quickBookings([b("late", "2026-12-21", "2026-12-23")], find, today).suggested?.id).toBe("late");
     expect(quickBookings([b("in", today, "2026-12-23", { guestId: "done" }), b("tomorrow", "2026-12-23", "2026-12-24")], find, today).suggested).toBeNull();
   });
+  it("doesn't suggest a stay already saved without an ID, so the next walk-in isn't added to it", () => {
+    const hurried = (id: string) => (id === "ravi" ? g("ravi", { name: "Ravi", needsDetails: true }) : undefined);
+    expect(quickBookings([b("in", today, "2026-12-23", { guestId: "ravi" })], hurried, today).suggested).toBeNull();
+  });
 });
 
 describe("quick check-in: which guest", () => {
@@ -92,5 +96,33 @@ describe("quick check-in: which guest", () => {
     expect(sameName("RAVI KUMAR", "Ravi")).toBe(true);
     expect(stillNeeds({ name: "Guest 22 Dec", idNumber: "x" })).toBe(true);
     expect(stillNeeds({ name: "Asha", idMasked: "•••• 2346" })).toBe(false);
+  });
+});
+
+describe("filling a form from an ID", () => {
+  const id = (x: Partial<IdRead>): IdRead => ({ idType: "Aadhaar", idNumber: "2341 2341 2346", name: "Asha Rao", gender: "Female", age: 36, nationality: "", passportExpiry: "", back: false, ...x });
+  const passport = id({ idType: "Passport", idNumber: "X1234567", nationality: "British", passportExpiry: "2030-01-31" });
+  it("fills what's empty and keeps what was typed", () => {
+    expect(fillFromId({ name: "", idType: "PAN", idNumber: "", nationality: "" }, id({}))).toEqual({ name: "Asha Rao", gender: "Female", age: "36", idType: "Aadhaar", idNumber: "2341 2341 2346", nationality: "Indian" });
+    expect(fillFromId({ name: "Asha", gender: "Other", age: 40, idType: "PAN", idNumber: "ABCDE1234F", nationality: "Indian" }, id({}))).toEqual({});
+    // Stand-in names aren't something the host typed.
+    expect(fillFromId({ name: "Guest 22 Dec" }, id({})).name).toBe("Asha Rao");
+    expect(fillFromId({ name: "Reserved" }, id({})).name).toBe("Asha Rao");
+  });
+  it("a foreign passport also fills the passport fields, unless another country was typed", () => {
+    expect(fillFromId({ nationality: "Indian" }, passport)).toMatchObject({ idType: "Passport", idNumber: "X1234567", nationality: "British", passport: "X1234567", passportExpiry: "2030-01-31" });
+    expect(fillFromId({ nationality: "Irish" }, passport)).not.toHaveProperty("nationality");
+    expect(fillFromId({ nationality: "Indian" }, id({ idType: "Passport", idNumber: "A1234567", nationality: "Indian" }))).not.toHaveProperty("passport");
+  });
+  it("keeps a saved number when the photo is of the same ID, or its number can't be read", () => {
+    expect(fillFromId({ idType: "Aadhaar", idMasked: "•••• 2346" }, id({}))).not.toHaveProperty("idNumber");
+    expect(fillFromId({ idType: "Aadhaar", idMasked: "•••• 2346" }, id({ idType: "PAN", idNumber: "" }))).not.toHaveProperty("idType");
+    expect(fillFromId({ idType: "Aadhaar", idMasked: "•••• 9999" }, id({}))).toMatchObject({ idNumber: "2341 2341 2346" });
+  });
+  it("taking a photo out takes back what it filled in, but not what was edited since", () => {
+    const start = { name: "", gender: "", idType: "PAN", idNumber: "", nationality: "Indian", age: "" };
+    const f = applyId(start, id({}), "front");
+    expect(undoFill({ ...f, name: "Asha R Rao" }, "front")).toMatchObject({ ...start, name: "Asha R Rao" });
+    expect(undoFill(f, "back")).toBe(f);
   });
 });

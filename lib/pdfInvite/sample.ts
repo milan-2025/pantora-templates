@@ -1,11 +1,19 @@
 import { DEFAULT_PDF, type PdfConfig, type PdfEvent } from "./design";
+import { FAITHS, type FaithId } from "./faiths";
 
 /** The example wedding shown before a couple adds their own details, and on the landing page. All of it is made up. */
-export function sampleInvite(now = new Date()): { b: string; g: string; date: string; ev: PdfEvent[]; pdf: PdfConfig } {
+export function sampleInvite(now = new Date(), faith?: FaithId): { b: string; g: string; date: string; ev: PdfEvent[]; pdf: PdfConfig } {
   // A Saturday about five months away, so the example never looks out of date.
   const base = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 5, 15));
   base.setUTCDate(base.getUTCDate() + ((6 - base.getUTCDay() + 7) % 7));
   const at = (days: number, time: string) => `${new Date(base.getTime() + days * 864e5).toISOString().slice(0, 10)}T${time}`;
+  if (faith) {
+    const { words, example: { b, g, ev, ...families } } = FAITHS[faith];
+    return {
+      b, g, date: at(0, ev.find((e) => e.day === 0)!.at), ev: ev.map(({ day, at: time, ...e }) => ({ x: "", ...e, d: at(day, time) })),
+      pdf: { ...DEFAULT_PDF, cover: { ...DEFAULT_PDF.cover, ...words, ...families } },
+    };
+  }
   const home = "The Kapoor Residence :\n12 Maple Garden Lane, Rosewood";
   return {
     b: "Ananya", g: "Kabir", date: at(0, "09:30"),

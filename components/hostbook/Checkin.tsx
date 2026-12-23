@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Camera, CheckCircle2, FileText, Loader2, MapPin, Pencil, Plus, ShieldCheck, Trash2, Wifi } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
 import { ID_FIELDS, ID_RULES, TYPED_CHECKS, checkGuest, checkTyped, idNeeded, idSides, isIndian, type CheckinField, type TypedCheck } from "@/lib/hostbook/core";
+import { applyId, undoFill } from "@/lib/hostbook/quick";
 import { ID_ACCEPT, fileKind, uploadSigned } from "./api";
+import { IdStatus } from "./IdStatus";
+import { useIdReader } from "./readId";
 import { Button, Card, Field, Input, Select, Textarea, cx, fmtDay } from "./ui";
 
 type Saved = {
@@ -27,8 +30,11 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   if (!r.ok) throw Object.assign(new Error(d.error || "Something went wrong"), { data: d });
   return d as T;
 }
-const blank = (): Person => ({ name: "", phone: "", email: "", address: "", city: "", nationality: "Indian", gender: "", age: "", idType: "Aadhaar", idNumber: "", photos: [], had: [] });
+/** Finds a guest again after their ID has been read, wherever they are in the list by then. */
+let made = 0;
+const blank = (): Person => ({ _key: ++made, name: "", phone: "", email: "", address: "", city: "", nationality: "Indian", gender: "", age: "", idType: "Aadhaar", idNumber: "", photos: [], had: [] });
 const fromSaved = (g: Saved): Person => ({
+  _key: ++made,
   id: g.id, name: g.name, phone: g.phone, email: g.email, address: g.address, city: g.city, nationality: g.nationality || "Indian", gender: g.gender, age: g.age || "",
   idType: g.idType || "Aadhaar", idNumber: "", idMasked: g.idMasked, hasId: g.hasId, passport: "", passportMasked: g.passportMasked, passportExpiry: g.passportExpiry, visa: g.visa,
   visaType: g.visaType, visaExpiry: g.visaExpiry, arrivalInIndia: g.arrivalInIndia, arrivedFrom: g.arrivedFrom, nextDestination: g.nextDestination, photos: [], had: g.photos,
@@ -79,8 +85,30 @@ export function CheckinPage({ code }: { code: string }) {
   };
   /** Leaving a field shows its mistake straight away. */
   const leave = (i: number, k: TypedCheck) => { const p = people[i]; if (p) live(i, p, k, true); };
+  /** Reads an ID photo on the guest's own device, and fills in what they haven't typed yet. */
+  const reader = useIdReader();
+  const latest = useRef(people);
+  useEffect(() => { latest.current = people; });
+  const readPhoto = async (key: number, side: string, file: File) => {
+    const change = (f: (p: Person) => Person) => setPeople((ps) => ps.map((p) => (p._key === key ? f(p) : p)));
+    // A new photo of the same side: what the old one filled in goes.
+    change((p) => ({ ...undoFill(p, side), _reading: { ...p._reading, [side]: file } }));
+    const r = await reader.read(file);
+    const i = latest.current.findIndex((p) => p._key === key);
+    const before = latest.current[i];
+    if (!before || before._reading?.[side] !== file) return;
+    const read = (p: Person): Person => ({
+      ...(r ? applyId(p, r, side) : p), _reading: { ...p._reading, [side]: null }, _read: { ...p._read, [side]: r?.name || r?.idNumber ? "read" : "unread" }, _idName: r?.name || (side === "front" ? "" : p._idName),
+    });
+    const next = read(before);
+    change(read);
+    const got = Object.keys(next).filter((k) => next[k] !== before[k]);
+    setErrors((es) => es.map((e, j) => (j === i ? { ...e, ...Object.fromEntries(got.map((k) => [k, ""])) } : e)));
+    for (const k of TYPED_CHECKS) if (got.includes(k)) live(i, next, k, true);
+  };
   const upload = async (i: number, side: string, file: File) => {
     set(i, "_busy", side);
+    if (side !== "visa" && fileKind(file) === "image" && people[i]) void readPhoto(people[i]._key, side, file);
     try {
       const kind = fileKind(file);
       const sig = await call<{ publicId: string; url: string; fields: Record<string, string> }>(`${code}/sign`, { kind });
@@ -97,6 +125,7 @@ export function CheckinPage({ code }: { code: string }) {
   const submit = async () => {
     if (!v) return;
     setMsg("");
+    reader.skip();
     // Same checks as the server, so mistakes show next to the field straight away.
     stopTimers();
     const found = people.map((p, i) => checkGuest(p, { required: v.required, all: v.requiredForAll, main: i === 0, idRequired: idNeeded(i, v.idGuests ?? 0), photos: idSides(p.photos as { side: string; format?: string; both?: boolean }[]), hadPhotos: p.had, hadId: Boolean(p.hasId && !p.idNumber) }));
@@ -107,7 +136,7 @@ export function CheckinPage({ code }: { code: string }) {
     if (!agree) return setMsg("Please tick that you agree to the house rules.");
     setBusy(true);
     try {
-      const out = await call<View>(`${code}/submit`, { guests: people.map(({ _busy: _b, _both: _bo, had: _h, idMasked: _m, hasId: _x, passportMasked: _pm, ...p }) => { void _b; void _bo; void _h; void _m; void _x; void _pm; return p; }), agree });
+      const out = await call<View>(`${code}/submit`, { guests: people.map((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith("_") && !["had", "idMasked", "hasId", "passportMasked"].includes(k)))), agree });
       setV(out); setPeople(formFor(out)); setGood([]); setEditing(false); setAgree(false); window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       const d = (e as { data?: { errors?: Record<string, string>[] } }).data;
@@ -173,6 +202,27 @@ export function CheckinPage({ code }: { code: string }) {
             return (
               <Card key={p.id ?? `n${i}`} className="mb-3">
                 <div className="mb-2 flex items-center justify-between"><b>{i === 0 ? "Main guest" : `Guest ${i + 1}`}{idOptional(i) && <span className="ml-2 text-xs font-normal text-muted">ID optional</span>}</b>{i > 0 && <button onClick={() => { stopTimers(); setPeople(people.filter((_, j) => j !== i)); setErrors(fill(errors, people.length - 1).filter((_, j) => j !== i)); setGood(fill(good, people.length - 1).filter((_, j) => j !== i)); }} className="text-rust" aria-label="Remove guest"><Trash2 className="size-4" /></button>}</div>
+                <div className="mb-4 rounded-xl border border-line p-3">
+                  <p className="mb-2 text-sm font-semibold">Start with a photo of the ID <span className="font-normal text-muted">and we&apos;ll fill in the details for you</span></p>
+                  <div className="flex flex-wrap gap-2">
+                    {["front", ...(both ? [] : ["back"]), ...(foreign ? ["visa"] : [])].map((side) => {
+                      const k = side === "back" ? "idBack" : side === "front" ? "idFront" : "visa";
+                      const ok = has(side);
+                      const saved = ok && (p.had as string[]).includes(side) && !(p.photos as { side: string }[]).some((x) => x.side === side);
+                      const doc = (p.photos as { side: string; format?: string }[]).find((x) => x.side === side && x.format && x.format !== "jpg");
+                      return (
+                        <label key={side} className={cx("inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold", ok ? "bg-leaf/15 text-leaf" : errors[i]?.[k] ? "bg-rust/10 text-rust" : "bg-mist text-teal", ask.has(k) && "ring-2 ring-rust/60")}>
+                          {p._busy === side ? <Loader2 className="size-3.5 animate-spin" /> : doc ? <FileText className="size-3.5" /> : ok ? <CheckCircle2 className="size-3.5" /> : <Camera className="size-3.5" />} ID {side === "visa" ? "visa page" : side === "front" && both ? "front & back" : side}{side !== "visa" && req(i, k as CheckinField) ? " *" : ""}{doc ? ` (${(doc.format ?? "").toUpperCase()} added)` : saved ? " (saved, tap to replace)" : ""}
+                          <input type="file" accept={ID_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(i, side, f); e.target.value = ""; }} />
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" className="size-4 accent-teal" checked={both} onChange={(e) => setBoth(i, e.target.checked)} /> My photo shows the front and back of the ID together</label>
+                  <p className="mt-1.5 text-[11px] text-muted">Take a photo, or upload a PDF or Word file (up to 10 MB). A PDF with both sides can go under &ldquo;front&rdquo;.</p>
+                  {(errors[i]?.idFront || errors[i]?.idBack) && <p className="mt-1 text-xs text-rust">{errors[i].idFront || errors[i].idBack}</p>}
+                  <IdStatus state={Object.values(p._reading ?? {}).some(Boolean) ? "reading" : Object.values(p._read ?? {}).includes("read") ? "read" : p._read ? "unread" : ""} skip={reader.skip} idName={p._idName} name={p.name} />
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Full name (as on ID) *" className={cx("col-span-2", flag("name"))} hint={hint(i, "name")}><Input value={p.name} onChange={(e) => set(i, "name", e.target.value)} autoComplete={i === 0 ? "name" : "off"} /></Field>
                   <Field label={label("Phone", i, "phone")} className={flag("phone")} hint={hint(i, "phone")}><Input inputMode="tel" value={p.phone} onChange={(e) => set(i, "phone", e.target.value)} onBlur={() => leave(i, "phone")} placeholder="98765 43210" /></Field>
@@ -197,23 +247,6 @@ export function CheckinPage({ code }: { code: string }) {
                     <Field label="Going next to"><Input value={p.nextDestination ?? ""} onChange={(e) => set(i, "nextDestination", e.target.value)} /></Field>
                   </div>}
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {["front", ...(both ? [] : ["back"]), ...(foreign ? ["visa"] : [])].map((side) => {
-                    const k = side === "back" ? "idBack" : side === "front" ? "idFront" : "visa";
-                    const ok = has(side);
-                    const saved = ok && (p.had as string[]).includes(side) && !(p.photos as { side: string }[]).some((x) => x.side === side);
-                    const doc = (p.photos as { side: string; format?: string }[]).find((x) => x.side === side && x.format && x.format !== "jpg");
-                    return (
-                      <label key={side} className={cx("inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold", ok ? "bg-leaf/15 text-leaf" : errors[i]?.[k] ? "bg-rust/10 text-rust" : "bg-mist text-teal", ask.has(k) && "ring-2 ring-rust/60")}>
-                        {p._busy === side ? <Loader2 className="size-3.5 animate-spin" /> : doc ? <FileText className="size-3.5" /> : ok ? <CheckCircle2 className="size-3.5" /> : <Camera className="size-3.5" />} ID {side === "visa" ? "visa page" : side === "front" && both ? "front & back" : side}{side !== "visa" && req(i, k as CheckinField) ? " *" : ""}{doc ? ` (${(doc.format ?? "").toUpperCase()} added)` : saved ? " (saved, tap to replace)" : ""}
-                        <input type="file" accept={ID_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(i, side, f); e.target.value = ""; }} />
-                      </label>
-                    );
-                  })}
-                </div>
-                <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" className="size-4 accent-teal" checked={both} onChange={(e) => setBoth(i, e.target.checked)} /> My photo shows the front and back of the ID together</label>
-                <p className="mt-1.5 text-[11px] text-muted">Take a photo, or upload a PDF or Word file (up to 10 MB). A PDF with both sides can go under &ldquo;front&rdquo;.</p>
-                {(errors[i]?.idFront || errors[i]?.idBack) && <p className="mt-1 text-xs text-rust">{errors[i].idFront || errors[i].idBack}</p>}
               </Card>
             );
           })}

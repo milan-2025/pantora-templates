@@ -1,9 +1,10 @@
 /**
- * Pandora HostBook quick check-in: pure helpers (no browser, no database), covered by tests/hostbook-quick.test.ts.
+ * Pandora HostBook ID reading and quick check-in: pure helpers (no browser, no database), covered by tests/hostbook-quick.test.ts.
  * - `readIdText`: name, ID number, gender and age from the text a phone read off an ID photo.
+ * - `fillFromId`: puts what was read into a guest form (booking, guest editor, online check-in).
  * - `quickBookings`, `matchGuest`…: which stay and which guest a quick check-in belongs to.
  */
-import { addDays, checkId, dayDiff, isDay, verhoeffOk, type Rec } from "./core";
+import { addDays, checkId, dayDiff, isDay, isIndian, maskId, verhoeffOk, type Rec } from "./core";
 
 /* ---------- reading an ID ---------- */
 
@@ -212,17 +213,57 @@ export const sameName = (a: unknown, b: unknown) => {
 /** Details still to be added to a guest saved in a hurry. */
 export const stillNeeds = (g: { name?: unknown; idNumber?: unknown; idMasked?: unknown }) => !realName(g.name) || !(g.idNumber || g.idMasked);
 
+/**
+ * What an ID adds to a guest form: only fields that are still empty, so anything typed stays. A saved number the form
+ * shows masked (`idMasked`) is kept, with its type, unless the photo is of a different ID.
+ */
+export function fillFromId(f: Record<string, unknown>, r: IdRead): Record<string, string> {
+  const empty = (k: string) => !String(f[k] ?? "").trim() || f[k] === 0;
+  const out: Record<string, string> = {};
+  if (r.name && !realName(f.name)) out.name = r.name;
+  if (r.gender && empty("gender")) out.gender = r.gender;
+  if (r.age && empty("age")) out.age = String(r.age);
+  if (!empty("idNumber")) return out;
+  if (!r.idNumber) {
+    if (r.idType && !f.idMasked) out.idType = r.idType;
+    return out;
+  }
+  if (f.idMasked !== maskId(r.idNumber)) { out.idType = r.idType; out.idNumber = r.idNumber; }
+  // Forms start on "Indian", so a passport from elsewhere may change that, but not a country the person typed.
+  if (r.nationality && isIndian(f.nationality)) out.nationality = r.nationality;
+  else if (empty("nationality") && r.idType !== "Passport") out.nationality = "Indian";
+  if (r.idType === "Passport" && !isIndian(out.nationality ?? f.nationality)) {
+    if (empty("passport") && f.passportMasked !== maskId(r.idNumber)) out.passport = r.idNumber;
+    if (r.passportExpiry && empty("passportExpiry")) out.passportExpiry = r.passportExpiry;
+  }
+  return out;
+}
+
+type Form = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- form values
+/** `f` with the photo's details filled in. What `photo` changed is kept in `_fills`, so `undoFill` can take it back. */
+export function applyId(f: Form, r: IdRead, photo: string): Form {
+  const got = fillFromId(f, r);
+  return { ...f, ...got, _fills: { ...f._fills, [photo]: { got, was: Object.fromEntries(Object.keys(got).map((k) => [k, f[k]])) } } };
+}
+/** `f` without what `photo` filled in (it was removed or replaced), except what has been edited since. */
+export function undoFill(f: Form, photo: string): Form {
+  const { [photo]: fill, ...rest } = f._fills ?? {};
+  if (!fill) return f;
+  return { ...f, ...Object.fromEntries(Object.entries(fill.was).filter(([k]) => f[k] === fill.got[k])), _fills: rest };
+}
+
 const guestIdsOf = (b: Rec): string[] => (b.guestIds?.length ? b.guestIds : b.guestId ? [b.guestId] : []);
 
 /**
  * Stays a quick check-in can go to: here now, or arriving by tomorrow, today's arrivals first. `suggested` is one that
- * arrived yesterday or today and has no ID on file yet (yesterday, because guests also turn up after midnight).
+ * arrived yesterday or today and has no ID on file yet (yesterday, because guests also turn up after midnight). One
+ * already saved here without an ID isn't suggested again, or the next guest at the door would be added to it.
  */
 export function quickBookings(bookings: Rec[], guest: (id: string) => Rec | undefined, today: string) {
   const list = bookings
     .filter((b) => b.status !== "cancelled" && b.status !== "blocked" && isDay(b.start) && isDay(b.end) && b.start <= addDays(today, 1) && b.end > today)
     .sort((a, b) => Math.abs(dayDiff(today, a.start)) - Math.abs(dayDiff(today, b.start)) || b.start.localeCompare(a.start));
-  const hasId = (b: Rec) => guestIdsOf(b).some((id) => guest(id)?.idPhotos?.length);
+  const hasId = (b: Rec) => guestIdsOf(b).some((id) => guest(id)?.idPhotos?.length || guest(id)?.needsDetails);
   const suggested = list.find((b) => b.start <= today && b.start >= addDays(today, -1) && !hasId(b) && b.checkinStatus !== "approved");
   return { list, suggested: suggested ?? null };
 }

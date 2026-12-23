@@ -1,13 +1,15 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeft, BedDouble, Check, Copy, MessageCircle, Pencil, Plus, Search, Trash2, UserPlus, Zap } from "lucide-react";
-import { BOOKING_SOURCES } from "@/lib/hostbook/features";
-import { ID_FIELDS, ID_GUEST_OPTIONS, addDays, bookingIncome, fillTemplate, idGuestsLabel, istDay, nights, overlaps, waLink, type Rec } from "@/lib/hostbook/core";
+import { BOOKING_SOURCES, ID_TYPES } from "@/lib/hostbook/features";
+import { ID_FIELDS, ID_GUEST_OPTIONS, ID_RULES, addDays, bookingIncome, checkId, fillTemplate, idGuestsLabel, isIndian, istDay, nights, overlaps, waLink, type Rec } from "@/lib/hostbook/core";
+import { applyId, matchGuest, quickName, realName, undoFill, type IdRead } from "@/lib/hostbook/quick";
 import { api } from "../api";
 import { useLookups, useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay, money } from "../ui";
 import { go } from "../App";
 import { SyncButton } from "../SyncButton";
+import { IdScan, useIdScan } from "../IdScan";
 import { NeedsDetails, QuickCheckin } from "./QuickCheckin";
 
 export const statusBadge = (b: Rec) => {
@@ -116,6 +118,9 @@ export function Bookings() {
   );
 }
 
+/** Guest details an ID can fill in on the booking form; they're saved on the guest, not the booking. */
+const FROM_ID = ["idType", "idNumber", "nationality", "gender", "age", "passport", "passportExpiry"];
+
 export function BookingEditor({ booking, onClose, onSaved, defaults }: { booking: Rec | null; onClose: () => void; onSaved?: (b: Rec) => void; defaults?: Partial<Rec> }) {
   const s = useStore();
   const { listings } = useLookups();
@@ -125,14 +130,52 @@ export function BookingEditor({ booking, onClose, onSaved, defaults }: { booking
   const clash = useMemo(() => s.of("booking").find((b) => b.id !== f.id && b.listingId === f.listingId && b.status !== "cancelled" && f.start && f.end && overlaps(b as never, f as never)), [s, f]);
   const guests = s.of("guest").sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const listing = s.byId.get(f.listingId);
+  const onRead = (r: IdRead, photo: string) => {
+    // The same ID number as someone on file: book them, rather than adding them again.
+    const known = !f.guestId && r.idNumber ? matchGuest({ name: r.name, idNumber: r.idNumber, phone: "" }, s.of("guest"), null, false, new Set()) : null;
+    setF((x) => {
+      const { name, ...y } = applyId({ ...x, name: x.guestName }, r, photo);
+      return { ...y, guestName: name, ...(known ? { guestId: known.id, guestName: known.name, phone: x.phone || known.phone } : {}) };
+    });
+    if (known) s.toast(`Already in your guest list: ${known.name}`);
+  };
+  const onRemove = (photo: string) => setF((x) => {
+    const { name, ...y } = undoFill({ ...x, name: x.guestName }, photo);
+    return { ...y, guestName: x.guestId ? s.byId.get(x.guestId)?.name ?? x.guestName : name };
+  });
+  const scan = useIdScan({ onRead, onRemove });
+  // The guest is saved before the photos and the booking: if one of those fails, saving again mustn't add the guest twice.
+  const saved = useRef<string>(undefined);
+  const guest = s.byId.get(f.guestId);
+  const withId = scan.shots.length > 0;
+  const idType = f.idType || guest?.idType || "Aadhaar";
+  // Staff who can't see IDs can add one to a new guest, but not change a saved one.
+  const typeId = !guest || s.can("ids");
+  const idError = withId && typeId && f.idNumber ? checkId(idType, f.idNumber, { indian: isIndian(f.nationality || guest?.nationality) }).error : undefined;
   const save = async () => {
+    const ofGuest = f.status !== "blocked" && s.can("guests");
+    if (ofGuest && idError) return s.toast(idError, "bad");
     setBusy(true);
+    scan.skip();
     try {
       const data = { ...f };
-      // A typed name with no guest record yet becomes a guest record, so their stays and details build up.
-      if (!data.guestId && data.guestName && data.status !== "blocked" && s.can("guests")) {
-        const g = await s.save("guest", { name: data.guestName, phone: data.phone ?? "" });
-        data.guestId = g.id;
+      const details: typeof f = f.idNumber && typeId ? { ...f, idType } : { ...f, idType: "", idNumber: "" };
+      for (const k of [...FROM_ID, "_fills"]) delete data[k];
+      // A typed name (or an ID) with no guest record yet becomes a guest record, so their stays and details build up.
+      if (ofGuest && !data.guestId && (data.guestName || withId)) {
+        const name = data.guestName || quickName(0, istDay());
+        const read = withId ? Object.fromEntries(FROM_ID.filter((k) => details[k]).map((k) => [k, details[k]])) : {};
+        const g = await s.save("guest", { name, phone: data.phone ?? "", ...read, ...(realName(name) ? {} : { needsDetails: true }) }, saved.current);
+        saved.current = g.id;
+        await scan.upload(g.id);
+        Object.assign(data, { guestId: g.id, guestName: g.name });
+      } else if (ofGuest && guest && withId) {
+        // A guest on file gets the ID, and only the details they don't have yet.
+        const read = Object.fromEntries(FROM_ID.filter((k) => details[k] && (k.startsWith("id") || !guest[k])).map((k) => [k, details[k]]));
+        const name = !realName(guest.name) && realName(f.guestName) ? { name: f.guestName } : {};
+        const more = { ...read, ...name };
+        if (Object.keys(more).length) await s.save("guest", more, guest.id);
+        await scan.upload(guest.id);
       }
       const b = await s.save("booking", data, booking?.id);
       s.toast(booking ? "Booking saved" : "Booking added");
@@ -141,7 +184,7 @@ export function BookingEditor({ booking, onClose, onSaved, defaults }: { booking
   };
   const blocked = f.status === "blocked";
   return (
-    <Sheet open onClose={onClose} title={booking ? "Edit booking" : "New booking"} footer={<><Button tone="ghost" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</Button></>}>
+    <Sheet open onClose={onClose} title={booking ? "Edit booking" : "New booking"} footer={<><Button tone="ghost" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={busy}>{busy ? "Saving…" : scan.reading ? "Skip reading and save" : "Save"}</Button></>}>
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Listing" className="col-span-2"><Select value={f.listingId} onChange={(e) => set("listingId", e.target.value)} options={listings.map((l) => ({ value: l.id, label: l.name }))} /></Field>
@@ -157,10 +200,15 @@ export function BookingEditor({ booking, onClose, onSaved, defaults }: { booking
           {s.can("guests") && <Field label="Guest">
             <Select value={f.guestId ?? ""} onChange={(e) => { set("guestId", e.target.value); const g = s.byId.get(e.target.value); if (g) { set("guestName", g.name); set("phone", g.phone); } }} options={[{ value: "", label: "New guest (type below)" }, ...guests.map((g) => ({ value: g.id, label: `${g.name}${g.phone ? ` · ${g.phone}` : ""}${g.flag === "blocked" ? " ⛔" : ""}` }))]} />
           </Field>}
-          {s.byId.get(f.guestId)?.flag === "blocked" && <p className="rounded-xl bg-rust/10 px-3 py-2 text-xs text-rust">⛔ This guest is on your do-not-host list.</p>}
+          {s.can("guests") && <IdScan scan={scan} name={f.guestName} />}
+          {guest?.flag === "blocked" && <p className="rounded-xl bg-rust/10 px-3 py-2 text-xs text-rust">⛔ This guest is on your do-not-host list.</p>}
           <div className="grid grid-cols-2 gap-3">
             <Field label="Guest name"><Input value={f.guestName ?? ""} onChange={(e) => set("guestName", e.target.value)} disabled={Boolean(f.guestId)} /></Field>
             <Field label="Phone"><Input value={f.phone ?? ""} onChange={(e) => set("phone", e.target.value)} inputMode="tel" /></Field>
+            {withId && s.can("guests") && typeId && <>
+              <Field label="ID type"><Select value={idType} onChange={(e) => set("idType", e.target.value)} options={ID_TYPES} /></Field>
+              <Field label="ID number" hint={idError ? <span className="text-rust">{idError}</span> : undefined}><Input value={f.idNumber ?? ""} onChange={(e) => set("idNumber", e.target.value)} placeholder={guest?.idMasked || ID_RULES[idType]?.example} autoCapitalize="characters" /></Field>
+            </>}
             <Field label="Adults"><Input type="number" min={1} value={f.adults ?? 1} onChange={(e) => set("adults", e.target.value)} /></Field>
             <Field label="Children"><Input type="number" min={0} value={f.children ?? 0} onChange={(e) => set("children", e.target.value)} /></Field>
           </div>

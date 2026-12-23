@@ -6,15 +6,22 @@
  * PDF points, measured from the card's top-left corner. Colours, positions and spacing follow the printed design.
  */
 
-export const CARD_IDS = ["mehendi", "haldi", "ceremony", "reception"] as const;
+import { FAITHS, FAITH_IDS, PLAIN_WORDS, type CoverWords, type FaithId } from "./faiths";
+import { MARKS, type MarkId } from "./marks";
+
+export const CARD_IDS = ["mehendi", "haldi", "ceremony", "reception", "engagement", "sangeet", "prayer", "welcome"] as const;
 export type CardId = (typeof CARD_IDS)[number];
 export type PageCard = CardId | "cover";
 /** The looks of the whole invite: each has its own artwork for the cover and every card. */
-export const THEME_IDS = ["classic", "palace", "midnight", "jaipur", "emerald", "wisteria", "sindoor"] as const;
+export const THEME_IDS = [
+  "classic", "palace", "midnight", "jaipur", "emerald", "wisteria", "sindoor",
+  "sarovar", "kesri", "phulkari", "noor", "zellige", "gulnaar", "ganesha", "kovil", "kamal", "chapel", "stained", "olive", "derasar", "ahimsa", "bodhi", "himalaya",
+] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
-/** The classic cards. The other themes' cards go by their function's name alone. */
-export const CARD_NAMES: Record<CardId, string> = { mehendi: "Mehendi (vines)", haldi: "Haldi (leaves & marigolds)", ceremony: "Ceremony (pink drape)", reception: "Reception (disco & champagne)" };
-
+export const CARD_NAMES: Record<CardId, string> = {
+  mehendi: "Mehendi", haldi: "Haldi", ceremony: "Ceremony", reception: "Reception",
+  engagement: "Engagement", sangeet: "Sangeet", prayer: "Prayers", welcome: "Any event",
+};
 /** An event of the invite (state.ev) with this event's PDF settings, saved on the event itself. */
 export type EventPdf = { card?: CardId; t?: string; sub?: string; v?: string; x?: string; join?: boolean; lab?: string; off?: boolean };
 export type PdfEvent = { n?: string; d?: string; v?: string; x?: string; mp?: string; pk?: string; pdf?: EventPdf };
@@ -23,16 +30,14 @@ export type PdfConfig = {
   theme: ThemeId;
   tz: string; scene: boolean; dogs: boolean; hi: boolean;
   dir: boolean; cal: boolean; rsvp: boolean; by: string;
-  cover: { on: boolean; quote: string; intro: string; bp: string; gp: string; bless: string; bg: string; gg: string };
+  /** `mark`: show the symbol of the theme's faith. */
+  cover: CoverWords & { on: boolean; mark: boolean; bp: string; gp: string; bg: string; gg: string };
 };
 /** The text on the cover before the couple changes it. */
 export const DEFAULT_PDF: PdfConfig = {
   theme: "classic", tz: "Asia/Kolkata", scene: false, dogs: false, hi: false, dir: true, cal: true, rsvp: true, by: "",
   cover: {
-    on: true,
-    quote: "“They are not said to be husband and wife,\nwho merely sit together.\nRather, they alone are called husband and wife,\nwho have one light in two bodies”",
-    intro: "We request the honour of your\npresence at the wedding of",
-    bp: "", gp: "", bless: "With the blessings of grandparents", bg: "", gg: "",
+    on: true, mark: true, ...PLAIN_WORDS, bp: "", gp: "", bg: "", gg: "",
   },
 };
 
@@ -48,13 +53,13 @@ export function cleanPdf(input: unknown): PdfConfig {
   const o = (input && typeof input === "object" ? input : {}) as Partial<PdfConfig>;
   const c = (o.cover && typeof o.cover === "object" ? o.cover : {}) as Partial<PdfConfig["cover"]>;
   const D = DEFAULT_PDF;
-  const t = (k: Exclude<keyof PdfConfig["cover"], "on">, max: number) => (c[k] === undefined ? D.cover[k] : str(c[k], max));
+  const t = (k: Exclude<keyof PdfConfig["cover"], "on" | "mark">, max: number) => (c[k] === undefined ? D.cover[k] : str(c[k], max));
   return {
     theme: THEME_IDS.includes(o.theme as ThemeId) ? (o.theme as ThemeId) : D.theme,
     tz: validTz(o.tz) ? o.tz : D.tz,
     scene: bool(o.scene, D.scene), dogs: bool(o.dogs, D.dogs), hi: bool(o.hi, D.hi),
     dir: bool(o.dir, D.dir), cal: bool(o.cal, D.cal), rsvp: bool(o.rsvp, D.rsvp), by: str(o.by, 60).trim(),
-    cover: { on: bool(c.on, true), quote: t("quote", 500), intro: t("intro", 200), bp: t("bp", 240), gp: t("gp", 240), bless: t("bless", 120), bg: t("bg", 500), gg: t("gg", 500) },
+    cover: { on: bool(c.on, true), mark: bool(c.mark, true), head: t("head", 160), quote: t("quote", 500), intro: t("intro", 200), bp: t("bp", 240), gp: t("gp", 240), bless: t("bless", 120), bg: t("bg", 500), gg: t("gg", 500) },
   };
 }
 export function cleanEventPdf(input: unknown): EventPdf {
@@ -75,8 +80,13 @@ export function cleanEventPdf(input: unknown): EventPdf {
 export function cardFor(name: unknown): CardId {
   const n = String(name ?? "").toLowerCase();
   if (/me+h[ea]?nd|henna|mehndi/.test(n)) return "mehendi";
-  if (/haldi|cho+d+a|chuda|chura|pithi|mayian|maiyan|gaye|ubtan|mangala|pellikuthuru/.test(n)) return "haldi";
-  if (/reception|sangeet|cocktail|party|engage|ring|roka|sagai|garba|dinner|walima|jaggo/.test(n)) return "reception";
+  if (/haldi|cho+d+a|chuda|chura|pithi|ma[iy]+an|mayoun|manjha|gaye|ubtan|mangala|pellikuthuru|\broce\b/.test(n)) return "haldi";
+  if (/reception|walima|valima/.test(n)) return "reception";
+  if (/engage|\bring\b|roka|sagai|mangni|kurmai|chunni|tilak|betroth|nichay|nischay/.test(n)) return "engagement";
+  if (/sangeet|sangit|garba|dandiya|jaggo|dholki|dholak|\bdj\b|music|qawwali|mehfil/.test(n)) return "sangeet";
+  if (/pu+ja|pooja|kirtan|\bpaa?th\b|sukhmani|ardas|milad|\bdua\b|qur.?an|khwani|chowki|jagran|jagrata|havan|satsang|katha|navkar|\bjaap\b|muhurat|prayer|chanting/.test(n)) return "prayer";
+  if (/welcome|lunch|brunch|breakfast|dinner|\btea\b|vidaa?i|bidaa?i|rukhsati|farewell|shower|picnic|langar/.test(n)) return "welcome";
+  if (/cocktail|party|champagne/.test(n)) return "reception";
   return "ceremony";
 }
 export const slugOf = (s: unknown) => String(s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60);
@@ -150,17 +160,23 @@ export const SCENE = { w: 486, h: 648 };
 export const cardHeight = (card: PageCard, scene: boolean) => (card === "cover" && scene ? COVER_SCENE_H : CARD_H);
 
 /** Where the card lies in the photograph (corners in photo pixels: top-left, top-right, bottom-right, bottom-left). */
-const QUADS: Record<PageCard, { w: number; h: number; q: [number, number][] }> = {
+const QUADS = {
   ceremony: { w: 1024, h: 1365, q: [[172, 191], [849, 192], [855, 1207], [170, 1205]] },
   haldi: { w: 1086, h: 1448, q: [[183, 258], [855, 208], [928, 1228], [245, 1268]] },
   mehendi: { w: 1086, h: 1448, q: [[168, 262], [872, 205], [956, 1258], [230, 1300]] },
   reception: { w: 1086, h: 1448, q: [[183, 256], [870, 214], [938, 1232], [229, 1268]] },
   cover: { w: 1086, h: 1448, q: [[148, 310], [922, 253], [1004, 1254], [218, 1298]] },
+} satisfies Record<string, { w: number; h: number; q: [number, number][] }>;
+type Photo = keyof typeof QUADS;
+/** The photograph each card lies in. The later cards share the first ones' photographs. */
+const PHOTO: Record<PageCard, Photo> = {
+  cover: "cover", mehendi: "mehendi", haldi: "haldi", ceremony: "ceremony", reception: "reception",
+  engagement: "mehendi", sangeet: "haldi", prayer: "ceremony", welcome: "reception",
 };
 export type Matrix = [number, number, number, number, number, number];
 /** Card points → page points (both y-down) for the photographed look: x' = a·x + c·y + e, y' = b·x + d·y + f. */
 export function sceneMatrix(card: PageCard): Matrix {
-  const { w, h, q } = QUADS[card];
+  const { w, h, q } = QUADS[PHOTO[card]];
   const p = q.map(([x, y]) => [(x / w) * SCENE.w, (y / h) * SCENE.h]);
   const H = cardHeight(card, true);
   const mid = (i: 0 | 1) => (p[0][i] + p[1][i] + p[2][i] + p[3][i]) / 4;
@@ -170,9 +186,33 @@ export function sceneMatrix(card: PageCard): Matrix {
   return [a, b, c, d, mid(0) - (a * CARD_W) / 2 - (c * H) / 2, mid(1) - (b * CARD_W) / 2 - (d * H) / 2];
 }
 
-/** The artwork file of a page (without folder or extension). The dogs are on the classic Reception card only. */
+/** The artwork file of a card (in art/ and thumb/, without extension). The dogs are on the classic Reception card only. */
 export const artOf = (card: PageCard, { theme, dogs }: Pick<PdfConfig, "theme" | "dogs">) =>
-  theme === "classic" ? (card === "reception" && dogs ? "reception-dogs" : card) : `${theme}/${card}`;
+  theme === "classic" ? (card === "reception" && dogs ? "reception-dogs" : card)
+  : `${theme}/${card === "prayer" && THEMES[theme].faith ? "ceremony" : card}`; // a faith's place of worship is on both
+
+/** A piece of artwork laid on the photograph, in card points: drawn from `at` with height `full`, showing only y … y + h. */
+export type Laid = { y: number; h: number; at: number; full: number };
+/** Artwork laid on a photograph reaches this far past the card's edge, so the photographed card never shows around it. */
+export const BLEED = 3.6;
+/** The warm light of the table on a laid card. */
+export const TABLE_LIGHT = { color: "#5A3A12", opacity: 0.045 };
+/**
+ * The pictures behind a page. Plain: the artwork itself. On the table: the photograph, and the artwork laid on its card
+ * (the classic theme's first cards were photographed as they are, so nothing is laid on those).
+ */
+export function picturesOf(card: PageCard, cfg: Pick<PdfConfig, "theme" | "dogs" | "scene">): { back: string; art?: string; laid: Laid[] } {
+  const art = artOf(card, cfg), photo = PHOTO[card];
+  if (!cfg.scene) return { back: `art/${art}`, laid: [] };
+  if (cfg.theme === "classic" && photo === card) return { back: `scene/${art}`, laid: [] };
+  const H = cardHeight(card, true), full = CARD_H + 2 * BLEED;
+  if (card !== "cover") return { back: `scene/${photo}`, art: `art/${art}`, laid: [{ y: -BLEED, h: full, at: -BLEED, full }] };
+  // The photographed cover is shorter: the empty paper in the middle of the artwork is left out. The parts overlap, so no line shows between them.
+  const join = H * 0.45;
+  return { back: `scene/${photo}`, art: `art/${art}`, laid: [
+    { y: -BLEED, h: join + BLEED + 2, at: -BLEED, full }, { y: join, h: H - join + BLEED, at: H + BLEED - full, full },
+  ] };
+}
 
 /** zones: how far text may reach from the middle (cx) between two heights, so it never runs into the artwork. */
 type Spec = { cx: number; top: number; bottom: number; w: number; ink: string; small: string; ord: "script" | "caps"; zones: [number, number, number][] };
@@ -181,42 +221,93 @@ const CLASSIC: Record<CardId, Spec> = {
   haldi: { cx: 215, top: 164, bottom: 541, w: 262, ink: "#BD8420", small: "#94651A", ord: "script", zones: [[0, 290, 136], [310, 415, 104], [415, 506, 108], [506, 560, 60]] },
   mehendi: { cx: 218, top: 180, bottom: 534, w: 250, ink: "#A8741F", small: "#8A5D18", ord: "script", zones: [[0, 200, 120], [200, 452, 124], [452, 560, 97]] },
   reception: { cx: 216, top: 190, bottom: 545, w: 236, ink: "#B07F28", small: "#8F651B", ord: "script", zones: [[0, 232, 116], [232, 400, 124], [400, 500, 101], [500, 560, 86]] },
+  engagement: { cx: 216, top: 146, bottom: 516, w: 256, ink: "#A01E2B", small: "#8F1B27", ord: "script", zones: [[0, 200, 124], [430, 560, 120]] },
+  sangeet: { cx: 216, top: 190, bottom: 516, w: 236, ink: "#A8741F", small: "#8A5D18", ord: "script", zones: [[0, 232, 116], [232, 450, 124], [450, 560, 78]] },
+  prayer: { cx: 216, top: 142, bottom: 520, w: 262, ink: "#A8741F", small: "#8A5D18", ord: "script", zones: [[0, 180, 130], [440, 560, 122]] },
+  welcome: { cx: 216, top: 176, bottom: 512, w: 256, ink: "#A01E2B", small: "#8F1B27", ord: "script", zones: [[0, 200, 124]] },
 };
 
 /** A theme: its paper and gold, and where each card's text goes. `cover.foot`: the height of the artwork along the cover's bottom. */
-export type Theme = { name: string; text: string; paper: string; gold: string; cards: Record<CardId, Spec>; cover: { top: number; foot: number; ink: string; small: string } };
+export type Theme = { faith?: FaithId; mark?: MarkId; name: string; text: string; paper: string; gold: string; cards: Record<CardId, Spec>; cover: { top: number; foot: number; ink: string; small: string } };
 /** The newer themes share a layout: artwork across the top and bottom, and up the corners a little. */
 const FRAMED: Omit<Spec, "ink" | "small"> = { cx: 216, top: 138, bottom: 520, w: 272, ord: "script", zones: [[0, 170, 126], [440, 560, 120]] };
+/** The sitar stands high at the left of most Sangeet cards. */
+const SITAR: Partial<Spec> = { bottom: 516, zones: [[0, 170, 126], [440, 456, 120], [456, 560, 78]] };
 type Look = [ink: string, small: string, spec?: Partial<Spec>];
-const framed = (looks: Record<CardId, Look>) => Object.fromEntries(CARD_IDS.map((id) => { const [ink, small, spec] = looks[id]; return [id, { ...FRAMED, ink, small, ...spec }]; })) as Record<CardId, Spec>;
+/** A framed theme's cards: one look for all of them, and the cards that differ from it. */
+const framed = (all: Look, own: Partial<Record<CardId, Look>> = {}) => Object.fromEntries(CARD_IDS.map((id) => {
+  const [ink, small, spec] = own[id] ?? all;
+  return [id, { ...FRAMED, ...(id === "sangeet" ? SITAR : {}), ink, small, ...spec }];
+})) as Record<CardId, Spec>;
+/** A faith's theme: one pair of colours, cover and cards alike. */
+const faith = (id: FaithId, mark: MarkId, name: string, text: string, paper: string, gold: string, ink: string, small: string, cover: { top?: number; foot?: number } = {}, own?: Partial<Record<CardId, Look>>): Theme =>
+  ({ faith: id, mark, name, text, paper, gold, cover: { top: 50, foot: 188, ...cover, ink, small }, cards: framed([ink, small], own) });
+const DRUMS: Partial<Spec> = { bottom: 520, zones: FRAMED.zones };
 
 export const THEMES: Record<ThemeId, Theme> = {
   classic: { name: "Classic Garden", text: "Vines, marigolds and a pink drape", paper: "#F9F2E6", gold: "#B58A2A", cards: CLASSIC, cover: { top: 40, foot: 140, ink: "#A8323F", small: "#9A2B38" } },
   palace: {
     name: "Royal Palace", text: "Palace arches, elephants and peacocks", paper: "#FBF3E4", gold: "#B58A2A", cover: { top: 48, foot: 172, ink: "#7C1D2B", small: "#74202C" },
-    cards: framed({ mehendi: ["#4B6420", "#465A22"], haldi: ["#B0660F", "#8A500F"], ceremony: ["#8A1C2C", "#7C1D2B"], reception: ["#7C1D2B", "#74202C"] }),
+    cards: framed(["#8A1C2C", "#7C1D2B"], { mehendi: ["#4B6420", "#465A22"], haldi: ["#B0660F", "#8A500F"], reception: ["#7C1D2B", "#74202C"], prayer: ["#4B6420", "#465A22"], sangeet: ["#B0660F", "#8A500F"] }),
   },
   midnight: {
     name: "Midnight Stars", text: "Navy paper, gold stars and jasmine", paper: "#0E1632", gold: "#D9B45F", cover: { top: 56, foot: 184, ink: "#EBCB86", small: "#F0DFB8" },
-    cards: framed({ mehendi: ["#EBCB86", "#F0DFB8"], haldi: ["#F2C65A", "#F3DFAE"], ceremony: ["#EBCB86", "#F0DFB8"], reception: ["#EBCB86", "#F0DFB8", { top: 168 }] }),
+    cards: framed(["#EBCB86", "#F0DFB8"], { haldi: ["#F2C65A", "#F3DFAE"], reception: ["#EBCB86", "#F0DFB8", { top: 168 }], sangeet: ["#F2C65A", "#F3DFAE"] }),
   },
   jaipur: {
     name: "Jaipur Blue", text: "Blue pottery peacocks on white", paper: "#F8FAFD", gold: "#6F8CCB", cover: { top: 48, foot: 156, ink: "#1F3C93", small: "#27469C" },
-    cards: framed({ mehendi: ["#1F3C93", "#27469C"], haldi: ["#1F3C93", "#27469C"], ceremony: ["#1F3C93", "#27469C"], reception: ["#1F3C93", "#27469C"] }),
+    cards: framed(["#1F3C93", "#27469C"]),
   },
   emerald: {
     name: "Emerald Garden", text: "Emerald arches, parrots and roses", paper: "#F8F4E8", gold: "#B08A35", cover: { top: 48, foot: 172, ink: "#0F5442", small: "#1D5143" },
-    cards: framed({ mehendi: ["#0F5442", "#1D5143"], haldi: ["#A2690F", "#7E5312"], ceremony: ["#0F5442", "#1D5143"], reception: ["#8A3347", "#7B3141"] }),
+    cards: framed(["#0F5442", "#1D5143"], { haldi: ["#A2690F", "#7E5312"], reception: ["#8A3347", "#7B3141"], engagement: ["#8A3347", "#7B3141"], prayer: ["#A2690F", "#7E5312"] }),
   },
   wisteria: {
     name: "Wisteria", text: "Lilac blooms, lanterns and mirror balls", paper: "#F7F3FA", gold: "#A98CC0", cover: { top: 68, foot: 150, ink: "#6B3F86", small: "#5E3B75" },
-    cards: framed({ mehendi: ["#6B3F86", "#5E3B75", { top: 170 }], haldi: ["#A2690F", "#7E5312"], ceremony: ["#6B3F86", "#5E3B75"], reception: ["#6B3F86", "#5E3B75", { top: 168 }] }),
+    cards: framed(["#6B3F86", "#5E3B75"], { mehendi: ["#6B3F86", "#5E3B75", { top: 170 }], haldi: ["#A2690F", "#7E5312"], reception: ["#6B3F86", "#5E3B75", { top: 168 }], sangeet: ["#6B3F86", "#5E3B75", { top: 168, zones: [[0, 232, 116], [456, 560, 78]] }], prayer: ["#6B3F86", "#5E3B75", { top: 170 }], welcome: ["#6B3F86", "#5E3B75", { top: 146 }] }),
   },
   sindoor: {
     name: "Sindoor Gold", text: "Gold elephants and arches on deep red", paper: "#6B0F1C", gold: "#D9B45F", cover: { top: 48, foot: 172, ink: "#EBCB86", small: "#F0DFB8" },
-    cards: framed({ mehendi: ["#EBCB86", "#F0DFB8"], haldi: ["#EBCB86", "#F0DFB8"], ceremony: ["#EBCB86", "#F0DFB8"], reception: ["#EBCB86", "#F0DFB8"] }),
+    cards: framed(["#EBCB86", "#F0DFB8"]),
   },
+  // Sikh
+  sarovar: faith("sikh", "ikonkar", "Golden Sarovar", "The gurdwara over still water, with lotuses", "#FBF8EF", "#C99B45", "#1F4E8C", "#24508A"),
+  kesri: faith("sikh", "khanda", "Kesri", "Saffron arches and marigolds on navy", "#13264A", "#E8C173", "#F4B55A", "#F6E2BC", { foot: 192 }),
+  phulkari: faith("sikh", "ikonkar", "Phulkari", "Phulkari embroidery, a dhol and tassels", "#FFF9EE", "#D98A1E", "#B0175A", "#8A1C4B", { top: 58, foot: 176 }),
+  // Muslim: no people or animals in any of them
+  noor: faith("muslim", "bismillah", "Noor", "Gold lanterns and a crescent on deep green", "#0E3B31", "#D9B45F", "#EBCB86", "#F3E6C4", { foot: 180 }, { sangeet: ["#EBCB86", "#F3E6C4", DRUMS] }),
+  zellige: faith("muslim", "bismillah", "Zellige Blue", "Blue mosaic arches and orange trees", "#FCFAF3", "#C79A45", "#1D6079", "#1D4E63", { foot: 184 }, { sangeet: ["#1D6079", "#1D4E63", DRUMS] }),
+  gulnaar: faith("muslim", "bismillah", "Gulnaar", "Blush roses, white lattice and lanterns", "#FDF1EE", "#C99B6B", "#A23A55", "#7E3A45", { foot: 172 }, { sangeet: ["#A23A55", "#7E3A45", DRUMS] }),
+  // Hindu
+  ganesha: faith("hindu", "om", "Shubh Ganesha", "Ganesha, marigolds, kalash and banana leaves", "#FFF8E8", "#C9962F", "#A92E20", "#7E2E17", { foot: 186 }),
+  kovil: faith("hindu", "om", "Kovil Gold", "Temple towers, brass lamps and a zari border", "#FFF6DF", "#BE8C2C", "#8E1F2F", "#6E2420", { foot: 186 }),
+  kamal: faith("hindu", "om", "Kamal", "Pink lotuses around a moonlit temple", "#0F3A47", "#D9B45F", "#F2B8C8", "#F6E3D2", { foot: 196 }),
+  // Christian
+  chapel: faith("christian", "cross", "White Chapel", "A white church, lilies and soft greenery", "#FDFCF8", "#C8A65A", "#5C7556", "#4C5A45", { top: 60, foot: 186 }, { sangeet: ["#5C7556", "#4C5A45", DRUMS] }),
+  stained: faith("christian", "cross", "Stained Glass", "Jewel-coloured glass and candles on navy", "#14224A", "#D9B45F", "#EBCB86", "#EFE6D2", { top: 40, foot: 184 }, { sangeet: ["#EBCB86", "#EFE6D2", DRUMS] }),
+  olive: faith("christian", "cross", "Olive & Dove", "Olive branches, white doves and roses", "#FBF7EC", "#B99A55", "#66743A", "#57522F", { top: 58, foot: 172 }, { sangeet: ["#66743A", "#57522F", DRUMS] }),
+  // Jain
+  derasar: faith("jain", "jain", "Marble Derasar", "A marble temple, peacocks and lotuses", "#FCFAF6", "#C99B45", "#B4560E", "#7C4415"),
+  ahimsa: faith("jain", "jain", "Mangal Kalash", "Peacocks, brass lamps and a kalash", "#FFF7EC", "#C9962F", "#A6302A", "#752C1E", { top: 54, foot: 154 }),
+  // Buddhist
+  bodhi: faith("buddhist", "wheel", "Bodhi Leaf", "A stupa under bodhi leaves, with lotuses", "#FCF8EA", "#C29A45", "#8A5220", "#5F4A1E", { top: 56, foot: 182 }, { sangeet: ["#8A5220", "#5F4A1E", DRUMS] }),
+  himalaya: faith("buddhist", "wheel", "Himalaya", "Prayer flags, mountains and a white stupa", "#F6FAFC", "#C79A45", "#245A9A", "#33486B", { foot: 184 }, { sangeet: ["#245A9A", "#33486B", DRUMS] }),
 };
+
+/** The themes as the maker lists them: for every wedding first, then by faith. */
+export const THEME_GROUPS: { id: FaithId | "all"; name: string; themes: ThemeId[] }[] = [
+  { id: "all" as const, name: "Every wedding" }, ...FAITH_IDS.map((id) => ({ id, name: FAITHS[id].name })),
+].map((g) => ({ ...g, themes: THEME_IDS.filter((t) => (THEMES[t].faith ?? "all") === g.id) }));
+
+const WORDS = ["head", "quote", "intro", "bless"] as const;
+export const wordsOf = (theme: ThemeId): CoverWords => { const f = THEMES[theme].faith; return f ? FAITHS[f].words : PLAIN_WORDS; };
+/** The settings after picking a theme. A faith's own words replace the ones on the cover, but never what the couple wrote. */
+export function withTheme(cfg: PdfConfig, theme: ThemeId): PdfConfig {
+  if (THEMES[cfg.theme].faith === THEMES[theme].faith) return { ...cfg, theme };
+  const now = wordsOf(theme), known = [PLAIN_WORDS, ...FAITH_IDS.map((f) => FAITHS[f].words)], cover = { ...cfg.cover };
+  for (const k of WORDS) if (known.some((w) => w[k] === cover[k])) cover[k] = now[k];
+  return { ...cfg, theme, cover };
+}
 
 /* Icons and shapes, drawn from their own top-left corner (y-down). */
 const ICONS = {
@@ -398,8 +489,14 @@ function columnRows(c: Ctx, left: string[], right: string[], s: number, color: s
 
 function coverRows(c: Ctx, names: { b: string; g: string }): RowItem[] {
   const { ink: RED, small: INK } = c.th.cover, cx = 216, out: RowItem[] = [], v = c.cfg.cover;
-  if (c.cfg.hi && c.guest) out.push(textRow(c, cx, `Dear ${c.guest}`, "script", fit(c.m, `Dear ${c.guest}`, "script", 25, 340), RED, 22));
-  linesOf(v.quote).flatMap((l) => wrap(l, 330, (s) => c.m(s, "italic", 9.4))).forEach((l, i) => out.push(textRow(c, cx, l, "italic", 9.4, INK, i ? 12.4 : c.cfg.hi && c.guest ? 26 : 12)));
+  const mark = v.mark && c.th.mark ? MARKS[c.th.mark] : null;
+  if (mark) {
+    const s = mark.size / mark.w, h = mark.h * s;
+    out.push({ gap: h, w: mark.size, draw: (y, k, o) => o.push({ t: "path", d: mark.d, x: cx - (mark.size * k) / 2, y: y - h * k, k: s * k, fill: RED }) });
+  }
+  linesOf(v.head).flatMap((l) => wrap(l, 270, (s) => c.m(s, "serif", 10.6))).forEach((l, i) => out.push(textRow(c, cx, l, "serif", 10.6, INK, i ? 14 : mark ? 18 : 12)));
+  if (c.cfg.hi && c.guest) out.push(textRow(c, cx, `Dear ${c.guest}`, "script", fit(c.m, `Dear ${c.guest}`, "script", 25, 340), RED, out.length ? 30 : 22));
+  linesOf(v.quote).flatMap((l) => wrap(l, 330, (s) => c.m(s, "italic", 9.4))).forEach((l, i) => out.push(textRow(c, cx, l, "italic", 9.4, INK, i ? 12.4 : out.length ? 26 : 12)));
   linesOf(v.intro).flatMap((l) => wrap(l, 330, (s) => c.m(s, "serif", 13.6))).forEach((l, i) => out.push(textRow(c, cx, l, "serif", 13.6, INK, i ? 17.4 : out.length ? 40 : 16)));
   const NS = 38, COL = 166, b = names.b.trim(), g = names.g.trim();
   const size = Math.min(fit(c.m, b, "script", NS, COL), fit(c.m, g, "script", NS, COL));

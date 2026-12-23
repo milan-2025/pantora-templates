@@ -4,12 +4,12 @@ import path from "path";
 import pdfFontkit from "@pdf-lib/fontkit";
 import { create } from "fontkit";
 import {
-  PDFDocument, PDFName, PDFString, PDFHexString, concatTransformationMatrix, degrees, popGraphicsState, pushGraphicsState, rgb,
+  PDFDocument, PDFName, PDFString, PDFHexString, concatTransformationMatrix, degrees, clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb,
   setLineWidth, setStrokingColor, setTextRenderingMode, TextRenderingMode,
   type PDFFont, type PDFImage, type PDFPage,
 } from "pdf-lib";
 import {
-  CARD_W, SCENE, SCRIPT_SKEW, SCRIPT_STROKE, SCRIPT_WORD_GAP, THEMES, artOf, cardHeight, layoutPage, sceneMatrix,
+  CARD_W, SCENE, SCRIPT_SKEW, SCRIPT_STROKE, SCRIPT_WORD_GAP, THEMES, BLEED, TABLE_LIGHT, cardHeight, layoutPage, picturesOf, sceneMatrix,
   type FontId, type LinkFor, type Matrix, type Measure, type Page, type PdfConfig, type Prim,
 } from "./design";
 
@@ -97,17 +97,26 @@ export async function renderPdf(input: PdfInput): Promise<Uint8Array> {
   };
 
   for (const pg of input.pages) {
-    const H = cardHeight(pg.card, cfg.scene), art = artOf(pg.card, cfg);
+    const H = cardHeight(pg.card, cfg.scene), pics = picturesOf(pg.card, cfg);
     const size: [number, number] = cfg.scene ? [SCENE.w, SCENE.h] : [CARD_W, H];
     const page = doc.addPage(size);
     page.drawRectangle({ x: 0, y: 0, width: size[0], height: size[1], color: hex(THEMES[cfg.theme].paper) });
-    page.drawImage(await image(`${cfg.scene ? "scene" : "art"}/${art}.jpg`), { x: 0, y: 0, width: size[0], height: size[1] });
+    page.drawImage(await image(`${pics.back}.jpg`), { x: 0, y: 0, width: size[0], height: size[1] });
     const prims = layoutPage({ page: pg, cfg, names: input.names, guest: input.guest, links: input.links }, measure);
     const M: Matrix = cfg.scene ? sceneMatrix(pg.card) : [1, 0, 0, 1, 0, 0];
     // Card points run down from the top; PDF points run up from the bottom.
     const PH = size[1];
     page.pushOperators(pushGraphicsState(), concatTransformationMatrix(M[0], -M[1], -M[2], M[3], M[4] + M[2] * H, PH - M[5] - M[3] * H));
     const up = (y: number) => H - y;
+    if (pics.art) {
+      const art = await image(`${pics.art}.jpg`), x = -BLEED, w = CARD_W + 2 * BLEED;
+      for (const l of pics.laid) {
+        page.pushOperators(pushGraphicsState(), rectangle(x, up(l.y + l.h), w, l.h), clip(), endPath());
+        page.drawImage(art, { x, y: up(l.at + l.full), width: w, height: l.full });
+        page.pushOperators(popGraphicsState());
+      }
+      page.drawRectangle({ x, y: -BLEED, width: w, height: H + 2 * BLEED, color: hex(TABLE_LIGHT.color), opacity: TABLE_LIGHT.opacity });
+    }
     for (const p of prims) {
       if (p.t === "path") {
         page.drawSvgPath(p.d, { x: p.x, y: up(p.y), scale: p.k, ...(p.fill ? { color: hex(p.fill) } : {}), ...(p.stroke ? { borderColor: hex(p.stroke), borderWidth: p.w ?? 1 } : {}) });

@@ -13,7 +13,9 @@ export const niceWhen = (e: PdfEvent) => { const w = whenOf(e); return w ? [`${w
 export function EventEditor({ e, cfg, prev, open, onToggle, linked, onChange, onRemove }: Props) {
   const p = e.pdf ?? {}, own = linked && Boolean(e.pk), card = cardOf(e), joined = joinsPrevious(e, prev);
   const set = (x: Partial<PdfEvent>) => onChange({ ...e, ...x });
-  const thumb = (c: CardId) => `/pdf-invites/thumb/${artOf(c, { theme: cfg.theme, dogs: false })}.webp`;
+  const art = (c: CardId) => artOf(c, { theme: cfg.theme, dogs: false });
+  // In a faith's theme, prayers share the ceremony's card, so it is offered once.
+  const cards = CARD_IDS.filter((c, i) => CARD_IDS.findIndex((x) => art(x) === art(c)) === i);
   const setPdf = (x: Partial<EventPdf>) => set({ pdf: { ...p, ...x } });
   const [date, time] = [String(e.d ?? "").slice(0, 10), String(e.d ?? "").slice(11, 16)];
   const when = (d: string, t: string) => set({ d: d ? d + (t ? `T${t}` : "") : "" });
@@ -23,7 +25,7 @@ export function EventEditor({ e, cfg, prev, open, onToggle, linked, onChange, on
       <h3>
         <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-plum">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumb(card)} alt="" width={36} height={54} className="h-[54px] w-9 rounded border border-line object-cover" />
+          <img src={`/pdf-invites/thumb/${art(card)}.webp`} alt="" width={36} height={54} className="h-[54px] w-9 rounded border border-line object-cover" />
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold text-plum">{e.n || "New event"}</span>
             <span className="block truncate text-sm text-muted">{niceWhen(e)}{p.off ? " · not in the PDF" : joined ? " · shares the card above" : ""}</span>
@@ -53,12 +55,12 @@ export function EventEditor({ e, cfg, prev, open, onToggle, linked, onChange, on
           <fieldset>
             <legend className="lbl">Card design</legend>
             <div className="grid grid-cols-4 gap-2">
-              {CARD_IDS.map((id) => (
-                <label key={id} className={`cursor-pointer rounded-xl border p-1.5 text-center text-[11px] leading-tight has-focus-visible:outline-2 has-focus-visible:outline-plum ${card === id ? "border-plum bg-white ring-1 ring-plum" : "border-line"}`}>
-                  <input type="radio" className="sr-only" name={`card-${e.pk ?? e.n}`} checked={card === id} onChange={() => setPdf({ card: id })} />
+              {cards.map((id) => (
+                <label key={id} className={`cursor-pointer rounded-xl border p-1.5 text-center text-[11px] leading-tight has-focus-visible:outline-2 has-focus-visible:outline-plum ${art(card) === art(id) ? "border-plum bg-white ring-1 ring-plum" : "border-line"}`}>
+                  <input type="radio" className="sr-only" name={`card-${e.pk ?? e.n}`} checked={art(card) === art(id)} onChange={() => setPdf({ card: id })} />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumb(id)} alt={cfg.theme === "classic" ? CARD_NAMES[id] : `${id} card`} width={160} height={240} className="mb-1 aspect-2/3 w-full rounded-md object-cover" />
-                  <span className="capitalize">{id}</span>
+                  <img src={`/pdf-invites/thumb/${art(id)}.webp`} alt="" width={160} height={240} className="mb-1 aspect-2/3 w-full rounded-md object-cover" />
+                  {cards.length < CARD_IDS.length && id === "ceremony" ? "Ceremony or prayers" : CARD_NAMES[id]}
                 </label>
               ))}
             </div>
