@@ -1,10 +1,12 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
-import { CARD_IDS, THEMES, THEME_IDS, artOf, cardFor, cleanEventPdf, cleanPdf, eventKey, familyPages, invitedTo, layoutPage, nothingTicked, ordinal, pagesOf, wrap, type Measure, type PdfEvent } from "@/lib/pdfInvite/design";
+import { CARD_IDS, THEMES, THEME_IDS, artOf, cardFor, cleanEventPdf, cleanPdf, eventKey, familyPages, invitedTo, layoutPage, nothingTicked, ordinal, pagesOf, picturesOf, withTheme, wordsOf, wrap, type Measure, type PdfEvent } from "@/lib/pdfInvite/design";
+import { FAITHS, FAITH_IDS, PLAIN_EVENTS, PLAIN_WORDS } from "@/lib/pdfInvite/faiths";
 import { fileNameFor, keepPdf, mergeEdit } from "@/lib/pdfInvite/edit";
 import { calendarEvent, directionsUrl, googleCalendarUrl, icsFor, linksFor, wantsIcs, zonedTime } from "@/lib/pdfInvite/links";
 import { renderPdf } from "@/lib/pdfInvite/render";
+import { sampleInvite } from "@/lib/pdfInvite/sample";
 import { guestPdf, makePdf } from "@/lib/pdfInvite/server";
 import { cleanState, publicView } from "@/lib/invites";
 import { parseEditLink } from "@/lib/invitePlanner";
@@ -31,7 +33,21 @@ async function linksIn(bytes: Uint8Array) {
 
 describe("which card an event gets", () => {
   it("goes by the event's name", () => {
-    expect(["Mehndi", "Mehendi Night", "Haldi & Chooda", "Anand Karaj", "Hindu Ceremony", "Pheras", "Reception", "Sangeet"].map(cardFor)).toEqual(["mehendi", "mehendi", "haldi", "ceremony", "ceremony", "ceremony", "reception", "reception"]);
+    expect(["Mehndi", "Mehendi Night", "Haldi & Chooda", "Anand Karaj", "Hindu Ceremony", "Pheras", "Reception", "Sangeet"].map(cardFor)).toEqual(["mehendi", "mehendi", "haldi", "ceremony", "ceremony", "ceremony", "reception", "sangeet"]);
+  });
+  it("knows the other functions, and the names each faith uses", () => {
+    const want = {
+      engagement: ["Engagement", "Ring Ceremony", "Roka", "Kurmai (Ring Ceremony)", "Mangni"], sangeet: ["Sangeet & Jaggo", "Dholki", "Garba Night"], prayer: ["Ganesh Puja", "Akhand Path", "Milad"],
+      welcome: ["Welcome Dinner", "Farewell Brunch", "Rukhsati"], haldi: ["Maiyan", "Mayoun", "Roce"], reception: ["Walima", "Cocktail Night", "Wedding Reception"], ceremony: ["Nikah", "Holy Matrimony", "Shubh Vivah"],
+    };
+    for (const [card, names] of Object.entries(want)) for (const n of names) expect(cardFor(n), n).toBe(card);
+  });
+  it("gives every added event a page of its own", () => {
+    for (const names of [PLAIN_EVENTS, ...FAITH_IDS.map((f) => FAITHS[f].events)]) {
+      const p = pagesOf(names.map((n) => ({ n })), { ...cfg, cover: { ...cfg.cover, on: false } });
+      expect(p.map((x) => x.events[0].n)).toEqual(names);
+      expect(new Set(p.map((x) => x.card)).size).toBeGreaterThanOrEqual(5);
+    }
   });
   it("makes a cover, then a page per event; two ceremonies on one day share a card", () => {
     const p = pagesOf([...EV].reverse(), cfg);
@@ -115,10 +131,11 @@ describe("themes", () => {
   });
   it.each(THEME_IDS)("%s has all its pictures and readable text", (theme) => {
     for (const card of ["cover", ...CARD_IDS] as const) {
-      const art = artOf(card, { theme, dogs: false });
-      for (const f of [`art/${art}.jpg`, `art/${art}.webp`, `thumb/${art}.webp`, `scene/${art}.jpg`, `scene/${art}.webp`]) expect(existsSync(`public/pdf-invites/${f}`), f).toBe(true);
+      const files = [`thumb/${artOf(card, { theme, dogs: false })}.webp`];
+      for (const scene of [false, true]) { const { back, art } = picturesOf(card, { theme, dogs: false, scene }); for (const f of [back, art]) if (f) files.push(`${f}.jpg`, `${f}.webp`); }
+      for (const f of files) expect(existsSync(`public/pdf-invites/${f}`), f).toBe(true);
     }
-    for (const card of ["cover", "mehendi"]) expect(existsSync(`public/pdf-invites/lp/themes/${theme}-${card}.webp`)).toBe(true);
+    for (const card of ["cover", THEMES[theme].faith ? "ceremony" : "mehendi"]) expect(existsSync(`public/pdf-invites/lp/themes/${theme}-${card}.webp`)).toBe(true);
     if (theme === "classic") return; // its softer gold Haldi title came first, and is large
     const th = THEMES[theme];
     for (const c of [th.cover, ...CARD_IDS.map((id) => th.cards[id])]) {
@@ -138,6 +155,33 @@ describe("themes", () => {
       const doc = await PDFDocument.load(await renderPdf({ pages: pagesOf(EV, c), cfg: c, names: { b: "Ananya", g: "Kabir" }, links, title: "x" }));
       expect(doc.getPageCount()).toBe(5);
     }
+  });
+});
+
+describe("weddings of each faith", () => {
+  const links = linksFor(SITE, "a-k");
+  it("has two or three themes for each", () => {
+    for (const f of FAITH_IDS) { const n = THEME_IDS.filter((t) => THEMES[t].faith === f).length; expect(n, f).toBeGreaterThanOrEqual(2); expect(n, f).toBeLessThanOrEqual(3); }
+  });
+  it("brings its own words, and keeps the ones the couple wrote", () => {
+    const nikah = withTheme(cfg, "noor");
+    expect(nikah).toMatchObject({ theme: "noor", cover: FAITHS.muslim.words });
+    expect(withTheme(nikah, "chapel").cover).toMatchObject(FAITHS.christian.words);
+    expect(withTheme(nikah, "palace").cover).toMatchObject(PLAIN_WORDS);
+    const own = withTheme({ ...nikah, cover: { ...nikah.cover, quote: "Our own words", head: "" } }, "ganesha").cover;
+    expect(own).toMatchObject({ quote: "Our own words", intro: wordsOf("ganesha").intro });
+    expect(withTheme({ ...nikah, cover: { ...nikah.cover, head: "" } }, "zellige").cover.head).toBe("");
+  });
+  it("draws the symbol on the cover, and leaves it out when switched off", () => {
+    const shapes = (theme: "noor" | "palace", mark: boolean) => { const c = withTheme(cfg, theme); return layoutPage({ page: { card: "cover", events: [] }, cfg: { ...c, cover: { ...c.cover, mark } }, names: { b: "A", g: "B" }, links }, m).filter((p) => p.t === "path").length; };
+    expect(shapes("noor", true)).toBe(shapes("noor", false) + 1);
+    expect(shapes("palace", true)).toBe(shapes("palace", false));
+  });
+  it.each(FAITH_IDS)("makes the %s example into a PDF", async (f) => {
+    const theme = THEME_IDS.find((t) => THEMES[t].faith === f)!, st = sampleInvite(new Date("2026-12-22"), f), c = cleanPdf({ ...st.pdf, theme });
+    expect(c.cover).toMatchObject(FAITHS[f].words);
+    const pages = pagesOf(st.ev, c), doc = await PDFDocument.load(await renderPdf({ pages, cfg: c, names: st, links, title: "x" }));
+    expect(doc.getPageCount()).toBe(pages.length);
   });
 });
 

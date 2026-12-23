@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { THEMES, THEME_IDS, artOf, cleanPdf, familyPages, invitedTo, pagesOf, sortEvents, type PdfConfig, type PdfEvent } from "@/lib/pdfInvite/design";
+import { THEMES, THEME_GROUPS, cleanPdf, familyPages, invitedTo, pagesOf, sortEvents, withTheme, type PdfConfig, type PdfEvent, type ThemeId } from "@/lib/pdfInvite/design";
+import { FAITHS, PLAIN_EVENTS, type FaithId } from "@/lib/pdfInvite/faiths";
 import { linksFor } from "@/lib/pdfInvite/links";
+import { MARKS } from "@/lib/pdfInvite/marks";
+import { sampleInvite } from "@/lib/pdfInvite/sample";
 import { ApiError, api, readCred, readDraft, writeCred, writeDraft, type Cred, type Design, type Family } from "./api";
 import { CardPreview, useCardFonts } from "./CardPreview";
 import { EventEditor } from "./EventEditor";
@@ -30,6 +33,8 @@ function withSlugs(gu: Family[]) {
 const designOf = (st: Record<string, unknown>): Design => ({
   b: String(st.b ?? ""), g: String(st.g ?? ""), date: String(st.date ?? ""), ev: (Array.isArray(st.ev) ? st.ev : []) as PdfEvent[], pdf: cleanPdf(st.pdf),
 });
+/** The names, families and events of an invite, to tell whether the example is still as it was. */
+const detailsOf = ({ b, g, ev, pdf: { cover: { bp, gp, bg, gg } } }: Design) => JSON.stringify([b, g, ev, bp, gp, bg, gg]);
 const hashParams = () => new URLSearchParams(window.location.hash.slice(1));
 /**
  * Shows another address without telling the Next.js router (it watches window.history.replaceState). Otherwise it would
@@ -61,7 +66,7 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
   const [status, setStatus] = useState<"" | "saving" | "saved" | "error">(""), [pending, setPending] = useState(false);
   const [held, setHeld] = useState(false), [toast, setToast] = useState(""), [embedded, setEmbedded] = useState(false);
   const [tab, setTab] = useState<Tab>("events"), [open, setOpen] = useState(-1), [at, setAt] = useState(0), [as, setAs] = useState("");
-  const [other, setOther] = useState<Cred | null>(null);
+  const [other, setOther] = useState<Cred | null>(null), [group, setGroup] = useState<FaithId | "all" | null>(null);
   const now = useRef({ d, cred, held });
   const dirty = useRef(false), chain = useRef<Promise<unknown>>(Promise.resolve()), names = useRef<string[]>([]);
   const previewBox = useRef<HTMLDivElement>(null);
@@ -218,7 +223,22 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
   const order = sortEvents(d.ev, meta.evm);
   const showEvent = (e: PdfEvent) => { const i = pages.findIndex((p) => p.events.includes(e)); if (i >= 0) setAt(i); };
   const setEvent = (i: number, e: PdfEvent) => change({ ev: d.ev.map((x, j) => (j === i ? e : x)) });
-  const addEvent = () => { change({ ev: [...d.ev, { n: "New event", d: "", v: "", x: "" }] }); setOpen(d.ev.length); };
+  const addEvent = (n = "New event") => {
+    const e: PdfEvent = { n, d: "", v: "", x: "" }, ev = [...d.ev, e];
+    change({ ev }); setOpen(d.ev.length); setAs("");
+    setAt(Math.max(0, pagesOf(ev, d.pdf, meta.evm).findIndex((p) => p.events.includes(e))));
+  };
+  const faith = THEMES[d.pdf.theme].faith, mark = THEMES[d.pdf.theme].mark;
+  const has = new Set(d.ev.map((e) => e.n?.trim().toLowerCase()));
+  const ideas = (faith ? FAITHS[faith].events : PLAIN_EVENTS).filter((n) => !has.has(n.toLowerCase()));
+  const shown = group ?? faith ?? "all";
+  /** A new theme. While the example wedding is untouched, it changes to an example of the theme's own faith. */
+  const pickTheme = (theme: ThemeId) => {
+    const next = THEMES[theme].faith, pdf = withTheme(d.pdf, theme);
+    if (cred || next === faith || detailsOf(d) !== detailsOf(faith ? sampleInvite(new Date(), faith) : sample)) { change({ pdf }); return; }
+    const x = next ? sampleInvite(new Date(), next) : sample, { bp, gp, bg, gg } = x.pdf.cover;
+    change({ ...x, pdf: { ...pdf, cover: { ...pdf.cover, bp, gp, bg, gg } } }); setOpen(-1); setAt(0);
+  };
 
   if (phase === "loading") return <main className="grid min-h-dvh place-items-center text-muted">Loading your invite…</main>;
   if (phase === "denied") {
@@ -287,7 +307,20 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
                   const i = d.ev.indexOf(e);
                   return <EventEditor key={e.pk ?? i} e={e} cfg={d.pdf} prev={order[k - 1]} linked={meta.linked} open={open === i} onToggle={() => { setOpen(open === i ? -1 : i); showEvent(e); }} onChange={(x) => setEvent(i, x)} onRemove={meta.linked && e.pk ? undefined : () => { if (window.confirm(`Delete ${e.n || "this event"}?`)) { names.current = names.current.filter((_, j) => j !== i); change({ ev: d.ev.filter((_, j) => j !== i) }); setOpen(-1); } }} />;
                 })}
-                {meta.linked ? <p className="text-sm text-muted">Add or remove functions in your wedding planner and they appear here.</p> : <button type="button" className="btn justify-self-start" disabled={d.ev.length >= 30} onClick={addEvent}>+ Add event</button>}
+                {meta.linked ? <p className="text-sm text-muted">Add or remove functions in your wedding planner and they appear here.</p> : (
+                  <div className="box grid gap-3">
+                    {ideas.length > 0 && d.ev.length < 30 && (
+                      <div role="group" aria-labelledby="ideas">
+                        <h2 id="ideas" className="lbl">Add a page for another event</h2>
+                        <div className="flex flex-wrap gap-2">
+                          {ideas.map((n) => <button key={n} type="button" className="min-h-10 rounded-full border border-line bg-white px-3.5 text-sm text-plum hover:border-plum" onClick={() => addEvent(n)}>+ {n}</button>)}
+                        </div>
+                      </div>
+                    )}
+                    <button type="button" className="btn justify-self-start" disabled={d.ev.length >= 30} onClick={() => addEvent()}>+ Add event</button>
+                    <p className="text-sm text-muted">{d.ev.length >= 30 ? "That is the most events an invite can have." : "Every event gets its own page in the PDF, on a card that suits it."}</p>
+                  </div>
+                )}
               </div>
             )}
             {tab === "cover" && (
@@ -300,8 +333,10 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
                 {meta.linked && <p className="-mt-2 text-xs text-muted">Names come from your wedding planner’s settings.</p>}
                 {d.pdf.cover.on && (
                   <>
-                    <Area label="Verse or quote" rows={4} value={d.pdf.cover.quote} onFocus={() => setAt(0)} set={(v) => setCover({ quote: v })} />
-                    <Area label="Invitation line" rows={2} value={d.pdf.cover.intro} onFocus={() => setAt(0)} set={(v) => setCover({ intro: v })} />
+                    {mark && <Toggle label={`Show the symbol (${MARKS[mark].name})`} on={d.pdf.cover.mark} set={(on) => { setCover({ mark: on }); setAt(0); }} note="The symbol at the top of the cover." />}
+                    <Area label="Opening line" rows={2} value={d.pdf.cover.head} onFocus={() => setAt(0)} set={(v) => setCover({ head: v })} hint="e.g. a blessing in your own language" />
+                    <Area label="Verse or quote" rows={5} value={d.pdf.cover.quote} onFocus={() => setAt(0)} set={(v) => setCover({ quote: v })} />
+                    <Area label="Invitation line" rows={3} value={d.pdf.cover.intro} onFocus={() => setAt(0)} set={(v) => setCover({ intro: v })} />
                     <div className="grid gap-3 sm:grid-cols-2"><Area label="Bride’s parents" rows={3} value={d.pdf.cover.bp} onFocus={() => setAt(0)} set={(v) => setCover({ bp: v })} hint={"D/O Mrs. … and\nMr. …"} /><Area label="Groom’s parents" rows={3} value={d.pdf.cover.gp} onFocus={() => setAt(0)} set={(v) => setCover({ gp: v })} hint={"S/O Mrs. … and\nMr. …"} /></div>
                     <Area label="Heading for grandparents" rows={1} value={d.pdf.cover.bless} onFocus={() => setAt(0)} set={(v) => setCover({ bless: v })} />
                     <div className="grid gap-3 sm:grid-cols-2"><Area label="Bride’s grandparents" rows={5} value={d.pdf.cover.bg} onFocus={() => setAt(0)} set={(v) => setCover({ bg: v })} /><Area label="Groom’s grandparents" rows={5} value={d.pdf.cover.gg} onFocus={() => setAt(0)} set={(v) => setCover({ gg: v })} /></div>
@@ -315,13 +350,19 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
                 <fieldset className="box">
                   <legend className="sr-only">Theme</legend>
                   <h2 className="lbl">Theme</h2>
-                  <p className="mb-3 text-sm text-muted">Changes the artwork and colours on every card. Your words stay the same.</p>
+                  <p className="mb-3 text-sm text-muted">Changes the artwork and colours on every card. What you wrote stays the same.</p>
+                  <div role="group" aria-label="Themes by wedding" className="mb-3 flex flex-wrap gap-2">
+                    {THEME_GROUPS.map((x) => (
+                      <button key={x.id} type="button" aria-pressed={shown === x.id} className={`min-h-10 rounded-full border px-3.5 text-sm ${shown === x.id ? "border-plum bg-plum text-white" : "border-line bg-white text-plum hover:border-plum"}`} onClick={() => setGroup(x.id)}>{x.name}</button>
+                    ))}
+                  </div>
+                  {shown !== "all" && <p className="mb-3 text-sm text-muted">These come with an opening line, a verse and a symbol. You can change or remove each one in the Cover tab.</p>}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {THEME_IDS.map((id) => {
+                    {THEME_GROUPS.find((x) => x.id === shown)!.themes.map((id) => {
                       const dir = id === "classic" ? "" : `${id}/`, on = d.pdf.theme === id;
                       return (
                         <label key={id} className={`cursor-pointer rounded-xl border p-2 text-sm leading-snug has-focus-visible:outline-2 has-focus-visible:outline-plum ${on ? "border-plum bg-white ring-1 ring-plum" : "border-line"}`}>
-                          <input type="radio" name="theme" className="sr-only" checked={on} onChange={() => setPdf({ theme: id })} />
+                          <input type="radio" name="theme" className="sr-only" checked={on} onChange={() => pickTheme(id)} />
                           <span className="mb-2 grid grid-cols-2 gap-1">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             {(["cover", "ceremony"] as const).map((c) => <img key={c} src={`/pdf-invites/thumb/${dir}${c}.webp`} alt="" width={240} height={360} loading="lazy" className="w-full rounded border border-line" />)}
@@ -336,11 +377,10 @@ export function Maker({ slug, sample, site }: { slug?: string; sample: Design; s
                   <legend className="sr-only">Page look</legend>
                   <h2 className="lbl">Page look</h2>
                   <div className="grid grid-cols-2 gap-3">
-                    {([[false, "Card only", "thumb"], [true, "On a linen table", "scene"]] as const).map(([v, label, dir]) => (
+                    {([[false, "Card only"], [true, "On a linen table"]] as const).map(([v, label]) => (
                       <label key={label} className={`cursor-pointer rounded-xl border p-2 text-center text-sm has-focus-visible:outline-2 has-focus-visible:outline-plum ${d.pdf.scene === v ? "border-plum bg-white ring-1 ring-plum" : "border-line"}`}>
                         <input type="radio" name="scene" className="sr-only" checked={d.pdf.scene === v} onChange={() => setPdf({ scene: v })} />
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/pdf-invites/${dir}/${artOf("ceremony", d.pdf)}.webp`} alt="" className="mx-auto mb-2 h-36 rounded-md object-contain" />{label}
+                        <CardPreview page={page} cfg={{ ...d.pdf, scene: v }} names={couple} links={links} fonts={fonts} label="" className="mx-auto mb-2 h-36 w-auto rounded-md" />{label}
                       </label>
                     ))}
                   </div>
