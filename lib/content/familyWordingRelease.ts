@@ -1,0 +1,45 @@
+/**
+ * Content release "2026-12-family-wording" (runs once on the live site, see autoPublish.ts):
+ * the planner plans said "Invite 3 family members to plan with you", which left people unsure whether the
+ * 3 included them. It doesn't: the owner is never counted (addCollaborator in lib/planner/server.ts), so
+ * the line now reads "You + 3 family members". Only that exact wording is changed, and each plan keeps
+ * its own number, so anything reworded in the admin is kept.
+ */
+import type { Payload } from "payload";
+import type { ApplyResult, ContentPlan } from "./publish";
+
+export const FAMILY_WORDING_RELEASE_ID = "2026-12-family-wording";
+
+const OLD_LINE = /^\s*Invite (\d+) family members? to plan with you\s*$/i;
+
+/** "Invite 3 family members to plan with you" → "You + 3 family members"; any other text is returned as it is. */
+export const familyWording = (text: string) =>
+  text.replace(OLD_LINE, (_, n: string) => `You + ${n} family member${Number(n) === 1 ? "" : "s"}`);
+
+type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export async function planFamilyWordingRelease(payload: Payload): Promise<ContentPlan> {
+  const plans = (await payload.find({ collection: "planner-plans", limit: 100, depth: 0, overrideAccess: true })).docs as Doc[];
+  const todo = plans.flatMap((p) => {
+    const old = (p.features ?? []) as Doc[];
+    const features = old.map((f) => ({ ...f, text: familyWording(String(f.text ?? "")) }));
+    return features.some((f, i) => f.text !== String(old[i].text ?? "")) ? [{ id: p.id, step: `Planner plan "${p.name}"`, features }] : [];
+  });
+
+  return {
+    changes: todo.map((x) => `${x.step}: family line reworded`),
+    notes: [],
+    apply: async () => {
+      const result: ApplyResult = { done: [], failed: [] };
+      for (const x of todo) {
+        try {
+          await payload.update({ collection: "planner-plans", id: x.id, data: { features: x.features } as never, overrideAccess: true });
+          result.done.push(x.step);
+        } catch (err) {
+          result.failed.push({ step: x.step, error: err instanceof Error ? err.message : String(err) });
+        }
+      }
+      return result;
+    },
+  };
+}

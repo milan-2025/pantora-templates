@@ -38,13 +38,13 @@ export const DEFAULT_PLANNER_PLANS = [
   {
     name: "Free trial", planId: "trial", isTrial: true, active: false, price: 0, durationDays: 31, collaborators: 3, sortOrder: 0,
     tagline: "Try everything for 31 days", badge: "",
-    features: [{ text: "All planner screens" }, { text: "Up to 30 guests" }, { text: "Invite 3 family members to plan with you" }, { text: "Saved to the cloud" }],
+    features: [{ text: "All planner screens" }, { text: "Up to 30 guests" }, { text: "You + 3 family members" }, { text: "Saved to the cloud" }],
     limits: { guests: 30, vendors: 25, payments: 25, hotels: 5, vehicles: 5, shopping: 20, shagun: 20, runsheet: 20 },
   },
   {
     name: "Family", planId: "family", isTrial: false, active: true, price: 1999, durationDays: 365, collaborators: 3, sortOrder: 10,
     tagline: "Everything for one wedding", badge: "Most chosen",
-    features: [{ text: "Up to 500 guests" }, { text: "Unlimited vendors, payments and tasks" }, { text: "Invite 3 family members to plan with you" }, { text: "Activity log and restore" }, { text: "Valid for 1 year" }],
+    features: [{ text: "Up to 500 guests" }, { text: "Unlimited vendors, payments and tasks" }, { text: "You + 3 family members" }, { text: "Activity log and restore" }, { text: "Valid for 1 year" }],
     limits: { guests: 500 },
   },
   {
