@@ -29,6 +29,7 @@ describe("family wording release", () => {
     expect(s.writes).toEqual([
       { id: "t", features: [{ id: "a", text: "Up to 100 guests" }, { id: "b", text: "You + 2 family members" }] },
       { id: "f", features: [{ id: "c", text: "You + 3 family members" }, { id: "d", text: "Valid for 1 year" }] },
+      { id: "g", features: [{ id: "e", text: "You + 10 family members or your planner" }] },
     ]);
   });
 

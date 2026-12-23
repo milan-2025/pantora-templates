@@ -2,7 +2,8 @@
  * Content release "2026-12-family-wording" (runs once on the live site, see autoPublish.ts):
  * the planner plans said "Invite 3 family members to plan with you", which left people unsure whether the
  * 3 included them. It doesn't: the owner is never counted (addCollaborator in lib/planner/server.ts), so
- * the line now reads "You + 3 family members". Only that exact wording is changed, and each plan keeps
+ * the line now reads "You + 3 family members". Grand's "Invite 10 family members or your planner" becomes
+ * "You + 10 family members or your planner". Only those exact wordings are changed, and each plan keeps
  * its own number, so anything reworded in the admin is kept.
  */
 import type { Payload } from "payload";
@@ -10,11 +11,11 @@ import type { ApplyResult, ContentPlan } from "./publish";
 
 export const FAMILY_WORDING_RELEASE_ID = "2026-12-family-wording";
 
-const OLD_LINE = /^\s*Invite (\d+) family members? to plan with you\s*$/i;
+const OLD_LINE = /^\s*Invite (\d+) family members?( to plan with you| or your planner)\s*$/i;
 
 /** "Invite 3 family members to plan with you" → "You + 3 family members"; any other text is returned as it is. */
 export const familyWording = (text: string) =>
-  text.replace(OLD_LINE, (_, n: string) => `You + ${n} family member${Number(n) === 1 ? "" : "s"}`);
+  text.replace(OLD_LINE, (_, n: string, end: string) => `You + ${n} family member${Number(n) === 1 ? "" : "s"}${/planner/i.test(end) ? " or your planner" : ""}`);
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 

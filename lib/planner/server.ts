@@ -50,7 +50,7 @@ export const DEFAULT_PLANNER_PLANS = [
   {
     name: "Grand", planId: "grand", isTrial: false, active: true, price: 4999, durationDays: 365, collaborators: 10, sortOrder: 20,
     tagline: "For big families and big weddings", badge: "",
-    features: [{ text: "Unlimited guests" }, { text: "Invite 10 family members or your planner" }, { text: "Everything in Family" }, { text: "Valid for 1 year" }],
+    features: [{ text: "Unlimited guests" }, { text: "You + 10 family members or your planner" }, { text: "Everything in Family" }, { text: "Valid for 1 year" }],
     limits: {},
   },
 ];
