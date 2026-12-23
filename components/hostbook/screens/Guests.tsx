@@ -3,11 +3,12 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Camera, CheckSquare, ChevronLeft, ChevronRight, Download, Eye, FileText, Loader2, Maximize2, MessageCircle, Pencil, Plus, Search, Square, Star, Trash2, Users, X, Zap } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
 import { ID_RULES, checkEmail, checkId, checkPhone, isIndian, waLink, type Rec } from "@/lib/hostbook/core";
-import { stillNeeds } from "@/lib/hostbook/quick";
+import { applyId, matchGuest, stillNeeds, undoFill } from "@/lib/hostbook/quick";
 import { ID_ACCEPT, api, apiDownload, fileKind, uploadSigned } from "../api";
 import { useStore } from "../store";
 import { Badge, Button, Card, Empty, Field, Input, Locked, PageHead, Select, Sheet, Tabs, Textarea, fmtDay } from "../ui";
 import { BookingRow } from "./Bookings";
+import { IdScan, useIdScan } from "../IdScan";
 import { NeedsDetails, QuickCheckin } from "./QuickCheckin";
 import { go } from "../App";
 
@@ -114,6 +115,15 @@ export function GuestEditor({ guest, onClose, onSaved }: { guest: Rec | null; on
   const [busy, setBusy] = useState(false);
   const set = (k: string, v: unknown) => setF((x) => ({ ...x, [k]: v }));
   const foreign = isForeign(f as Rec);
+  // Staff who can't see IDs can add one to a new guest, but not change a saved one.
+  const typeId = !guest || s.can("ids");
+  const scan = useIdScan({
+    onRead: (r, photo) => setF((x) => applyId(x, typeId ? r : { ...r, idType: "", idNumber: "" }, photo)),
+    onRemove: (photo) => setF((x) => undoFill(x, photo)),
+  });
+  // The guest is saved before the photos: if a photo fails, saving again mustn't add the guest twice.
+  const [saved, setSaved] = useState("");
+  const twin = !guest && f.idNumber ? matchGuest({ name: "", idNumber: f.idNumber, phone: "" }, s.of("guest").filter((g) => g.id !== saved), null, false, new Set()) : null;
   // Same checks as the server and the guest's check-in form. An untouched saved ID number (masked) isn't re-checked.
   const errs: Record<string, string | undefined> = {
     phone: checkPhone(f.phone).error, phone2: checkPhone(f.phone2).error, email: checkEmail(f.email).error,
@@ -126,17 +136,23 @@ export function GuestEditor({ guest, onClose, onSaved }: { guest: Rec | null; on
   const save = async () => {
     if (Object.values(errs).some(Boolean)) { setShown(new Set(Object.keys(errs))); return s.toast(Object.values(errs).find(Boolean)!, "bad"); }
     setBusy(true);
+    scan.skip();
     try {
       const data = { ...f };
+      delete data._fills;
       if (guest && !s.can("ids")) delete data.idNumber;
       if (guest && s.can("ids") && !data.idNumber && guest.idMasked) delete data.idNumber;
       if (guest?.needsDetails) data.needsDetails = stillNeeds({ name: data.name, idNumber: data.idNumber, idMasked: guest.idMasked });
-      const g = await s.save("guest", data, guest?.id);
+      const g = await s.save("guest", data, guest?.id ?? (saved || undefined));
+      setSaved(g.id);
+      await scan.upload(g.id);
       s.toast("Guest saved"); onClose(); onSaved?.(g);
     } catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(false); }
   };
   return (
-    <Sheet open onClose={onClose} title={guest ? "Edit guest" : "New guest"} footer={<><Button tone="ghost" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</Button></>}>
+    <Sheet open onClose={onClose} title={guest ? "Edit guest" : "New guest"} footer={<><Button tone="ghost" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={busy}>{busy ? "Saving…" : scan.reading ? "Skip reading and save" : "Save"}</Button></>}>
+      <div className="mb-4"><IdScan scan={scan} name={f.name} /></div>
+      {twin && <p className={`mb-3 rounded-xl px-3 py-2 text-xs ${twin.flag === "blocked" ? "bg-rust/10 text-rust" : "bg-sun/20 text-[#8a5a10]"}`}>{twin.flag === "blocked" ? "On your do-not-host list with this ID: " : "Already in your guest register with this ID: "}<b>{twin.name}</b></p>}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Full name (as on ID)" className="col-span-2"><Input value={f.name ?? ""} onChange={(e) => set("name", e.target.value)} /></Field>
         <Field label="Phone" hint={<Err m={err("phone")} />}><Input value={f.phone ?? ""} onBlur={() => touch("phone")} onChange={(e) => set("phone", e.target.value)} inputMode="tel" placeholder="98765 43210" /></Field>
@@ -148,7 +164,7 @@ export function GuestEditor({ guest, onClose, onSaved }: { guest: Rec | null; on
         <Field label="Gender"><Select value={f.gender ?? ""} onChange={(e) => set("gender", e.target.value)} options={["", "Female", "Male", "Other"]} /></Field>
         <Field label="Age"><Input type="number" value={f.age ?? ""} onChange={(e) => set("age", e.target.value)} /></Field>
         <Field label="ID type"><Select value={f.idType ?? ""} onChange={(e) => set("idType", e.target.value)} options={ID_TYPES} /></Field>
-        {s.can("ids") ? <Field label="ID number" hint={err("idNumber") ? <Err m={err("idNumber")} /> : guest?.idMasked && !f.idNumber ? `Saved: ${guest.idMasked}. Type to replace.` : ID_RULES[f.idType]?.hint}><Input value={f.idNumber ?? ""} onBlur={() => touch("idNumber")} onChange={(e) => set("idNumber", e.target.value)} placeholder={ID_RULES[f.idType]?.example} inputMode={f.idType === "Aadhaar" ? "numeric" : undefined} /></Field> : <Field label="ID number"><Input disabled value={guest?.idMasked ?? ""} /></Field>}
+        {typeId ? <Field label="ID number" hint={err("idNumber") ? <Err m={err("idNumber")} /> : guest?.idMasked && !f.idNumber ? `Saved: ${guest.idMasked}. Type to replace.` : ID_RULES[f.idType]?.hint}><Input value={f.idNumber ?? ""} onBlur={() => touch("idNumber")} onChange={(e) => set("idNumber", e.target.value)} placeholder={ID_RULES[f.idType]?.example} inputMode={f.idType === "Aadhaar" ? "numeric" : undefined} /></Field> : <Field label="ID number"><Input disabled value={guest?.idMasked ?? ""} /></Field>}
         {foreign && s.has("formC") && <>
           <p className="col-span-2 mt-2 text-xs font-semibold text-ink/70">For Form C (foreign guests)</p>
           <Field label="Passport no." hint={<Err m={err("passport")} />}><Input value={f.passport ?? ""} onBlur={() => touch("passport")} onChange={(e) => set("passport", e.target.value)} /></Field>

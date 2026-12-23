@@ -3,6 +3,7 @@
  * Reads the name and ID number off an ID photo, on this device: the photo isn't sent anywhere to be read. The reader
  * (Tesseract, public/ocr/<version>/) is about 7 MB, fetched the first time it's needed and then kept by the browser.
  */
+import { useEffect, useRef, useState } from "react";
 import type { Worker } from "tesseract.js";
 import { istDay } from "@/lib/hostbook/core";
 import { readIdText, readScore, type IdRead } from "@/lib/hostbook/quick";
@@ -59,4 +60,31 @@ export async function readId(file: File, stopped: () => boolean): Promise<IdRead
     }
     return best;
   } finally { img.close(); }
+}
+
+/** `readId` that never fails or hangs: null after a minute, or as soon as it's stopped (stopping closes the reader mid-photo). */
+export function readIdOrStop(file: File, stopped: () => boolean): Promise<IdRead | null> {
+  return new Promise((ok) => {
+    const from = Date.now();
+    const t = setInterval(() => { if (stopped() || Date.now() - from > 60_000) done(null); }, 100);
+    const done = (r: IdRead | null) => { clearInterval(t); ok(r); };
+    readId(file, stopped).then(done, () => done(null));
+  });
+}
+
+/** For a form: reads photos one after another. `skip` gives up on the ones being read, and so does closing the form. */
+export function useIdReader() {
+  const round = useRef(0), last = useRef<Promise<unknown>>(Promise.resolve());
+  const [tools] = useState(() => ({
+    read(file: File): Promise<IdRead | null> {
+      const mine = round.current;
+      const stopped = () => mine !== round.current;
+      const job = last.current.then(() => (stopped() ? null : readIdOrStop(file, stopped)));
+      last.current = job;
+      return job;
+    },
+    skip() { round.current++; closeReader(); },
+  }));
+  useEffect(() => tools.skip, [tools]);
+  return tools;
 }
