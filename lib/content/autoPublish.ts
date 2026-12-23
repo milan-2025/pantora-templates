@@ -49,7 +49,8 @@ export const RELEASES: { id: string; plan: (payload: Payload) => Promise<Content
 type Marker = { _id: string; startedAt: Date; doneAt?: Date; changes?: string[]; notes?: string[] };
 
 export function autoPublishEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env.AUTO_PUBLISH_CONTENT === "1";
+  // A pull request preview never publishes: it would write to whichever database it can reach.
+  return env.AUTO_PUBLISH_CONTENT === "1" && env.PANDORA_PREVIEW !== "1";
 }
 
 export async function autoPublishContent(payload: Payload): Promise<void> {
