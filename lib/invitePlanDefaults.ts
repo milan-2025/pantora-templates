@@ -42,7 +42,6 @@ export const DEFAULT_PLANS: PlanDefault[] = [
     features: [
       { text: "Everything in Premium" },
       { text: "Reel-style video invite: preview, download and post on Instagram or WhatsApp status" },
-      { text: "Your own .in domain, set up for you" },
       { text: "One free redesign by our team" },
     ],
   },

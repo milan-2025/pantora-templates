@@ -9,7 +9,7 @@ export const InvitePlans: GlobalConfig = {
   admin: {
     group: "Wedding invites",
     description:
-      "Edit the names, prices (₹) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).",
+      "Edit the names, prices (₹) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, the reel video invite on Royal).",
   },
   access: { read: anyone, update: authenticated },
   fields: [

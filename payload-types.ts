@@ -4403,7 +4403,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * Edit the names, prices (₹) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, custom domain on Royal).
+ * Edit the names, prices (₹) and bullet points of the three invite plans. Leave the 'Plan' dropdown as it is: it decides which features each plan unlocks (guest links and RSVP tracker from Premium, the reel video invite on Royal).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "invite-plans".
