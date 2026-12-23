@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, CheckCircle2, FileText, Images, Loader2, Plus, ScanLine, Trash2 } from "lucide-react";
 import { ID_TYPES } from "@/lib/hostbook/features";
-import { ID_RULES, addDays, checkId, checkPhone, isIndian, istDay, overlaps, type Rec } from "@/lib/hostbook/core";
+import { ID_RULES, addDays, checkId, checkPhone, isDay, isIndian, istDay, overlaps, type Rec } from "@/lib/hostbook/core";
 import { matchGuest, quickBookings, quickName, realName, sameName, stillNeeds, type IdRead } from "@/lib/hostbook/quick";
 import { ID_ACCEPT, api, fileKind, uploadSigned } from "../api";
 import { closeReader, readIdOrStop, warmReader } from "../readId";
@@ -65,6 +65,8 @@ export function QuickCheckin({ bookingId, onClose, onSaved }: { bookingId?: stri
   const [rows, setRows] = useState<Row[]>(() => [blankRow()]);
   const [phone, setPhone] = useState(""), [phoneLeft, setPhoneLeft] = useState(false);
   const [picked, setPicked] = useState<string>(() => bookingId ?? suggested?.id ?? "");
+  /** Check-in day of a new booking: today, or earlier for a stay that wasn't written down at the time. */
+  const [from, setFrom] = useState(today);
   const [nights, setNights] = useState("1");
   const [skipping, setSkipping] = useState(false);
   const [busy, setBusy] = useState("");
@@ -128,8 +130,9 @@ export function QuickCheckin({ bookingId, onClose, onSaved }: { bookingId?: stri
   const booking = picked ? s.byId.get(picked) ?? null : null;
   const options = booking && !list.some((b) => b.id === booking.id) ? [booking, ...list] : list;
   const reading = rows.some((r) => r.state !== "done");
-  const end = addDays(today, Math.max(1, Math.min(365, Math.round(Number(nights)) || 1)));
-  const clash = !picked && s.of("booking").find((b) => b.listingId === listingId && b.status !== "cancelled" && overlaps({ start: today, end }, b as never));
+  const start = isDay(from) ? from : today;
+  const end = addDays(start, Math.max(1, Math.min(365, Math.round(Number(nights)) || 1)));
+  const clash = !picked && s.of("booking").find((b) => b.listingId === listingId && b.status !== "cancelled" && overlaps({ start, end }, b as never));
   const onStay: string[] = booking ? (booking.guestIds?.length ? booking.guestIds : booking.guestId ? [booking.guestId] : []) : [];
   const main = rows[0];
   const matches = new Map<string, Rec>();
@@ -142,7 +145,7 @@ export function QuickCheckin({ bookingId, onClose, onSaved }: { bookingId?: stri
     const g = lead ?? matchGuest({ name: r.name, idNumber: r.idNumber, phone }, guests, booking, r === main, taken);
     if (g) { matches.set(r.key, g); taken.add(g.id); }
   }
-  const fallback = (i: number, r: Row) => realName(matches.get(r.key)?.name) || (i === 0 && !matches.get(r.key) && !booking?.guestId ? realName(booking?.guestName) : "") || quickName(i, today);
+  const fallback = (i: number, r: Row) => realName(matches.get(r.key)?.name) || (i === 0 && !matches.get(r.key) && !booking?.guestId ? realName(booking?.guestName) : "") || quickName(i, booking ? today : start);
   const idError = (r: Row) => (r.idNumber.trim() ? checkId(r.idType, r.idNumber, { indian: isIndian(r.nationality) }).error : undefined);
   const phoneError = checkPhone(phone).error;
 
@@ -151,6 +154,7 @@ export function QuickCheckin({ bookingId, onClose, onSaved }: { bookingId?: stri
     const wrong = rows.findIndex((r) => idError(r));
     if (wrong >= 0) return s.toast(`Guest ${wrong + 1}: ${idError(rows[wrong])}`, "bad");
     if (!picked && !listingId) return s.toast("Pick a listing", "bad");
+    if (!picked && start > today) return s.toast("Check-in can be today or earlier. For a later date, add a booking.", "bad");
     if (reading) skip();
     // An untouched first guest is only saved when the stay has nobody yet.
     const todo = rows.filter((r) => r !== main || filled(r) || phone.trim() || !onStay.length);
@@ -193,7 +197,7 @@ export function QuickCheckin({ bookingId, onClose, onSaved }: { bookingId?: stri
       const lead = people.find((g) => g.id === booking?.guestId) ?? (booking?.guestId ? null : people[0]);
       const kids = Number(booking?.children) || 0;
       const b = await s.save("booking", {
-        ...(booking ? {} : { listingId, start: today, end, source: "Walk-in", status: "confirmed" }),
+        ...(booking ? {} : { listingId, start, end, source: "Walk-in", status: "confirmed" }),
         guestIds, ...(lead ? { guestId: lead.id, guestName: lead.name } : {}),
         ...(phone.trim() && !booking?.phone ? { phone } : {}),
         ...(!booking || (Number(booking.adults) || 1) + kids < guestIds.length ? { adults: Math.max(1, guestIds.length - kids) } : {}),
@@ -208,7 +212,7 @@ export function QuickCheckin({ bookingId, onClose, onSaved }: { bookingId?: stri
 
   const photos = rows.some((r) => r.shots.length);
   const pick = "flex flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-2xl border border-dashed border-teal/40 bg-mist/60 px-3 text-center text-sm font-semibold text-teal focus-within:ring-2 focus-within:ring-teal/30";
-  const stay = (b: Rec) => `${guestName(b)} · ${listings.length > 1 ? `${listingName(b.listingId)} · ` : ""}${b.start === today ? "arriving today" : b.start > today ? "arriving tomorrow" : `here since ${fmtDay(b.start)}`}`;
+  const stay = (b: Rec) => `${guestName(b)} · ${listings.length > 1 ? `${listingName(b.listingId)} · ` : ""}${b.end <= today ? `stayed ${fmtDay(b.start)} → ${fmtDay(b.end)}` : b.start === today ? "arriving today" : b.start > today ? "arriving tomorrow" : `here since ${fmtDay(b.start)}`}`;
   return (
     <Sheet open onClose={close} title="Quick check-in" footer={<>
       <Button tone="ghost" onClick={close} disabled={Boolean(busy)}>Cancel</Button>
@@ -234,13 +238,14 @@ export function QuickCheckin({ bookingId, onClose, onSaved }: { bookingId?: stri
 
         {bookingId && booking ? <p className="text-sm text-muted">Saving to <b className="text-ink">{guestName(booking)}</b>, {listingName(booking.listingId)} · {fmtDay(booking.start)} → {fmtDay(booking.end)}</p> : <>
           <Field label="Save to">
-            <Select value={picked} onChange={(e) => setPicked(e.target.value)} options={[...options.map((b) => ({ value: b.id, label: stay(b) })), { value: "", label: "New walk-in, from today" }]} />
+            <Select value={picked} onChange={(e) => setPicked(e.target.value)} options={[...options.map((b) => ({ value: b.id, label: stay(b) })), { value: "", label: "New booking (today or a past date)" }]} />
           </Field>
           {!picked && <div className="grid grid-cols-2 gap-2">
-            {listings.length > 1 && <Field label="Listing"><Select value={listingId} onChange={(e) => setListingId(e.target.value)} options={listings.map((l) => ({ value: l.id, label: l.name }))} /></Field>}
-            <Field label="Nights" hint={`Leaves ${fmtDay(end)}`}><Input type="number" min={1} max={365} inputMode="numeric" value={nights} onChange={(e) => setNights(e.target.value)} /></Field>
+            {listings.length > 1 && <Field label="Listing" className="col-span-2"><Select value={listingId} onChange={(e) => setListingId(e.target.value)} options={listings.map((l) => ({ value: l.id, label: l.name }))} /></Field>}
+            <Field label="Check-in date" hint={start < today ? "Past stay" : undefined}><Input type="date" max={today} value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+            <Field label="Nights" hint={`${end <= today ? "Left" : "Leaves"} ${fmtDay(end)}`}><Input type="number" min={1} max={365} inputMode="numeric" value={nights} onChange={(e) => setNights(e.target.value)} /></Field>
           </div>}
-          {clash && <p className="rounded-xl bg-sun/20 px-3 py-2 text-xs text-[#8a5a10]">{listingName(listingId)} is already {clash.status === "blocked" ? "blocked" : `booked for ${guestName(clash)}`} ({fmtDay(clash.start)} → {fmtDay(clash.end)}).</p>}
+          {clash && <p className="rounded-xl bg-sun/20 px-3 py-2 text-xs text-[#8a5a10]">{listingName(listingId)} is already {clash.status === "blocked" ? "blocked" : `booked for ${guestName(clash)}`} ({fmtDay(clash.start)} → {fmtDay(clash.end)}).{clash.status !== "blocked" && <button type="button" className="ml-1 py-1 font-semibold underline" onClick={() => setPicked(clash.id)}>Add to that booking</button>}</p>}
         </>}
 
         {rows.map((r, i) => {
