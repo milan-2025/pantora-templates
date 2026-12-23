@@ -107,7 +107,7 @@ export default async function Page() {
       points: [
         "Guests, RSVPs, rooms and cabs for every function",
         "Budget, vendors, advances and payment reminders",
-        p?.family?.collaborators ? `Up to ${p.family.collaborators} family members on the same planner` : "Your family on the same planner",
+        p?.family?.collaborators ? `You + ${p.family.collaborators} family members on the same planner` : "Your family on the same planner",
         "Shagun register and the day's run sheet",
       ],
     },
