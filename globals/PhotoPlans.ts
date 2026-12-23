@@ -1,5 +1,6 @@
 import type { GlobalConfig } from "payload";
 import { anyone, authenticated } from "@/lib/cms/access";
+import { DEFAULT_BOOK_PRICE } from "@/lib/photos/book";
 import { DEFAULT_PHOTO_PLANS, DEFAULT_RENEWAL_PRICE } from "@/lib/photos/planDefaults";
 
 /** Prices, limits and "what's included" for wedding photo galleries (/photos). */
@@ -16,9 +17,10 @@ export const PhotoPlans: GlobalConfig = {
     // Plans saved before a feature switch existed get that switch's starting value, so the admin sees the truth.
     afterRead: [
       ({ doc }) => {
-        for (const row of (doc?.plans ?? []) as { planId?: string; faces?: boolean | null; renewalPrice?: number | null }[]) {
+        for (const row of (doc?.plans ?? []) as { planId?: string; faces?: boolean | null; book?: boolean | null; renewalPrice?: number | null }[]) {
           const d = DEFAULT_PHOTO_PLANS.find((x) => x.planId === row.planId);
           if (typeof row.faces !== "boolean") row.faces = d?.faces ?? false;
+          if (typeof row.book !== "boolean") row.book = d?.book ?? false;
           if (!("renewalPrice" in row) && d?.renewalPrice) row.renewalPrice = d.renewalPrice;
         }
         return doc;
@@ -26,6 +28,7 @@ export const PhotoPlans: GlobalConfig = {
     ],
   },
   fields: [
+    { name: "bookPrice", type: "number", min: 1, defaultValue: DEFAULT_BOOK_PRICE, label: "Photo book price (₹, one time)", admin: { description: "For plans that don't include the photo book. Couples arrange the book free and pay to download the print-ready PDF." } },
     { name: "banner", type: "text", admin: { description: "Optional line above the plans, e.g. “Wedding season offer: 20% off with code PHOTOS20”." } },
     {
       type: "row",
@@ -105,9 +108,10 @@ export const PhotoPlans: GlobalConfig = {
         {
           type: "row",
           fields: [
-            { name: "guestUploads", type: "checkbox", label: "Guests can add photos", admin: { width: "34%" } },
-            { name: "originals", type: "checkbox", label: "Full-size originals", admin: { width: "33%" } },
-            { name: "faces", type: "checkbox", label: "Face sorting (People + selfie search)", admin: { width: "33%" } },
+            { name: "guestUploads", type: "checkbox", label: "Guests can add photos", admin: { width: "25%" } },
+            { name: "originals", type: "checkbox", label: "Full-size originals", admin: { width: "25%" } },
+            { name: "faces", type: "checkbox", label: "Face sorting (People + selfie search)", admin: { width: "25%" } },
+            { name: "book", type: "checkbox", label: "Photo book included", admin: { width: "25%" } },
           ],
         },
         { name: "tagline", type: "text", label: "Short line under the name" },

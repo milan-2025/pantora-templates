@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/cms/queries";
-import { checkSlugShape, cleanState, coupleNames, newToken, randomSuffix, slugTaken, slugify } from "@/lib/invites";
+import { checkSlugShape, cleanState, coupleNames, newToken, previewCode, randomSuffix, slugTaken, slugify } from "@/lib/invites";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
 /** Creates a draft invite the first time a couple changes something. Returns its link and private edit token. */
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     const slug = attempt === 0 && want ? want : `${base}-${randomSuffix()}`;
     try {
       await payload.create({ collection: "invites", data: { slug, names: coupleNames(state), editToken: token, state }, overrideAccess: true });
-      return NextResponse.json({ slug, token });
+      return NextResponse.json({ slug, token, preview: previewCode({ editToken: token }) });
     } catch {
       // most likely the link is taken (unique index); try another
     }

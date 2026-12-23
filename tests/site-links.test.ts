@@ -54,7 +54,7 @@ describe("link map", () => {
     for (const u of ["/", "/stays", "/blog", "/plannerx", "/wedding_planner_sheet", "/contact", "/#products", "/information"]) expect(isStandalonePage(u), u).toBe(false);
   });
   it("suggests the apps in the same category on a product's page", () => {
-    expect(relatedLandingPages("weddings").map((p) => p.key)).toEqual(["planner", "invites", "photos", "shaadi-pack"]);
+    expect(relatedLandingPages("weddings").map((p) => p.key)).toEqual(["planner", "invites", "pdf-invites", "function-invites", "photos", "shaadi-pack"]);
     expect(relatedLandingPages("self-improvement").map((p) => p.key)).toEqual(["workout"]);
     expect(relatedLandingPages("hospitality").map((p) => p.key)).toEqual(["hostbook", "stays"]);
   });
@@ -71,7 +71,7 @@ describe("categories", () => {
     }
   });
   it("sells LeadFlow as two products: the CRM and LeadFlow for Real Estate", () => {
-    expect(LANDING_PAGES.filter((p) => p.category === "business").map((p) => [p.key, p.url])).toEqual([
+    expect(LANDING_PAGES.filter((p) => p.key.startsWith("crm")).map((p) => [p.key, p.url])).toEqual([
       ["crm", "/crm-software"],
       ["crm-real-estate", "/real-estate-crm"],
     ]);

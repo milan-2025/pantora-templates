@@ -33,6 +33,9 @@ const THEMES = [
   { id: "starry", name: "Sitara", tag: "Starry night", bg1: "#2a1f4f", bg2: "#0d1433", tx: "#f3ecff", hl: "#f0c04a" },
   { id: "retro", name: "Filmy", tag: "Retro Bollywood poster", bg1: "#f2c14e", bg2: "#e8a93a", tx: "#2b1a35", hl: "#c0392b" },
   { id: "minimal", name: "Minimal", tag: "Modern and simple", bg1: "#fbfaf7", bg2: "#f1eee6", tx: "#1a1a1a", hl: "#8a6d3b" },
+  { id: "jalrang", name: "Jalrang", tag: "Watercolour · guests paint it in", bg1: "#fbf6ee", bg2: "#f6d2c8", tx: "#463a44", hl: "#d9707f" },
+  { id: "roshni", name: "Roshni", tag: "Evening · light a diya, lanterns", bg1: "#241a46", bg2: "#0d0b1f", tx: "#fbeedb", hl: "#f2c46d" },
+  { id: "safar", name: "Safar", tag: "A train ticket for every guest", bg1: "#f6eddb", bg2: "#e7d8b8", tx: "#1f2a44", hl: "#b23a2e" },
 ];
 
 /** The languages the editor writes the invite in. */
@@ -40,6 +43,7 @@ const LANGUAGES = ["English", "Hindi", "Gujarati", "Marathi", "Tamil", "Telugu",
 
 const FAQ: [string, string][] = [
   ["Do I pay before I start?", "No. Design the whole invite for free and see exactly how guests will see it. You pay only when you want to publish it on your own link."],
+  ["Can I try the link before I pay?", "Yes. The editor makes a free preview link you can open on your phone or send to close family to check. It has a Pandora Templates watermark and does not save replies. When you pay, the watermark goes and your final link is ready."],
   ["How do guests open it?", "It is a link, like pandoratemplates.com/i/aditi-kabir. Send it on WhatsApp, Instagram or SMS. Guests don't need an app or an account."],
   ["Can I change things after sending it?", "Yes. Change a venue, a time or a photo whenever you like. Everyone who opens the link sees the latest version."],
   ["Can some guests see only some functions?", "On Premium and Royal, yes. Keep the Haldi for family only and send everyone else the Sangeet and the wedding."],
@@ -322,13 +326,14 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
   <div class="tgrid">
     ${THEMES.map((t) => `<a class="tcard" href="${esc(withTheme(t.id))}"><div class="tprev" style="background:linear-gradient(170deg,${t.bg1},${t.bg2});color:${t.tx}"><small style="color:${t.hl}">Save the date</small><strong>Aanya <span style="color:${t.hl}">&amp;</span> Rohan</strong><em>14 February 2027</em></div><div class="tmeta"><b>${esc(t.name)}</b><small class="ttag">${esc(t.tag)}</small><span>Try this theme →</span></div></a>`).join("")}
   </div>
+  <p class="intro">Not a wedding? The same editor makes invites for a <a href="/function-invites">roka, engagement, godh bharai, naamkaran, griha pravesh, birthday, anniversary or puja</a>.</p>
 </div></section>
 
 <section class="pricing" id="prices"><div class="w">
   <h2>Pay once, when you publish</h2>
   <p class="intro">Design as long as you like for free. Your invite stays live for ${opts.months} months after you publish. Upgrade later and pay only the difference.</p>
   <div class="plans">${plans}</div>
-  ${opts.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, this invite on Premium and a photo gallery for ${inr(opts.pack.price)}, in one payment. Your guest list fills the invite, and RSVPs come back into it. <span>See the Shaadi Pack →</span></a>` : ""}
+  ${opts.pack?.on ? `<a class="packcta" href="/shaadi-pack"><b>Planning the whole wedding?</b> The Shaadi Pack gives you the online planner, this invite on Premium (website and PDF) and a photo gallery for ${inr(opts.pack.price)}, in one payment. Your guest list fills the invite, and RSVPs come back into it. <span>See the Shaadi Pack →</span></a>` : ""}
 </div></section>
 
 ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}

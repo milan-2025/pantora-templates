@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { APIError } from "payload";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { authorize, checkSlugShape, cleanState, coupleNames, editSession, isLive, lockAge, lockFree } from "@/lib/invites";
+import { markSentInPlanner, newlySent } from "@/lib/invitePlanner";
+import { keepPdf } from "@/lib/pdfInvite/edit";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
 type Ctx = { params: Promise<{ slug: string }> };
@@ -29,6 +31,10 @@ function withPlanner(invite: { planner?: unknown; plannerSyncAt?: string | null;
   return { state: out, reload: stale };
 }
 
+/** Families the editor just marked as sent are marked in the connected planner's guest list too. */
+const sentToPlanner = (payload: Parameters<typeof markSentInPlanner>[0], invite: { planner?: unknown; state?: unknown }, state: Record<string, unknown>) =>
+  markSentInPlanner(payload, invite, newlySent((invite.state as Record<string, unknown> | null)?.gu, state.gu));
+
 /** Autosaves the couple's draft (needs their private edit token). Guests keep seeing the last published version. */
 export async function PUT(req: Request, { params }: Ctx) {
   if (!rateLimit(`invite-save:${clientIp(req)}`, 120, 60_000)) return NextResponse.json({ error: "Too many saves" }, { status: 429 });
@@ -41,9 +47,10 @@ export async function PUT(req: Request, { params }: Ctx) {
   const body = (await req.json().catch(() => null)) as { state?: unknown; psa?: unknown } | null;
   const raw = cleanState(body?.state);
   if (!raw) return NextResponse.json({ error: "Invalid invite" }, { status: 400 });
-  const { state, reload } = withPlanner(invite, raw, body?.psa);
+  const { state, reload } = withPlanner(invite, keepPdf((invite.state ?? {}) as Record<string, unknown>, raw), body?.psa);
 
   await payload.update({ collection: "invites", id: invite.id, data: { state, names: coupleNames(state) }, overrideAccess: true });
+  await sentToPlanner(payload, invite, state);
   return NextResponse.json({ ok: true, paid: isLive(invite), plan: invite.plan ?? null, ...(reload ? { reload: true } : {}) });
 }
 
@@ -103,9 +110,10 @@ export async function POST(req: Request, { params }: Ctx) {
     if (!lockFree(invite, sid)) return NextResponse.json({ error: "locked" }, { status: 409 });
     const raw = cleanState(body.state);
     if (!raw) return NextResponse.json({ error: "Invalid invite" }, { status: 400 });
-    const { state, reload } = withPlanner(invite, raw, body.psa);
+    const { state, reload } = withPlanner(invite, keepPdf((invite.state ?? {}) as Record<string, unknown>, raw), body.psa);
     const publishedAt = new Date().toISOString();
     await payload.update({ collection: "invites", id: invite.id, data: { state, published: state, publishedAt, names: coupleNames(state) }, overrideAccess: true });
+    await sentToPlanner(payload, invite, state);
     return NextResponse.json({ ok: true, publishedAt, live: isLive(invite), ...(reload ? { reload: true } : {}) });
   }
 

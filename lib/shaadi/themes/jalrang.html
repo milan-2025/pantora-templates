@@ -1,0 +1,2296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fbf6ee" />
+    <!--PT:HEAD-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Mrs+Saint+Delafield&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* =====================================================================
+         Pandora Templates · "Jalrang" invite theme (जलरंग: watercolour).
+         A sketchbook page: the guest taps the pencil sketch and it is painted in, then every section blooms
+         into colour as it scrolls in. All the painting is drawn in the page (SVG + watercolour filters):
+         no images to load, sharp on every screen.
+         ===================================================================== */
+      :root {
+        --paper: #fbf6ee;
+        --paper-2: #f6eee2;
+        --ink: #463a44;
+        --ink-soft: #6d5f68;
+        --pencil: #a59ba0;
+        --rose: #d9707f;
+        --blush: #f0b5ad;
+        --peach: #f3ae86;
+        --sage: #8eae8a;
+        --leaf: #5f8a68;
+        --lav: #a996cf;
+        --indigo: #6f83bd;
+        --gold: #b99555;
+        --f-body: "Cormorant Garamond", "Tiro Devanagari Hindi", Georgia, serif;
+        --f-script: "Mrs Saint Delafield", "Tiro Devanagari Hindi", cursive;
+        --f-dev: "Tiro Devanagari Hindi", serif;
+        --sab: env(safe-area-inset-bottom, 0px);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--f-body);
+        font-size: 19px;
+        font-weight: 500;
+        line-height: 1.55;
+        color: var(--ink);
+        background-color: var(--paper);
+        /* cold-pressed paper: fine grain and a few long fibres */
+        background-image:
+          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .35  0 0 0 0 .28  0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .47  0 0 0 0 .38  0 0 0 .07 -.01'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      html[lang="hi"] body {
+        font-family: var(--f-dev);
+        font-size: 18px;
+        line-height: 1.75;
+      }
+      body.locked {
+        overflow: hidden;
+        height: 100vh;
+        height: 100dvh;
+      }
+      a {
+        color: inherit;
+      }
+      #page {
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      .defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .ph {
+        opacity: 0.55;
+        font-style: italic;
+      }
+
+      /* ------------------------------ shared pieces ------------------------------ */
+      .sec {
+        position: relative;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 84px 26px 40px;
+        text-align: center;
+      }
+      .washes {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: visible;
+        z-index: 0;
+      }
+      .washes svg {
+        position: absolute;
+        overflow: visible;
+        mix-blend-mode: multiply;
+        opacity: 0;
+        transform: scale(0.7);
+        transition:
+          opacity 1.8s ease,
+          transform 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .sec.in .washes svg {
+        opacity: 1;
+        transform: none;
+      }
+      .sec > *:not(.washes) {
+        position: relative;
+        z-index: 1;
+      }
+      .eyebrow {
+        font-size: 13px;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      html[lang="hi"] .eyebrow {
+        letter-spacing: 0.04em;
+        font-size: 16px;
+      }
+      .ttl {
+        position: relative;
+        display: inline-block;
+        font-family: var(--f-script);
+        font-weight: 400;
+        font-size: 64px;
+        line-height: 1.1;
+        color: var(--ink);
+        padding: 0 18px;
+        margin: 6px 0 26px;
+      }
+      html[lang="hi"] .ttl {
+        font-family: var(--f-dev);
+        font-size: 36px;
+        padding-top: 8px;
+      }
+      .ttl .swash {
+        position: absolute;
+        left: -6%;
+        right: -6%;
+        top: 42%;
+        height: 46%;
+        z-index: -1;
+        overflow: visible;
+        mix-blend-mode: multiply;
+        clip-path: inset(0 100% 0 0);
+        transition: clip-path 1.6s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+      }
+      .in .ttl .swash,
+      .ttl.in .swash {
+        clip-path: inset(0 -10% 0 0);
+      }
+      .rv {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 1s ease,
+          transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .rv.in {
+        opacity: 1;
+        transform: none;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 999px;
+        border: 1px solid rgba(70, 58, 68, 0.28);
+        background: rgba(255, 255, 255, 0.55);
+        font: 600 13px/1 var(--f-body);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--ink);
+        backdrop-filter: blur(2px);
+        transition:
+          background 0.3s,
+          transform 0.2s;
+      }
+      html[lang="hi"] .btn {
+        font-family: var(--f-dev);
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 15px;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      /* ------------------------------ cover: the sketch that gets painted ------------------------------ */
+      .cover {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px calc(70px + var(--sab));
+        text-align: center;
+        overflow: hidden;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .painted .cover {
+        cursor: default;
+      }
+      .cv-wash {
+        position: absolute;
+        inset: -10%;
+        pointer-events: none;
+      }
+      .cv-wash svg {
+        width: 100%;
+        height: 100%;
+        mix-blend-mode: multiply;
+        opacity: 0;
+        transform: scale(0.85);
+        transition:
+          opacity 2.2s ease 0.4s,
+          transform 3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s;
+      }
+      .painted .cv-wash svg {
+        opacity: 1;
+        transform: none;
+      }
+      .wreath {
+        position: relative;
+        width: min(92vw, 440px);
+        aspect-ratio: 360 / 440;
+      }
+      .wreath svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .wreath .sk {
+        filter: grayscale(1) contrast(1.6) brightness(1.08);
+        opacity: 0.3;
+        transition: opacity 1.6s ease 0.8s;
+      }
+      .wreath .pt {
+        clip-path: circle(0% at var(--px, 50%) var(--py, 50%));
+        transition: clip-path 2.4s cubic-bezier(0.45, 0, 0.15, 1);
+      }
+      .painted .wreath .pt {
+        clip-path: circle(160% at var(--px, 50%) var(--py, 50%));
+      }
+      .painted .wreath .sk {
+        opacity: 0;
+      }
+      .cv-in {
+        position: absolute;
+        inset: 18% 14% 16%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+      .cv-in > * {
+        flex-shrink: 0;
+      }
+      .dear {
+        font-style: italic;
+        font-size: 18px;
+        color: var(--ink-soft);
+        min-height: 1em;
+      }
+      .cover .eyebrow {
+        margin-top: 4px;
+      }
+      .names {
+        font-family: var(--f-script);
+        font-weight: 400;
+        font-size: clamp(50px, 15vw, 74px);
+        line-height: 1;
+        color: var(--pencil);
+        transition: color 1.6s ease 1s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 8px 0 6px;
+      }
+      html[lang="hi"] .names {
+        line-height: 1.2;
+      }
+      .names .amp {
+        font-size: 0.55em;
+        color: var(--rose);
+        opacity: 0.4;
+        transition: opacity 1.6s ease 1.2s;
+        margin: 2px 0 6px;
+      }
+      .painted .names {
+        color: var(--ink);
+      }
+      .painted .names .amp {
+        opacity: 1;
+      }
+      .cv-date {
+        font-size: 17px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      html[lang="hi"] .cv-date {
+        letter-spacing: 0.02em;
+      }
+      .cv-place {
+        font-style: italic;
+        font-size: 17px;
+        color: var(--ink-soft);
+      }
+      /* in the editor its "Unlock to share" button sits at the bottom of the phone: keep the cue clear of it */
+      body.pvw .paint-cue {
+        bottom: calc(84px + var(--sab));
+      }
+      .paint-cue {
+        position: absolute;
+        left: 50%;
+        bottom: calc(26px + var(--sab));
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 20px 12px 14px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: 0 6px 24px rgba(70, 58, 68, 0.12);
+        font: italic 500 17px/1 var(--f-body);
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: opacity 0.6s;
+      }
+      html[lang="hi"] .paint-cue {
+        font-family: var(--f-dev);
+        font-style: normal;
+        font-size: 15px;
+      }
+      .paint-cue .brush {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f6c3b6, var(--rose));
+        position: relative;
+        animation: dab 1.8s ease-in-out infinite;
+      }
+      .paint-cue .brush::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        border: 1.5px solid var(--rose);
+        opacity: 0;
+        animation: ring 1.8s ease-out infinite;
+      }
+      @keyframes dab {
+        50% {
+          transform: scale(0.86);
+        }
+      }
+      @keyframes ring {
+        0% {
+          opacity: 0.7;
+          transform: scale(0.7);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.5);
+        }
+      }
+      .painted .paint-cue {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .scroll-cue {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(26px + var(--sab));
+        font-style: italic;
+        font-size: 16px;
+        color: var(--ink-soft);
+        opacity: 0;
+        transition: opacity 1s ease 2.2s;
+        pointer-events: none;
+      }
+      .scroll-cue::after {
+        content: "";
+        display: block;
+        width: 1px;
+        height: 34px;
+        margin: 8px auto 0;
+        background: linear-gradient(var(--ink-soft), transparent);
+        animation: drip 2.2s ease-in-out infinite;
+        transform-origin: top;
+      }
+      @keyframes drip {
+        0% {
+          transform: scaleY(0);
+        }
+        60% {
+          transform: scaleY(1);
+        }
+        100% {
+          transform: scaleY(1);
+          opacity: 0;
+        }
+      }
+      .painted .scroll-cue {
+        opacity: 1;
+      }
+
+      /* ------------------------------ the invitation ------------------------------ */
+      .fam {
+        font-size: 24px;
+        font-style: italic;
+        margin: 6px 0 18px;
+      }
+      .lead {
+        font-size: 18px;
+        color: var(--ink-soft);
+        max-width: 34ch;
+        margin: 0 auto;
+      }
+      .couple {
+        margin: 26px 0 10px;
+      }
+      .couple .nm {
+        font-family: var(--f-script);
+        font-weight: 400;
+        font-size: 66px;
+        line-height: 1.05;
+      }
+      html[lang="hi"] .couple .nm {
+        line-height: 1.25;
+      }
+      .couple .parents {
+        font-size: 16px;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+      .couple .parents b {
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .couple .amp2 {
+        font-family: var(--f-script);
+        font-size: 48px;
+        color: var(--rose);
+        line-height: 1;
+        margin: 14px 0 6px;
+      }
+      .quote {
+        margin: 30px auto 0;
+        max-width: 30ch;
+        font-size: 22px;
+        font-style: italic;
+        line-height: 1.45;
+      }
+      .hosts {
+        margin-top: 34px;
+        display: grid;
+        gap: 18px;
+      }
+      .hosts .h b {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        font-weight: 600;
+      }
+      html[lang="hi"] .hosts .h b {
+        letter-spacing: 0.02em;
+        font-size: 15px;
+      }
+      .hosts .h span {
+        font-size: 19px;
+      }
+
+      /* ------------------------------ save the date: a painted calendar page ------------------------------ */
+      .cal {
+        position: relative;
+        width: min(100%, 360px);
+        margin: 0 auto;
+        padding: 22px 22px 18px;
+        background: rgba(255, 255, 255, 0.55);
+        border-radius: 6px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.8) inset,
+          0 18px 40px -22px rgba(70, 58, 68, 0.35);
+        transform: rotate(-1.2deg);
+      }
+      .cal::before {
+        /* washi tape */
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -12px;
+        width: 92px;
+        height: 24px;
+        transform: translateX(-50%) rotate(2deg);
+        background: rgba(240, 181, 173, 0.55);
+        mix-blend-mode: multiply;
+        clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 45%);
+      }
+      .cal .mo {
+        font-family: var(--f-script);
+        font-size: 46px;
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+      html[lang="hi"] .cal .mo {
+        font-family: var(--f-dev);
+        font-size: 28px;
+      }
+      .cal .mo small {
+        font-family: var(--f-body);
+        font-size: 16px;
+        letter-spacing: 0.3em;
+        margin-left: 8px;
+        color: var(--ink-soft);
+      }
+      .cal .grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px 0;
+        font-size: 16px;
+        font-variant-numeric: lining-nums;
+      }
+      .cal .grid .wd {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        font-weight: 600;
+        padding-bottom: 4px;
+      }
+      .cal .grid span {
+        position: relative;
+        line-height: 2;
+      }
+      .cal .grid .day {
+        font-weight: 700;
+        color: var(--rose);
+      }
+      .cal .grid .day svg {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 54px;
+        height: 46px;
+        transform: translate(-50%, -50%);
+        overflow: visible;
+      }
+      .cal .grid .day svg path {
+        fill: none;
+        stroke: var(--rose);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-dasharray: 220;
+        stroke-dashoffset: 220;
+        transition: stroke-dashoffset 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.6s;
+      }
+      .cal.in .grid .day svg path {
+        stroke-dashoffset: 0;
+      }
+      .big-day {
+        margin-top: 30px;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .big-day small {
+        display: block;
+        font-size: 18px;
+        font-weight: 500;
+        font-style: italic;
+        color: var(--ink-soft);
+      }
+      .venue {
+        margin-top: 14px;
+        font-size: 18px;
+      }
+      .venue b {
+        font-weight: 600;
+        display: block;
+        font-size: 20px;
+      }
+      .venue span {
+        color: var(--ink-soft);
+        font-size: 16px;
+      }
+      .count {
+        margin-top: 34px;
+      }
+      .count .lbl {
+        font-style: italic;
+        color: var(--ink-soft);
+        margin-bottom: 10px;
+      }
+      .count .cells {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+      .count .cell {
+        position: relative;
+        width: 68px;
+        padding: 12px 0 8px;
+      }
+      .count .cell svg {
+        position: absolute;
+        inset: -6px;
+        width: calc(100% + 12px);
+        height: calc(100% + 12px);
+        overflow: visible;
+        mix-blend-mode: multiply;
+      }
+      .count .cell b {
+        position: relative;
+        display: block;
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+      .count .cell small {
+        position: relative;
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-top: 4px;
+        font-weight: 600;
+      }
+      html[lang="hi"] .count .cell small {
+        letter-spacing: 0;
+        font-size: 13px;
+      }
+
+      /* ------------------------------ our story ------------------------------ */
+      .story {
+        position: relative;
+        text-align: left;
+        max-width: 420px;
+        margin: 0 auto;
+        padding-left: 34px;
+      }
+      .story::before {
+        content: "";
+        position: absolute;
+        left: 11px;
+        top: 10px;
+        bottom: 10px;
+        width: 2px;
+        background: linear-gradient(var(--blush), var(--sage), var(--lav));
+        opacity: 0.6;
+        border-radius: 2px;
+      }
+      .st {
+        position: relative;
+        padding-bottom: 26px;
+      }
+      .st i {
+        position: absolute;
+        left: -34px;
+        top: 2px;
+        width: 24px;
+        height: 24px;
+      }
+      .st i svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .st .yr {
+        font-size: 13px;
+        letter-spacing: 0.24em;
+        font-weight: 700;
+        color: var(--rose);
+      }
+      .st h3 {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .st p {
+        color: var(--ink-soft);
+      }
+
+      /* ------------------------------ the celebrations ------------------------------ */
+      .evlist {
+        display: grid;
+        gap: 34px;
+        text-align: left;
+      }
+      .ec {
+        position: relative;
+        padding: 30px 24px 24px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 4px;
+        box-shadow: 0 22px 44px -30px rgba(70, 58, 68, 0.45);
+        overflow: hidden;
+      }
+      .ec:nth-child(odd) {
+        transform: rotate(-0.6deg);
+      }
+      .ec:nth-child(even) {
+        transform: rotate(0.6deg);
+      }
+      .ec.rv {
+        transform: translateY(26px);
+      }
+      .ec.rv.in:nth-child(odd) {
+        transform: rotate(-0.6deg);
+      }
+      .ec.rv.in:nth-child(even) {
+        transform: rotate(0.6deg);
+      }
+      .ec-wash {
+        position: absolute;
+        left: -30px;
+        top: -34px;
+        width: 300px;
+        height: 210px;
+        overflow: visible;
+        mix-blend-mode: multiply;
+        opacity: 0;
+        transform: scale(0.55);
+        transform-origin: 30% 40%;
+        transition:
+          opacity 1.6s ease 0.3s,
+          transform 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+        pointer-events: none;
+      }
+      .ec.in .ec-wash {
+        opacity: 1;
+        transform: none;
+      }
+      .ec-motif {
+        position: absolute;
+        right: -8px;
+        top: -10px;
+        width: 128px;
+        height: 128px;
+        overflow: visible;
+        opacity: 0;
+        transform: rotate(-12deg) scale(0.8);
+        transition:
+          opacity 1.4s ease 0.7s,
+          transform 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s;
+        pointer-events: none;
+      }
+      .ec.in .ec-motif {
+        opacity: 1;
+        transform: none;
+      }
+      .ec > *:not(.ec-wash):not(.ec-motif) {
+        position: relative;
+      }
+      .ec .no {
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .ec h3 {
+        font-size: 31px;
+        line-height: 1.1;
+        font-weight: 600;
+        margin: 6px 0 12px;
+        padding-right: 86px;
+      }
+      .ec .meta {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 6px 10px;
+        font-size: 17px;
+        align-items: start;
+      }
+      .ec .meta svg {
+        width: 18px;
+        height: 18px;
+        margin-top: 4px;
+        fill: none;
+        stroke: var(--ink-soft);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ec .meta .v {
+        color: var(--ink-soft);
+        font-size: 16px;
+      }
+      .ec .dress {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ec .dress .sw {
+        width: 26px;
+        height: 18px;
+        border-radius: 46% 54% 42% 58% / 58% 42% 58% 42%;
+        background: var(--dc);
+        opacity: 0.8;
+        box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.08);
+        flex: none;
+      }
+      .ec .note {
+        margin-top: 10px;
+        font-style: italic;
+        color: var(--ink-soft);
+        font-size: 16px;
+      }
+      .ec .acts {
+        justify-content: flex-start;
+      }
+
+      /* ------------------------------ moments ------------------------------ */
+      .gal {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .gal .pic {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        background: var(--paper-2);
+      }
+      .gal .pic:nth-child(3n + 1) {
+        grid-column: span 2;
+        aspect-ratio: 16 / 11;
+      }
+      .gal img,
+      .gal video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* ------------------------------ reply ------------------------------ */
+      .card {
+        position: relative;
+        text-align: left;
+        padding: 30px 24px 26px;
+        background: rgba(255, 255, 255, 0.62);
+        border-radius: 6px;
+        box-shadow: 0 26px 50px -32px rgba(70, 58, 68, 0.5);
+      }
+      .card .ttl {
+        display: block;
+        text-align: center;
+        margin-bottom: 6px;
+        font-size: 54px;
+      }
+      .card .ttl .swash {
+        left: 8%;
+        right: 8%;
+      }
+      .card .sub {
+        text-align: center;
+        color: var(--ink-soft);
+        font-style: italic;
+        margin-bottom: 22px;
+      }
+      .card label,
+      .card .lb {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin: 16px 0 6px;
+      }
+      html[lang="hi"] .card label,
+      html[lang="hi"] .card .lb {
+        letter-spacing: 0;
+        font-size: 15px;
+      }
+      .card input,
+      .card textarea {
+        width: 100%;
+        border: 0;
+        border-bottom: 1.5px solid rgba(70, 58, 68, 0.25);
+        background: transparent;
+        font: 500 20px/1.4 var(--f-body);
+        color: var(--ink);
+        padding: 6px 2px;
+        outline: none;
+        border-radius: 0;
+        resize: none;
+        transition: border-color 0.3s;
+      }
+      .card input:focus,
+      .card textarea:focus {
+        border-color: var(--rose);
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .opts button {
+        position: relative;
+        padding: 13px 10px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(70, 58, 68, 0.2);
+        background: transparent;
+        font: 600 16px/1.2 var(--f-body);
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          background 0.4s,
+          border-color 0.4s,
+          color 0.4s;
+      }
+      html[lang="hi"] .opts button {
+        font-family: var(--f-dev);
+        font-size: 15px;
+      }
+      .opts button.on {
+        border-color: transparent;
+        background: radial-gradient(120% 140% at 30% 30%, rgba(240, 181, 173, 0.85), rgba(217, 112, 127, 0.55));
+      }
+      .opts button[data-a="no"].on {
+        background: radial-gradient(120% 140% at 30% 30%, rgba(183, 198, 226, 0.9), rgba(111, 131, 189, 0.45));
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .stepper button {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(70, 58, 68, 0.25);
+        background: transparent;
+        font: 500 22px/1 var(--f-body);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .stepper b {
+        font-size: 26px;
+        min-width: 1.4em;
+        text-align: center;
+      }
+      .guests.off {
+        display: none;
+      }
+      .go {
+        display: block;
+        width: 100%;
+        margin-top: 24px;
+        padding: 16px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--paper);
+        font: 600 16px/1 var(--f-body);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      html[lang="hi"] .go {
+        font-family: var(--f-dev);
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .hint {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 15px;
+        font-style: italic;
+        color: var(--ink-soft);
+      }
+      .thanks {
+        position: relative;
+        text-align: center;
+        padding: 30px 0 10px;
+      }
+      .thanks svg {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 320px;
+        height: 240px;
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 0;
+        mix-blend-mode: multiply;
+        overflow: visible;
+        animation: bloom 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+        pointer-events: none;
+      }
+      @keyframes bloom {
+        to {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
+      }
+      .thanks h5 {
+        position: relative;
+        font-family: var(--f-script);
+        font-weight: 400;
+        font-size: 64px;
+        line-height: 1.1;
+      }
+      html[lang="hi"] .thanks h5 {
+        font-family: var(--f-dev);
+        font-size: 36px;
+      }
+      .thanks .msub {
+        position: relative;
+        font-size: 19px;
+      }
+      .thanks .hint {
+        position: relative;
+      }
+
+      /* ------------------------------ farewell ------------------------------ */
+      .mono {
+        position: relative;
+        width: 190px;
+        height: 190px;
+        margin: 56px auto 18px;
+      }
+      .mono svg {
+        position: absolute;
+        inset: -24px;
+        width: calc(100% + 48px);
+        height: calc(100% + 48px);
+        overflow: visible;
+      }
+      .mono img {
+        position: absolute;
+        inset: 30px;
+        width: calc(100% - 60px);
+        height: calc(100% - 60px);
+        object-fit: contain;
+        border-radius: 50%;
+      }
+      .mono .mt {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--f-script);
+        font-size: 64px;
+        line-height: 1;
+        padding-top: 10px;
+      }
+      .mono .mt i {
+        font-style: normal;
+        font-size: 0.6em;
+        color: var(--rose);
+        margin: 0 4px;
+      }
+      .closing {
+        max-width: 30ch;
+        margin: 0 auto;
+        font-size: 22px;
+        font-style: italic;
+        line-height: 1.45;
+      }
+      .assist {
+        margin-top: 48px;
+      }
+      .assist .list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 12px;
+        margin-top: 14px;
+      }
+      .assist .p .nm {
+        font-weight: 600;
+        font-size: 18px;
+        line-height: 1.2;
+      }
+      .assist .p .tel a {
+        font-size: 16px;
+        color: var(--ink-soft);
+        text-decoration: none;
+        border-bottom: 1px dotted currentColor;
+        opacity: 1;
+        font-style: normal;
+      }
+      footer {
+        padding: 50px 20px calc(40px + var(--sab));
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      html[lang="hi"] footer {
+        letter-spacing: 0;
+      }
+      footer .heart {
+        color: var(--rose);
+      }
+
+      #music {
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + var(--sab));
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 0;
+        background: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 6px 20px rgba(70, 58, 68, 0.18);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 20;
+      }
+      #music.show {
+        display: flex;
+      }
+      #music svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #music .off,
+      #music.muted .on {
+        display: none;
+      }
+      #music.muted .off {
+        display: block;
+      }
+
+      @media (min-width: 700px) {
+        .sec {
+          padding-top: 110px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition-duration: 0.01s !important;
+          transition-delay: 0s !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="locked">
+    <!-- Watercolour filters: a soft-edged wash with pigment pooling at the rim, and a looser one for big backgrounds. -->
+    <svg class="defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="wc" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.024" numOctaves="3" seed="4" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="13" xChannelSelector="R" yChannelSelector="G" result="shape" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="9" result="m" />
+          <feColorMatrix in="m" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.5 -0.2" result="mA" />
+          <feComposite in="shape" in2="mA" operator="arithmetic" k1="0.7" k2="0.5" k3="0" k4="0" result="body" />
+          <feMorphology in="shape" operator="erode" radius="1.4" result="er" />
+          <feComposite in="shape" in2="er" operator="out" result="rim" />
+          <feGaussianBlur in="rim" stdDeviation="0.7" result="rimB" />
+          <feComposite in="rimB" in2="rimB" operator="arithmetic" k2="0.6" result="rimA" />
+          <feMerge>
+            <feMergeNode in="body" />
+            <feMergeNode in="rimA" />
+          </feMerge>
+        </filter>
+        <filter id="wcb" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="2" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="46" xChannelSelector="R" yChannelSelector="B" result="shape" />
+          <feGaussianBlur in="shape" stdDeviation="3" result="soft" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="12" result="m" />
+          <feColorMatrix in="m" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.3 -0.15" result="mA" />
+          <feComposite in="soft" in2="mA" operator="arithmetic" k1="0.75" k2="0.35" result="body" />
+          <feMorphology in="shape" operator="erode" radius="2.5" result="er" />
+          <feComposite in="shape" in2="er" operator="out" result="rim" />
+          <feGaussianBlur in="rim" stdDeviation="1.4" result="rimB" />
+          <feComposite in="rimB" in2="rimB" operator="arithmetic" k2="0.35" result="rimA" />
+          <feMerge>
+            <feMergeNode in="body" />
+            <feMergeNode in="rimA" />
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
+
+    <main id="page">
+      <!-- 1. Cover: a pencil sketch until the guest taps it -->
+      <section id="cover" class="cover" aria-label="Invitation cover">
+        <div class="cv-wash" aria-hidden="true"><svg id="cvWash" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"></svg></div>
+        <div class="wreath" id="wreath" aria-hidden="true">
+          <svg id="wrSk" class="sk" viewBox="0 0 360 440"></svg>
+          <svg id="wrPt" class="pt" viewBox="0 0 360 440"></svg>
+        </div>
+        <div class="cv-in">
+          <p class="dear" id="dear"></p>
+          <p class="eyebrow" data-t="weddingOf"></p>
+          <h1 class="names" data-fit><span id="nB"></span><span class="amp">&amp;</span><span id="nG"></span></h1>
+          <p class="cv-date" id="cvDate"></p>
+          <p class="cv-place" id="cvPlace"></p>
+        </div>
+        <button type="button" id="paint" class="paint-cue"><span class="brush" aria-hidden="true"></span><span data-t="tapPaint"></span></button>
+        <div class="scroll-cue" data-t="scrollOn"></div>
+      </section>
+
+      <!-- 2. The invitation: families and the couple -->
+      <section id="invite" class="sec">
+        <div class="washes" data-w="invite"></div>
+        <div class="bless rv">
+          <p class="eyebrow" data-t="withBlessings"></p>
+          <p class="fam" data-c="familyNames"></p>
+        </div>
+        <p class="lead rv" data-t="invitesYou"></p>
+        <div class="couple">
+          <div class="rv">
+            <h2 class="nm" data-fit data-c="brideName"></h2>
+            <p class="parents"><span data-t="dOf"></span> <b data-c="brideParents"></b></p>
+          </div>
+          <div class="amp2 rv">&amp;</div>
+          <div class="rv">
+            <h2 class="nm" data-fit data-c="groomName"></h2>
+            <p class="parents"><span data-t="sOf"></span> <b data-c="groomParents"></b></p>
+          </div>
+        </div>
+        <p class="quote rv" data-c="inviteLine"></p>
+        <div class="hosts" id="hosts"></div>
+      </section>
+
+      <!-- 3. Save the date -->
+      <section id="date" class="sec">
+        <div class="washes" data-w="date"></div>
+        <h2 class="ttl rv" data-ttl="saveDate" data-col="#f3ae86"></h2>
+        <div class="cal rv" id="cal"></div>
+        <p class="big-day rv" id="bigDay"></p>
+        <p class="venue rv"><b data-c="venueName"></b><span data-c="venueCity"></span></p>
+        <div class="acts rv">
+          <a class="btn" id="mapMain" target="_blank" rel="noopener"></a>
+          <a class="btn" id="calMain" target="_blank" rel="noopener"></a>
+        </div>
+        <div class="count rv" id="count">
+          <p class="lbl" data-t="countLabel"></p>
+          <div class="cells">
+            <div class="cell"><b id="cD">00</b><small data-t="days"></small></div>
+            <div class="cell"><b id="cH">00</b><small data-t="hours"></small></div>
+            <div class="cell"><b id="cM">00</b><small data-t="mins"></small></div>
+            <div class="cell"><b id="cS">00</b><small data-t="secs"></small></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Their story (the invite maker's "Our journey") -->
+      <section id="storySec" class="sec">
+        <div class="washes" data-w="story"></div>
+        <h2 class="ttl rv" data-ttl="storyLabel" data-col="#a996cf"></h2>
+        <div class="story" id="story"></div>
+      </section>
+
+      <!-- 5. The celebrations -->
+      <section id="events" class="sec">
+        <div class="washes" data-w="events"></div>
+        <h2 class="ttl rv" data-ttl="celebLabel" data-col="#8eae8a"></h2>
+        <p class="lead rv" data-t="celebSub" style="margin: -8px auto 30px"></p>
+        <div class="evlist" id="evlist"></div>
+      </section>
+
+      <!-- 6. Moments -->
+      <section id="moments" class="sec">
+        <div class="washes" data-w="moments"></div>
+        <h2 class="ttl rv" data-ttl="momLabel" data-col="#f0b5ad"></h2>
+        <div class="gal" id="gal"></div>
+      </section>
+
+      <!-- 7. Reply, monogram, closing line, helpline -->
+      <section id="reply" class="sec">
+        <div class="washes" data-w="reply"></div>
+        <div id="rsvpForm" class="card rv">
+          <h2 class="ttl" data-ttl="rf_title" data-col="#d9707f"></h2>
+          <p class="sub" data-t="rf_sub"></p>
+          <form id="rf" novalidate>
+            <label for="rn" data-t="rf_name"></label>
+            <input id="rn" autocomplete="name" maxlength="120" />
+            <span class="lb" data-t="rf_att"></span>
+            <div class="opts">
+              <button type="button" class="on" data-a="yes" data-t="rf_yes"></button>
+              <button type="button" data-a="no" data-t="rf_no"></button>
+            </div>
+            <div class="guests">
+              <span class="lb" data-t="rf_guests"></span>
+              <div class="stepper">
+                <button type="button" id="gm" aria-label="One fewer">−</button><b id="gn">1</b><button type="button" id="gp" aria-label="One more">+</button>
+              </div>
+            </div>
+            <label for="rm" data-t="rf_msg"></label>
+            <textarea id="rm" rows="2" maxlength="500"></textarea>
+            <button class="go" type="submit" data-t="rf_send"></button>
+            <p class="hint" data-t="rf_hint"></p>
+          </form>
+        </div>
+
+        <div class="mono rv" id="mono">
+          <svg id="monoRing" viewBox="0 0 240 240" aria-hidden="true"></svg>
+          <img id="monoImg" alt="" hidden />
+          <div class="mt" id="monoTxt"></div>
+        </div>
+        <p class="closing rv" data-c="closingLine"></p>
+
+        <div class="assist rv" id="assist">
+          <p class="eyebrow" data-t="assist"></p>
+          <div class="list" id="assistList"></div>
+        </div>
+      </section>
+
+      <footer><span data-t="credit"></span> <span class="heart">♥</span></footer>
+    </main>
+
+    <button id="music" class="muted" aria-label="Toggle music" title="Music">
+      <svg class="on" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /><path d="M3 3l18 18" /></svg>
+    </button>
+
+    <script>
+      function jalrangBoot(INV) {
+      /* =====================================================================
+         Everything below comes from the couple's invite (the invite maker at /shaadi): names, families (Hosts),
+         date, functions, story, photos, RSVP number, contacts, monogram and song.
+         Guest pages receive it as window.__INVITE__; the editor's live preview sends it by postMessage.
+         ===================================================================== */
+      INV = INV || {};
+      const ST = (INV && INV.state) || {};
+      const LANG = ST.lang === "hi" ? "hi" : "en";
+      const s = (v) => (v == null ? "" : String(v)).trim();
+      const attr = (v) =>
+        s(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+      // "2027-01-18T20:00" as typed in the editor: the couple's local time in India (IST, UTC+5:30).
+      const MONTHS = {
+        en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+      }[LANG];
+      const DAYS = {
+        en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        hi: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+      }[LANG];
+      const when = (v) => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s(v));
+        return m ? { y: +m[1], mo: +m[2], d: +m[3], h: m[4] == null ? null : +m[4], mi: +(m[5] || 0) } : null;
+      };
+      const fDate = (p) => (p ? `${p.d} ${MONTHS[p.mo - 1]} ${p.y}` : "");
+      const fShort = (p) => (p ? `${DAYS[wday(p)].slice(0, LANG === "en" ? 3 : 9)}, ${p.d} ${MONTHS[p.mo - 1]}` : "");
+      const fTime = (p) =>
+        p && p.h != null ? `${p.h % 12 || 12}:${String(p.mi).padStart(2, "0")} ${p.h < 12 ? "AM" : "PM"}` : "";
+      const wday = (p) => new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay();
+      const fDay = (p) => (p ? DAYS[wday(p)] : "");
+      const iso = (p, plusHours) =>
+        p ? new Date(Date.UTC(p.y, p.mo - 1, p.d, (p.h == null ? 10 : p.h) + (plusHours || 0), p.mi) - 330 * 60000).toISOString() : "";
+
+      const mapsOk = (u) =>
+        /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]{2,8}\/maps|maps\.google\.[a-z.]{2,8}\/)/i.test(s(u));
+      const mapFor = (e) =>
+        mapsOk(e.mp) ? s(e.mp) : s(e.v) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s(e.v)) : "";
+
+      // The town from an address ("…, Udaipur, Rajasthan 313001" → "Udaipur"): shown under the date on the cover.
+      const STATES = /^(andhra pradesh|arunachal pradesh|assam|bihar|chhattisgarh|goa|gujarat|haryana|himachal pradesh|jharkhand|karnataka|kerala|madhya pradesh|maharashtra|manipur|meghalaya|mizoram|nagaland|odisha|punjab|rajasthan|sikkim|tamil nadu|telangana|tripura|uttar pradesh|uttarakhand|west bengal|delhi ncr|ncr|india|up|mp)$/i;
+      const cityOf = (addr) => {
+        const parts = s(addr).split(",").map((x) => s(x.replace(/\b\d{3}\s?\d{3}\b/g, ""))).filter(Boolean);
+        while (parts.length > 1 && STATES.test(parts[parts.length - 1])) parts.pop();
+        return parts.length ? parts[parts.length - 1] : "";
+      };
+
+      // What kind of function it is, by its name: picks the painted flower and the wash colour.
+      const KINDS = [
+        [/engage|ring|sagai|sagaai|roka|tilak|misri|shagun|sakhar/i, "engage"],
+        [/haldi|pithi|ubtan|mayun|tel ban|manjha/i, "haldi"],
+        [/mehendi|mehndi|henna/i, "mehndi"],
+        [/sangeet|sufi|dance|music|garba|dandiya|cocktail|party|ladies/i, "sangeet"],
+        [/pooja|puja|path|havan|ganesh|griha|mata|kirtan|satsang|gauri|bhaat|bhat|mayra|mameru/i, "pooja"],
+        [/reception|walima|dinner|ashirwad|aashirwad/i, "reception"],
+        [/wedding|vivah|phera|phere|shaadi|lagna|baraat|varmala|jaimala|anand|nikah|milni|kanyadaan/i, "wedding"],
+      ];
+      const kindOf = (n) => (KINDS.find(([re]) => re.test(n)) || [])[1] || "other";
+      const KIND_COLOUR = {
+        engage: "#e6a1b6", haldi: "#f2c14e", mehndi: "#8db27a", sangeet: "#a58bd0",
+        pooja: "#f1a25a", reception: "#7d93c9", wedding: "#d9707f", other: "#e8a48c",
+      };
+      const COLOURS = {
+        yellow: "#F2C94C", green: "#7FAE6E", red: "#D2575F", pink: "#EE9DB4", white: "#EDE6DA", ivory: "#EFE3C8",
+        cream: "#EEDDBB", gold: "#D2AE5C", golden: "#D2AE5C", orange: "#F0A050", saffron: "#F0A050", blue: "#6F93D0",
+        purple: "#9C7CC8", lavender: "#B7A3D9", maroon: "#9A3B4B", wine: "#9A3B4B", peach: "#F6B99A", black: "#5A5560",
+        silver: "#BFC3C7", beige: "#D9C3A0", pastel: "#F4C8C0", mint: "#9ED8B9", teal: "#4C9C98", rust: "#C46A43",
+        sage: "#9DB89A", lilac: "#C3A9DD", mustard: "#DDAF3A", navy: "#4A5E96", emerald: "#3F9A72", coral: "#F08A78",
+      };
+      const colourOf = (t) => {
+        const w = (s(t).toLowerCase().match(/[a-z]+/g) || []).find((x) => COLOURS[x]);
+        return w ? COLOURS[w] : "";
+      };
+      // The event's note: "Dress code: Yellow", "Time: 2:00 PM onwards", anything else is shown as a note.
+      const noteParts = (x) => {
+        const o = { dress: "", time: "", note: [] };
+        s(x).split(/\s*[·;|\n]\s*/).filter(Boolean).forEach((part) => {
+          let m;
+          if ((m = /^(?:dress(?:\s*code)?|theme)\s*[:\-–]\s*(.+)$/i.exec(part))) o.dress = m[1];
+          else if ((m = /^time\s*[:\-–]\s*(.+)$/i.exec(part))) o.time = m[1];
+          else o.note.push(part);
+        });
+        return o;
+      };
+
+      const HOSTS = (Array.isArray(ST.hs) ? ST.hs : []).filter((x) => x && s(x.l));
+      const isBrideSide = (t) => /bride|वधू|kany|dulhan|दुल्हन/i.test(s(t));
+      const isGroomSide = (t) => /groom|वर\b|dulha|दूल्हा/i.test(s(t));
+      const hostLine = (test) => {
+        const h = HOSTS.find((x) => test(x.t));
+        return h ? s(h.l).split(/\n+/).map(s).filter(Boolean).join(" & ") : "";
+      };
+
+      // The couple's own order, or by date and time (as the invite maker shows them).
+      const sorted = (list) =>
+        ST.evm
+          ? list
+          : list
+              .map((e, i) => [e, i])
+              .sort((x, y) => {
+                const p = s(x[0].d), q = s(y[0].d);
+                if (p && q && p !== q) return p < q ? -1 : 1;
+                if (!p !== !q) return p ? -1 : 1;
+                return x[1] - y[1];
+              })
+              .map((x) => x[0]);
+      const EVENTS = sorted((Array.isArray(ST.ev) ? ST.ev : []).filter((e) => e && s(e.n)));
+      const MAIN =
+        [...EVENTS].reverse().find((e) => /wedding|vivah|phera|phere|shaadi|lagna|nikah|anand karaj/i.test(s(e.n))) ||
+        EVENTS[EVENTS.length - 1] ||
+        {};
+      const mainWhen = when(ST.date) || when(MAIN.d);
+      const mainVenue = s(MAIN.v);
+      const cut = mainVenue.indexOf(", ");
+      // Sections the couple switched off in the invite maker stay off here too.
+      const sectionOn = (k) => !(Array.isArray(ST.ord) && ST.ord.some((o) => o && o.k === k && o.on === false));
+      const mediaOk = (u) => /^(https:\/\/|data:image\/)/.test(s(u));
+      const isVideo = (u) => /\/video\/upload\//.test(u);
+      const sized = (u, w) =>
+        u.indexOf("res.cloudinary.com") < 0 ? u : isVideo(u) ? u.replace("/video/upload/", "/video/upload/q_auto,w_" + w + "/") : u.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_" + w + "/");
+
+      const CONFIG = {
+        brideName: s(ST.b),
+        groomName: s(ST.g),
+        brideParents: hostLine(isBrideSide),
+        groomParents: hostLine(isGroomSide),
+        otherHosts: HOSTS.filter((h) => !isBrideSide(h.t) && !isGroomSide(h.t)).map((h) => ({
+          title: s(h.t).replace(/\s*\([^)]*\)\s*$/, ""),
+          lines: s(h.l).split(/\n+/).map(s).filter(Boolean),
+        })),
+        familyNames: s(ST.fam),
+        guestName: INV.guest && s(INV.guest.n),
+
+        when: mainWhen,
+        mainDay: fDay(mainWhen),
+        mainDate: fDate(mainWhen),
+        mainTime: fTime(mainWhen),
+        mainStartISO: iso(mainWhen),
+        mainEndISO: iso(mainWhen, 3),
+        venueName: cut > 0 ? mainVenue.slice(0, cut) : mainVenue,
+        venueCity: cut > 0 ? mainVenue.slice(cut + 2) : "",
+        mapsLink: mapFor(MAIN),
+
+        inviteLine: s(ST.story),
+        closingLine: s(ST.cl),
+
+        rsvp: s(ST.wa),
+        rsvpOn: ST.rs !== false,
+        song: ST.mu !== false && ST.pk === "custom" && /^https:\/\//.test(s(ST.au)) ? s(ST.au) : "",
+        monogram: s(ST.mono),
+        contacts: s(ST.cx)
+          .split(/\n+/)
+          .map((line) => {
+            const m = /^(.*?)[\s,:–-]*(\+?\d[\d\s-]{6,})\s*$/.exec(s(line));
+            return m ? { name: s(m[1]), phone: s(m[2]) } : s(line) ? { name: s(line), phone: "" } : null;
+          })
+          .filter(Boolean)
+          .slice(0, 12),
+        story: sectionOn("journey") ? (Array.isArray(ST.js) ? ST.js : []).filter((j) => j && (s(j.t) || s(j.x))).slice(0, 8) : [],
+        photos: sectionOn("gallery") ? (Array.isArray(ST.ph) ? ST.ph : []).map(s).filter(mediaOk).slice(0, 9) : [],
+
+        events: EVENTS.map((e) => {
+          const p = when(e.d),
+            x = noteParts(e.x),
+            kind = kindOf(s(e.n));
+          return {
+            name: s(e.n),
+            kind,
+            img: mediaOk(e.im) ? s(e.im) : "",
+            dress: x.dress,
+            colour: colourOf(x.dress) || KIND_COLOUR[kind],
+            dressColour: colourOf(x.dress),
+            note: x.note.join(" · "),
+            day: fShort(p),
+            date: fDate(p),
+            time: x.time || fTime(p),
+            venue: s(e.v),
+            mapsLink: mapFor(e),
+            startISO: iso(p),
+            endISO: iso(p, 2),
+          };
+        }),
+      };
+
+      const T = {
+        tapPaint: { en: "Tap the sketch to paint it", hi: "रंग भरने के लिए चित्र को छुएँ" },
+        scrollOn: { en: "Scroll to read on", hi: "आगे पढ़ने के लिए स्क्रॉल करें" },
+        dear: { en: "Dear", hi: "प्रिय" },
+        weddingOf: { en: "The wedding of", hi: "शुभ विवाह" },
+        withBlessings: { en: "With the blessings of", hi: "शुभाशीर्वाद" },
+        invitesYou: {
+          en: "With joy in our hearts, we invite you to the wedding of",
+          hi: "हर्ष के साथ आपको इस शुभ विवाह में सादर आमंत्रित करते हैं",
+        },
+        dOf: { en: "Daughter of", hi: "सुपुत्री" },
+        sOf: { en: "Son of", hi: "सुपुत्र" },
+        saveDate: { en: "Save the date", hi: "शुभ तिथि" },
+        at: { en: "at", hi: "समय" },
+        directions: { en: "Directions", hi: "रास्ता देखें" },
+        map: { en: "Map", hi: "नक्शा" },
+        addCal: { en: "Add to calendar", hi: "कैलेंडर में जोड़ें" },
+        countLabel: { en: "Counting down to forever", hi: "शुभ घड़ी की प्रतीक्षा" },
+        days: { en: "Days", hi: "दिन" },
+        hours: { en: "Hours", hi: "घंटे" },
+        mins: { en: "Minutes", hi: "मिनट" },
+        secs: { en: "Seconds", hi: "सेकंड" },
+        storyLabel: { en: "Our story", hi: "हमारी कहानी" },
+        celebLabel: { en: "Celebrations", hi: "समारोह" },
+        celebSub: { en: "Every function, and a place for you at each one.", hi: "हर समारोह में आपकी उपस्थिति प्रार्थनीय है।" },
+        dress: { en: "Dress code", hi: "पोशाक" },
+        momLabel: { en: "Moments", hi: "कुछ पल" },
+        rf_title: { en: "Will you join us?", hi: "क्या आप आएँगे?" },
+        rf_sub: { en: "Kindly let us know, so we can keep a place for you.", hi: "कृपया बताएँ, ताकि हम आपके लिए जगह रख सकें।" },
+        rf_name: { en: "Your name", hi: "आपका नाम" },
+        rf_att: { en: "Will you be attending?", hi: "क्या आप उपस्थित रहेंगे?" },
+        rf_yes: { en: "Joyfully accept", hi: "सहर्ष आएँगे" },
+        rf_no: { en: "Regretfully decline", hi: "खेद है, नहीं आ पाएँगे" },
+        rf_guests: { en: "Guests, including you", hi: "कुल मेहमान (आपको मिलाकर)" },
+        rf_msg: { en: "A note for the couple (optional)", hi: "वर-वधू के लिए संदेश (वैकल्पिक)" },
+        rf_send: { en: "Send on WhatsApp", hi: "WhatsApp पर भेजें" },
+        rf_hint: { en: "This opens WhatsApp with your reply ready to send.", hi: "WhatsApp आपके उत्तर के साथ खुलेगा।" },
+        rf_send2: { en: "Send my reply", hi: "उत्तर भेजें" },
+        rf_hint2: { en: "Your reply goes straight to the family.", hi: "आपका उत्तर सीधे परिवार तक पहुँचेगा।" },
+        rf_hint3: {
+          en: "Your reply goes straight to the family, then WhatsApp opens with a copy you can send them too.",
+          hi: "आपका उत्तर सीधे परिवार तक पहुँचेगा, फिर WhatsApp पर उसकी एक प्रति भी भेज सकते हैं।",
+        },
+        rf_thanks: { en: "Thank you!", hi: "धन्यवाद!" },
+        rf_thanks_sub: { en: "Your reply has reached the family.", hi: "आपका उत्तर परिवार तक पहुँच गया है।" },
+        rf_preview: { en: "Preview: guests' replies are saved once the invite is live.", hi: "पूर्वावलोकन: निमंत्रण लाइव होने पर मेहमानों के उत्तर सहेजे जाएँगे।" },
+        closing: { en: "Your presence and blessings will make our celebration complete.", hi: "आपकी उपस्थिति और आशीर्वाद से ही हमारा उत्सव पूर्ण होगा।" },
+        assist: { en: "For any help", hi: "सहायता के लिए" },
+        credit: { en: "Invitation painted with love", hi: "प्रेम से रचा गया निमंत्रण" },
+      };
+      const t = (k) => T[k][LANG];
+
+      /* ------------------------------ helpers ------------------------------ */
+      const $ = (q, r = document) => r.querySelector(q),
+        $$ = (q, r = document) => [...r.querySelectorAll(q)];
+      const isPH = (v) => /\[[^\]]+\]/.test(v);
+      function put(el, str) {
+        if (!el) return;
+        el.textContent = str;
+        if (isPH(str)) el.classList.add("ph");
+      }
+      const initial = (n) => {
+        n = (n || "").trim();
+        return (n[0] === "[" ? n[1] : n[0] || "").toUpperCase();
+      };
+      const gcal = (o) => {
+        const q = new URLSearchParams({ action: "TEMPLATE", text: o.text, location: o.location || "", details: o.details || "" });
+        const stamp = (x) => {
+          const d = new Date(x);
+          return isNaN(d) ? "" : d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        };
+        if (o.start && stamp(o.start)) q.set("dates", `${stamp(o.start)}/${stamp(o.end || o.start)}`);
+        return "https://calendar.google.com/calendar/render?" + q;
+      };
+      const PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      const CAL = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+      const CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+      const DRESS = '<svg viewBox="0 0 24 24"><path d="M9 3l3 3 3-3M9 3 6 8l2 2-3 11h14l-3-11 2-2-3-5"/></svg>';
+      const NOTE = '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>';
+
+      /* ------------------------------ the paintbox ------------------------------
+         Flowers and washes are built from soft, slightly irregular shapes in translucent colour; the #wc filter
+         then breaks their edges and pools pigment at the rim, like wet paint on cold-pressed paper. */
+      let seed = 7;
+      const reseed = (n) => (seed = n % 2147483646 || 7);
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+      const R = (a, b) => a + (b - a) * rnd();
+      const f = (n) => Math.round(n * 10) / 10;
+      const blob = (cx, cy, rx, ry, k = 0.2, n = 10) => {
+        const p = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + R(-0.15, 0.15),
+            j = 1 + R(-k, k);
+          p.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]);
+        }
+        let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+        for (let i = 0; i < n; i++) {
+          const a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+          d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`;
+        }
+        return d + "Z";
+      };
+      const petal = (x, y, a, l, w, c, o) =>
+        `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 0C${f(w)} ${f(-l * 0.2)} ${f(w * 0.95)} ${f(-l * 0.78)} 0 ${f(-l)}C${f(-w * 0.95)} ${f(-l * 0.78)} ${f(-w)} ${f(-l * 0.2)} 0 0Z" fill="${c}" fill-opacity="${f(o * 100) / 100}"/>`;
+      const leaf = (x, y, l, a, c, o = 0.5) =>
+        petal(x, y, a, l, l * 0.27, c, o) +
+        `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 0Q${f(l * 0.05)} ${f(-l * 0.5)} 0 ${f(-l * 0.92)}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1"/>`;
+      const stem = (pts, c, w = 1.6) => {
+        let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+          d += `Q${f(pts[i][0])} ${f(pts[i][1])} ${f(mx)} ${f(my)}`;
+        }
+        const z = pts[pts.length - 1];
+        d += `L${f(z[0])} ${f(z[1])}`;
+        return `<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="${w}" stroke-linecap="round"/>`;
+      };
+      const FLOWER = {
+        peony(x, y, r, c, c2) {
+          let o = `<path d="${blob(x, y, r * 1.02, r * 0.95, 0.16, 11)}" fill="${c}" fill-opacity=".22"/>`;
+          for (let i = 0; i < 8; i++) o += petal(x, y, i * 45 + R(-14, 14), r * R(0.85, 1.02), r * R(0.44, 0.56), c, R(0.2, 0.32));
+          for (let i = 0; i < 6; i++) o += petal(x, y, i * 60 + 25 + R(-15, 15), r * R(0.56, 0.7), r * R(0.34, 0.44), c, R(0.24, 0.36));
+          for (let i = 0; i < 5; i++) o += petal(x, y, i * 72 + R(-18, 18), r * R(0.3, 0.42), r * R(0.2, 0.28), c2, R(0.34, 0.5));
+          return o + `<path d="${blob(x, y, r * 0.15, r * 0.13, 0.3, 7)}" fill="${c2}" fill-opacity=".75"/>`;
+        },
+        rose(x, y, r, c, c2) {
+          let o = `<path d="${blob(x, y, r, r * 0.92, 0.14, 10)}" fill="${c}" fill-opacity=".3"/>`;
+          for (let k = 0; k < 4; k++) {
+            const rr = r * (0.82 - k * 0.19), dx = R(-2, 2), dy = R(-2, 2);
+            o += `<path d="${blob(x + dx, y + dy, rr, rr * 0.86, 0.2, 8)}" fill="${k > 1 ? c2 : c}" fill-opacity="${f(0.24 + k * 0.08)}"/>`;
+          }
+          for (let i = 0; i < 3; i++) {
+            const a = R(0, 6.28), rr = r * R(0.25, 0.55);
+            o += `<path d="M${f(x + Math.cos(a) * rr)} ${f(y + Math.sin(a) * rr)}a${f(rr)} ${f(rr * 0.8)} 0 0 1 ${f(rr * 0.9)} ${f(rr * 0.5)}" fill="none" stroke="${c2}" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>`;
+          }
+          return o;
+        },
+        marigold(x, y, r, c, c2) {
+          let o = `<path d="${blob(x, y, r, r, 0.12, 12)}" fill="${c}" fill-opacity=".25"/>`;
+          [[18, 1, 0.3], [14, 0.76, 0.28], [10, 0.52, 0.24]].forEach(([n, k, w], j) => {
+            for (let i = 0; i < n; i++) o += petal(x, y, (i * 360) / n + j * 9 + R(-6, 6), r * k * R(0.9, 1.05), r * w * R(0.8, 1.1), j === 2 ? c2 : c, R(0.26, 0.4));
+          });
+          return o + `<path d="${blob(x, y, r * 0.18, r * 0.18, 0.3, 7)}" fill="${c2}" fill-opacity=".8"/>`;
+        },
+        lotus(x, y, r, c, c2) {
+          let o = `<path d="${blob(x, y + r * 0.62, r * 1.05, r * 0.24, 0.2, 9)}" fill="#8eae8a" fill-opacity=".5"/>`;
+          [-78, 78, -52, 52, -26, 26, 0].forEach((a, i) => {
+            const l = r * (1.2 - Math.abs(a) / 180);
+            o += petal(x, y + r * 0.5, a + R(-4, 4), l, r * (i > 3 ? 0.32 : 0.28), i > 3 ? c : c2, R(0.28, 0.42));
+          });
+          return o;
+        },
+        hydrangea(x, y, r, c, c2) {
+          let o = `<path d="${blob(x, y, r, r * 0.9, 0.18, 10)}" fill="${c}" fill-opacity=".18"/>`;
+          for (let i = 0; i < 15; i++) {
+            const a = R(0, 6.28), d = r * Math.sqrt(R(0, 0.75)), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, pr = r * R(0.2, 0.28), sp = R(0, 90);
+            for (let k = 0; k < 4; k++) o += petal(px, py, sp + k * 90, pr, pr * 0.62, rnd() > 0.35 ? c : c2, R(0.24, 0.4));
+          }
+          return o;
+        },
+        rings(x, y, r, c) {
+          return (
+            `<circle cx="${f(x - r * 0.32)}" cy="${f(y)}" r="${f(r * 0.55)}" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="${f(r * 0.13)}"/>` +
+            `<circle cx="${f(x + r * 0.32)}" cy="${f(y + r * 0.05)}" r="${f(r * 0.55)}" fill="none" stroke="#d2ae5c" stroke-opacity=".65" stroke-width="${f(r * 0.13)}"/>` +
+            `<path d="${blob(x - r * 0.32, y - r * 0.6, r * 0.13, r * 0.11, 0.2, 6)}" fill="#a9c4e6" fill-opacity=".8"/>`
+          );
+        },
+        sprig(x, y, r, c) {
+          let o = stem([[x - r * 0.9, y + r * 0.8], [x - r * 0.2, y + r * 0.1], [x + r * 0.5, y - r * 0.5], [x + r * 0.9, y - r * 0.95]], "#5f8a68", 1.8);
+          for (let i = 0; i < 7; i++) {
+            const k = i / 6, px = x - r * 0.8 + k * r * 1.6, py = y + r * 0.7 - k * r * 1.55;
+            o += leaf(px, py, r * R(0.42, 0.56), (i % 2 ? 1 : -1) * R(45, 70) + 30, i % 3 ? c : "#5f8a68", R(0.38, 0.55));
+          }
+          return o;
+        },
+      };
+      const g = (inner, filter = "wc") => `<g filter="url(#${filter})">${inner}</g>`;
+      const svg = (el, vb, inner) => {
+        el.setAttribute("viewBox", vb);
+        el.innerHTML = inner;
+        return el;
+      };
+      const mkSvg = (vb, inner, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="${vb}" aria-hidden="true" focusable="false">${inner}</svg>`;
+      // A loose brush stroke from x1 to x2, tapered at both ends.
+      const brushStroke = (x1, x2, y, w, c, o = 0.5) => {
+        const n = 14, top = [], bot = [];
+        for (let i = 0; i <= n; i++) {
+          const k = i / n, x = x1 + (x2 - x1) * k, taper = Math.sin(Math.PI * Math.min(1, k * 1.15)) ** 0.6, yy = y + Math.sin(k * 3.2) * w * 0.25;
+          top.push([x, yy - (w / 2) * taper * R(0.8, 1.1)]);
+          bot.push([x, yy + (w / 2) * taper * R(0.8, 1.1)]);
+        }
+        const pts = top.concat(bot.reverse());
+        return `<path d="M${pts.map((p) => f(p[0]) + " " + f(p[1])).join("L")}Z" fill="${c}" fill-opacity="${o}"/>`;
+      };
+
+      // The cover wreath: an open oval of leaves with two clusters of blooms, left open around the names.
+      function wreath() {
+        reseed(42);
+        const cx = 180, cy = 220, rx = 150, ry = 188;
+        const at = (deg, k = 1) => [cx + Math.cos((deg * Math.PI) / 180) * rx * k, cy + Math.sin((deg * Math.PI) / 180) * ry * k];
+        let leaves = "", vines = "", blooms = "";
+        const arc = (from, to, step) => {
+          const pts = [];
+          for (let d = from; d <= to; d += 6) pts.push(at(d, R(0.98, 1.02)));
+          vines += stem(pts, "#6f9474", 1.4);
+          for (let d = from; d <= to; d += step) {
+            const [x, y] = at(d, R(0.97, 1.03)), tan = d + 90;
+            leaves += leaf(x, y, R(20, 30), tan + R(-30, -55), rnd() > 0.4 ? "#8eae8a" : "#6f9474", R(0.35, 0.55));
+            leaves += leaf(x, y, R(16, 26), tan + 180 + R(30, 55), rnd() > 0.5 ? "#9db89a" : "#7fa07c", R(0.3, 0.5));
+          }
+        };
+        arc(150, 292, 11);
+        arc(-30, 105, 11);
+        const cluster = (deg, big) => {
+          const [x, y] = at(deg);
+          blooms += FLOWER.peony(x, y, big, "#e58f9e", "#c9566d");
+          const [x2, y2] = at(deg + 13, 1.03), [x3, y3] = at(deg - 12, 0.97);
+          blooms += FLOWER.rose(x2, y2, big * 0.62, "#f3b6a4", "#e48a78");
+          blooms += FLOWER.hydrangea(x3, y3, big * 0.55, "#b8a5dc", "#9b86c9");
+          const [x4, y4] = at(deg + 24, 1.02), [x5, y5] = at(deg - 22, 1.0);
+          blooms += FLOWER.rose(x4, y4, big * 0.36, "#f6c7a2", "#ee9f74");
+          blooms += petal(x5, y5, deg - 60, big * 0.5, big * 0.18, "#e58f9e", 0.4);
+        };
+        cluster(226, 44);
+        cluster(58, 36);
+        // a few loose buds and drops of colour
+        let dots = "";
+        [[270, 1.08], [300, 0.92], [128, 1.06], [8, 1.07], [-15, 0.94], [96, 1.05]].forEach(([d, k], i) => {
+          const [x, y] = at(d, k);
+          dots += `<path d="${blob(x, y, R(3, 6), R(3, 6), 0.3, 6)}" fill="${["#e58f9e", "#f3ae86", "#a996cf"][i % 3]}" fill-opacity=".5"/>`;
+        });
+        return g(vines + leaves) + g(blooms) + g(dots);
+      }
+      const coverWash = () => {
+        reseed(9);
+        return (
+          g(
+            `<path d="${blob(70, 120, 190, 150, 0.22, 11)}" fill="#f6cfc4" fill-opacity=".4"/><path d="${blob(40, 90, 110, 90, 0.3, 9)}" fill="#f3b9ad" fill-opacity=".3"/>` +
+              `<path d="${blob(360, 690, 180, 160, 0.22, 11)}" fill="#cfe0c8" fill-opacity=".45"/><path d="${blob(390, 720, 100, 90, 0.3, 9)}" fill="#b8d0b0" fill-opacity=".3"/>` +
+              `<path d="${blob(350, 160, 90, 80, 0.25, 9)}" fill="#e3d8f0" fill-opacity=".5"/>` +
+              `<path d="${blob(40, 640, 90, 90, 0.25, 9)}" fill="#f8dcc4" fill-opacity=".5"/>`,
+            "wcb",
+          )
+        );
+      };
+      // Big soft washes behind each section, in that section's colours.
+      const WASH = {
+        invite: [[-40, 60, 180, 140, "#f6d2c8"], [460, 520, 170, 150, "#dfe9d6"]],
+        date: [[440, 40, 170, 130, "#f8dcc4"], [-30, 600, 150, 150, "#e6ddf2"]],
+        story: [[-50, 120, 150, 130, "#e6ddf2"], [440, 420, 150, 120, "#f6d2c8"]],
+        events: [[460, 60, 180, 140, "#dfe9d6"], [-60, 900, 190, 160, "#f8dcc4"], [470, 1700, 180, 150, "#f6d2c8"]],
+        moments: [[-40, 80, 160, 130, "#f6d2c8"], [460, 500, 150, 130, "#e6ddf2"]],
+        reply: [[-30, 80, 180, 150, "#f6d2c8"], [450, 640, 170, 150, "#dfe9d6"], [-40, 1100, 150, 130, "#e6ddf2"]],
+      };
+      function paintWashes() {
+        $$(".washes").forEach((box, j) => {
+          reseed(100 + j * 17);
+          box.innerHTML = (WASH[box.dataset.w] || [])
+            .map(([x, y, rx, ry, c]) => {
+              const w = rx * 2.6, h = ry * 2.6;
+              const layers =
+                `<path d="${blob(0, 0, rx, ry, 0.24, 11)}" fill="${c}" fill-opacity=".5"/>` +
+                `<path d="${blob(R(-rx, rx) * 0.3, R(-ry, ry) * 0.3, rx * 0.62, ry * 0.58, 0.3, 9)}" fill="${c}" fill-opacity=".42"/>` +
+                `<path d="${blob(R(-rx, rx) * 0.45, R(-ry, ry) * 0.45, rx * 0.3, ry * 0.3, 0.35, 8)}" fill="${c}" fill-opacity=".4"/>`;
+              return `<svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}" style="left:calc(${f((x / 420) * 100)}% - ${f(w / 2)}px);top:${y - h / 2}px;width:${f(w)}px;height:${f(h)}px" aria-hidden="true">${g(layers, "wcb")}</svg>`;
+            })
+            .join("");
+        });
+        $$("[data-ttl]").forEach((h, j) => {
+          reseed(300 + j * 13);
+          h.textContent = t(h.dataset.ttl);
+          h.insertAdjacentHTML("beforeend", `<svg class="swash" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">${g(brushStroke(4, 296, 20, 26, h.dataset.col, 0.42))}</svg>`);
+        });
+      }
+
+      /* ------------------------------ fill in the words ------------------------------ */
+      document.documentElement.lang = LANG;
+      $$("[data-c]").forEach((el) => put(el, CONFIG[el.dataset.c]));
+      $$("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+      if (!CONFIG.closingLine) $(".closing").textContent = t("closing");
+      document.title = `${CONFIG.brideName} & ${CONFIG.groomName} · Wedding invitation`;
+      /* a long name gets smaller until its longest word fits, instead of breaking mid-word or running off the page */
+      function fitNames() {
+        document.querySelectorAll("[data-fit]").forEach((el) => {
+          el.style.fontSize = "";
+          el.style.overflowWrap = "";
+          const base = parseFloat(getComputedStyle(el).fontSize);
+          let fs = base;
+          for (let i = 0; i < 30 && el.clientWidth && el.scrollWidth > el.clientWidth + 1 && fs > base * 0.45; i++) {
+            fs *= 0.94;
+            el.style.fontSize = fs + "px";
+          }
+          if (el.scrollWidth > el.clientWidth + 1) el.style.overflowWrap = "anywhere";
+        });
+      }
+      requestAnimationFrame(fitNames);
+      document.fonts && document.fonts.ready.then(fitNames);
+      addEventListener("resize", fitNames);
+      put($("#nB"), CONFIG.brideName);
+      put($("#nG"), CONFIG.groomName);
+      if (CONFIG.guestName) $("#dear").textContent = `${t("dear")} ${CONFIG.guestName},`;
+      $("#cvDate").textContent = CONFIG.when ? `${CONFIG.when.d} · ${MONTHS[CONFIG.when.mo - 1]} · ${CONFIG.when.y}` : "";
+      $("#cvPlace").textContent = cityOf(MAIN.v);
+      $$(".parents").forEach((p) => {
+        if (!s($("b", p).textContent)) p.remove();
+      });
+      if (!CONFIG.familyNames) $(".bless").remove();
+      if (!CONFIG.inviteLine) $(".quote").remove();
+      $("#hosts").innerHTML = CONFIG.otherHosts
+        .map((h) => `<div class="h rv"><b>${attr(h.title)}</b><span>${h.lines.map(attr).join("<br>")}</span></div>`)
+        .join("");
+
+      svg($("#wrSk"), "0 0 360 440", wreath());
+      svg($("#wrPt"), "0 0 360 440", wreath());
+      svg($("#cvWash"), "0 0 400 800", coverWash());
+      paintWashes();
+
+      /* ------------------------------ save the date: the month, with the day circled ------------------------------ */
+      (function () {
+        const p = CONFIG.when;
+        if (!p) {
+          ["#cal", "#bigDay", "#count", "#calMain"].forEach((q) => $(q) && $(q).remove());
+        } else {
+          const first = new Date(Date.UTC(p.y, p.mo - 1, 1)).getUTCDay(),
+            days = new Date(Date.UTC(p.y, p.mo, 0)).getUTCDate();
+          const WD = LANG === "hi" ? ["र", "सो", "मं", "बु", "गु", "शु", "श"] : ["S", "M", "T", "W", "T", "F", "S"];
+          let h = `<div class="mo">${attr(MONTHS[p.mo - 1])}<small>${p.y}</small></div><div class="grid">`;
+          h += WD.map((d) => `<span class="wd">${d}</span>`).join("");
+          for (let i = 0; i < first; i++) h += "<span></span>";
+          reseed(p.d * 31 + p.mo);
+          let loop = "";
+          for (let i = 0; i <= 50; i++) {
+            const a = (i / 44) * Math.PI * 2 - 2.3, k = 1 + (i / 50) * 0.12;
+            loop += (i ? "L" : "M") + f(27 + Math.cos(a) * 22 * k + R(-0.6, 0.6)) + " " + f(23 + Math.sin(a) * 16 * k + R(-0.6, 0.6));
+          }
+          for (let d = 1; d <= days; d++)
+            h += d === p.d ? `<span class="day">${d}<svg viewBox="0 0 54 46" aria-hidden="true"><path d="${loop}"/></svg></span>` : `<span>${d}</span>`;
+          $("#cal").innerHTML = h + "</div>";
+          $("#bigDay").innerHTML = `${attr(CONFIG.mainDay)}, ${attr(CONFIG.mainDate)}${CONFIG.mainTime ? `<small>${attr(t("at"))} ${attr(CONFIG.mainTime)}</small>` : ""}`;
+          const c = $("#calMain");
+          c.innerHTML = CAL + attr(t("addCal"));
+          c.href = gcal({
+            text: `Wedding of ${CONFIG.brideName} & ${CONFIG.groomName}`,
+            location: [CONFIG.venueName, CONFIG.venueCity].filter(Boolean).join(", "),
+            details: `${CONFIG.mainDay} ${CONFIG.mainDate} ${CONFIG.mainTime}`,
+            start: CONFIG.mainStartISO,
+            end: CONFIG.mainEndISO,
+          });
+        }
+        const m = $("#mapMain");
+        if (!CONFIG.mapsLink) m.remove();
+        else {
+          m.href = CONFIG.mapsLink;
+          m.innerHTML = PIN + attr(t("directions"));
+        }
+        if (!CONFIG.venueName) $(".venue").remove();
+        // countdown cells sit on small painted dots
+        reseed(77);
+        $$(".count .cell").forEach((cell, i) =>
+          cell.insertAdjacentHTML("afterbegin", mkSvg("-50 -50 100 100", g(`<path d="${blob(0, 0, 40, 38, 0.18, 9)}" fill="${["#f6d2c8", "#f8dcc4", "#dfe9d6", "#e6ddf2"][i]}" fill-opacity=".9"/>`))),
+        );
+      })();
+
+      /* ------------------------------ our story ------------------------------ */
+      (function () {
+        if (!CONFIG.story.length) return $("#storySec").remove();
+        reseed(5);
+        $("#story").innerHTML = CONFIG.story
+          .map(
+            (j, i) =>
+              `<div class="st rv"><i>${mkSvg("-14 -14 28 28", g(`<path d="${blob(0, 0, 10, 10, 0.25, 7)}" fill="${["#d9707f", "#8eae8a", "#a996cf", "#f3ae86"][i % 4]}" fill-opacity=".7"/>`))}</i>` +
+              `${s(j.y) ? `<div class="yr">${attr(j.y)}</div>` : ""}${s(j.t) ? `<h3>${attr(j.t)}</h3>` : ""}${s(j.x) ? `<p>${attr(j.x)}</p>` : ""}</div>`,
+          )
+          .join("");
+      })();
+
+      /* ------------------------------ the celebrations ------------------------------ */
+      const motif = (kind, c) => {
+        reseed(kind.length * 97 + c.charCodeAt(1));
+        const pick = {
+          haldi: () => FLOWER.marigold(60, 60, 34, "#f5b041", "#e67e22") + FLOWER.marigold(96, 92, 20, "#f7c948", "#ee9b2f"),
+          mehndi: () => FLOWER.sprig(60, 62, 46, "#8db27a"),
+          sangeet: () => FLOWER.hydrangea(60, 58, 36, "#a58bd0", "#d48fb6") + FLOWER.hydrangea(98, 92, 18, "#c4b2e6", "#a58bd0"),
+          engage: () => FLOWER.rings(60, 64, 40, c) + FLOWER.rose(100, 30, 16, "#f3b6a4", "#e48a78"),
+          pooja: () => FLOWER.lotus(60, 56, 38, "#f2a7b8", "#e27d97"),
+          reception: () => FLOWER.hydrangea(58, 60, 38, "#8ea6da", "#b6c6ea") + leaf(90, 96, 26, 130, "#6f9474", 0.5),
+          wedding: () => FLOWER.peony(58, 58, 38, "#e58f9e", "#c9566d") + FLOWER.rose(98, 96, 18, "#f3b6a4", "#e48a78") + leaf(26, 96, 26, 220, "#6f9474", 0.5),
+          other: () => FLOWER.rose(58, 58, 34, "#f3b6a4", "#e48a78") + leaf(92, 88, 26, 140, "#8eae8a", 0.5) + leaf(26, 92, 24, 220, "#6f9474", 0.5),
+        };
+        return g((pick[kind] || pick.other)());
+      };
+      (function () {
+        const list = $("#evlist");
+        CONFIG.events.forEach((ev, i) => {
+          reseed(1000 + i * 37);
+          const card = document.createElement("article");
+          card.className = "ec rv";
+          const cal = gcal({
+            text: `${ev.name} · ${CONFIG.brideName} & ${CONFIG.groomName}`,
+            location: ev.venue,
+            details: `${ev.date} ${ev.time}`,
+            start: ev.startISO,
+            end: ev.endISO,
+          });
+          card.innerHTML =
+            mkSvg(
+              "0 0 300 210",
+              g(
+                `<path d="${blob(128, 96, 112, 58, 0.22, 11)}" fill="${attr(ev.colour)}" fill-opacity=".3"/>` +
+                  `<path d="${blob(R(150, 190), R(90, 110), 70, 40, 0.3, 9)}" fill="${attr(ev.colour)}" fill-opacity=".22"/>` +
+                  `<path d="${blob(R(60, 90), R(70, 90), 38, 26, 0.3, 8)}" fill="${attr(ev.colour)}" fill-opacity=".18"/>`,
+                "wcb",
+              ),
+              "ec-wash",
+            ) +
+            mkSvg("0 0 120 120", motif(ev.kind, ev.colour), "ec-motif") +
+            `<div class="no">${String(i + 1).padStart(2, "0")}</div><h3></h3><div class="meta">` +
+            (ev.date ? `${CAL}<div class="d"></div>` : "") +
+            (ev.time ? `${CLOCK}<div class="tm"></div>` : "") +
+            (ev.venue ? `${PIN}<div class="v"></div>` : "") +
+            (ev.dress ? `${DRESS}<div class="dress">${ev.dressColour ? `<i class="sw" style="--dc:${attr(ev.dressColour)}"></i>` : ""}<span><span class="dl"></span>: <span class="xt"></span></span></div>` : "") +
+            `</div>${ev.note ? `<p class="note"></p>` : ""}<div class="acts">` +
+            (ev.mapsLink ? `<a class="btn" target="_blank" rel="noopener" href="${attr(ev.mapsLink)}">${PIN}${attr(t("map"))}</a>` : "") +
+            (ev.startISO ? `<a class="btn" target="_blank" rel="noopener" href="${attr(cal)}">${CAL}${attr(t("addCal"))}</a>` : "") +
+            "</div>";
+          put($("h3", card), ev.name);
+          put($(".d", card), ev.date ? `${ev.day} ${ev.date.split(" ").slice(-1)[0]}` : "");
+          put($(".tm", card), ev.time);
+          put($(".v", card), ev.venue);
+          if (ev.dress) {
+            $(".dl", card).textContent = t("dress");
+            put($(".xt", card), ev.dress);
+          }
+          if (ev.note) put($(".note", card), ev.note);
+          list.appendChild(card);
+        });
+        if (!CONFIG.events.length) $("#events").remove();
+      })();
+
+      /* ------------------------------ moments: photos with painted edges ------------------------------ */
+      (function () {
+        if (!CONFIG.photos.length) return $("#moments").remove();
+        const box = $("#gal");
+        CONFIG.photos.forEach((u, i) => {
+          reseed(500 + i * 29);
+          const m =
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="none"><filter id="e" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="${i + 3}"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>` +
+            `<path filter="url(#e)" d="${blob(100, 100, 92, 92, 0.05, 14)}" fill="#000"/></svg>`;
+          const pic = document.createElement("div");
+          pic.className = "pic rv";
+          const url = `url("data:image/svg+xml,${encodeURIComponent(m)}")`;
+          pic.style.webkitMaskImage = url;
+          pic.style.maskImage = url;
+          pic.innerHTML = isVideo(u)
+            ? `<video src="${attr(sized(u, 720))}" muted loop playsinline autoplay preload="metadata"></video>`
+            : `<img src="${attr(sized(u, 800))}" alt="" loading="lazy" decoding="async">`;
+          box.appendChild(pic);
+        });
+      })();
+
+      /* ------------------------------ RSVP (saved with the invite, copy on WhatsApp) ------------------------------ */
+      (function () {
+        let att = "yes",
+          n = 1;
+        const form = $("#rf");
+        const ta = $("#rm");
+        ta.addEventListener("input", () => {
+          ta.style.height = "auto";
+          ta.style.height = ta.scrollHeight + "px";
+        });
+        $$(".opts button", form).forEach((b) =>
+          b.addEventListener("click", () => {
+            att = b.dataset.a;
+            $$(".opts button", form).forEach((x) => x.classList.toggle("on", x === b));
+            $(".guests", form).classList.toggle("off", att !== "yes");
+          }),
+        );
+        $("#gm").addEventListener("click", () => {
+          n = Math.max(1, n - 1);
+          $("#gn").textContent = n;
+        });
+        $("#gp").addEventListener("click", () => {
+          n = Math.min(20, n + 1);
+          $("#gn").textContent = n;
+        });
+        if (INV.guest && INV.guest.n) $("#rn").value = s(INV.guest.n);
+        const wa = (() => {
+          let num = String(CONFIG.rsvp).replace(/\D/g, "");
+          if (num.length === 10) num = "91" + num;
+          return num.length >= 11 ? num : "";
+        })();
+        if (!wa) {
+          $(".go", form).textContent = t("rf_send2");
+          $(".hint", form).textContent = t("rf_hint2");
+        } else if (INV.live && INV.slug) {
+          // On the live invite the reply is saved first (and reaches the wedding planner); WhatsApp is the copy.
+          $(".go", form).textContent = t("rf_send2");
+          $(".hint", form).textContent = t("rf_hint3");
+        }
+        // The functions this guest is invited to (what the page shows), as the planner names them.
+        const functions = () => {
+          let out = "";
+          CONFIG.events.forEach((ev) => {
+            const next = out ? `${out}, ${ev.name}` : ev.name;
+            if (next.length <= 250) out = next;
+          });
+          return out;
+        };
+        let sent = false;
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const nm = $("#rn").value.trim(),
+            msg = $("#rm").value.trim();
+          if (!nm) return $("#rn").focus();
+          if (sent) return;
+          sent = true;
+          // 1. Saved with the invite: the couple's RSVP list, and the wedding planner's guest list when the
+          //    invite is connected to one (Confirmed / Declined per family and function, headcount, message).
+          if (INV.live && INV.slug) {
+            fetch("/api/shaadi/rsvp/" + encodeURIComponent(INV.slug), {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              keepalive: true,
+              body: JSON.stringify({
+                name: nm.slice(0, 120),
+                guests: att === "yes" ? n : 1,
+                events: att === "yes" ? functions() : "",
+                message: (att === "yes" ? msg : "Declined with regret" + (msg ? ` · ${msg}` : "")).slice(0, 500),
+                guest: s(INV.gs).slice(0, 90),
+              }),
+            }).catch(() => {});
+          }
+          const box = $("#rsvpForm");
+          reseed(nm.length * 13 + 5);
+          const bloom =
+            g(`<path d="${blob(160, 120, 130, 90, 0.22, 11)}" fill="${att === "yes" ? "#f6c3b9" : "#cdd8ee"}" fill-opacity=".8"/>`, "wcb") +
+            g(FLOWER.peony(70, 60, 26, "#e58f9e", "#c9566d") + FLOWER.hydrangea(262, 182, 22, "#b8a5dc", "#9b86c9") + leaf(92, 86, 24, 160, "#6f9474", 0.5) + leaf(240, 160, 22, 330, "#8eae8a", 0.5));
+          box.innerHTML = `<div class="thanks">${mkSvg("0 0 320 240", bloom)}<h5></h5><div class="msub"></div>${INV.live ? "" : '<div class="hint"></div>'}</div>`;
+          $("h5", box).textContent = t("rf_thanks");
+          $(".msub", box).textContent = t("rf_thanks_sub");
+          if (!INV.live) $(".hint", box).textContent = t("rf_preview");
+          // 2. The reply, ready to send, in the family's WhatsApp.
+          if (!wa || INV.preview) return;
+          const text =
+            `Namaste 🙏\nRSVP for the wedding of ${CONFIG.brideName} & ${CONFIG.groomName} 💍\n\n` +
+            `Name: ${nm}\nAttending: ${att === "yes" ? "Yes, with pleasure ✅" : "No, with regret"}\n` +
+            `Guests: ${att === "yes" ? n : 0}` +
+            (msg ? `\nMessage: ${msg}` : "");
+          const url = "https://wa.me/" + wa + "?text=" + encodeURIComponent(text);
+          setTimeout(() => {
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = url;
+            else window.open(url, "_blank");
+          }, 900);
+        });
+      })();
+
+      /* ------------------------------ invite extras ------------------------------ */
+      (function () {
+        // No form for a guest invited to none of the functions on the invite (only ones switched off in the planner):
+        // a reply would read as "not coming". They still see the invitation, date, families and contacts.
+        if (!CONFIG.rsvpOn || (INV.guest && !CONFIG.events.length)) $("#rsvpForm").remove();
+        // Monogram: the couple's own artwork, else their initials in script, inside a small painted wreath.
+        reseed(61);
+        let ring = "";
+        for (let d = 0; d < 360; d += 16) {
+          if (d > 60 && d < 120) continue;
+          const a = (d * Math.PI) / 180, x = 120 + Math.cos(a) * 98, y = 120 + Math.sin(a) * 98;
+          ring += leaf(x, y, R(16, 22), d + 90 + R(-40, -60), d % 32 ? "#8eae8a" : "#6f9474", R(0.35, 0.5));
+        }
+        ring = g(ring) + g(FLOWER.peony(120, 216, 20, "#e58f9e", "#c9566d") + FLOWER.rose(92, 214, 12, "#f3b6a4", "#e48a78") + FLOWER.rose(148, 212, 11, "#b8a5dc", "#9b86c9"));
+        $("#monoRing").innerHTML = ring;
+        const img = $("#monoImg"),
+          txt = $("#monoTxt");
+        if (CONFIG.monogram) {
+          img.src = CONFIG.monogram;
+          img.alt = `${CONFIG.brideName} and ${CONFIG.groomName} monogram`;
+          img.hidden = false;
+          txt.remove();
+        } else {
+          img.remove();
+          txt.innerHTML = `${attr(initial(CONFIG.brideName))}<i>&amp;</i>${attr(initial(CONFIG.groomName))}`;
+        }
+        // For assistance & coordination.
+        const list = $("#assistList");
+        if (!CONFIG.contacts.length) $("#assist").remove();
+        CONFIG.contacts.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "p";
+          row.innerHTML = '<div class="nm"></div><div class="tel"></div>';
+          $(".nm", row).textContent = c.name;
+          if (c.phone) {
+            let tel = c.phone.replace(/[^\d+]/g, "");
+            if (/^\d{10}$/.test(tel)) tel = "+91" + tel;
+            const a = document.createElement("a");
+            a.href = "tel:" + tel;
+            a.textContent = c.phone;
+            $(".tel", row).appendChild(a);
+          }
+          list.appendChild(row);
+        });
+      })();
+
+      /* ------------------------------ countdown ------------------------------ */
+      (function () {
+        if (!CONFIG.mainStartISO || !$("#count")) return;
+        const TARGET = new Date(CONFIG.mainStartISO).getTime();
+        const pad = (v) => String(v).padStart(2, "0");
+        const tick = () => {
+          const r = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
+          $("#cD").textContent = pad(Math.floor(r / 86400));
+          $("#cH").textContent = pad(Math.floor((r % 86400) / 3600));
+          $("#cM").textContent = pad(Math.floor((r % 3600) / 60));
+          $("#cS").textContent = pad(r % 60);
+        };
+        tick();
+        setInterval(tick, 1000);
+      })();
+
+      /* ------------------------------ music ------------------------------ */
+      const bgm = new Audio();
+      bgm.loop = true;
+      bgm.preload = "auto";
+      const mbtn = $("#music");
+      let songOK = !!CONFIG.song;
+      if (songOK) {
+        bgm.src = CONFIG.song;
+        bgm.addEventListener("error", () => {
+          songOK = false;
+          mbtn.remove();
+        });
+      } else mbtn.remove();
+      function startMusic() {
+        if (!songOK) return;
+        mbtn.classList.add("show");
+        const pr = bgm.play();
+        if (pr && pr.then) pr.then(() => mbtn.classList.remove("muted")).catch(() => {});
+      }
+      mbtn.addEventListener("click", () => {
+        if (bgm.paused) bgm.play().then(() => mbtn.classList.remove("muted")).catch(() => {});
+        else {
+          bgm.pause();
+          mbtn.classList.add("muted");
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) bgm.pause();
+        else if (songOK && painted && !mbtn.classList.contains("muted")) bgm.play().catch(() => {});
+      });
+
+      /* ------------------------------ reveals ------------------------------ */
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let revealsArmed = false;
+      function armReveals() {
+        if (revealsArmed) return;
+        revealsArmed = true;
+        const all = $$(".rv,.sec");
+        if (reduce || !("IntersectionObserver" in window)) return all.forEach((el) => el.classList.add("in"));
+        const io = new IntersectionObserver(
+          (es) => {
+            let k = 0;
+            es.forEach((x) => {
+              if (!x.isIntersecting) return;
+              const el = x.target;
+              if (!el.classList.contains("sec")) el.style.transitionDelay = k++ * 140 + "ms";
+              el.classList.add("in");
+              io.unobserve(el);
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+        );
+        all.forEach((el) => io.observe(el));
+      }
+
+      /* ------------------------------ the first tap paints the sketch ------------------------------ */
+      let painted = false;
+      const cover = $("#cover");
+      function paint(e) {
+        if (painted) return;
+        painted = true;
+        startMusic(); // inside the tap, so the browser allows sound
+        const box = $("#wreath").getBoundingClientRect();
+        if (e && e.clientX != null && box.width) {
+          const px = Math.max(0, Math.min(100, ((e.clientX - box.left) / box.width) * 100)),
+            py = Math.max(0, Math.min(100, ((e.clientY - box.top) / box.height) * 100));
+          $("#wrPt").style.setProperty("--px", px + "%");
+          $("#wrPt").style.setProperty("--py", py + "%");
+        }
+        document.body.classList.add("painted");
+        setTimeout(() => {
+          document.body.classList.remove("locked");
+          armReveals();
+          if (INV.preview) parent.postMessage({ type: "pt-theme-opened" }, location.origin);
+        }, reduce ? 0 : 1400);
+      }
+      cover.addEventListener("click", paint);
+      $("#paint").addEventListener("click", (e) => {
+        e.stopPropagation();
+        paint(e.clientX ? e : null);
+      });
+
+      /* the editor's live preview: reopened after each edit already painted, at the same place */
+      if (INV.preview) {
+        document.body.classList.add("pvw");
+        if (INV.skip) {
+          painted = true;
+          document.body.classList.add("painted");
+          document.body.classList.remove("locked");
+          armReveals();
+          $$(".rv,.sec").forEach((el) => el.classList.add("in"));
+          requestAnimationFrame(() => window.scrollTo(0, INV.y || 0));
+        }
+        let tm = 0;
+        addEventListener(
+          "scroll",
+          () => {
+            clearTimeout(tm);
+            tm = setTimeout(() => parent.postMessage({ type: "pt-theme-scroll", y: scrollY }, location.origin), 120);
+          },
+          { passive: true },
+        );
+        parent.postMessage({ type: "pt-theme-booted" }, location.origin);
+      }
+      }
+
+      (function () {
+        if (window.__INVITE__) return jalrangBoot(window.__INVITE__);
+        // Inside the invite maker: wait for the couple's details from the editor (same site only).
+        let booted = false;
+        addEventListener("message", (e) => {
+          const d = e.data;
+          if (booted || e.origin !== location.origin || !d || d.type !== "pt-theme-state") return;
+          booted = true;
+          jalrangBoot(d.invite || {});
+        });
+        if (parent !== window) parent.postMessage({ type: "pt-theme-ready" }, location.origin);
+      })();
+    </script>
+  </body>
+</html>

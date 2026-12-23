@@ -138,30 +138,64 @@ export async function objectSize(key: string): Promise<number | null> {
   return Number(res.headers.get("content-length") ?? 0);
 }
 
-/** Deletes files. Missing files are fine. Runs a few at a time. */
-export async function deleteObjects(keys: string[]) {
-  const list = keys.filter(Boolean);
+/** Stores a file from the server itself (guest IDs, which are encrypted here before they leave). */
+export async function putObject(key: string, body: Buffer, contentType: string) {
+  const cfg = s3Config();
+  if (!cfg) {
+    if (!localStorageAllowed()) throw new StorageNotConfigured();
+    if (!safeKey(key)) throw new Error("Bad key");
+    const { mkdir, writeFile } = await import("fs/promises");
+    const path = await import("path");
+    const file = path.join(LOCAL_DIR(), key);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, body);
+    return;
+  }
+  const res = await fetch(objectUrl(cfg, "PUT", key, 300, { "content-type": contentType }), { method: "PUT", headers: { "content-type": contentType }, body: new Uint8Array(body) });
+  if (!res.ok) throw new Error(`Storage PUT failed (${res.status})`);
+}
+
+/** A file's content, or null if it isn't there. */
+export async function getObject(key: string): Promise<Buffer | null> {
+  const cfg = s3Config();
+  if (!cfg) {
+    if (!localStorageAllowed()) throw new StorageNotConfigured();
+    if (!safeKey(key)) return null;
+    const { readFile } = await import("fs/promises");
+    const path = await import("path");
+    return readFile(path.join(LOCAL_DIR(), key)).catch(() => null);
+  }
+  const res = await fetch(objectUrl(cfg, "GET", key, 300));
+  if (res.status === 404 || res.status === 403) return null;
+  if (!res.ok) throw new Error(`Storage GET failed (${res.status})`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/** Deletes files. Missing files are fine. Runs a few at a time. Returns the ones storage refused to delete. */
+export async function deleteObjects(keys: string[]): Promise<string[]> {
+  const list = keys.filter(Boolean), failed: string[] = [];
   const cfg = s3Config();
   if (!cfg) {
     const { rm } = await import("fs/promises");
     const path = await import("path");
     await Promise.all(list.map((k) => rm(path.join(LOCAL_DIR(), k), { force: true })));
-    return;
+    return failed;
   }
   for (let i = 0; i < list.length; i += 8) {
     await Promise.all(
       list.slice(i, i + 8).map(async (k) => {
         const res = await fetch(objectUrl(cfg, "DELETE", k, 300), { method: "DELETE" });
-        if (!res.ok && res.status !== 404) console.error(`[photos] delete ${k} failed (${res.status})`);
+        if (!res.ok && res.status !== 404) { console.error(`[photos] delete ${k} failed (${res.status})`); failed.push(k); }
       }),
     );
   }
+  return failed;
 }
 
 /* ---------------- local development storage ---------------- */
 
-/** Only keys we make: g/<gallery>/<random>/<file>, or a planner's receipts r/<planner>/<random>/f.jpg|pdf. Stops "../" tricks. */
-export const safeKey = (k: string) => /^g\/[a-z0-9]{1,40}\/[a-z0-9]{8,40}\/[a-z]{1,2}\.(jpg|mp4|mov|webm|m4v)$/.test(k) || /^r\/[a-z0-9]{1,40}\/[a-z0-9]{24}\/f\.(jpg|pdf)$/.test(k);
+/** Only keys we make: g/<gallery>/<random>/<file>, a planner's receipts r/<planner>/<random>/f.jpg|pdf, or a guest ID i/<planner>/<random>/f.bin (encrypted). Stops "../" tricks. */
+export const safeKey = (k: string) => /^g\/[a-z0-9]{1,40}\/[a-z0-9]{8,40}\/[a-z]{1,2}\.(jpg|mp4|mov|webm|m4v)$/.test(k) || /^r\/[a-z0-9]{1,40}\/[a-z0-9]{24}\/f\.(jpg|pdf)$/.test(k) || /^i\/[a-z0-9]{1,40}\/[a-f0-9]{24}\/f\.bin$/.test(k);
 
 export async function localPut(key: string, url: URL, body: ArrayBuffer) {
   if (!localStorageAllowed() || s3Config()) return { status: 404 };

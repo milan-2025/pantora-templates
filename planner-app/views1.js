@@ -26,7 +26,7 @@ VIEWS.dash = function () {
   if (o.tOver) add('r', o.tOver + ' task' + (o.tOver > 1 ? 's are' : ' is') + ' overdue', 'Open Tasks to catch up.', 'tasks');
   if (o.payOver.length) add('r', o.payOver.length + ' payment' + (o.payOver.length > 1 ? 's' : '') + ' overdue', inr(o.payOver.reduce((a, p) => a + num(p.amount), 0)) + ' to settle.', 'payments');
   if (o.paySoon.length) add('', o.paySoon.length + ' payment' + (o.paySoon.length > 1 ? 's' : '') + ' due in 14 days', inr(o.paySoon.reduce((a, p) => a + num(p.amount), 0)) + ' coming up.', 'payments');
-  if (o.nGuests - o.sent > 0) add('', o.nGuests - o.sent + ' invitations not sent yet', 'Send them from the Guest List with one tap on WhatsApp.', 'guests');
+  if (o.nInvites - o.sent > 0) add('', o.nInvites - o.sent + ' invitations not sent yet', 'Send them from the Guest List with one tap on WhatsApp.', 'guests');
   if (o.await > 0 && o.sent) add('', o.await + ' guests have not replied', 'Follow up on RSVPs.', 'guests');
   if (o.stayAwait.length) add('', o.stayAwait.length + ' group' + (o.stayAwait.length > 1 ? 's' : '') + ' need a room', o.stayAwait.slice(0, 3).map(x => x[0]).join(', ') + (o.stayAwait.length > 3 ? '…' : ''), 'stay');
   if (o.trAwait.length) add('', o.trAwait.length + ' group' + (o.trAwait.length > 1 ? 's' : '') + ' need transport', o.trAwait.slice(0, 3).map(x => x[0]).join(', '), 'transport');
@@ -42,7 +42,7 @@ VIEWS.dash = function () {
   const row1 = el('<div class="grid ' + (on('budget') ? 'g32' : 'g2') + '"></div>'); if (on('budget')) row1.appendChild(bud); row1.appendChild(attn);
   /* rsvp donut */
   const rs = [{ v: o.conf, c: '#1F7A74', l: 'Confirmed' }, { v: o.await, c: '#F2A93B', l: 'Awaiting' }, { v: o.decl, c: '#E0675A', l: 'Declined' }];
-  const rsvp = el('<div class="card"><h3>RSVP status</h3><div class="donutwrap">' + donut(rs, 150, o.nGuests ? pct(o.conf, o.nGuests) + '%' : '–', 'confirmed') + '<div>' + legend(rs) + '<div class="note" style="margin-top:8px">' + o.sent + ' of ' + o.nGuests + ' invitations sent</div></div></div></div>');
+  const rsvp = el('<div class="card"><h3>RSVP status</h3><div class="donutwrap">' + donut(rs, 150, o.nGuests ? pct(o.conf, o.nGuests) + '%' : '–', 'confirmed') + '<div>' + legend(rs) + '<div class="note" style="margin-top:8px">' + o.sent + ' of ' + o.nInvites + ' invitations sent</div></div></div></div>');
   const fx = Math.max.apply(null, o.fns.map(f => f.inv).concat([1]));
   const fnc = el('<div class="card"><h3>Guests by function</h3>' + (o.fns.length ? o.fns.map(f => hbar(f.f.name, [{ v: f.inv, c: '#EFE6F3' }, { v: f.conf, c: '#1F7A74', top: 1 }], fx, f.conf + ' / ' + f.inv)).join('') : '<div class="empty">No functions.</div>') + '</div>');
   /* upcoming */
@@ -193,17 +193,24 @@ VIEWS.guests = function () {
   };
   issues();
   chk.onclick = e => { if (e.target.closest('[data-merge]')) return mergeDupes(() => { const y = window.scrollY; renderAll(); window.scrollTo(0, y); }); const b = e.target.closest('[data-chk]'); if (!b) return; f.chk = f.chk === b.dataset.chk ? '' : b.dataset.chk; issues(); g.build(); };
-  const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nGuests - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
+  const upd = () => { issues(); const o = d(); kp.innerHTML = kpi('Guests', o.nGuests, o.nGroups + ' families / groups') + kpi('Invites sent', o.sent, o.nInvites - o.sent + ' to send', 'm') + kpi('Confirmed', o.conf, o.await + ' awaiting', 't') + kpi('Declined', o.decl, 'regrets', 'c'); };
   const fcols = S.functions.filter(x => x.name && x.active !== 'No').map(x => ({ id: 'fn:' + x.name, k: x.name, label: x.name.slice(0, 4), tip: x.name, t: 'fn', th: 'f', w: 34 }));
   const g = grid({
     coll: 'guests', after: upd, limit: 300, empty: 'No guests yet. Add your first guest, or tap ⬆ Import contacts to paste your list from Excel or bring in your phone contacts.',
     blank: () => ({ name: '', group: '', side: f.side || '', cat: 'Family', age: 'Adult', invited: 'No', rsvp: 'Pending', stay: 'No', transport: 'No', fn: {} }),
-    full: ['group'],
+    full: ['group', 'plus'], title: r => (r.name || 'New row') + (plusOf(r) ? ' +' + plusOf(r) : ''),
+    /* phones: one tap on the closed card answers for everyone */
+    pill: r => r.rsvp === 'Confirmed' ? pill('✓ ' + heads(r), 'ok') : r.rsvp === 'Declined' ? pill('Declined', 'bad') : r.name && !RO() ? '<button class="btn sm" data-act="yes" title="Everyone is coming, to every function they are invited to">✓ ' + heads(r) + '</button>' : '',
+    onChange: (r, k, old) => {
+      if (k !== 'plus') return;
+      const now = r.plus, more = heads(r) - heads({ plus: old }); if (more <= 0 || !(r.name || r.group)) return;
+      r.plus = old; if (canAdd('guests', more)) r.plus = now; else { UNDO.pop(); undoBtn(); }
+    },
     filter: r => (!f.chk || ISS[f.chk].has(r.id)) && matchQ(r, ['name', 'group', 'city', 'phone', 'notes'], f.q) && (!f.side || r.side === f.side) && (!f.rsvp || r.rsvp === f.rsvp) && (!f.inv || (f.inv === 'Not sent' ? r.invited !== 'Yes' : r.invited === 'Yes')) && (!f.fn || (r.fn || {})[f.fn]) && (!f.stay || (f.stay === 'Needs stay' ? r.stay === 'Yes' : r.transport === 'Yes')),
     bulk: [{ label: '✉ Mark invite sent', done: 'Marked invite sent', fn: r => { r.invited = 'Yes'; } }],
-    act: { wa: r => { r.invited = 'Yes'; }, msg: r => { msgPicker({ phone: r.phone, title: 'Message ' + (r.name || 'guest'), choices: guestChoices(r, () => { g.build(); upd(); }) }); return false; } },
+    act: { yes: r => partyRsvp(r, 'C'), no: r => partyRsvp(r, 'N'), wa: r => { r.invited = 'Yes'; }, msg: r => { msgPicker({ phone: r.phone, title: 'Message ' + (r.name || 'guest'), choices: guestChoices(r, () => { g.build(); upd(); }) }); return false; } },
     quick: r => r.phone, quickWa: false, prof: 'guest',
-    cols: [T('name', 'Guest name', { w: 190, sticky: true, prof: 'guest' }), T('group', 'Family / group', { w: 140, list: 'dl-groups' }), SEL('side', 'Side', () => L('Side'), { w: 100 }), SEL('cat', 'Category', () => L('Guest Category'), { w: 100 }), SEL('age', 'Age', () => L('Age Group'), { w: 80 }), T('city', 'City', { w: 100 }), TEL('phone', 'Phone', { wa: false }), SEL('diet', 'Diet', () => L('Diet'), { w: 130 }),
+    cols: [T('name', 'Guest name', { w: 190, sticky: true, prof: 'guest' }), { k: 'plus', label: 'With them', t: 'plus', w: 84 }, { k: 'party', label: 'RSVP for all', t: 'html', th: 'a', html: partyBtns }, T('group', 'Family / group', { w: 140, list: 'dl-groups' }), SEL('side', 'Side', () => L('Side'), { w: 100 }), SEL('cat', 'Category', () => L('Guest Category'), { w: 100 }), SEL('age', 'Age', () => L('Age Group'), { w: 80 }), T('city', 'City', { w: 100 }), TEL('phone', 'Phone', { wa: false }), SEL('diet', 'Diet', () => L('Diet'), { w: 130 }),
       { k: 'wa', label: 'WhatsApp', t: 'html', th: 'a', html: r => { const l = waLink(r); if (r.invited === 'Yes' && on('templates')) return '<button data-act="msg" class="btn sm">💬 Message</button>'; return l ? '<a data-act="wa" href="' + esc(l) + '" target="_blank" rel="noopener" class="btn sm" style="text-decoration:none;display:inline-block">💬 Invite</a>' : phoneDigits(r.phone) ? '<span class="note">check number</span>' : '<span class="note">add phone</span>'; } },
       SEL('invited', 'Sent?', YN, { w: 70 }), SEL('rsvp', 'RSVP', () => L('RSVP'), { w: 100 })]
       .concat(fcols).concat([SEL('stay', 'Stay?', YN, { w: 70 }), T('room', 'Room', { w: 70 }), SEL('transport', 'Transport?', YN, { w: 90 }), T('travel', 'Travel details', { w: 170 }), T('notes', 'Notes', { w: 170 })])
@@ -216,15 +223,16 @@ VIEWS.guests = function () {
     { type: 'sel', label: 'Any function', opts: FNS(), get: () => f.fn, set: v => { f.fn = v; g.build(); } },
     { type: 'sel', label: 'Stay / travel', opts: ['Needs stay', 'Needs transport'], get: () => f.stay, set: v => { f.stay = v; g.build(); } }
   ]);
-  const add = el('<button class="btn pri">+ Add guest</button>'); add.onclick = () => g.add();
+  const add = el('<button class="btn">+ Add guest</button>'); add.onclick = () => g.add();
+  const fam = el('<button class="btn pri" title="Only the head’s name and number, and how many come with them">+ Add family</button>'); fam.onclick = () => addFamily(f.side);
   const imp = el('<button class="btn" title="Paste names and numbers from Excel, upload a .vcf contacts file, or pick from your phone">⬆ Import contacts</button>'); imp.onclick = () => bulkImport('guests');
   const msgBtn = el('<button class="btn">✎ ' + (on('templates') ? 'Messages' : 'Invite message') + '</button>');
   msgBtn.onclick = () => { UI.tab.msg = 'invite'; go('setup'); setTimeout(() => { const t = $('#msgbox'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } }, 50); };
-  const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '</div>');
+  const head = el('<div>' + ph('Guest List & RSVP', 'One row per person. Tap <b>Y</b> under a function to invite, again for <b>C</b> (confirmed) or <b>N</b> (declined). The WhatsApp button sends your invite message and marks it as sent' + (on('templates') ? '; after that it offers reminders and stay details' : '') + '.') + '<p class="note" style="margin:-8px 0 12px">Coming as a family? Add only the head and pick how many come with them. One tap on ✓ answers for everyone.</p></div>');
   const qBtn = el('<button class="btn" title="Send invitations, reminders or thank-yous on WhatsApp, one person after another">📨 Send one by one</button>'); qBtn.onclick = () => sendQueue(() => { g.build(); upd(); });
-  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add);
+  head.querySelector('.page-h').appendChild(msgBtn); if (!RO()) { head.querySelector('.page-h').appendChild(qBtn); head.querySelector('.page-h').appendChild(imp); } head.querySelector('.page-h').appendChild(add); if (!RO()) head.querySelector('.page-h').appendChild(fam);
   upd();
-  return [head.firstChild, kp, chk, bar, g.root];
+  return [head.firstChild, head.lastChild, kp, chk, bar, g.root];
 };
 
 /* ---------- Catering ---------- */

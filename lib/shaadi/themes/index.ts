@@ -9,9 +9,20 @@
  *
  * Kept free of server-only imports so tests can render it.
  */
+import { markPreview } from "@/lib/previewMark";
 import { THEME_HTML as CHHATRI } from "./chhatriHtml";
+import { THEME_HTML as JALRANG } from "./jalrangHtml";
+import { THEME_HTML as ROSHNI } from "./roshniHtml";
+import { THEME_HTML as SAFAR } from "./safarHtml";
 
-export const BESPOKE_THEMES = { chhatri: CHHATRI } as const;
+/**
+ * - chhatri: a client's own card design (envelope, Ganesha, pull-down scroll, chhatri with RSVP).
+ * - jalrang: watercolour. The guest taps a pencil sketch and it is painted in; painted cards per event.
+ * - roshni: an evening invite. Light a diya, lanterns per event, the moon on the wedding night.
+ * - safar: a train ticket in the guest's name; a departure board, a station per event, a stamped reply.
+ * The last three draw everything in the page (no files in public/invite-themes).
+ */
+export const BESPOKE_THEMES = { chhatri: CHHATRI, jalrang: JALRANG, roshni: ROSHNI, safar: SAFAR } as const;
 export type BespokeTheme = keyof typeof BESPOKE_THEMES;
 
 export const isBespokeTheme = (t: unknown): t is BespokeTheme => typeof t === "string" && Object.hasOwn(BESPOKE_THEMES, t);
@@ -54,8 +65,9 @@ export function themeHtml(theme: BespokeTheme, head: ThemeHead, invite?: ThemeIn
   return BESPOKE_THEMES[theme].replace("<!--PT:HEAD-->", () => tags).replaceAll("__A__", themeAssets(theme));
 }
 
-export function themeResponse(theme: BespokeTheme, head: ThemeHead, invite?: ThemeInvite | null) {
-  return new Response(themeHtml(theme, head, invite), {
+export function themeResponse(theme: BespokeTheme, head: ThemeHead, invite?: ThemeInvite | null, preview = false) {
+  const html = themeHtml(theme, head, invite);
+  return new Response(preview ? markPreview(html) : html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",

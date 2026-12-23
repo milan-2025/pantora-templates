@@ -1,0 +1,2348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ece0c6" />
+    <!--PT:HEAD-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@500;600&family=Tiro+Devanagari+Hindi&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* =====================================================================
+         Pandora Templates · "Safar" invite theme (सफ़र: the journey).
+         The invitation is a vintage railway ticket with the guest's own name on it. They punch it to board;
+         the departure board flips to the wedding date, every function is a station on the line (with a little
+         train that follows them down the route), and the reply is a reservation slip that gets stamped.
+         Drawn in the page: no images to load.
+         ===================================================================== */
+      :root {
+        --card: #f6eddb;
+        --card-2: #efe2c6;
+        --bg: #e7d8b8;
+        --ink: #1f2a44;
+        --ink-soft: #4d5670;
+        --red: #b23a2e;
+        --teal: #2f6f73;
+        --board: #f2c230;
+        --night: #15181f;
+        --f-serif: "DM Serif Display", "Tiro Devanagari Hindi", Georgia, serif;
+        --f-mono: "IBM Plex Mono", "Tiro Devanagari Hindi", ui-monospace, monospace;
+        --f-board: "Oswald", "Tiro Devanagari Hindi", "Arial Narrow", sans-serif;
+        --f-dev: "Tiro Devanagari Hindi", serif;
+        --sab: env(safe-area-inset-bottom, 0px);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--f-mono);
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ink);
+        background-color: var(--bg);
+        background-image:
+          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+          linear-gradient(rgba(31, 42, 68, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(31, 42, 68, 0.045) 1px, transparent 1px);
+        background-size:
+          auto,
+          28px 28px,
+          28px 28px;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      html[lang="hi"] body {
+        font-family: var(--f-dev);
+        font-size: 17px;
+      }
+      body.locked {
+        overflow: hidden;
+        height: 100vh;
+        height: 100dvh;
+      }
+      a {
+        color: inherit;
+      }
+      #page {
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      .ph {
+        opacity: 0.55;
+        font-style: italic;
+      }
+      .sec {
+        position: relative;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 80px 20px 30px;
+        text-align: center;
+      }
+      .kicker {
+        display: inline-block;
+        font-family: var(--f-board);
+        font-weight: 500;
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--red);
+        border-top: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        padding: 3px 4px 3px 8px;
+      }
+      html[lang="hi"] .kicker {
+        letter-spacing: 0.04em;
+        font-size: 15px;
+      }
+      .ttl {
+        font-family: var(--f-serif);
+        font-weight: 400;
+        font-size: 42px;
+        line-height: 1.1;
+        margin: 14px 0 26px;
+      }
+      html[lang="hi"] .ttl {
+        font-size: 34px;
+      }
+      .rv {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.9s ease,
+          transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .rv.in {
+        opacity: 1;
+        transform: none;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 13px;
+        border: 1.5px solid var(--ink);
+        border-radius: 4px;
+        background: transparent;
+        font: 600 12px/1 var(--f-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--ink);
+        box-shadow: 2px 2px 0 var(--ink);
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      html[lang="hi"] .btn {
+        font: 500 14px/1 var(--f-dev);
+        letter-spacing: 0;
+      }
+      .btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+      .btn svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      /* ------------------------------ the ticket ------------------------------ */
+      .hero {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 16px calc(80px + var(--sab));
+        position: relative;
+      }
+      .hero .hello {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-size: 20px;
+        margin-bottom: 14px;
+        min-height: 1em;
+        text-align: center;
+      }
+      .ticket {
+        position: relative;
+        width: min(92vw, 390px);
+        filter: drop-shadow(0 18px 26px rgba(31, 42, 68, 0.22));
+        transform: rotate(-1.5deg);
+      }
+      .tk-main,
+      .tk-stub {
+        position: relative;
+        background-color: var(--card);
+        background-image:
+          repeating-radial-gradient(circle at 50% 120%, transparent 0 7px, rgba(178, 58, 46, 0.05) 7px 8px),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
+      }
+      .tk-main {
+        border-radius: 12px 12px 0 0;
+        padding: 0 0 16px;
+        -webkit-mask: radial-gradient(circle 11px at 0 100%, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, transparent 10.5px, #000 11px) right / 51% 100% no-repeat;
+        mask: radial-gradient(circle 11px at 0 100%, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, transparent 10.5px, #000 11px) right / 51% 100% no-repeat;
+      }
+      .tk-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 18px;
+        background: var(--ink);
+        color: var(--card);
+        border-radius: 12px 12px 0 0;
+        font-family: var(--f-board);
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        font-size: 13px;
+        text-transform: uppercase;
+      }
+      html[lang="hi"] .tk-head {
+        letter-spacing: 0.02em;
+        font-size: 15px;
+      }
+      .tk-head b {
+        font-weight: 600;
+        color: var(--board);
+      }
+      .route {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        padding: 18px 18px 4px;
+      }
+      .route .stn small {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+      }
+      html[lang="hi"] .route .stn small {
+        letter-spacing: 0;
+        font-size: 13px;
+      }
+      .route .stn b {
+        display: block;
+        font-family: var(--f-serif);
+        font-weight: 400;
+        font-size: clamp(28px, 9vw, 38px);
+        line-height: 1.05;
+      }
+      .route .stn:last-child {
+        text-align: right;
+      }
+      .route .arrow {
+        width: 46px;
+        height: 22px;
+      }
+      .route .arrow path {
+        fill: none;
+        stroke: var(--red);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+      }
+      .route .arrow .hrt {
+        fill: var(--red);
+        stroke: none;
+      }
+      .tk-line {
+        padding: 0 18px;
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-size: 17px;
+        color: var(--ink-soft);
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px 10px;
+        padding: 14px 18px 0;
+        text-align: left;
+      }
+      .fields .f small {
+        display: block;
+        font-size: 9.5px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        line-height: 1.3;
+      }
+      html[lang="hi"] .fields .f small {
+        letter-spacing: 0;
+        font-size: 12px;
+      }
+      .fields .f b {
+        display: block;
+        font-weight: 600;
+        font-size: 13.5px;
+        line-height: 1.3;
+        text-transform: uppercase;
+        word-break: break-word;
+      }
+      html[lang="hi"] .fields .f b {
+        font-size: 15px;
+      }
+      .fields .wide {
+        grid-column: span 2;
+      }
+      .fields .all {
+        grid-column: 1 / -1;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        padding: 14px 18px 0;
+      }
+      .bars svg {
+        height: 34px;
+        flex: 1;
+      }
+      .bars span {
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      .perf {
+        height: 0;
+        margin: 0 14px;
+        border-top: 2px dashed rgba(31, 42, 68, 0.35);
+        position: relative;
+        z-index: 1;
+      }
+      .tk-stub {
+        border-radius: 0 0 12px 12px;
+        padding: 16px 18px 16px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        -webkit-mask: radial-gradient(circle 11px at 0 0, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 10.5px, #000 11px) right / 51% 100% no-repeat;
+        mask: radial-gradient(circle 11px at 0 0, transparent 10.5px, #000 11px) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, transparent 10.5px, #000 11px) right / 51% 100% no-repeat;
+        transform-origin: 8% 0;
+        transition: transform 1.3s cubic-bezier(0.5, 0, 0.75, 0), opacity 1.3s ease;
+      }
+      .tk-stub small {
+        display: block;
+        font-size: 9.5px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      .tk-stub .admit {
+        font-family: var(--f-board);
+        font-weight: 600;
+        font-size: 22px;
+        line-height: 1.1;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .tk-stub .sd {
+        font-family: var(--f-board);
+        font-weight: 500;
+        font-size: 30px;
+        letter-spacing: 0.06em;
+        color: var(--red);
+        line-height: 1;
+        text-align: right;
+      }
+      .hole {
+        position: absolute;
+        right: 64px;
+        top: 50%;
+        width: 18px;
+        height: 18px;
+        margin-top: -9px;
+        border-radius: 50%;
+        background: var(--bg);
+        box-shadow: inset 1px 2px 3px rgba(0, 0, 0, 0.35);
+        transform: scale(0);
+        transition: transform 0.12s ease-out;
+      }
+      .chad {
+        position: absolute;
+        right: 64px;
+        top: 50%;
+        width: 18px;
+        height: 18px;
+        margin-top: -9px;
+        border-radius: 50%;
+        background: var(--card-2);
+        opacity: 0;
+      }
+      .punched .hole {
+        transform: scale(1);
+      }
+      .punched .chad {
+        animation: chad 1s cubic-bezier(0.4, 0, 0.9, 0.6) forwards;
+      }
+      @keyframes chad {
+        0% {
+          opacity: 1;
+          transform: none;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(30px, 260px) rotate(260deg) scale(0.8);
+        }
+      }
+      .torn .tk-stub {
+        transform: translateY(60vh) rotate(24deg);
+        opacity: 0;
+      }
+      .punch {
+        margin-top: 26px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 22px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        font: 600 13px/1 var(--f-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 8px 20px -6px rgba(178, 58, 46, 0.6);
+        animation: nudge 2.4s ease-in-out infinite;
+      }
+      html[lang="hi"] .punch {
+        font: 600 16px/1 var(--f-dev);
+        letter-spacing: 0;
+      }
+      .punch svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @keyframes nudge {
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+      .aboard {
+        display: none;
+        margin-top: 26px;
+        font-family: var(--f-board);
+        letter-spacing: 0.3em;
+        font-size: 13px;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        animation: nudge 2.4s ease-in-out infinite;
+      }
+      html[lang="hi"] .aboard {
+        font-family: var(--f-dev);
+        letter-spacing: 0;
+        font-size: 16px;
+      }
+      .boarded .punch {
+        display: none;
+      }
+      .boarded .aboard {
+        display: block;
+      }
+
+      /* ------------------------------ all aboard: the invitation ------------------------------ */
+      .train {
+        position: relative;
+        height: 70px;
+        margin: 0 -20px 26px;
+        overflow: hidden;
+      }
+      .train::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        height: 6px;
+        background: repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 14px) bottom / 100% 3px no-repeat;
+        border-bottom: 2px solid var(--ink);
+        opacity: 0.6;
+      }
+      .train svg {
+        position: absolute;
+        bottom: 11px;
+        left: 100%;
+        width: 260px;
+        height: 60px;
+        overflow: visible;
+      }
+      .train.in svg {
+        animation: chug 7s cubic-bezier(0.25, 0.1, 0.35, 1) forwards;
+      }
+      @keyframes chug {
+        to {
+          left: calc(50% - 130px);
+        }
+      }
+      .train .puff {
+        transform-origin: center;
+        animation: puff 1.4s ease-out infinite;
+      }
+      .train .puff:nth-of-type(2) {
+        animation-delay: 0.45s;
+      }
+      .train .puff:nth-of-type(3) {
+        animation-delay: 0.9s;
+      }
+      @keyframes puff {
+        0% {
+          opacity: 0.7;
+          transform: translate(0, 0) scale(0.4);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(26px, -26px) scale(1.4);
+        }
+      }
+      .notice {
+        position: relative;
+        padding: 30px 22px 28px;
+        background: var(--card);
+        border: 1.5px solid var(--ink);
+        box-shadow: 6px 6px 0 rgba(31, 42, 68, 0.15);
+      }
+      .notice::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 1px solid rgba(31, 42, 68, 0.35);
+        pointer-events: none;
+      }
+      .fam {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-size: 22px;
+        margin: 4px 0 16px;
+      }
+      .small {
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      html[lang="hi"] .small {
+        letter-spacing: 0;
+        font-size: 14px;
+      }
+      .lead {
+        color: var(--ink-soft);
+        max-width: 34ch;
+        margin: 0 auto;
+      }
+      .couple {
+        margin: 22px 0 6px;
+      }
+      .couple .nm {
+        font-family: var(--f-serif);
+        font-weight: 400;
+        font-size: 46px;
+        line-height: 1.05;
+      }
+      .couple .parents {
+        font-size: 13px;
+        color: var(--ink-soft);
+        margin-top: 4px;
+      }
+      .couple .parents b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .couple .amp2 {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-size: 30px;
+        color: var(--red);
+        margin: 10px 0 4px;
+      }
+      .quote {
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-size: 20px;
+        line-height: 1.4;
+        max-width: 30ch;
+        margin: 24px auto 0;
+      }
+      .hosts {
+        margin-top: 22px;
+        display: grid;
+        gap: 14px;
+      }
+      .hosts .h b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--red);
+      }
+      html[lang="hi"] .hosts .h b {
+        letter-spacing: 0;
+        font-size: 14px;
+      }
+
+      /* ------------------------------ departure board (split-flap) ------------------------------ */
+      .board {
+        background: var(--night);
+        color: #f3eee2;
+        border-radius: 10px;
+        padding: 16px 12px 14px;
+        box-shadow:
+          inset 0 0 0 3px #262a33,
+          0 18px 30px -16px rgba(0, 0, 0, 0.6);
+        text-align: left;
+      }
+      .board .bh {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--f-board);
+        font-size: 12px;
+        letter-spacing: 0.24em;
+        color: var(--board);
+        text-transform: uppercase;
+        padding: 0 4px 10px;
+        border-bottom: 1px solid #2c313c;
+        margin-bottom: 10px;
+      }
+      html[lang="hi"] .board .bh {
+        letter-spacing: 0.02em;
+        font-size: 14px;
+      }
+      .board .row {
+        display: grid;
+        grid-template-columns: 74px 1fr;
+        align-items: center;
+        gap: 8px;
+        padding: 4px;
+      }
+      .board .row > small {
+        font-size: 9.5px;
+        letter-spacing: 0.16em;
+        color: #9aa1ae;
+        text-transform: uppercase;
+        line-height: 1.2;
+      }
+      html[lang="hi"] .board .row > small {
+        letter-spacing: 0;
+        font-size: 12px;
+      }
+      .flaps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+      }
+      .flaps i {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 17px;
+        height: 26px;
+        padding: 0 1px;
+        font: 600 15px/1 var(--f-mono);
+        font-style: normal;
+        color: #f6f1e4;
+        background: linear-gradient(#2b2f38 0 50%, #22262e 50% 100%);
+        border-radius: 3px;
+        text-transform: uppercase;
+      }
+      .flaps i::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        background: rgba(0, 0, 0, 0.6);
+      }
+      .flaps i.sp {
+        background: transparent;
+        min-width: 8px;
+      }
+      .flaps i.sp::after {
+        display: none;
+      }
+      .flaps i.f {
+        animation: flap 0.14s linear;
+      }
+      @keyframes flap {
+        50% {
+          transform: scaleY(0.1);
+          filter: brightness(0.6);
+        }
+      }
+      .flaps.sm i {
+        min-width: 13px;
+        height: 22px;
+        font-size: 12px;
+      }
+      .flaps.y i {
+        color: var(--board);
+      }
+      .cdown {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #2c313c;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+      .cdown .u {
+        text-align: center;
+      }
+      .cdown .u .flaps i {
+        min-width: 22px;
+        height: 34px;
+        font-size: 20px;
+        color: var(--board);
+      }
+      .cdown .u small {
+        display: block;
+        margin-top: 4px;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: #9aa1ae;
+        text-transform: uppercase;
+      }
+      html[lang="hi"] .cdown .u small {
+        letter-spacing: 0;
+        font-size: 12px;
+      }
+      .venue {
+        margin-top: 22px;
+      }
+      .venue b {
+        display: block;
+        font-family: var(--f-serif);
+        font-weight: 400;
+        font-size: 26px;
+        line-height: 1.15;
+      }
+      .venue span {
+        color: var(--ink-soft);
+        font-size: 14px;
+      }
+
+      /* ------------------------------ the journey so far: stamps ------------------------------ */
+      .stamps {
+        display: grid;
+        gap: 26px;
+        text-align: left;
+      }
+      .stamp-row {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+      .stamp {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        border: 2.5px solid var(--sc);
+        color: var(--sc);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transform: rotate(var(--r));
+        opacity: 0.85;
+        mix-blend-mode: multiply;
+      }
+      .stamp::before {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        border-radius: 50%;
+        border: 1px solid var(--sc);
+      }
+      .stamp b {
+        font-family: var(--f-board);
+        font-size: 24px;
+        letter-spacing: 0.06em;
+        line-height: 1;
+      }
+      .stamp small {
+        font-size: 8px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .stamp-row h3 {
+        font-family: var(--f-serif);
+        font-weight: 400;
+        font-size: 24px;
+        line-height: 1.15;
+      }
+      .stamp-row p {
+        color: var(--ink-soft);
+        font-size: 14px;
+      }
+
+      /* ------------------------------ the route: a station for every function ------------------------------ */
+      .route-map {
+        position: relative;
+        padding-left: 46px;
+        text-align: left;
+      }
+      .rails {
+        position: absolute;
+        left: 12px;
+        top: 0;
+        bottom: 0;
+        width: 18px;
+        background:
+          linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 16px, var(--ink) 16px 18px),
+          repeating-linear-gradient(180deg, rgba(110, 76, 40, 0.75) 0 4px, transparent 4px 14px);
+        opacity: 0.8;
+      }
+      .loco {
+        position: absolute;
+        left: 4px;
+        top: 0;
+        width: 34px;
+        height: 54px;
+        z-index: 2;
+        transition: top 0.25s linear;
+      }
+      .loco svg {
+        width: 100%;
+        height: 100%;
+      }
+      .stn-card {
+        position: relative;
+        padding-bottom: 46px;
+      }
+      .stn-card::before {
+        content: "";
+        position: absolute;
+        left: -42px;
+        top: 18px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 4px solid var(--red);
+        box-sizing: border-box;
+        z-index: 1;
+      }
+      .nameboard {
+        position: relative;
+        display: inline-block;
+        min-width: 70%;
+        max-width: 100%;
+        padding: 9px 18px 10px;
+        background: var(--board);
+        border: 2.5px solid #111;
+        border-radius: 4px;
+        box-shadow:
+          inset 0 0 0 3px var(--board),
+          inset 0 0 0 4px #111,
+          0 6px 0 -2px rgba(0, 0, 0, 0.15);
+        text-align: center;
+      }
+      .nameboard h3 {
+        font-family: var(--f-board);
+        font-weight: 600;
+        font-size: 26px;
+        line-height: 1.1;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #111;
+      }
+      .nameboard .arr {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: #111;
+      }
+      html[lang="hi"] .nameboard .arr {
+        letter-spacing: 0;
+        font-size: 13px;
+      }
+      .nameboard .posts {
+        position: absolute;
+        left: 18%;
+        right: 18%;
+        bottom: -16px;
+        height: 14px;
+        border-left: 4px solid #333;
+        border-right: 4px solid #333;
+      }
+      .nameboard .dest {
+        position: absolute;
+        right: -10px;
+        top: -12px;
+        padding: 3px 8px;
+        background: var(--red);
+        color: #fff;
+        font: 600 10px/1.2 var(--f-mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        transform: rotate(4deg);
+        border-radius: 2px;
+      }
+      html[lang="hi"] .nameboard .dest {
+        letter-spacing: 0;
+        font: 500 13px/1.2 var(--f-dev);
+      }
+      .stn-info {
+        margin-top: 24px;
+        padding: 14px 16px;
+        background: var(--card);
+        border: 1px solid rgba(31, 42, 68, 0.25);
+        border-radius: 6px;
+      }
+      .stn-info dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        font-size: 14px;
+      }
+      .stn-info dt {
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        padding-top: 3px;
+      }
+      html[lang="hi"] .stn-info dt {
+        letter-spacing: 0;
+        font-size: 13px;
+      }
+      .stn-info dd {
+        font-weight: 500;
+      }
+      .stn-info .sw {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        margin-right: 6px;
+        vertical-align: -1px;
+        background: var(--dc);
+        border: 1px solid rgba(0, 0, 0, 0.2);
+      }
+      .stn-info .note {
+        margin-top: 8px;
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-size: 16px;
+        color: var(--ink-soft);
+      }
+      .stn-info .acts {
+        justify-content: flex-start;
+      }
+
+      /* ------------------------------ postcards ------------------------------ */
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px 14px;
+      }
+      .pc {
+        position: relative;
+        background: #fffdf7;
+        padding: 8px 8px 28px;
+        box-shadow: 0 10px 22px -12px rgba(31, 42, 68, 0.5);
+        transform: rotate(var(--r));
+      }
+      .pc:nth-child(3n + 1) {
+        grid-column: span 2;
+      }
+      .pc .im {
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        background: var(--card-2);
+      }
+      .pc:nth-child(3n + 1) .im {
+        aspect-ratio: 16 / 10;
+      }
+      .pc img,
+      .pc video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: sepia(0.15) contrast(1.02);
+      }
+      .pc .pm {
+        position: absolute;
+        right: 10px;
+        bottom: 4px;
+        width: 58px;
+        height: 58px;
+        opacity: 0.75;
+        mix-blend-mode: multiply;
+      }
+
+      /* ------------------------------ reservation slip ------------------------------ */
+      .slip {
+        position: relative;
+        text-align: left;
+        background: var(--card);
+        border: 1.5px solid var(--ink);
+        padding: 0 0 22px;
+        box-shadow: 6px 6px 0 rgba(31, 42, 68, 0.15);
+        overflow: hidden;
+      }
+      .slip .sh {
+        background: var(--red);
+        color: #fff;
+        padding: 14px 18px 12px;
+        text-align: center;
+      }
+      .slip .sh h2 {
+        font-family: var(--f-serif);
+        font-weight: 400;
+        font-size: 30px;
+        line-height: 1.1;
+      }
+      .slip .sh p {
+        font-size: 12.5px;
+        opacity: 0.9;
+      }
+      .slip form {
+        padding: 6px 18px 0;
+      }
+      .slip label,
+      .slip .lb {
+        display: block;
+        font-size: 10.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin: 16px 0 6px;
+      }
+      html[lang="hi"] .slip label,
+      html[lang="hi"] .slip .lb {
+        letter-spacing: 0;
+        font-size: 14px;
+      }
+      .slip input,
+      .slip textarea {
+        width: 100%;
+        border: 1.5px solid var(--ink);
+        border-radius: 3px;
+        background: #fffdf7;
+        font: 500 16px/1.4 var(--f-mono);
+        color: var(--ink);
+        padding: 10px 12px;
+        outline: none;
+        resize: none;
+      }
+      .slip input:focus,
+      .slip textarea:focus {
+        box-shadow: 3px 3px 0 var(--teal);
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .opts button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 10px;
+        border: 1.5px solid var(--ink);
+        border-radius: 3px;
+        background: #fffdf7;
+        font: 600 13px/1.25 var(--f-mono);
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+      }
+      html[lang="hi"] .opts button {
+        font: 500 15px/1.25 var(--f-dev);
+      }
+      .opts button::before {
+        content: "";
+        flex: none;
+        width: 16px;
+        height: 16px;
+        border: 1.5px solid var(--ink);
+        border-radius: 2px;
+        background: #fffdf7;
+      }
+      .opts button.on::before {
+        background:
+          linear-gradient(45deg, transparent 44%, var(--ink) 44% 56%, transparent 56%),
+          linear-gradient(-45deg, transparent 44%, var(--ink) 44% 56%, transparent 56%);
+      }
+      .opts button.on {
+        background: #fff4d6;
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1.5px solid var(--ink);
+        border-radius: 3px;
+        background: #fffdf7;
+      }
+      .stepper button {
+        width: 44px;
+        height: 42px;
+        border: 0;
+        background: transparent;
+        font: 500 20px/1 var(--f-mono);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .stepper b {
+        min-width: 44px;
+        text-align: center;
+        font-size: 18px;
+        border-left: 1.5px solid var(--ink);
+        border-right: 1.5px solid var(--ink);
+        line-height: 42px;
+      }
+      .guests.off {
+        display: none;
+      }
+      .go {
+        display: block;
+        width: 100%;
+        margin-top: 22px;
+        padding: 15px;
+        border: 0;
+        border-radius: 3px;
+        background: var(--ink);
+        color: var(--card);
+        font: 600 13px/1 var(--f-mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 3px 3px 0 var(--red);
+      }
+      html[lang="hi"] .go {
+        font: 600 16px/1 var(--f-dev);
+        letter-spacing: 0;
+      }
+      .hint {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+      }
+      .thanks {
+        position: relative;
+        text-align: center;
+        padding: 26px 18px 4px;
+      }
+      .rstamp {
+        display: inline-block;
+        padding: 8px 16px;
+        border: 4px double var(--sc);
+        color: var(--sc);
+        font-family: var(--f-board);
+        font-weight: 600;
+        font-size: 30px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        transform: rotate(-8deg);
+        opacity: 0;
+        mix-blend-mode: multiply;
+        animation: thud 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) 0.15s forwards;
+      }
+      html[lang="hi"] .rstamp {
+        letter-spacing: 0.02em;
+      }
+      @keyframes thud {
+        0% {
+          opacity: 0;
+          transform: rotate(-8deg) scale(2.2);
+        }
+        100% {
+          opacity: 0.9;
+          transform: rotate(-8deg) scale(1);
+        }
+      }
+      .thanks h5 {
+        margin-top: 18px;
+        font-family: var(--f-serif);
+        font-weight: 400;
+        font-size: 34px;
+      }
+      .thanks .msub {
+        color: var(--ink-soft);
+      }
+
+      /* ------------------------------ farewell ------------------------------ */
+      .mono {
+        position: relative;
+        width: 190px;
+        height: 190px;
+        margin: 64px auto 16px;
+        transform: rotate(-6deg);
+      }
+      .mono svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .mono img {
+        position: absolute;
+        inset: 42px;
+        width: calc(100% - 84px);
+        height: calc(100% - 84px);
+        object-fit: contain;
+        border-radius: 50%;
+      }
+      .mono .mt {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--f-serif);
+        font-size: 46px;
+        color: var(--red);
+      }
+      .mono .mt i {
+        font-style: italic;
+        font-size: 0.6em;
+        margin: 0 3px;
+      }
+      .closing {
+        max-width: 30ch;
+        margin: 0 auto;
+        font-family: var(--f-serif);
+        font-style: italic;
+        font-size: 21px;
+        line-height: 1.4;
+      }
+      .assist {
+        margin-top: 42px;
+        border: 1.5px solid var(--ink);
+        background: var(--card);
+        text-align: left;
+      }
+      .assist .ah {
+        background: var(--ink);
+        color: var(--card);
+        padding: 8px 14px;
+        font-family: var(--f-board);
+        font-size: 13px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+      }
+      html[lang="hi"] .assist .ah {
+        letter-spacing: 0.02em;
+        font-size: 15px;
+      }
+      .assist .list {
+        padding: 6px 14px 8px;
+      }
+      .assist .p {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px dashed rgba(31, 42, 68, 0.3);
+      }
+      .assist .p:last-child {
+        border-bottom: 0;
+      }
+      .assist .p .nm {
+        font-weight: 600;
+      }
+      .assist .p .tel a {
+        color: var(--teal);
+        text-decoration: none;
+        font-style: normal;
+        opacity: 1;
+        white-space: nowrap;
+      }
+      footer {
+        padding: 44px 20px calc(40px + var(--sab));
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      html[lang="hi"] footer {
+        letter-spacing: 0;
+        font-size: 14px;
+      }
+      #music {
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + var(--sab));
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1.5px solid var(--ink);
+        background: var(--card);
+        box-shadow: 2px 2px 0 var(--ink);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 20;
+      }
+      #music.show {
+        display: flex;
+      }
+      #music svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #music .off,
+      #music.muted .on {
+        display: none;
+      }
+      #music.muted .off {
+        display: block;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition-duration: 0.01s !important;
+          transition-delay: 0s !important;
+        }
+        .rstamp {
+          opacity: 0.9;
+        }
+        .train svg {
+          left: calc(50% - 130px);
+        }
+      }
+    </style>
+  </head>
+  <body class="locked">
+    <main id="page">
+      <!-- 1. The ticket, with the guest's name on it -->
+      <section class="hero" id="hero">
+        <p class="hello" id="hello"></p>
+        <div class="ticket" id="ticket">
+          <div class="tk-main">
+            <div class="tk-head"><span data-t="express"></span><b id="trainNo"></b></div>
+            <div class="route">
+              <div class="stn"><small data-t="from"></small><b id="nB" data-fit></b></div>
+              <svg class="arrow" viewBox="0 0 46 22" aria-hidden="true">
+                <path d="M2 11h42M36 5l7 6-7 6" /><path class="hrt" d="M23 17l-5.2-4.6a3.1 3.1 0 0 1 5.2-3.3 3.1 3.1 0 0 1 5.2 3.3z" />
+              </svg>
+              <div class="stn"><small data-t="to"></small><b id="nG" data-fit></b></div>
+            </div>
+            <p class="tk-line" data-t="marry"></p>
+            <div class="fields">
+              <div class="f"><small data-t="date"></small><b id="fDate"></b></div>
+              <div class="f"><small data-t="departs"></small><b id="fTime"></b></div>
+              <div class="f"><small data-t="platform"></small><b id="fCity"></b></div>
+              <div class="f wide"><small data-t="passenger"></small><b id="fPax"></b></div>
+              <div class="f"><small data-t="seat"></small><b data-t="seatV"></b></div>
+              <div class="f wide"><small data-t="coach"></small><b data-t="coachV"></b></div>
+              <div class="f"><small data-t="class"></small><b data-t="classV"></b></div>
+            </div>
+            <div class="bars"><svg id="bars" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"></svg><span id="pnr"></span></div>
+          </div>
+          <div class="perf" aria-hidden="true"></div>
+          <div class="tk-stub" id="stub">
+            <div>
+              <small data-t="admit"></small>
+              <div class="admit" id="admit"></div>
+            </div>
+            <div class="sd" id="stubDate"></div>
+            <span class="hole" aria-hidden="true"></span><span class="chad" aria-hidden="true"></span>
+          </div>
+        </div>
+        <button type="button" class="punch" id="punch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M5 4l4 5M19 4l-4 5M12 15v6" /></svg><span data-t="punchIt"></span>
+        </button>
+        <p class="aboard" data-t="aboard"></p>
+      </section>
+
+      <!-- 2. All aboard: the invitation -->
+      <section class="sec" id="invite">
+        <div class="train rv" aria-hidden="true">
+          <svg viewBox="0 0 260 60">
+            <g fill="#c9c2b4"><circle class="puff" cx="34" cy="6" r="7" /><circle class="puff" cx="34" cy="6" r="6" /><circle class="puff" cx="34" cy="6" r="5" /></g>
+            <rect x="26" y="10" width="10" height="12" fill="#1f2a44" />
+            <path d="M6 24h52v20H6z" fill="#1f2a44" />
+            <path d="M58 14h24v30H58z" fill="#b23a2e" />
+            <rect x="62" y="18" width="16" height="10" rx="1" fill="#f6eddb" />
+            <path d="M2 44h84" stroke="#1f2a44" stroke-width="3" />
+            <path d="M0 40l8-6v10z" fill="#1f2a44" />
+            <circle cx="16" cy="48" r="7" fill="#1f2a44" /><circle cx="36" cy="48" r="7" fill="#1f2a44" /><circle cx="70" cy="48" r="9" fill="#1f2a44" />
+            <circle cx="16" cy="48" r="2" fill="#f6eddb" /><circle cx="36" cy="48" r="2" fill="#f6eddb" /><circle cx="70" cy="48" r="2.5" fill="#f6eddb" />
+            <g>
+              <rect x="92" y="16" width="78" height="28" rx="3" fill="#2f6f73" />
+              <rect x="98" y="21" width="12" height="9" fill="#f6eddb" /><rect x="116" y="21" width="12" height="9" fill="#f6eddb" /><rect x="134" y="21" width="12" height="9" fill="#f6eddb" /><rect x="152" y="21" width="12" height="9" fill="#f6eddb" />
+              <path d="M96 36h70" stroke="#f2c230" stroke-width="2" />
+              <circle cx="106" cy="48" r="6" fill="#1f2a44" /><circle cx="156" cy="48" r="6" fill="#1f2a44" />
+            </g>
+            <g>
+              <rect x="176" y="16" width="78" height="28" rx="3" fill="#b23a2e" />
+              <rect x="182" y="21" width="12" height="9" fill="#f6eddb" /><rect x="200" y="21" width="12" height="9" fill="#f6eddb" /><rect x="218" y="21" width="12" height="9" fill="#f6eddb" /><rect x="236" y="21" width="12" height="9" fill="#f6eddb" />
+              <path d="M180 36h70" stroke="#f2c230" stroke-width="2" />
+              <path d="M211 40l-3-2.6a1.7 1.7 0 0 1 3-1.9 1.7 1.7 0 0 1 3 1.9z" fill="#f6eddb" />
+              <circle cx="190" cy="48" r="6" fill="#1f2a44" /><circle cx="240" cy="48" r="6" fill="#1f2a44" />
+            </g>
+          </svg>
+        </div>
+        <div class="notice rv">
+          <span class="kicker" data-t="aboardK"></span>
+          <div class="bless" style="margin-top: 18px">
+            <p class="small" data-t="withBlessings"></p>
+            <p class="fam" data-c="familyNames"></p>
+          </div>
+          <p class="lead" data-t="invitesYou"></p>
+          <div class="couple">
+            <h2 class="nm" data-fit data-c="brideName"></h2>
+            <p class="parents"><span data-t="dOf"></span> <b data-c="brideParents"></b></p>
+            <div class="amp2">&amp;</div>
+            <h2 class="nm" data-fit data-c="groomName"></h2>
+            <p class="parents"><span data-t="sOf"></span> <b data-c="groomParents"></b></p>
+          </div>
+          <p class="quote" data-c="inviteLine"></p>
+          <div class="hosts" id="hosts"></div>
+        </div>
+      </section>
+
+      <!-- 3. Departure board: the date, time and platform, and a countdown -->
+      <section class="sec" id="departure">
+        <span class="kicker rv" data-t="depK"></span>
+        <h2 class="ttl rv" data-t="depT"></h2>
+        <div class="board rv" id="board">
+          <div class="bh"><span data-t="departures"></span><span id="clock"></span></div>
+          <div class="row" id="rDest"><small data-t="dest"></small><div class="flaps y"></div></div>
+          <div class="row" id="rDate"><small data-t="date"></small><div class="flaps"></div></div>
+          <div class="row" id="rTime"><small data-t="departs"></small><div class="flaps"></div></div>
+          <div class="row" id="rPlat"><small data-t="platform"></small><div class="flaps"></div></div>
+          <div class="row" id="rStat"><small data-t="status"></small><div class="flaps y"></div></div>
+          <div class="cdown" id="count">
+            <div class="u"><div class="flaps" id="cD"></div><small data-t="days"></small></div>
+            <div class="u"><div class="flaps" id="cH"></div><small data-t="hours"></small></div>
+            <div class="u"><div class="flaps" id="cM"></div><small data-t="mins"></small></div>
+            <div class="u"><div class="flaps" id="cS"></div><small data-t="secs"></small></div>
+          </div>
+        </div>
+        <p class="venue rv"><b data-c="venueName"></b><span data-c="venueCity"></span></p>
+        <div class="acts rv">
+          <a class="btn" id="mapMain" target="_blank" rel="noopener"></a>
+          <a class="btn" id="calMain" target="_blank" rel="noopener"></a>
+        </div>
+      </section>
+
+      <!-- 4. The journey so far (the invite maker's "Our journey"), as passport stamps -->
+      <section class="sec" id="storySec">
+        <span class="kicker rv" data-t="storyK"></span>
+        <h2 class="ttl rv" data-t="storyT"></h2>
+        <div class="stamps" id="story"></div>
+      </section>
+
+      <!-- 5. The route: a station for every function -->
+      <section class="sec" id="events">
+        <span class="kicker rv" data-t="routeK"></span>
+        <h2 class="ttl rv" data-t="routeT"></h2>
+        <div class="route-map" id="routeMap">
+          <div class="rails" aria-hidden="true"></div>
+          <div class="loco" id="loco" aria-hidden="true">
+            <svg viewBox="0 0 34 54"><rect x="5" y="8" width="24" height="40" rx="5" fill="#b23a2e" /><rect x="9" y="12" width="16" height="10" rx="2" fill="#f6eddb" /><path d="M9 30h16M9 36h16" stroke="#f2c230" stroke-width="2" /><circle cx="17" cy="44" r="2.5" fill="#f2c230" /><path d="M13 2h8l2 6H11z" fill="#1f2a44" /></svg>
+          </div>
+          <div id="evlist"></div>
+        </div>
+      </section>
+
+      <!-- 6. Postcards -->
+      <section class="sec" id="moments">
+        <span class="kicker rv" data-t="momK"></span>
+        <h2 class="ttl rv" data-t="momT"></h2>
+        <div class="cards" id="gal"></div>
+      </section>
+
+      <!-- 7. Reservation slip, monogram, closing line, enquiry -->
+      <section class="sec" id="reply">
+        <div id="rsvpForm" class="slip rv">
+          <div class="sh"><h2 data-t="rf_title"></h2><p data-t="rf_sub"></p></div>
+          <form id="rf" novalidate>
+            <label for="rn" data-t="rf_name"></label>
+            <input id="rn" autocomplete="name" maxlength="120" />
+            <span class="lb" data-t="rf_att"></span>
+            <div class="opts">
+              <button type="button" class="on" data-a="yes" data-t="rf_yes"></button>
+              <button type="button" data-a="no" data-t="rf_no"></button>
+            </div>
+            <div class="guests">
+              <span class="lb" data-t="rf_guests"></span>
+              <div class="stepper">
+                <button type="button" id="gm" aria-label="One fewer">−</button><b id="gn">1</b><button type="button" id="gp" aria-label="One more">+</button>
+              </div>
+            </div>
+            <label for="rm" data-t="rf_msg"></label>
+            <textarea id="rm" rows="2" maxlength="500"></textarea>
+            <button class="go" type="submit" data-t="rf_send"></button>
+            <p class="hint" data-t="rf_hint"></p>
+          </form>
+        </div>
+
+        <div class="mono rv" id="mono">
+          <svg id="monoRing" viewBox="0 0 190 190" aria-hidden="true"></svg>
+          <img id="monoImg" alt="" hidden />
+          <div class="mt" id="monoTxt"></div>
+        </div>
+        <p class="closing rv" data-c="closingLine"></p>
+        <div class="assist rv" id="assist">
+          <div class="ah" data-t="assist"></div>
+          <div class="list" id="assistList"></div>
+        </div>
+      </section>
+      <footer data-t="credit"></footer>
+    </main>
+
+    <button id="music" class="muted" aria-label="Toggle music" title="Music">
+      <svg class="on" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /><path d="M3 3l18 18" /></svg>
+    </button>
+
+    <script>
+      function safarBoot(INV) {
+      /* =====================================================================
+         Everything below comes from the couple's invite (the invite maker at /shaadi): names, families (Hosts),
+         date, functions, story, photos, RSVP number, contacts, monogram and song.
+         Guest pages receive it as window.__INVITE__; the editor's live preview sends it by postMessage.
+         ===================================================================== */
+      INV = INV || {};
+      const ST = (INV && INV.state) || {};
+      const LANG = ST.lang === "hi" ? "hi" : "en";
+      const s = (v) => (v == null ? "" : String(v)).trim();
+      const attr = (v) =>
+        s(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+      // "2027-01-18T20:00" as typed in the editor: the couple's local time in India (IST, UTC+5:30).
+      const MONTHS = {
+        en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+      }[LANG];
+      const DAYS = {
+        en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        hi: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+      }[LANG];
+      const when = (v) => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s(v));
+        return m ? { y: +m[1], mo: +m[2], d: +m[3], h: m[4] == null ? null : +m[4], mi: +(m[5] || 0) } : null;
+      };
+      const pad = (v, n = 2) => String(v).padStart(n, "0");
+      const wday = (p) => new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay();
+      const short = (w) => (LANG === "en" ? w.slice(0, 3) : w);
+      const fDate = (p) => (p ? `${p.d} ${MONTHS[p.mo - 1]} ${p.y}` : "");
+      const fTime = (p) =>
+        p && p.h != null ? `${p.h % 12 || 12}:${String(p.mi).padStart(2, "0")} ${p.h < 12 ? "AM" : "PM"}` : "";
+      const fDay = (p) => (p ? DAYS[wday(p)] : "");
+      const iso = (p, plusHours) =>
+        p ? new Date(Date.UTC(p.y, p.mo - 1, p.d, (p.h == null ? 10 : p.h) + (plusHours || 0), p.mi) - 330 * 60000).toISOString() : "";
+
+      const mapsOk = (u) =>
+        /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]{2,8}\/maps|maps\.google\.[a-z.]{2,8}\/)/i.test(s(u));
+      const mapFor = (e) =>
+        mapsOk(e.mp) ? s(e.mp) : s(e.v) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s(e.v)) : "";
+      // The town from an address ("…, Udaipur, Rajasthan 313001" → "Udaipur"): the "platform" on the ticket.
+      const STATES = /^(andhra pradesh|arunachal pradesh|assam|bihar|chhattisgarh|goa|gujarat|haryana|himachal pradesh|jharkhand|karnataka|kerala|madhya pradesh|maharashtra|manipur|meghalaya|mizoram|nagaland|odisha|punjab|rajasthan|sikkim|tamil nadu|telangana|tripura|uttar pradesh|uttarakhand|west bengal|delhi ncr|ncr|india|up|mp)$/i;
+      const cityOf = (addr) => {
+        const parts = s(addr).split(",").map((x) => s(x.replace(/\b\d{3}\s?\d{3}\b/g, ""))).filter(Boolean);
+        while (parts.length > 1 && STATES.test(parts[parts.length - 1])) parts.pop();
+        return parts.length ? parts[parts.length - 1] : "";
+      };
+
+      const COLOURS = {
+        yellow: "#F2C94C", green: "#5FA36A", red: "#C8483C", pink: "#EE9DB4", white: "#F5F1E8", ivory: "#F3E9D2",
+        cream: "#F3E3C3", gold: "#C9A23F", golden: "#C9A23F", orange: "#E8891C", saffron: "#E8891C", blue: "#3A66B0",
+        purple: "#6B3FA0", lavender: "#B7A3D9", maroon: "#6E1E2E", wine: "#6E1E2E", peach: "#F6B99A", black: "#222222",
+        silver: "#BFC3C7", beige: "#D9C3A0", pastel: "#F4D3CC", mint: "#9ED8B9", teal: "#1F7A78", rust: "#B5532A",
+        sage: "#9DB89A", lilac: "#C3A9DD", mustard: "#D9A82E", navy: "#22336B", emerald: "#1F8A5B", coral: "#F08A78",
+      };
+      const colourOf = (t) => {
+        const w = (s(t).toLowerCase().match(/[a-z]+/g) || []).find((x) => COLOURS[x]);
+        return w ? COLOURS[w] : "";
+      };
+      // The event's note: "Dress code: Yellow", "Time: 2:00 PM onwards", anything else is shown as a note.
+      const noteParts = (x) => {
+        const o = { dress: "", time: "", note: [] };
+        s(x).split(/\s*[·;|\n]\s*/).filter(Boolean).forEach((part) => {
+          let m;
+          if ((m = /^(?:dress(?:\s*code)?|theme)\s*[:\-–]\s*(.+)$/i.exec(part))) o.dress = m[1];
+          else if ((m = /^time\s*[:\-–]\s*(.+)$/i.exec(part))) o.time = m[1];
+          else o.note.push(part);
+        });
+        return o;
+      };
+
+      const HOSTS = (Array.isArray(ST.hs) ? ST.hs : []).filter((x) => x && s(x.l));
+      const isBrideSide = (t) => /bride|वधू|kany|dulhan|दुल्हन/i.test(s(t));
+      const isGroomSide = (t) => /groom|वर\b|dulha|दूल्हा/i.test(s(t));
+      const hostLine = (test) => {
+        const h = HOSTS.find((x) => test(x.t));
+        return h ? s(h.l).split(/\n+/).map(s).filter(Boolean).join(" & ") : "";
+      };
+
+      // The couple's own order, or by date and time (as the invite maker shows them).
+      const sorted = (list) =>
+        ST.evm
+          ? list
+          : list
+              .map((e, i) => [e, i])
+              .sort((x, y) => {
+                const p = s(x[0].d), q = s(y[0].d);
+                if (p && q && p !== q) return p < q ? -1 : 1;
+                if (!p !== !q) return p ? -1 : 1;
+                return x[1] - y[1];
+              })
+              .map((x) => x[0]);
+      const EVENTS = sorted((Array.isArray(ST.ev) ? ST.ev : []).filter((e) => e && s(e.n)));
+      const MAIN =
+        [...EVENTS].reverse().find((e) => /wedding|vivah|phera|phere|shaadi|lagna|nikah|anand karaj/i.test(s(e.n))) ||
+        EVENTS[EVENTS.length - 1] ||
+        {};
+      const mainWhen = when(ST.date) || when(MAIN.d);
+      const mainVenue = s(MAIN.v);
+      const cut = mainVenue.indexOf(", ");
+      // Sections the couple switched off in the invite maker stay off here too.
+      const sectionOn = (k) => !(Array.isArray(ST.ord) && ST.ord.some((o) => o && o.k === k && o.on === false));
+      const mediaOk = (u) => /^(https:\/\/|data:image\/)/.test(s(u));
+      const isVideo = (u) => /\/video\/upload\//.test(u);
+      const sized = (u, w) =>
+        u.indexOf("res.cloudinary.com") < 0 ? u : isVideo(u) ? u.replace("/video/upload/", "/video/upload/q_auto,w_" + w + "/") : u.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_" + w + "/");
+
+      const CONFIG = {
+        brideName: s(ST.b),
+        groomName: s(ST.g),
+        brideParents: hostLine(isBrideSide),
+        groomParents: hostLine(isGroomSide),
+        otherHosts: HOSTS.filter((h) => !isBrideSide(h.t) && !isGroomSide(h.t)).map((h) => ({
+          title: s(h.t).replace(/\s*\([^)]*\)\s*$/, ""),
+          lines: s(h.l).split(/\n+/).map(s).filter(Boolean),
+        })),
+        familyNames: s(ST.fam),
+        guestName: INV.guest && s(INV.guest.n),
+
+        when: mainWhen,
+        mainDay: fDay(mainWhen),
+        mainDate: fDate(mainWhen),
+        mainTime: fTime(mainWhen),
+        mainStartISO: iso(mainWhen),
+        mainEndISO: iso(mainWhen, 3),
+        venueName: cut > 0 ? mainVenue.slice(0, cut) : mainVenue,
+        venueCity: cut > 0 ? mainVenue.slice(cut + 2) : "",
+        town: cityOf(mainVenue),
+        mapsLink: mapFor(MAIN),
+
+        inviteLine: s(ST.story),
+        closingLine: s(ST.cl),
+
+        rsvp: s(ST.wa),
+        rsvpOn: ST.rs !== false,
+        song: ST.mu !== false && ST.pk === "custom" && /^https:\/\//.test(s(ST.au)) ? s(ST.au) : "",
+        sounds: ST.cs !== false,
+        monogram: s(ST.mono),
+        contacts: s(ST.cx)
+          .split(/\n+/)
+          .map((line) => {
+            const m = /^(.*?)[\s,:–-]*(\+?\d[\d\s-]{6,})\s*$/.exec(s(line));
+            return m ? { name: s(m[1]), phone: s(m[2]) } : s(line) ? { name: s(line), phone: "" } : null;
+          })
+          .filter(Boolean)
+          .slice(0, 12),
+        story: sectionOn("journey") ? (Array.isArray(ST.js) ? ST.js : []).filter((j) => j && (s(j.t) || s(j.x))).slice(0, 8) : [],
+        photos: sectionOn("gallery") ? (Array.isArray(ST.ph) ? ST.ph : []).map(s).filter(mediaOk).slice(0, 9) : [],
+
+        events: EVENTS.map((e) => {
+          const p = when(e.d),
+            x = noteParts(e.x);
+          return {
+            name: s(e.n),
+            main: e === MAIN,
+            dress: x.dress,
+            dressColour: colourOf(x.dress),
+            note: x.note.join(" · "),
+            day: p ? short(DAYS[wday(p)]) : "",
+            short: p ? `${p.d} ${short(MONTHS[p.mo - 1])}` : "",
+            date: fDate(p),
+            time: x.time || fTime(p),
+            venue: s(e.v),
+            mapsLink: mapFor(e),
+            startISO: iso(p),
+            endISO: iso(p, 2),
+          };
+        }),
+      };
+
+      const T = {
+        express: { en: "The Wedding Express", hi: "शादी एक्सप्रेस" },
+        from: { en: "From", hi: "से" },
+        to: { en: "To", hi: "तक" },
+        marry: { en: "are getting married, and you're coming along.", hi: "विवाह कर रहे हैं, और आप इस सफ़र के साथी हैं।" },
+        date: { en: "Date", hi: "तारीख़" },
+        departs: { en: "Departs", hi: "समय" },
+        platform: { en: "Platform", hi: "प्लेटफ़ॉर्म" },
+        passenger: { en: "Passenger", hi: "यात्री" },
+        guestDefault: { en: "Our dear guest", hi: "हमारे प्रिय अतिथि" },
+        seat: { en: "Seat", hi: "सीट" },
+        seatV: { en: "Reserved", hi: "आरक्षित" },
+        coach: { en: "Coach", hi: "डिब्बा" },
+        coachV: { en: "Family & friends", hi: "परिवार और मित्र" },
+        class: { en: "Class", hi: "श्रेणी" },
+        classV: { en: "First", hi: "प्रथम" },
+        admit: { en: "Admit", hi: "प्रवेश" },
+        admitAll: { en: "You & family", hi: "आप सपरिवार" },
+        punchIt: { en: "Punch your ticket", hi: "टिकट पंच करें" },
+        aboard: { en: "All aboard ↓", hi: "सवार हो जाइए ↓" },
+        hello: { en: "Dear {n}, your ticket is here", hi: "प्रिय {n}, आपका टिकट आ गया है" },
+        aboardK: { en: "All aboard", hi: "सवार हो जाइए" },
+        withBlessings: { en: "With the blessings of", hi: "शुभाशीर्वाद" },
+        invitesYou: { en: "With joy, we invite you on the journey of", hi: "हर्ष के साथ आपको इस सफ़र में आमंत्रित करते हैं" },
+        dOf: { en: "Daughter of", hi: "सुपुत्री" },
+        sOf: { en: "Son of", hi: "सुपुत्र" },
+        depK: { en: "Departures", hi: "प्रस्थान" },
+        depT: { en: "The big day", hi: "शुभ दिन" },
+        departures: { en: "Departures", hi: "प्रस्थान" },
+        dest: { en: "Destination", hi: "मंज़िल" },
+        destV: { en: "Forever", hi: "हमेशा साथ" },
+        status: { en: "Status", hi: "स्थिति" },
+        onTime: { en: "On time", hi: "समय पर" },
+        departed: { en: "Just married", hi: "विवाह संपन्न" },
+        days: { en: "Days", hi: "दिन" },
+        hours: { en: "Hrs", hi: "घंटे" },
+        mins: { en: "Min", hi: "मिनट" },
+        secs: { en: "Sec", hi: "सेकंड" },
+        directions: { en: "Directions", hi: "रास्ता देखें" },
+        map: { en: "Map", hi: "नक्शा" },
+        addCal: { en: "Add to calendar", hi: "कैलेंडर में जोड़ें" },
+        storyK: { en: "The journey so far", hi: "अब तक का सफ़र" },
+        storyT: { en: "Stamps in our passport", hi: "यादों की मुहरें" },
+        routeK: { en: "The route", hi: "सफ़र का रास्ता" },
+        routeT: { en: "Stations on the way", hi: "रास्ते के स्टेशन" },
+        arr: { en: "Arr.", hi: "आगमन" },
+        destBadge: { en: "Destination", hi: "मंज़िल" },
+        when: { en: "When", hi: "कब" },
+        where: { en: "Where", hi: "कहाँ" },
+        dress: { en: "Dress", hi: "पोशाक" },
+        momK: { en: "Postcards", hi: "पोस्टकार्ड" },
+        momT: { en: "Wish you were here", hi: "कुछ यादें" },
+        rf_title: { en: "Confirm your seat", hi: "अपनी सीट पक्की करें" },
+        rf_sub: { en: "Reservation slip · kindly fill and send", hi: "आरक्षण पर्ची · कृपया भरकर भेजें" },
+        rf_name: { en: "Passenger name", hi: "यात्री का नाम" },
+        rf_att: { en: "Travelling with us?", hi: "क्या आप साथ चलेंगे?" },
+        rf_yes: { en: "Yes, count me in", hi: "हाँ, ज़रूर" },
+        rf_no: { en: "Sadly, can't make it", hi: "खेद है, नहीं आ पाएँगे" },
+        rf_guests: { en: "Number of passengers", hi: "यात्रियों की संख्या" },
+        rf_msg: { en: "A note for the couple (optional)", hi: "वर-वधू के लिए संदेश (वैकल्पिक)" },
+        rf_send: { en: "Send on WhatsApp", hi: "WhatsApp पर भेजें" },
+        rf_hint: { en: "This opens WhatsApp with your reply ready to send.", hi: "WhatsApp आपके उत्तर के साथ खुलेगा।" },
+        rf_send2: { en: "Confirm my seat", hi: "सीट पक्की करें" },
+        rf_hint2: { en: "Your reply goes straight to the family.", hi: "आपका उत्तर सीधे परिवार तक पहुँचेगा।" },
+        rf_hint3: {
+          en: "Your reply goes straight to the family, then WhatsApp opens with a copy you can send them too.",
+          hi: "आपका उत्तर सीधे परिवार तक पहुँचेगा, फिर WhatsApp पर उसकी एक प्रति भी भेज सकते हैं।",
+        },
+        confirmed: { en: "Confirmed", hi: "पक्की" },
+        regret: { en: "With regret", hi: "खेद सहित" },
+        rf_thanks: { en: "Thank you!", hi: "धन्यवाद!" },
+        rf_thanks_sub: { en: "Your reply has reached the family.", hi: "आपका उत्तर परिवार तक पहुँच गया है।" },
+        rf_preview: { en: "Preview: guests' replies are saved once the invite is live.", hi: "पूर्वावलोकन: निमंत्रण लाइव होने पर मेहमानों के उत्तर सहेजे जाएँगे।" },
+        closing: { en: "The journey is only complete with you on board.", hi: "आपके बिना यह सफ़र अधूरा है।" },
+        assist: { en: "Enquiry · for any help", hi: "पूछताछ · सहायता के लिए" },
+        credit: { en: "Invitation printed with love · Happy journey", hi: "प्रेम से छपा निमंत्रण · शुभ यात्रा" },
+      };
+      const t = (k) => T[k][LANG];
+
+      /* ------------------------------ helpers ------------------------------ */
+      const $ = (q, r = document) => r.querySelector(q),
+        $$ = (q, r = document) => [...r.querySelectorAll(q)];
+      const isPH = (v) => /\[[^\]]+\]/.test(v);
+      function put(el, str) {
+        if (!el) return;
+        el.textContent = str;
+        if (isPH(str)) el.classList.add("ph");
+      }
+      const initial = (n) => {
+        n = (n || "").trim();
+        return (n[0] === "[" ? n[1] : n[0] || "").toUpperCase();
+      };
+      const gcal = (o) => {
+        const q = new URLSearchParams({ action: "TEMPLATE", text: o.text, location: o.location || "", details: o.details || "" });
+        const stamp = (x) => {
+          const d = new Date(x);
+          return isNaN(d) ? "" : d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        };
+        if (o.start && stamp(o.start)) q.set("dates", `${stamp(o.start)}/${stamp(o.end || o.start)}`);
+        return "https://calendar.google.com/calendar/render?" + q;
+      };
+      const PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      const CAL = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+      // A small number from text, so the ticket's train number, PNR and barcode stay the same for every guest.
+      const hash = (str) => {
+        let h = 2166136261;
+        for (const ch of str) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+        return h;
+      };
+
+      /* ------------------------------ fill in the words ------------------------------ */
+      document.documentElement.lang = LANG;
+      $$("[data-c]").forEach((el) => put(el, CONFIG[el.dataset.c]));
+      $$("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+      if (!CONFIG.closingLine) $(".closing").textContent = t("closing");
+      document.title = `${CONFIG.brideName} & ${CONFIG.groomName} · Wedding invitation`;
+      /* a long name gets smaller until its longest word fits, instead of breaking mid-word or running off the page */
+      function fitNames() {
+        document.querySelectorAll("[data-fit]").forEach((el) => {
+          el.style.fontSize = "";
+          el.style.overflowWrap = "";
+          const base = parseFloat(getComputedStyle(el).fontSize);
+          let fs = base;
+          for (let i = 0; i < 30 && el.clientWidth && el.scrollWidth > el.clientWidth + 1 && fs > base * 0.45; i++) {
+            fs *= 0.94;
+            el.style.fontSize = fs + "px";
+          }
+          if (el.scrollWidth > el.clientWidth + 1) el.style.overflowWrap = "anywhere";
+        });
+      }
+      requestAnimationFrame(fitNames);
+      document.fonts && document.fonts.ready.then(fitNames);
+      addEventListener("resize", fitNames);
+      $$(".parents").forEach((p) => {
+        if (!s($("b", p).textContent)) p.remove();
+      });
+      if (!CONFIG.familyNames) $(".bless").remove();
+      if (!CONFIG.inviteLine) $(".quote").remove();
+      $("#hosts").innerHTML = CONFIG.otherHosts.map((h) => `<div class="h"><b>${attr(h.title)}</b><span>${h.lines.map(attr).join("<br>")}</span></div>`).join("");
+
+      /* ------------------------------ the ticket ------------------------------ */
+      (function () {
+        const p = CONFIG.when;
+        put($("#nB"), CONFIG.brideName);
+        put($("#nG"), CONFIG.groomName);
+        if (CONFIG.guestName) $("#hello").textContent = t("hello").replace("{n}", CONFIG.guestName);
+        $("#trainNo").textContent = p ? `No. ${pad(p.d)}${pad(p.mo)}` : "No. 0001";
+        $("#fDate").textContent = p ? `${short(DAYS[wday(p)])} ${p.d} ${short(MONTHS[p.mo - 1])} ${p.y}` : "—";
+        $("#fTime").textContent = CONFIG.mainTime || "—";
+        $("#fCity").textContent = CONFIG.town || "—";
+        $("#fPax").textContent = CONFIG.guestName || t("guestDefault");
+        $("#admit").textContent = CONFIG.guestName || t("admitAll");
+        $("#stubDate").textContent = p ? `${pad(p.d)}·${pad(p.mo)}·${String(p.y).slice(2)}` : "";
+        const h = hash(`${CONFIG.brideName}|${CONFIG.groomName}|${ST.date || ""}`);
+        $("#pnr").textContent = `PNR ${String(h % 1e10).padStart(10, "0").replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3")}`;
+        let x = 0, bars = "", k = h;
+        while (x < 200) {
+          k = Math.imul(k ^ (k >>> 13), 2654435761) >>> 0;
+          const w = 1 + (k % 3);
+          if ((k >>> 5) % 3) bars += `<rect x="${x}" y="0" width="${w}" height="34" fill="#1f2a44"/>`;
+          x += w + 1 + ((k >>> 9) % 2);
+        }
+        $("#bars").innerHTML = bars;
+      })();
+
+      /* ------------------------------ departure board (split-flap) ------------------------------ */
+      const graphemes = (str) => (window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(str)].map((x) => x.segment) : Array.from(str));
+      const FLAP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      function setFlaps(box, text, spin) {
+        if (!box) return;
+        const chars = graphemes(text.toUpperCase());
+        // keep the cells that are there; add or remove the rest
+        while (box.children.length > chars.length) box.lastChild.remove();
+        while (box.children.length < chars.length) box.appendChild(document.createElement("i"));
+        chars.forEach((ch, i) => {
+          const cell = box.children[i];
+          cell.className = ch === " " ? "sp" : "";
+          if (cell.dataset.v === ch) return;
+          cell.dataset.v = ch;
+          if (!spin || ch === " " || reduce) {
+            cell.textContent = ch === " " ? "" : ch;
+            if (spin === false) {
+              cell.classList.add("f");
+              setTimeout(() => cell.classList.remove("f"), 160);
+            }
+            return;
+          }
+          // the classic reveal: a few random letters, then the real one
+          let n = 4 + i * 1.5 + Math.random() * 4;
+          (function roll() {
+            if (n-- <= 0) {
+              cell.textContent = ch;
+              return;
+            }
+            cell.textContent = FLAP_CHARS[(Math.random() * FLAP_CHARS.length) | 0];
+            cell.classList.remove("f");
+            void cell.offsetWidth;
+            cell.classList.add("f");
+            setTimeout(roll, 70);
+          })();
+        });
+        // a row that would wrap onto a second line gets smaller cells instead
+        box.classList.remove("sm");
+        if (box.firstElementChild && box.lastElementChild.offsetTop > box.firstElementChild.offsetTop) box.classList.add("sm");
+      }
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let boardShown = false;
+      function showBoard() {
+        if (boardShown) return;
+        boardShown = true;
+        const p = CONFIG.when;
+        setFlaps($("#rDest .flaps"), t("destV"), true);
+        if (p) {
+          setFlaps($("#rDate .flaps"), `${pad(p.d)} ${short(MONTHS[p.mo - 1])} ${p.y}`, true);
+          setFlaps($("#rTime .flaps"), p.h != null ? `${pad(p.h)}:${pad(p.mi)}` : "--:--", true);
+        }
+        setFlaps($("#rPlat .flaps"), (CONFIG.town || "—").slice(0, 16), true);
+        tickBoard(true);
+      }
+      let TARGET = 0;
+      function tickBoard(spin) {
+        if (!CONFIG.mainStartISO) return;
+        const r = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
+        setFlaps($("#rStat .flaps"), t(r > 0 ? "onTime" : "departed"), spin);
+        setFlaps($("#cD"), pad(Math.floor(r / 86400), 3), spin);
+        setFlaps($("#cH"), pad(Math.floor((r % 86400) / 3600)), spin);
+        setFlaps($("#cM"), pad(Math.floor((r % 3600) / 60)), spin);
+        setFlaps($("#cS"), pad(r % 60), spin === true ? true : false);
+      }
+      (function () {
+        const p = CONFIG.when;
+        if (!p) {
+          ["#rDate", "#rTime", "#rStat", "#count", "#calMain"].forEach((q) => $(q) && $(q).remove());
+        } else {
+          TARGET = new Date(CONFIG.mainStartISO).getTime();
+          const c = $("#calMain");
+          c.innerHTML = CAL + attr(t("addCal"));
+          c.href = gcal({
+            text: `Wedding of ${CONFIG.brideName} & ${CONFIG.groomName}`,
+            location: [CONFIG.venueName, CONFIG.venueCity].filter(Boolean).join(", "),
+            details: `${CONFIG.mainDay} ${CONFIG.mainDate} ${CONFIG.mainTime}`,
+            start: CONFIG.mainStartISO,
+            end: CONFIG.mainEndISO,
+          });
+          setInterval(() => boardShown && tickBoard(false), 1000);
+        }
+        const clock = () => {
+          const d = new Date(Date.now() + 330 * 60000);
+          $("#clock").textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} IST`;
+        };
+        clock();
+        setInterval(clock, 20000);
+        const m = $("#mapMain");
+        if (!CONFIG.mapsLink) m.remove();
+        else {
+          m.href = CONFIG.mapsLink;
+          m.innerHTML = PIN + attr(t("directions"));
+        }
+        if (!CONFIG.venueName) $(".venue").remove();
+        if (!CONFIG.town) $("#rPlat").remove();
+      })();
+
+      /* ------------------------------ passport stamps ------------------------------ */
+      (function () {
+        if (!CONFIG.story.length) return $("#storySec").remove();
+        const INKS = ["#b23a2e", "#1f2a44", "#2f6f73"];
+        $("#story").innerHTML = CONFIG.story
+          .map(
+            (j, i) =>
+              `<div class="stamp-row rv"><div class="stamp" style="--sc:${INKS[i % 3]};--r:${[-8, 6, -3, 9][i % 4]}deg"><small>No. ${i + 1}</small><b>${attr(s(j.y) || "♥")}</b><small>✦ ✦ ✦</small></div>` +
+              `<div>${s(j.t) ? `<h3>${attr(j.t)}</h3>` : ""}${s(j.x) ? `<p>${attr(j.x)}</p>` : ""}</div></div>`,
+          )
+          .join("");
+      })();
+
+      /* ------------------------------ the route: stations ------------------------------ */
+      (function () {
+        const list = $("#evlist");
+        CONFIG.events.forEach((ev) => {
+          const card = document.createElement("article");
+          card.className = "stn-card rv";
+          const cal = gcal({
+            text: `${ev.name} · ${CONFIG.brideName} & ${CONFIG.groomName}`,
+            location: ev.venue,
+            details: `${ev.date} ${ev.time}`,
+            start: ev.startISO,
+            end: ev.endISO,
+          });
+          card.innerHTML =
+            `<div class="nameboard">${ev.main ? `<span class="dest">${attr(t("destBadge"))}</span>` : ""}<h3></h3>${ev.time || ev.short ? `<div class="arr"></div>` : ""}<span class="posts"></span></div>` +
+            `<div class="stn-info"><dl>` +
+            (ev.date ? `<dt>${attr(t("when"))}</dt><dd class="d"></dd>` : "") +
+            (ev.venue ? `<dt>${attr(t("where"))}</dt><dd class="v"></dd>` : "") +
+            (ev.dress ? `<dt>${attr(t("dress"))}</dt><dd>${ev.dressColour ? `<i class="sw" style="--dc:${attr(ev.dressColour)}"></i>` : ""}<span class="xt"></span></dd>` : "") +
+            `</dl>${ev.note ? '<p class="note"></p>' : ""}<div class="acts">` +
+            (ev.mapsLink ? `<a class="btn" target="_blank" rel="noopener" href="${attr(ev.mapsLink)}">${PIN}${attr(t("map"))}</a>` : "") +
+            (ev.startISO ? `<a class="btn" target="_blank" rel="noopener" href="${attr(cal)}">${CAL}${attr(t("addCal"))}</a>` : "") +
+            `</div></div>`;
+          put($("h3", card), ev.name);
+          if ($(".arr", card)) $(".arr", card).textContent = [t("arr"), ev.time, ev.day && `· ${ev.day}`, ev.short].filter(Boolean).join(" ");
+          put($(".d", card), [ev.date, ev.time].filter(Boolean).join(", "));
+          put($(".v", card), ev.venue);
+          if (ev.dress) put($(".xt", card), ev.dress);
+          if (ev.note) put($(".note", card), ev.note);
+          list.appendChild(card);
+        });
+        if (!CONFIG.events.length) return $("#events").remove();
+        // The little train follows the guest down the line.
+        const map = $("#routeMap"),
+          loco = $("#loco");
+        let queued = false;
+        const move = () => {
+          queued = false;
+          const r = map.getBoundingClientRect(),
+            p = Math.max(0, Math.min(1, (innerHeight * 0.55 - r.top) / Math.max(1, r.height - 60)));
+          loco.style.top = (p * Math.max(0, r.height - 70)).toFixed(0) + "px";
+        };
+        addEventListener("scroll", () => {
+          if (!queued) {
+            queued = true;
+            requestAnimationFrame(move);
+          }
+        }, { passive: true });
+        move();
+      })();
+
+      /* ------------------------------ postcards ------------------------------ */
+      (function () {
+        if (!CONFIG.photos.length) return $("#moments").remove();
+        const box = $("#gal"),
+          p = CONFIG.when;
+        CONFIG.photos.forEach((u, i) => {
+          const pc = document.createElement("div");
+          pc.className = "pc rv";
+          pc.style.setProperty("--r", `${[-2, 1.6, -1, 2.4, -1.8][i % 5]}deg`);
+          pc.innerHTML =
+            `<div class="im">${isVideo(u) ? `<video src="${attr(sized(u, 720))}" muted loop playsinline autoplay preload="metadata"></video>` : `<img src="${attr(sized(u, 800))}" alt="" loading="lazy" decoding="async">`}</div>` +
+            `<svg class="pm" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="#1f2a44" stroke-width="1.6"/><circle cx="30" cy="30" r="20" fill="none" stroke="#1f2a44" stroke-width=".8"/>` +
+            `<text x="30" y="27" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="#1f2a44">${attr((CONFIG.town || "WITH LOVE").toUpperCase().slice(0, 10))}</text>` +
+            `<text x="30" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="#1f2a44">${p ? `${pad(p.d)}.${pad(p.mo)}.${String(p.y).slice(2)}` : "♥"}</text>` +
+            `<path d="M58 22c6 3 12-3 18 0M58 30c6 3 12-3 18 0M58 38c6 3 12-3 18 0" stroke="#1f2a44" fill="none" stroke-width="1.2" transform="translate(-6 0)"/></svg>`;
+          box.appendChild(pc);
+        });
+      })();
+
+      /* ------------------------------ RSVP (saved with the invite, copy on WhatsApp) ------------------------------ */
+      (function () {
+        let att = "yes",
+          n = 1;
+        const form = $("#rf");
+        const ta = $("#rm");
+        ta.addEventListener("input", () => {
+          ta.style.height = "auto";
+          ta.style.height = ta.scrollHeight + "px";
+        });
+        $$(".opts button", form).forEach((b) =>
+          b.addEventListener("click", () => {
+            att = b.dataset.a;
+            $$(".opts button", form).forEach((x) => x.classList.toggle("on", x === b));
+            $(".guests", form).classList.toggle("off", att !== "yes");
+          }),
+        );
+        $("#gm").addEventListener("click", () => {
+          n = Math.max(1, n - 1);
+          $("#gn").textContent = n;
+        });
+        $("#gp").addEventListener("click", () => {
+          n = Math.min(20, n + 1);
+          $("#gn").textContent = n;
+        });
+        if (INV.guest && INV.guest.n) $("#rn").value = s(INV.guest.n);
+        const wa = (() => {
+          let num = String(CONFIG.rsvp).replace(/\D/g, "");
+          if (num.length === 10) num = "91" + num;
+          return num.length >= 11 ? num : "";
+        })();
+        if (!wa) {
+          $(".go", form).textContent = t("rf_send2");
+          $(".hint", form).textContent = t("rf_hint2");
+        } else if (INV.live && INV.slug) {
+          // On the live invite the reply is saved first (and reaches the wedding planner); WhatsApp is the copy.
+          $(".go", form).textContent = t("rf_send2");
+          $(".hint", form).textContent = t("rf_hint3");
+        }
+        // The functions this guest is invited to (what the page shows), as the planner names them.
+        const functions = () => {
+          let out = "";
+          CONFIG.events.forEach((ev) => {
+            const next = out ? `${out}, ${ev.name}` : ev.name;
+            if (next.length <= 250) out = next;
+          });
+          return out;
+        };
+        let sent = false;
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const nm = $("#rn").value.trim(),
+            msg = $("#rm").value.trim();
+          if (!nm) return $("#rn").focus();
+          if (sent) return;
+          sent = true;
+          // 1. Saved with the invite: the couple's RSVP list, and the wedding planner's guest list when the
+          //    invite is connected to one (Confirmed / Declined per family and function, headcount, message).
+          if (INV.live && INV.slug) {
+            fetch("/api/shaadi/rsvp/" + encodeURIComponent(INV.slug), {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              keepalive: true,
+              body: JSON.stringify({
+                name: nm.slice(0, 120),
+                guests: att === "yes" ? n : 1,
+                events: att === "yes" ? functions() : "",
+                message: (att === "yes" ? msg : "Declined with regret" + (msg ? ` · ${msg}` : "")).slice(0, 500),
+                guest: s(INV.gs).slice(0, 90),
+              }),
+            }).catch(() => {});
+          }
+          // The slip is stamped: confirmed, or with regret.
+          const box = $("#rsvpForm");
+          $("form", box).remove();
+          box.insertAdjacentHTML(
+            "beforeend",
+            `<div class="thanks"><span class="rstamp" style="--sc:${att === "yes" ? "#b23a2e" : "#1f2a44"}"></span><h5></h5><div class="msub"></div>${INV.live ? "" : '<div class="hint"></div>'}</div>`,
+          );
+          $(".rstamp", box).textContent = t(att === "yes" ? "confirmed" : "regret");
+          $("h5", box).textContent = t("rf_thanks");
+          $(".msub", box).textContent = t("rf_thanks_sub");
+          if (!INV.live) $(".hint", box).textContent = t("rf_preview");
+          setTimeout(() => punchSound(0.7), reduce ? 0 : 280);
+          // 2. The reply, ready to send, in the family's WhatsApp.
+          if (!wa || INV.preview) return;
+          const text =
+            `Namaste 🙏\nRSVP for the wedding of ${CONFIG.brideName} & ${CONFIG.groomName} 💍\n\n` +
+            `Name: ${nm}\nAttending: ${att === "yes" ? "Yes, with pleasure ✅" : "No, with regret"}\n` +
+            `Guests: ${att === "yes" ? n : 0}` +
+            (msg ? `\nMessage: ${msg}` : "");
+          const url = "https://wa.me/" + wa + "?text=" + encodeURIComponent(text);
+          setTimeout(() => {
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = url;
+            else window.open(url, "_blank");
+          }, 1200);
+        });
+      })();
+
+      /* ------------------------------ invite extras ------------------------------ */
+      (function () {
+        // No form for a guest invited to none of the functions on the invite (only ones switched off in the planner):
+        // a reply would read as "not coming". They still see the invitation, date, families and contacts.
+        if (!CONFIG.rsvpOn || (INV.guest && !CONFIG.events.length)) $("#rsvpForm").remove();
+        // Monogram: the couple's own artwork, else their initials, inside a round rubber stamp.
+        const p = CONFIG.when;
+        const ringText = `${t("express")} ✦ ${p ? `${pad(p.d)}.${pad(p.mo)}.${p.y}` : ""} ✦ ${CONFIG.town || ""} ✦ `.toUpperCase();
+        $("#monoRing").innerHTML =
+          `<defs><path id="rt" d="M95 95m-70 0a70 70 0 1 1 140 0a70 70 0 1 1-140 0"/></defs>` +
+          `<circle cx="95" cy="95" r="88" fill="none" stroke="#b23a2e" stroke-width="3"/><circle cx="95" cy="95" r="80" fill="none" stroke="#b23a2e" stroke-width="1"/><circle cx="95" cy="95" r="56" fill="none" stroke="#b23a2e" stroke-width="1"/>` +
+          `<text font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" letter-spacing="2" fill="#b23a2e"><textPath href="#rt" startOffset="0" textLength="430">${attr(ringText)}</textPath></text>`;
+        const img = $("#monoImg"),
+          txt = $("#monoTxt");
+        if (CONFIG.monogram) {
+          img.src = CONFIG.monogram;
+          img.alt = `${CONFIG.brideName} and ${CONFIG.groomName} monogram`;
+          img.hidden = false;
+          txt.remove();
+        } else {
+          img.remove();
+          txt.innerHTML = `${attr(initial(CONFIG.brideName))}<i>&amp;</i>${attr(initial(CONFIG.groomName))}`;
+        }
+        // Enquiry: for assistance & coordination.
+        const list = $("#assistList");
+        if (!CONFIG.contacts.length) $("#assist").remove();
+        CONFIG.contacts.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "p";
+          row.innerHTML = '<div class="nm"></div><div class="tel"></div>';
+          $(".nm", row).textContent = c.name;
+          if (c.phone) {
+            let tel = c.phone.replace(/[^\d+]/g, "");
+            if (/^\d{10}$/.test(tel)) tel = "+91" + tel;
+            const a = document.createElement("a");
+            a.href = "tel:" + tel;
+            a.textContent = c.phone;
+            $(".tel", row).appendChild(a);
+          }
+          list.appendChild(row);
+        });
+      })();
+
+      /* ------------------------------ music and the punch ------------------------------ */
+      const bgm = new Audio();
+      bgm.loop = true;
+      bgm.preload = "auto";
+      const mbtn = $("#music");
+      let songOK = !!CONFIG.song;
+      if (songOK) {
+        bgm.src = CONFIG.song;
+        bgm.addEventListener("error", () => {
+          songOK = false;
+          mbtn.remove();
+        });
+      } else mbtn.remove();
+      function startMusic() {
+        if (!songOK) return;
+        mbtn.classList.add("show");
+        const pr = bgm.play();
+        if (pr && pr.then) pr.then(() => mbtn.classList.remove("muted")).catch(() => {});
+      }
+      mbtn.addEventListener("click", () => {
+        if (bgm.paused) bgm.play().then(() => mbtn.classList.remove("muted")).catch(() => {});
+        else {
+          bgm.pause();
+          mbtn.classList.add("muted");
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) bgm.pause();
+        else if (songOK && boarded && !mbtn.classList.contains("muted")) bgm.play().catch(() => {});
+      });
+      // A conductor's punch: a short click of paper and a soft thump (made here; no sound file).
+      let ac = null;
+      function punchSound(vol = 1) {
+        if (!CONFIG.sounds) return;
+        try {
+          ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+          const now = ac.currentTime,
+            len = Math.floor(ac.sampleRate * 0.07),
+            buf = ac.createBuffer(1, len, ac.sampleRate),
+            d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+          const src = ac.createBufferSource(),
+            bp = ac.createBiquadFilter(),
+            g = ac.createGain();
+          src.buffer = buf;
+          bp.type = "bandpass";
+          bp.frequency.value = 2200;
+          g.gain.value = 0.6 * vol;
+          src.connect(bp).connect(g).connect(ac.destination);
+          src.start(now);
+          const o = ac.createOscillator(),
+            og = ac.createGain();
+          o.frequency.setValueAtTime(150, now);
+          o.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+          og.gain.setValueAtTime(0.35 * vol, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          o.connect(og).connect(ac.destination);
+          o.start(now);
+          o.stop(now + 0.18);
+        } catch {}
+      }
+
+      /* ------------------------------ reveals ------------------------------ */
+      let revealsArmed = false;
+      function armReveals() {
+        if (revealsArmed) return;
+        revealsArmed = true;
+        const all = $$(".rv");
+        const reveal = (el) => {
+          el.classList.add("in");
+          if (el.id === "board") showBoard();
+        };
+        if (reduce || !("IntersectionObserver" in window)) return all.forEach(reveal);
+        const io = new IntersectionObserver(
+          (es) => {
+            let k = 0;
+            es.forEach((x) => {
+              if (!x.isIntersecting) return;
+              x.target.style.transitionDelay = k++ * 120 + "ms";
+              reveal(x.target);
+              io.unobserve(x.target);
+            });
+          },
+          { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+        );
+        all.forEach((el) => io.observe(el));
+      }
+
+      /* ------------------------------ punching the ticket boards the train ------------------------------ */
+      let boarded = false;
+      function board() {
+        if (boarded) return;
+        boarded = true;
+        startMusic(); // inside the tap, so the browser allows sound
+        punchSound();
+        const tk = $("#ticket");
+        tk.classList.add("punched");
+        setTimeout(() => tk.classList.add("torn"), reduce ? 0 : 650);
+        setTimeout(() => {
+          document.body.classList.add("boarded");
+          document.body.classList.remove("locked");
+          armReveals();
+          if (INV.preview) parent.postMessage({ type: "pt-theme-opened" }, location.origin);
+        }, reduce ? 0 : 1500);
+      }
+      $("#punch").addEventListener("click", board);
+      $("#ticket").addEventListener("click", board);
+
+      /* the editor's live preview: reopened after each edit already boarded, at the same place */
+      if (INV.preview) {
+        if (INV.skip) {
+          boarded = true;
+          $("#ticket").classList.add("punched", "torn");
+          document.body.classList.add("boarded");
+          document.body.classList.remove("locked");
+          armReveals();
+          $$(".rv").forEach((el) => el.classList.add("in"));
+          showBoard();
+          requestAnimationFrame(() => window.scrollTo(0, INV.y || 0));
+        }
+        let tm = 0;
+        addEventListener(
+          "scroll",
+          () => {
+            clearTimeout(tm);
+            tm = setTimeout(() => parent.postMessage({ type: "pt-theme-scroll", y: scrollY }, location.origin), 120);
+          },
+          { passive: true },
+        );
+        parent.postMessage({ type: "pt-theme-booted" }, location.origin);
+      }
+      }
+
+      (function () {
+        if (window.__INVITE__) return safarBoot(window.__INVITE__);
+        // Inside the invite maker: wait for the couple's details from the editor (same site only).
+        let booted = false;
+        addEventListener("message", (e) => {
+          const d = e.data;
+          if (booted || e.origin !== location.origin || !d || d.type !== "pt-theme-state") return;
+          booted = true;
+          safarBoot(d.invite || {});
+        });
+        if (parent !== window) parent.postMessage({ type: "pt-theme-ready" }, location.origin);
+      })();
+    </script>
+  </body>
+</html>

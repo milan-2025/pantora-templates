@@ -2,7 +2,7 @@
 // t: s=text n=number d=date t=time p=percent
 const SPEC = [
   { coll: 'functions', sheet: 'Functions', hdr: 5, stop: 'name', cols: [['name',2,'s','Function'],['active',3,'s','Active?'],['date',4,'d','Date'],['time',5,'t','Start Time'],['venue',6,'s','Venue'],['dress',7,'s','Dress Code / Theme']] },
-  { coll: 'guests', sheet: 'Guests', hdr: 5, stop: 'name', fnCols: [12, 21], cols: [['name',2,'s','Guest Name'],['group',3,'s','Family / Group'],['side',4,'s','Side'],['cat',5,'s','Category'],['age',6,'s','Age Group'],['city',7,'s','City'],['phone',8,'s','Phone'],['diet',9,'s','Diet'],['invited',10,'s','Invite Sent?'],['rsvp',11,'s','RSVP'],['stay',22,'s','Needs Stay?'],['room',23,'s','Room No.'],['transport',24,'s','Needs Transport?'],['travel',25,'s','Travel Details'],['notes',26,'s','Notes']] },
+  { coll: 'guests', sheet: 'Guests', hdr: 5, stop: 'name', fnCols: [12, 21], cols: [['name',2,'s','Guest Name'],['group',3,'s','Family / Group'],['side',4,'s','Side'],['cat',5,'s','Category'],['age',6,'s','Age Group'],['city',7,'s','City'],['phone',8,'s','Phone'],['diet',9,'s','Diet'],['invited',10,'s','Invite Sent?'],['rsvp',11,'s','RSVP'],['stay',22,'s','Needs Stay?'],['room',23,'s','Room No.'],['transport',24,'s','Needs Transport?'],['travel',25,'s','Travel Details'],['notes',26,'s','Notes'],['plus',27,'n','Coming with them (+)',1]] },
   { coll: 'hotels', sheet: 'Hotels', hdr: 5, stop: 'hotel', cols: [['hotel',1,'s','Hotel / Venue Name'],['type',2,'s','Room Type'],['rooms',3,'n','Rooms Available'],['pax',4,'n','Persons per Room'],['rate',5,'n','Rate per Night']] },
   { coll: 'vehicles', sheet: 'Vehicles', hdr: 5, stop: 'operator', cols: [['operator',1,'s','Operator / Vendor'],['type',2,'s','Vehicle Type'],['count',3,'n','Vehicles Available'],['seats',4,'n','Seats per Vehicle'],['rate',5,'n','Rate per Trip']] },
   { coll: 'roomAlloc', sheet: 'Room Allocation', hdr: 5, stop: 'group', cols: [['group',1,'s','Family / Group'],['hotelType',2,'s','Hotel & Room Type'],['rooms',3,'n','Rooms Booked'],['in',4,'d','Check-in'],['out',5,'d','Check-out']] },
@@ -46,7 +46,8 @@ function readTable(wb, sp) {
     if (!sv) { if (r > hdr + 1 || true) break; }
     if (sp.skip && sv === sp.skip) continue;
     const row = { id: uid() };
-    sp.cols.forEach(c => { const v = cellVal(ws, r, c[1], c[2]); if (v != null) row[c[0]] = v; });
+    // a column marked 1 was added later: older files may have something else there, so its header has to match
+    sp.cols.forEach(c => { if (c[4] && cellVal(ws, hdr, c[1], 's') !== c[3]) return; const v = cellVal(ws, r, c[1], c[2]); if (v != null) row[c[0]] = v; });
     if (sp.fnCols) {
       row.fn = {};
       for (let c = sp.fnCols[0]; c <= sp.fnCols[1]; c++) {

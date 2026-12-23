@@ -19,7 +19,13 @@
     "Everyone": "सब लोग", "Bride's side": "दुल्हन पक्ष", "Groom's side": "दूल्हा पक्ष", "Type a message": "संदेश लिखें", "Send": "भेजें", "Your name in chat": "चैट में आपका नाम", "No messages yet. Say hello!": "अभी कोई संदेश नहीं। नमस्ते कहिए!", "Loading…": "लोड हो रहा है…",
     "Wedding bingo": "शादी बिंगो", "Tap a square when you've done it. Three in a row is a bingo!": "काम पूरा होने पर खाने पर टैप करें। एक लाइन पूरी = बिंगो!", "Leaderboard": "लीडरबोर्ड", "line": "लाइन", "lines": "लाइन", "square": "खाना", "squares": "खाने", "Be the first on the board!": "बोर्ड पर पहले आप आइए!", "waiting for the couple's OK": "जोड़े की मंज़ूरी का इंतज़ार",
     "Add this app to your home screen": "इस ऐप को होम स्क्रीन पर जोड़ें", "Add to home screen": "होम स्क्रीन पर जोड़ें", "On iPhone: tap Share, then Add to Home Screen.": "iPhone पर: Share दबाएँ, फिर Add to Home Screen।",
-    "Function": "कार्यक्रम", "Dear": "प्रिय",
+    "Function": "कार्यक्रम", "Dear": "प्रिय", "Your table": "आपकी टेबल",
+    "Photo IDs for the hotel": "होटल के लिए फ़ोटो पहचान पत्र", "The hotel needs a photo ID for every adult. Send them now and check-in is quick.": "होटल को हर बड़े व्यक्ति का फ़ोटो पहचान पत्र चाहिए। अभी भेज दें, तो चेक-इन जल्दी होगा।",
+    "Remove": "हटाएँ", "Add another": "एक और जोड़ें", "Add an ID": "पहचान पत्र जोड़ें", "Name on the ID": "पहचान पत्र पर नाम", "Which ID?": "कौन सा पहचान पत्र?",
+    "For Aadhaar, use a masked copy: only the last 4 digits show. You can download one from the UIDAI website or app.": "आधार के लिए मास्क्ड कॉपी भेजें, जिसमें सिर्फ़ आख़िरी 4 अंक दिखते हैं। इसे UIDAI की वेबसाइट या ऐप से डाउनलोड कर सकते हैं।",
+    "I agree to share this with the couple, their wedding planner ({x}) and their hotel, for check-in only. It is stored encrypted and deleted after the wedding.": "मैं इसे सिर्फ़ चेक-इन के लिए जोड़े, उनके वेडिंग प्लानर ({x}) और उनके होटल के साथ साझा करने को सहमत हूँ। यह सुरक्षित (एन्क्रिप्टेड) रखा जाता है और शादी के बाद हटा दिया जाता है।",
+    "I agree to share this with the couple and their hotel, for check-in only. It is stored encrypted and deleted after the wedding.": "मैं इसे सिर्फ़ चेक-इन के लिए जोड़े और उनके होटल के साथ साझा करने को सहमत हूँ। यह सुरक्षित (एन्क्रिप्टेड) रखा जाता है और शादी के बाद हटा दिया जाता है।", "days after": "दिन बाद",
+    "Choose the photo and send": "फ़ोटो चुनें और भेजें", "Type the name first": "पहले नाम लिखें", "Tick the box to agree first": "पहले सहमति पर टिक करें", "Sending…": "भेज रहे हैं…", "Sent. Thank you!": "भेज दिया। धन्यवाद!", "Remove this ID?": "यह पहचान पत्र हटाएँ?",
     "Live now": "अभी चल रहा है", "Photo challenge": "फ़ोटो चैलेंज", "Your score": "आपके अंक", "points": "अंक", "Rank": "रैंक", "Your badges": "आपके बैज",
     "Bingo": "बिंगो", "Quiz": "क्विज़", "Polls": "पोल", "Hunt": "खोज", "Songs": "गाने", "Joota": "जूता", "Scores": "स्कोर",
     "Swap a square": "खाना बदलें", "Tap a square you can't do to swap it for a new one.": "जो काम नहीं हो सकता, उस खाने पर टैप करें, नया मिलेगा।", "Cancel": "रद्द करें",
@@ -178,6 +184,7 @@
     var nx = nextEvent();
     if (nx && (!live || nx.id !== live.id)) h += '<div class="card"><h2>' + esc(t("Next up")) + ": " + esc(nx.n) + '</h2><div class="mut">' + esc(nice(nx.d)) + (nx.v ? " · " + esc(nx.v) : "") + "</div>" + (nx.x ? "<p>" + esc(nx.x) + "</p>" : "") + '<div class="ev"><div class="acts" style="margin:0">' + evActs(nx) + "</div></div></div>";
     if (D.stay) h += stayCard(D.stay);
+    h += idsCard();
     h += rsvpCard();
     h += blessCard();
     h += '<div class="card"><a class="btn ghost wide" href="' + esc(D.invite) + '">💌 ' + esc(t("Open your invitation")) + "</a></div>";
@@ -188,6 +195,7 @@
     bindInstall(m);
     bindReacts(m);
     bindBless(m);
+    bindIds(m);
     bindJump(m);
     var rc = $("[data-recap]", m); if (rc) rc.onclick = recapView;
   }
@@ -223,6 +231,37 @@
     return '<div class="card score"><div class="row"><div class="sp"><h2 style="margin:0">🏆 ' + esc(t("Your score")) + '</h2><div class="mut">' + esc(t("Rank")) + " #" + me.rank + " / " + me.of + '</div></div><div class="big">' + me.pts + '<small> ' + esc(t("points")) + "</small></div></div>" +
       (me.badges.length ? '<div class="badges">' + me.badges.map(function (b) { return '<span class="badge" title="' + esc(b.name) + '">' + b.icon + " " + esc(b.name) + "</span>"; }).join("") + "</div>" : "") +
       (on("games") ? '<button class="btn sm ghost" style="margin-top:10px" data-jump="games:scores">' + esc(t("Family leaderboard")) + " ›</button>" : "") + "</div>";
+  }
+
+  /* ---------- photo IDs for the hotel ---------- */
+  function idsCard() {
+    var I = D.ids; if (!I) return "";
+    var h = '<div class="card" id="ids"><h2>🪪 ' + esc(t("Photo IDs for the hotel")) + '</h2><p class="mut">' + esc(t("The hotel needs a photo ID for every adult. Send them now and check-in is quick.")) + "</p>" + (I.note ? '<p>' + esc(I.note) + "</p>" : "");
+    if (I.list.length) h += '<ul class="idl">' + I.list.map(function (x) { return "<li><span><b>" + esc(x.name) + '</b> <span class="mut">' + esc(x.label) + '</span></span><button class="lnk" data-iddrop="' + esc(x.id) + '">' + esc(t("Remove")) + "</button></li>"; }).join("") + "</ul>";
+    h += '<details' + (I.list.length ? "" : " open") + '><summary>' + esc(t(I.list.length ? "Add another" : "Add an ID")) + '</summary><label class="field">' + esc(t("Name on the ID")) + '<input class="inp" maxlength="80" autocomplete="off" data-idname></label><label class="field">' + esc(t("Which ID?")) + '<select class="inp" data-idtype>' + Object.keys(I.types).map(function (k) { return '<option value="' + k + '">' + esc(I.types[k]) + "</option>"; }).join("") + "</select></label>" +
+      '<p class="mut" data-idmask>' + esc(t("For Aadhaar, use a masked copy: only the last 4 digits show. You can download one from the UIDAI website or app.")) + "</p>" +
+      '<label class="chk"><input type="checkbox" data-idok> <span>' + esc(I.by ? t("I agree to share this with the couple, their wedding planner ({x}) and their hotel, for check-in only. It is stored encrypted and deleted after the wedding.").replace("{x}", I.by) : t("I agree to share this with the couple and their hotel, for check-in only. It is stored encrypted and deleted after the wedding.")) + ' <span class="mut">(' + I.days + " " + esc(t("days after")) + ")</span></span></label>" +
+      '<label class="btn wide" data-idbtn>' + esc(t("Choose the photo and send")) + '<input type="file" accept="image/*" class="hide" data-idfile></label></details></div>';
+    return h;
+  }
+  function bindIds(m) {
+    if (!D.ids) return;
+    var f = $("[data-idfile]", m), ty = $("[data-idtype]", m), mask = $("[data-idmask]", m), btn = $("[data-idbtn]", m);
+    ty.onchange = function () { mask.style.display = ty.value === "aadhaar" ? "" : "none"; };
+    // The checks come before the photo picker opens, so nobody picks a photo and then finds something missing.
+    f.onclick = function (ev) {
+      if (!$("[data-idname]", m).value.trim()) { ev.preventDefault(); toast(t("Type the name first")); $("[data-idname]", m).focus(); }
+      else if (!$("[data-idok]", m).checked) { ev.preventDefault(); toast(t("Tick the box to agree first")); }
+    };
+    f.onchange = function () {
+      var file = f.files && f.files[0]; f.value = ""; if (!file || busy) return;
+      busy = true; btn.style.opacity = ".55"; toast(t("Sending…"));
+      loadImg(file).then(function (bmp) { return shrink(bmp, 1800, 0.85); }).then(function (x) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(x.blob); }); })
+        .then(function (url) { return api({ op: "idAdd", name: $("[data-idname]", m).value.trim(), type: ty.value, image: url, consent: true }); })
+        .then(function (r) { D.ids.list = r.list; busy = false; draw(); toast(t("Sent. Thank you!")); chime(); })
+        .catch(function (e) { busy = false; btn.style.opacity = ""; toast(e.message || "Couldn't send that photo. Please try again."); });
+    };
+    Array.prototype.forEach.call(m.querySelectorAll("[data-iddrop]"), function (b) { b.onclick = function () { if (!confirm(t("Remove this ID?"))) return; b.disabled = true; api({ op: "idDrop", id: b.getAttribute("data-iddrop") }).then(function (r) { D.ids.list = r.list; draw(); }).catch(function (e) { b.disabled = false; toast(e.message); }); }; });
   }
 
   /* ---------- reactions (announcements and photos) ---------- */
@@ -339,7 +378,7 @@
     m.innerHTML = '<div class="card"><h2>' + esc(t("Schedule")) + "</h2>" + D.events.map(function (e) {
       var p = parts(e.d);
       return '<div class="ev"><div class="when">' + (p ? "<b>" + p.d + "</b><span>" + MON[p.mo - 1] + "</span>" : "<b>·</b>") + '</div><div class="sp"><h3>' + esc(e.ic ? e.ic + " " : "") + esc(e.n) + (nx && nx.id === e.id ? '<span class="next">' + esc(t("Next up")) + "</span>" : "") + '</h3><div class="mut">' + esc(nice(e.d)) + "</div>" +
-        (e.v ? "<div>" + esc(e.v) + "</div>" : "") + (e.x ? '<div class="mut" style="margin-top:4px">' + esc(e.x) + "</div>" : "") + '<div class="acts">' + evActs(e) + "</div></div></div>";
+        (e.v ? "<div>" + esc(e.v) + "</div>" : "") + (D.table && D.table[e.id] ? '<div class="tbl">🪑 ' + esc(t("Your table")) + ": <b>" + esc(D.table[e.id]) + "</b></div>" : "") + (e.x ? '<div class="mut" style="margin-top:4px">' + esc(e.x) + "</div>" : "") + '<div class="acts">' + evActs(e) + "</div></div></div>";
     }).join("") + "</div>";
     bindEvActs(m);
   }

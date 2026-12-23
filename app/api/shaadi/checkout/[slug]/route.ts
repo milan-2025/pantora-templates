@@ -39,7 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     await payload.update({
       collection: "invites",
       id: invite.id,
-      data: { orderId: order.orderId, orderPlan: plan, contactEmail: email, amount: quote.total, promoCode: coupon ?? "" },
+      data: { orderId: order.orderId, orderPlan: plan, contactEmail: email, amount: quote.total, promoCode: coupon ?? "", checkoutAt: new Date().toISOString(), ...(phone ? { contactPhone: phone } : {}) },
       overrideAccess: true,
     });
     return NextResponse.json({ orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null });

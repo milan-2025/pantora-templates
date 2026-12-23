@@ -158,6 +158,41 @@ describe("planner ↔ invite through the server", () => {
     expect(invite(inv.id).updatedAt).toBe(at);
   });
 
+  it("marks a family as sent in the guest list when it is sent from the PDF maker or the invite editor", async () => {
+    const p = await server.createPlanner(fakePayload, "o@x.in", PS);
+    const inv = await ip.createInviteFor(fakePayload, p);
+    const pdf = await import("@/app/api/pdf-invites/[slug]/route"), studio = await import("@/app/api/shaadi/invites/[slug]/route");
+    const ctx = { params: Promise.resolve({ slug: inv.slug as string }) };
+    const req = (method: string, body: unknown) => new Request("http://localhost/x", { method, headers: { "x-edit-token": inv.editToken, "x-edit-session": "s1" }, body: JSON.stringify(body) });
+    const sent = () => planner(p.id).state.guests.map((g: { invited?: string }) => g.invited === "Yes");
+    const marks = () => invite(inv.id).state.gu.map((g: { s?: number }) => Boolean(g.s));
+    expect(sent()).toEqual([false, false, false, false]);
+
+    expect((await pdf.POST(req("POST", { sent: ["sharma-family"], on: true }), ctx)).status).toBe(200);
+    expect([sent(), marks()]).toEqual([[true, true, false, false], [true, false]]);
+    expect(fakePayload.db["planner-history"].at(-1).summary).toBe("Invite sent to Sharma family");
+
+    // An invite editor opened before that doesn't know about it: its next save marks Priya and undoes nothing.
+    const old = { ...invite(inv.id).state, gu: invite(inv.id).state.gu.map((g: { n: string; s?: number }) => ({ ...g, s: g.n === "Priya" ? 1 : undefined })) };
+    expect((await studio.PUT(req("PUT", { state: old }), ctx)).status).toBe(200);
+    expect([sent(), marks()]).toEqual([[true, true, true, false], [true, true]]);
+    const rev = planner(p.id).rev;
+    await studio.PUT(req("PUT", { state: old }), ctx); // nothing new: the planner isn't saved again
+    expect(planner(p.id).rev).toBe(rev);
+
+    await pdf.POST(req("POST", { sent: ["sharma-family"], on: false }), ctx);
+    expect([sent(), marks()]).toEqual([[false, false, true, false], [false, true]]);
+  });
+
+  it("says how long the invite in the bundle lasts, from the admin setting", async () => {
+    const p = await server.createPlanner(fakePayload, "o@x.in", PS), was = fakePayload.globals["invite-plans"];
+    fakePayload.globals["invite-plans"] = { validityMonths: 6 };
+    expect((await ip.inviteSummary(fakePayload, p)).bundle.months).toBe(6);
+    fakePayload.globals["invite-plans"] = was;
+    const { STUDIO_HTML } = (await import("@/lib/shaadi/studioHtml")) as Record<string, string>;
+    expect(STUDIO_HTML).not.toMatch(/12 months/i);
+  });
+
   it("puts RSVPs into the guest list, and unmatched ones on the review list", async () => {
     const p = await server.createPlanner(fakePayload, "o@x.in", PS);
     const inv = await ip.createInviteFor(fakePayload, p);
@@ -234,6 +269,27 @@ describe("planner ↔ invite through the server", () => {
     // Paying again (webhook + verify) changes nothing
     await server.markPlannerPaid(fakePayload, "ord_p", "pay_p");
     expect(fakePayload.db["photo-galleries"]).toHaveLength(1);
+  });
+
+  it.each([["Planner + Invite bundle", {}], ["Shaadi pack", { orderPack: true }]])("%s includes the invite website and the PDF invites", async (_name, order) => {
+    const { loadGuestPdf, makePdf } = await import("@/lib/pdfInvite/server");
+    const p = await server.createPlanner(fakePayload, "both@x.in", PS);
+    const slug = String((await ip.createInviteFor(fakePayload, p)).slug);
+    expect(await loadGuestPdf(fakePayload, slug)).toBeNull(); // not before paying
+    const fam = (await server.getPlans(fakePayload)).find((x) => x.planId === "family")!;
+    await fakePayload.update({ collection: "planners", id: p.id, data: { orderId: "ord_both", orderPlan: fam.id, orderAmount: 2499, orderBundle: true, ...order } });
+    await server.markPlannerPaid(fakePayload, "ord_both");
+    // The website, with a link per family…
+    expect(await ip.inviteSummary(fakePayload, planner(p.id))).toMatchObject({ live: true, premium: true, links: { Priya: expect.stringMatching(/\/priya$/) } });
+    // …and the PDF, for everyone and per family, without designing anything first.
+    expect((await makePdf((await loadGuestPdf(fakePayload, slug))!))!.bytes.length).toBeGreaterThan(1000);
+    const priya = (await loadGuestPdf(fakePayload, slug, "priya"))!;
+    expect(priya.events.map((e) => e.n)).toEqual(["Sangeet", "Wedding"]);
+    expect((await makePdf(priya))!.bytes.length).toBeGreaterThan(1000);
+    // The payment email offers both.
+    const mail = vi.mocked(sendWithBrevo).mock.calls.map((c) => c[0]).find((m) => /plan is active/.test(m.subject))!;
+    expect(String(mail.html)).toContain(`/i/${slug}`);
+    expect(String(mail.html)).toContain("/planner#pdfinvite");
   });
 
   it("Shaadi pack makes a new gallery when the couple has none", async () => {

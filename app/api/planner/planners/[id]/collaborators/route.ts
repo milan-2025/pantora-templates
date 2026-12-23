@@ -21,20 +21,23 @@ export const POST = route(async (req, { id }) => {
 });
 
 /**
- * PATCH { email, photos?: boolean, invite?: boolean, hide?: string[] }: who may edit the photo gallery and the invite,
+ * PATCH { email, photos?: boolean, invite?: boolean, ids?: boolean, hide?: string[] }: who may edit the photo gallery and the invite,
  * and which pages (budget, vendors, payments, shagun) are hidden from that person.
  * PATCH { email, password }: a new password for a family member whose login was made on this planner.
  */
 export const PATCH = route(async (req, { id }) => {
   const payload = await getPayloadClient();
-  const { doc, role } = await openPlanner(req, payload, id);
+  const { doc, role, subject } = await openPlanner(req, payload, id);
   if (!manages(role)) throw new PlannerError("Only the planner's owner can change this", 403);
   const b = await body(req);
   if (b.password !== undefined) {
     if (!rateLimit(`planner-collab-pw:${clientIp(req)}`, 20, 3600_000)) throw new PlannerError("Too many changes. Please try later.", 429);
     return { collaborators: await resetCollaboratorPassword(payload, doc, b.email, b.password) };
   }
-  return { collaborators: await setCollaboratorAccess(payload, doc, b.email, { photos: b.photos, invite: b.invite, hide: b.hide }) };
+  return { collaborators: await setCollaboratorAccess(payload, doc, b.email, { photos: b.photos, invite: b.invite, 
+    // Guests' photo IDs are the couple's call alone: not support's, and not an admin's edit pass.
+    ids: role === "owner" && !subject.startsWith("admin:") ? b.ids : undefined,
+    hide: b.hide }) };
 });
 
 /** DELETE { email }: the owner (or support) removes someone, or a family member leaves. */

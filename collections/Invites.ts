@@ -234,6 +234,7 @@ export const Invites: CollectionConfig = {
       admin: { initCollapsed: true },
       fields: [
         { name: "contactEmail", type: "email" },
+        { name: "contactPhone", type: "text", label: "Mobile", admin: { description: "Given at checkout, when they typed one." } },
         { name: "promoCode", type: "text", admin: { readOnly: true } },
         { name: "orderId", type: "text", index: true, admin: { readOnly: true } },
         {
@@ -243,6 +244,7 @@ export const Invites: CollectionConfig = {
           admin: { readOnly: true, description: "The plan being paid for; becomes the plan once payment is confirmed" },
         },
         { name: "paymentId", type: "text", admin: { readOnly: true } },
+        { name: "checkoutAt", type: "date", label: "Payment started", admin: { readOnly: true, description: "When they last opened the payment window. Used by Follow-ups." } },
       ],
     },
     {

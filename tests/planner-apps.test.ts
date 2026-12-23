@@ -255,15 +255,34 @@ describe("planner ↔ photo gallery and invite, through the API", () => {
     const out = await patch("e@x.in", "o@x.in", { invite: false, photos: true });
     expect(out.json.collaborators).toEqual([
       // login: whether a password login was made for them from this planner's Sharing page (shown to the couple)
-      { email: "e@x.in", role: "editor", photos: true, invite: false, login: false, hide: [] },
-      { email: "v@x.in", role: "viewer", photos: false, invite: true, login: false, hide: [] },
+      { email: "e@x.in", role: "editor", photos: true, invite: false, ids: false, login: false, hide: [] },
+      { email: "v@x.in", role: "viewer", photos: false, invite: true, ids: false, login: false, hide: [] },
     ]);
     expect((await inviteApi(p.id, "e@x.in", { op: "open" })).status).toBe(403);
     expect((await inviteApi(p.id, "e@x.in")).json).toMatchObject({ canEdit: false, embed: null });
     expect((await photos(p.id, "e@x.in", { op: "open" })).status).toBe(200);
     // The planner tells each person what they may edit
     const m = await server.meta(fakePayload as never, planner(p.id), "editor", "e@x.in");
-    expect(m.sections).toEqual({ photos: true, invite: false });
+    expect(m.sections).toEqual({ photos: true, invite: false, ids: false });
+  });
+
+  it("Shaadi pack checkout: open to a couple using the free gallery, refused once the pack is bought", async () => {
+    const { POST } = await import("@/app/api/planner/planners/[id]/checkout/route");
+    const buy = async (id: string) => json(await POST(req(`http://localhost/api/planner/planners/${id}/checkout`, { auth: bearer("o@x.in"), body: { plan: "pack" } }), ctx({ id })));
+    const p = await family();
+    const slug = (await photos(p.id, "o@x.in", { op: "open" })).json.slug;
+    expect(planner(p.id).photoGallery).toBe(slug);
+    const order = await buy(p.id);
+    expect(order).toMatchObject({ status: 200, json: { orderId: expect.any(String), total: 4499 } });
+    expect(planner(p.id)).toMatchObject({ orderId: order.json.orderId, orderPack: true, orderBundle: true, orderPaid: false });
+    await server.markPlannerPaid(fakePayload as never, order.json.orderId, "pay_1");
+    expect(gallery(slug)).toMatchObject({ plan: "premium", paymentStatus: "paid" });
+    const again = await buy(p.id);
+    expect(again.status).toBeGreaterThanOrEqual(400);
+    expect(again.json.error).toMatch(/already has the Shaadi pack/);
+    // Older pack orders have no packAt, only the note on their gallery.
+    await fakePayload.update({ collection: "planners", id: p.id, data: { packAt: null } });
+    expect((await buy(p.id)).json.error).toMatch(/already has the Shaadi pack/);
   });
 
   it("Shaadi pack: one payment upgrades the free gallery already in use and makes the invite live", async () => {
