@@ -10,6 +10,11 @@ import type { Payload } from "payload";
 import type { ApplyResult, ContentPlan } from "./publish";
 
 export const FAMILY_WORDING_RELEASE_ID = "2026-12-family-wording";
+/**
+ * The same step again for Grand. The first id already ran on the live data (from the pull request's Hostinger
+ * preview, which uses the live database) before Grand's line was added here. Safe to repeat.
+ */
+export const FAMILY_WORDING_GRAND_RELEASE_ID = "2026-12-family-wording-grand";
 
 const OLD_LINE = /^\s*Invite (\d+) family members?( to plan with you| or your planner)\s*$/i;
 

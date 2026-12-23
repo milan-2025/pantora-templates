@@ -33,6 +33,15 @@ describe("family wording release", () => {
     ]);
   });
 
+  it("finishes Grand on a site where Family and the trial are already reworded", async () => {
+    const s = site([
+      { id: "f", name: "Family", features: [{ text: "You + 3 family members" }] },
+      { id: "g", name: "Grand", features: [{ text: "Invite 10 family members or your planner" }] },
+    ]);
+    await (await planFamilyWordingRelease(s.payload)).apply();
+    expect(s.writes).toEqual([{ id: "g", features: [{ text: "You + 10 family members or your planner" }] }]);
+  });
+
   it("keeps wording changed in the admin, and plans without features", async () => {
     const s = site([{ id: "f", name: "Family", features: [{ text: "Plan with 3 of your family" }] }, { id: "x", name: "New" }]);
     expect((await planFamilyWordingRelease(s.payload)).changes).toEqual([]);
