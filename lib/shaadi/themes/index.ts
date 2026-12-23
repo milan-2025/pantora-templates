@@ -11,6 +11,7 @@
  */
 import { markPreview } from "@/lib/previewMark";
 import { THEME_HTML as CHHATRI } from "./chhatriHtml";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 import { THEME_HTML as JALRANG } from "./jalrangHtml";
 import { THEME_HTML as ROSHNI } from "./roshniHtml";
 import { THEME_HTML as SAFAR } from "./safarHtml";
@@ -40,8 +41,6 @@ export type ThemeInvite = {
   plan?: string;
   live: boolean;
 };
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** JSON that is safe inside <script>: no "</script>", no "<!--", no line separators that break older parsers. */
 export const scriptJson = (v: unknown) =>

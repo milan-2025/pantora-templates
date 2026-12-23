@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 import { LEGACY_REDIRECTS } from "./lib/siteLinks";
 import { safeFilename } from "./lib/chunkNames";
+import { CSP_REPORT_ONLY, PERMISSIONS_POLICY } from "./lib/securityHeaders";
 
 /** Sent with every response. Pages that must never be framed add X-Frame-Options: DENY below (later rules win). */
 const SECURITY_HEADERS = [
@@ -10,10 +11,22 @@ const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // The planner shows the invite editor and photo gallery from this site in frames, so same-site framing stays allowed.
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // Microphone (voice notes in the planner and workout) and camera only for this site, never for embedded pages.
+  { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
+  { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
+  { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
 ];
 
+/**
+ * The site's own Cloudinary account. The image optimizer only fetches from it, so nobody can make the server load
+ * and process images from an account they control. Read from CLOUDINARY_URL (cloudinary://key:secret@<cloud>) or
+ * CLOUDINARY_CLOUD_NAME; the fallback is the live account, for builds that don't see those variables.
+ */
+const cloudinaryCloud =
+  /@([a-z0-9_-]+)\/?$/i.exec(process.env.CLOUDINARY_URL ?? "")?.[1] || process.env.CLOUDINARY_CLOUD_NAME || "blyg9ch6";
+
 const nextConfig: NextConfig = {
-  experimental: { cpus: 2 },
+  experimental: { cpus: 2, globalNotFound: true },
   poweredByHeader: false,
   // Pages refresh every few minutes. Without this, the CDN may keep serving a page for up to a year after it goes
   // stale, and an old page points at script files that the next deploy has deleted ("This page couldn't load").
@@ -80,12 +93,13 @@ const nextConfig: NextConfig = {
       { source: "/workout-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/hostbook-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       // LeadFlow CRM screens and files: always check with the server, so the CDN doesn't keep serving an old page after a deploy.
-      { source: "/CRM/:path*", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      { source: "/CRM/:path*", headers: [{ key: "Cache-Control", value: "no-cache" }, ...noindex] },
+      { source: "/CRM", headers: noindex },
       { source: "/planner/share/:token*", headers: [...noindex, { key: "X-Frame-Options", value: "DENY" }] },
     ];
   },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: `/${cloudinaryCloud}/**` }],
   },
 };
 

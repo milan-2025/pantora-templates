@@ -9,7 +9,7 @@ const SHELL = "stays-shell-v1";
 const STATIC = "stays-static-v1";
 const IMG = "stays-offline-img";
 
-const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>
+const OFFLINE_HTML = `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>
 <style>body{font-family:system-ui,sans-serif;background:#fbf5ea;color:#3b1f4a;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}a{color:#1f7a74}</style></head>
 <body><div><h1>You're offline</h1><p>Open the stays dashboard once while online on this device, and it will work offline after that.</p><p><a href="/stays/admin">Try again</a></p></div></body></html>`;
 

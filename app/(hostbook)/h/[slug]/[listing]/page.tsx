@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { getPublicSite } from "@/lib/hostbook/server";
+import { fitDescription } from "@/lib/metaText";
 import { SITE_PATH, listingIdFromPath, listingPath } from "@/lib/hostbook/site";
 import { cld, siteName } from "@/components/hostbook/site/SiteParts";
 import { ListingView } from "@/components/hostbook/site/ListingView";
@@ -21,15 +22,17 @@ export async function generateMetadata(args: Args): Promise<Metadata> {
   const d = await load(args);
   if (!d) return { title: "Not found", robots: { index: false } };
   const { s, l } = d;
-  const title = `${l.name} · ${siteName(s)}`;
-  const description = (l.headline || l.description || `Book ${l.name} directly with the host on WhatsApp.`).replace(/\s+/g, " ").slice(0, 155);
+  const title = `${l.name} | ${siteName(s)}`;
+  const description = fitDescription(l.headline || l.description, `Book ${l.name} directly with the host on WhatsApp.`);
+  // A listing with no photos of its own shares the site's cover, or another listing's photo.
+  const image = l.photos[0] || s.site.heroUrl || s.listings.find((x) => x.photos[0])?.photos[0];
   const url = `${SITE_PATH}/${s.slug}/${listingPath(l)}`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", siteName: siteName(s), ...(l.photos[0] ? { images: [{ url: cld(l.photos[0], 1200) }] } : {}) },
-    twitter: { card: l.photos[0] ? "summary_large_image" : "summary" },
+    openGraph: { title, description, url, type: "website", siteName: siteName(s), ...(image ? { images: [{ url: cld(image, 1200) }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary" },
   };
 }
 

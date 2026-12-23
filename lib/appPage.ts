@@ -1,10 +1,9 @@
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 /**
  * Shared pieces for the app landing pages written as HTML strings (invite maker, photo sharing) and for the
  * others through their own markup: a call-to-action bar fixed to the bottom on phones, and Google's
  * SoftwareApplication data with live prices. Client-safe (no server imports).
  */
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /**
  * A button fixed to the bottom of the screen on phones. It appears once the visitor scrolls past the first screen

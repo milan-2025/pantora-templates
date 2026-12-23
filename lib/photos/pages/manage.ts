@@ -188,6 +188,7 @@ var SLUG=${jsonScript(o.slug)},TK="pt-photos:"+SLUG,token="",M=null,filter="all"
 /* Inside the wedding planner's Photos page (#em=1) the key is a short-lived pass: it isn't kept, and when it runs out the planner sends a new one. */
 (function(){var f=location.hash.match(/[#&]f=(review|hidden)\\b/);if(f)filter=f[1];var h=location.hash.match(/k=([a-f0-9]{16,64})/);EMB=/(^|[#&])em=1/.test(location.hash)&&window.parent!==window;if(EMB)document.documentElement.classList.add("emb");
  if(h){token=h[1];if(!EMB)lsSet(TK,token);history.replaceState(null,"",location.pathname+location.search)}else token=lsGet(TK)||""})();
+window.PTReviewProof=function(){return token?{"x-review-slug":SLUG,"x-edit-token":token}:null};
 function tell(t,d){if(EMB)try{window.parent.postMessage({type:"pt-photos-"+t,slug:SLUG,data:d||null},location.origin)}catch(e){}}
 window.addEventListener("message",function(e){if(!EMB||e.origin!==location.origin||!e.data)return;
  if(e.data.type==="pt-photos-key"&&e.data.key){token=e.data.key;boot()}

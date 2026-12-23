@@ -3,6 +3,7 @@ import { trackingScript } from "@/lib/tracking";
 import { REVIEWS_CSS, reviewsHtml, type Review } from "@/lib/reviews";
 import { appJsonLd, jsonLdScript, stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
+import { whatsappHref, type SupportWhatsApp } from "@/lib/supportWhatsApp";
 import { BRAND_HEAD } from "@/lib/brand";
 import { DEFAULT_BOOK_PRICE } from "@/lib/photos/book";
 import { planFeatures, renewalFor, type PhotoPlan } from "@/lib/photos/core";
@@ -52,7 +53,7 @@ function onlineSpan(plans: PhotoPlan[]) {
   return lo === hi ? say(lo) : `${say(lo)} to ${say(hi)}`;
 }
 
-export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; bookPrice?: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number; pack?: { on: boolean; price: number; photoPlan?: string } | null }) {
+export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPrice: number; bookPrice?: number; site: string; source: string; reviews?: Review[]; v?: string | null; freeGraceDays?: number; paidGraceDays?: number; pack?: { on: boolean; price: number; photoPlan?: string } | null; whatsapp?: SupportWhatsApp | null }) {
   const hero = pickVariant("photos", o.v).headline;
   // The shortest real review (ticked in the admin) becomes a proof line under the hero buttons.
   const proof = (o.reviews ?? []).filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0];
@@ -71,8 +72,8 @@ export function landingHtml(o: { plans: PhotoPlan[]; banner: string; renewalPric
 </section>`,
     )
     .join("");
-  const title = "Wedding Photo Sharing: one link for every wedding photo and video | Pandora Templates";
-  const description = `Share all your wedding photos and videos with family in one beautiful link. Albums for every function, QR code for the venue, guest uploads. Start free, plans from ${inr(Math.min(...paid.map((p) => p.price)))}.`;
+  const title = "Wedding Photo Sharing: every photo in one link | Pandora Templates";
+  const description = `Share all your wedding photos and videos in one link: albums for every function, a QR code for the venue and guest uploads. Start free, plans from ${inr(Math.min(...paid.map((p) => p.price)))}.`;
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
 
   const body = `
@@ -205,7 +206,7 @@ ${reviewsHtml(o.reviews ?? [], "Couples sharing their photos")}
 ${stickyCtaHtml("Create my gallery, free", "#start", { bg: "#7a1424", fg: "#fff" })}
 <footer class="ft"><div class="w ft-in">
  <a class="logo" href="/"><img src="/icon.svg" alt="" width="26" height="26">Pandora Templates</a>
- <nav aria-label="More from Pandora Templates"><a href="/photos/demo" data-demo="footer">Sample gallery</a><a href="/shaadi">Wedding invite maker</a><a href="/planner">Online wedding planner</a><a href="/shaadi-pack">Shaadi Pack</a></nav>
+ <nav aria-label="More from Pandora Templates"><a href="/photos/demo" data-demo="footer">Sample gallery</a><a href="/shaadi">Wedding invite maker</a><a href="/planner">Online wedding planner</a><a href="/shaadi-pack">Shaadi Pack</a>${o.whatsapp ? `<a href="${esc(whatsappHref(o.whatsapp))}" target="_blank" rel="noopener">WhatsApp us</a>` : ""}</nav>
 </div></footer>
 
 <dialog id="signin"><div class="dlg">

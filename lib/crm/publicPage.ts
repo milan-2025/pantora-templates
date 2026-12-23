@@ -1,7 +1,7 @@
 /** Public project page and enquiry form: pure helpers (HTML rendering, validation). Everything shown is escaped. */
 
-export const escapeHtml = (s: unknown): string =>
-  String(s ?? "").replace(/[&<>"'`]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" })[c]!);
+import { escapeHtml } from "@/lib/escapeHtml";
+export { escapeHtml };
 
 /** Only plain https links are allowed for images (no javascript:, data:, http:). */
 export function safeHttpsUrl(u: unknown): string {
@@ -60,7 +60,7 @@ const priceRange = (m: { from: number | null; to: number | null }) =>
 
 function shell(o: { title: string; desc: string; cover: string; body: string; css?: string }) {
   const E = escapeHtml;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${E(o.title)}</title><meta name="description" content="${E(o.desc)}">
 <meta property="og:title" content="${E(o.title)}"><meta property="og:description" content="${E(o.desc)}">${o.cover ? `<meta property="og:image" content="${E(o.cover)}">` : ""}<meta property="og:type" content="website">
 <style>:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#e4e7ec;--ac:#1d4ed8;color-scheme:light dark}

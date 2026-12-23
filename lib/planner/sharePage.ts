@@ -3,8 +3,7 @@
  * Pure (no database), so it can be tested on its own.
  */
 import type { SharedRunSheet } from "./core";
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -51,7 +50,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 16px 30p
 .empty{text-align:center;color:var(--muted);padding:30px 10px}`;
 
 const shell = (title: string, body: string) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+  `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
   `<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#3B1F4A"><meta http-equiv="refresh" content="120"><title>${esc(title)}</title>` +
   `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;600&display=swap" rel="stylesheet">` +
   `<style>${CSS}</style></head><body>${body}<footer>View only · updates as the family edits · made with <a href="/planner">Pandora Wedding Planner</a></footer></body></html>`;

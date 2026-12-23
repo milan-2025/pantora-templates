@@ -10,6 +10,8 @@ import {
   familyPost, familyView, setGroupGoal, signVoice,
   passwordLogin, refreshedToken, sendReminders, setMyPassword, signPhoto, startLogin, subscribePush, verifyLogin, workoutHasPassword,
 } from "@/lib/workout/server";
+import { bearerMatches } from "@/lib/bearer";
+import { supportWhatsApp } from "@/lib/supportWhatsApp";
 
 /**
  * Every API call of the workout app (/workout), one file so the routes stay together:
@@ -62,10 +64,11 @@ async function handle(req: Request, ctx: Ctx) {
   }
   if (path === "plans" && m === "GET") {
     const [plans, s, reviews] = await Promise.all([getPlans(payload), getSettings(payload), getReviews(payload, "workout")]);
+    const whatsapp = await supportWhatsApp(payload, { number: s.whatsappNumber, message: s.whatsappMessage }, "Hi! I have a question about the Pandora workout app.");
     return {
       reviews,
       plans: plans.filter((p) => p.active || p.isFree).map(({ id, planId, name, price, durationDays, seats, photosPerWeek, isFree, tagline, badge, features }) => ({ id, planId, name, price, durationDays, seats, photosPerWeek, isFree, tagline, badge, features })),
-      freeDays: s.freeDays, offerText: s.offerText, whatsapp: s.whatsappNumber ? { number: s.whatsappNumber, message: s.whatsappMessage } : null,
+      freeDays: s.freeDays, offerText: s.offerText, whatsapp,
       moneyBack: s.moneyBackOn && s.moneyBackTiers.some((t) => t.months > 0) ? { tiers: s.moneyBackTiers.filter((t) => t.months > 0), rule: s.moneyBackRule } : null, friendOff: s.refOn ? s.refFriendOff : 0,
       milestones: s.milestones.filter((x) => x.active !== false).map((x) => ({ title: x.title, note: x.note, kind: x.kind, days: x.days })), groupMax: s.groupMax,
     };
@@ -73,7 +76,7 @@ async function handle(req: Request, ctx: Ctx) {
   if (path === "groups/preview" && m === "GET") return groupPreview(payload, url.searchParams.get("code"));
   if (path === "cron/reminders") {
     const secret = process.env.CRON_SECRET;
-    if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) throw new WorkoutError("Not allowed", 401);
+    if (!bearerMatches(req, secret)) throw new WorkoutError("Not allowed", 401);
     return sendReminders(payload);
   }
 

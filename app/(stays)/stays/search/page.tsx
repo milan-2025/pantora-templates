@@ -10,7 +10,13 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await loadSite();
-  return { title: `Search stays | ${settings.siteName}`, description: settings.seo.description, alternates: { canonical: "/stays/search" } };
+  return {
+    title: `Search stays | ${settings.siteName}`,
+    description: settings.seo.description,
+    alternates: { canonical: "/stays/search" },
+    openGraph: { title: "Search stays", description: settings.seo.description, siteName: settings.siteName, images: [settings.seo.ogImage || { url: "/og/stays.jpg", width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

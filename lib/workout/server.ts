@@ -10,15 +10,16 @@ import {
   type Milestone, type MoneyBackTier, type Row, type WOp, type WState,
 } from "./core";
 import { makeVapidKeys, sendPush, validSub, type PushSub, type VapidKeys } from "./push";
+import { appSecret } from "@/lib/appSecret";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 export { WorkoutError };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Payload documents are read loosely here
 type Doc = Record<string, any>;
 
-const secret = () => `${process.env.PAYLOAD_SECRET || "dev-secret-change-me"}:workout`;
+const secret = () => `${appSecret()}:workout`;
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const P = "workout-profiles" as const, M = "workout-memberships" as const, PL = "workout-plans" as const, G = "workout-groups" as const;
 const F = "workout-feed" as const, PH = "workout-photos" as const, CL = "workout-claims" as const, LG = "workout-logins" as const, PG = "workout-pledges" as const;
 

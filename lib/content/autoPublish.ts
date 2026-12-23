@@ -20,6 +20,7 @@ import { WORKOUT_FREE_MONTHS_RELEASE_ID, planWorkoutFreeMonthsRelease } from "./
 import { HOME_RELEASE_ID, planHomeRelease } from "./homeRelease";
 import { CHHATRI_INVITE_RELEASE_ID, CHHATRI_INVITE_RETRY_RELEASE_ID, planChhatriInviteRelease } from "./chhatriInviteRelease";
 import { FAMILY_WORDING_GRAND_RELEASE_ID, FAMILY_WORDING_RELEASE_ID, planFamilyWordingRelease } from "./familyWordingRelease";
+import { WORKOUT_SLUG_RELEASE_ID, planWorkoutSlugRelease } from "./workoutSlugRelease";
 
 /** The first content pack (homepage, workout page, blog posts); the admin page /api/admin/publish-content runs this one. */
 export const CONTENT_RELEASE_ID = "2026-11-homepage-workout-blog";
@@ -40,6 +41,7 @@ export const RELEASES: { id: string; plan: (payload: Payload) => Promise<Content
   { id: CHHATRI_INVITE_RETRY_RELEASE_ID, plan: planChhatriInviteRelease },
   { id: FAMILY_WORDING_RELEASE_ID, plan: planFamilyWordingRelease },
   { id: FAMILY_WORDING_GRAND_RELEASE_ID, plan: planFamilyWordingRelease },
+  { id: WORKOUT_SLUG_RELEASE_ID, plan: planWorkoutSlugRelease },
 ];
 
 type Marker = { _id: string; startedAt: Date; doneAt?: Date; changes?: string[]; notes?: string[] };

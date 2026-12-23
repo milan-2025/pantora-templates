@@ -8,6 +8,7 @@ import { ArrowRight, Download, ExternalLink, FileSpreadsheet, Gift, Mail, Messag
 import { buttonClasses } from "@/components/ui/Button";
 import { LogoMark } from "@/components/Logo";
 import { downloadPath, type ExtraItem } from "@/lib/deliverables";
+import { PRODUCT_SLUG_ALIASES } from "@/lib/siteLinks";
 
 /**
  * The next step after buying a sheet: the app made for the same job, which can import the sheet just bought.
@@ -20,7 +21,7 @@ const NEXT_STEP: Record<string, { title: string; text: string; cta: string; href
     cta: "Start the free trial",
     href: "/planner?v=family&utm_source=pandoratemplates&utm_medium=thank-you&utm_campaign=sheet-buyers",
   },
-  workout_challange: {
+  workout_challenge: {
     title: "Get the app for your challenge",
     text: "Pandora Workout shows today's workout, keeps your streak and brings friends in to keep you going. Import this tracker in a tap. Your first challenge is free.",
     cta: "Try the app free",
@@ -70,6 +71,7 @@ function ExtraButtons({ orderId, extras, addonId, size }: { orderId: string; ext
 }
 
 export function SuccessContent(p: Props) {
+  const nextStep = NEXT_STEP[p.productSlug] ?? NEXT_STEP[PRODUCT_SLUG_ALIASES[p.productSlug] ?? ""];
   useEffect(() => {
     if (!p.paid || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const colors = ["#3B1F4A", "#F2A93B", "#1F7A74", "#E0675A", "#FBE9C8"];
@@ -191,14 +193,14 @@ export function SuccessContent(p: Props) {
         </p>
       </div>
 
-      {p.paid && NEXT_STEP[p.productSlug] && (
+      {p.paid && nextStep && (
         <div className="mt-6 rounded-2xl border border-marigold/40 bg-cream p-5 text-left">
           <p className="flex items-center gap-2 font-serif text-lg text-plum">
-            <Sparkles className="size-5 text-marigold" /> {NEXT_STEP[p.productSlug].title}
+            <Sparkles className="size-5 text-marigold" /> {nextStep.title}
           </p>
-          <p className="mt-2 text-sm text-charcoal/80">{NEXT_STEP[p.productSlug].text}</p>
-          <a href={NEXT_STEP[p.productSlug].href} className={buttonClasses({ variant: "plum", className: "mt-4 w-full sm:w-auto" })}>
-            {NEXT_STEP[p.productSlug].cta} <ArrowRight className="size-4" />
+          <p className="mt-2 text-sm text-charcoal/80">{nextStep.text}</p>
+          <a href={nextStep.href} className={buttonClasses({ variant: "plum", className: "mt-4 w-full sm:w-auto" })}>
+            {nextStep.cta} <ArrowRight className="size-4" />
           </a>
         </div>
       )}

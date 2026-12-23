@@ -12,6 +12,7 @@ import {
   type AppSettings, type GuestStats, REACTIONS, SCREEN, TRIAL_HOURS, badgesOf, bingoBoard, bingoLines, bingoPool, cameraOpen, cleanMarks, cleanSettings, effectivePlan, emptyStats,
   featuresOn, freeCell, fullCard, guessValue, guessWinners, letterFor, makeKey, readKey, readStamp, scoreOf, sideOf, stampCode, stayOf, tablesOf, swapCandidates, swapWait, weddingOver,
 } from "@/lib/guestApp/core";
+import { appSecret } from "@/lib/appSecret";
 import { GAME_PACKS } from "@/lib/guestApp/packs";
 import { GuestIdError, addId, idsOfFamily, removeId } from "@/lib/guestIds/server";
 import { ID_TYPES, idSettings } from "@/lib/guestIds/core";
@@ -21,7 +22,7 @@ type Doc = Record<string, any>;
 
 const A = "guest-apps" as const;
 const P = "guest-app-posts" as const;
-const secret = () => process.env.PAYLOAD_SECRET || "dev-secret-change-me";
+const secret = () => appSecret();
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const str = (v: unknown, max: number) => String(v ?? "").replace(/\r/g, "").trim().slice(0, max);
 const idOf = (v: unknown) => String(v && typeof v === "object" ? (v as Doc).id : (v ?? ""));

@@ -9,7 +9,7 @@ import { SiteShell } from "@/components/SiteShell";
 import { MediaSlot } from "@/components/ui/MediaSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
-import { DEFAULT_SHARE_IMAGE } from "@/lib/cms/seo";
+import { DEFAULT_SHARE_IMAGE, pageTitle } from "@/lib/cms/seo";
 
 export const revalidate = 300;
 
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const description = post.seo?.description || post.excerpt || undefined;
   const cover = mediaDoc(post.coverImage);
   return {
-    title,
+    title: pageTitle(title),
     description,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {

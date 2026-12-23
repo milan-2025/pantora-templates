@@ -10,6 +10,8 @@ import { getPayloadClient } from "@/lib/cms/queries";
 import { getPaymentProvider } from "@/lib/payments";
 import { BILLING_MONTHS, BillingError, CRM_PRICES, markCrmPaid, quoteCrm } from "@/lib/crm/billing";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { sameSiteJsonPost } from "@/lib/sameOrigin";
+import { reviewSchema, saveAppReview } from "@/lib/reviewSubmit";
 import {
   UNIT_STATUSES, UNIT_LIMITS, PROJECT_TYPES, canRelease, canTransition, cleanUnit, expiredHoldFilter,
   holdFilter, holdHours, modeOf, releaseUpdate, type UnitStatus,
@@ -24,6 +26,7 @@ import { canChangeStatus, cleanPct, commissionAmount, effectiveRate, partnerLead
 import { SheetError, headerKeys, isMetaRow, parseSheetUrl, planSync, readSheet, rowSig, rowToObject, serviceEmail } from "@/lib/crm/sheetSync";
 import { addVisit, cleanOutcome, cleanVisit, listVisits, removeVisit, rescheduleVisit, stageOnDone, stageOnSchedule, updateVisit, visitNote } from "@/lib/crm/visits";
 import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
+import { appSecret } from "@/lib/appSecret";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +39,7 @@ const same = (a: string, b: string) => a.length === b.length && crypto.timingSaf
 // ---------- passwords + sessions ----------
 const hash = hashScrypt;
 const verify = scryptMatches;
-const sign = (p: string) => crypto.createHmac("sha256", `${E.PAYLOAD_SECRET || ""}:crm`).update(p).digest("base64url");
+const sign = (p: string) => crypto.createHmac("sha256", `${appSecret()}:crm`).update(p).digest("base64url");
 /** Session cookie: user id + session version. Bumping the user's `sv` (on a password change) signs out every device. */
 const makeToken = (u: any) => {
   const p = Buffer.from(JSON.stringify({ id: u._id, v: u.sv || 0, exp: Date.now() + 30 * 864e5 })).toString("base64url");
@@ -60,7 +63,14 @@ const PLANS: Record<string, { users: number; leads: number }> = {
   growth: { users: 10, leads: 10000 },
   internal: { users: 1e9, leads: 1e9 },
 };
-const isSA = (email: string) => (E.CRM_SUPERADMINS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean).includes(String(email).toLowerCase());
+const superadminEmails = () => (E.CRM_SUPERADMINS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+/**
+ * Platform admin (sa_list, sa_update): an email in CRM_SUPERADMINS *and* a user of the original "internal" company.
+ * CRM emails are never verified, so the email alone isn't enough: anyone could sign up a new company with an
+ * unused superadmin email. A sign-up always starts on a trial, and only a platform admin can move a company to
+ * "internal", so a claimed email gets no platform rights.
+ */
+const isSA = (u: { email?: unknown }, w: { plan?: unknown }) => w.plan === "internal" && superadminEmails().includes(String(u.email ?? "").toLowerCase());
 const state = (w: any) => {
   const now = Date.now();
   const end = w.plan === "trial" ? w.trialEnds : w.validUntil;
@@ -227,6 +237,12 @@ async function boot(c: C) {
       }
     }
   }
+  // Say so in the logs when a superadmin email can't act as one (no user yet, or a user of another company).
+  for (const e of superadminEmails()) {
+    const u = await c.users.findOne({ email: e });
+    const uw = u ? await c.ws.findOne({ _id: u.ws }) : null;
+    if (!u || !uw || uw.plan !== "internal") console.warn(`[crm] CRM_SUPERADMINS: ${u ? "this email's user is not in the internal company" : "no CRM user has this email yet"}, so it has no platform admin rights: ${e}`);
+  }
   booted = true;
 }
 
@@ -360,6 +376,9 @@ const WRITES = new Set([
   "visit_save", "visit_done", "visit_delete", "commission_update", "unit_doc_sign", "unit_doc_add", "unit_doc_delete",
   "sheet_connect", "sheet_sync", "sheet_disconnect",
 ]);
+// Signed-in actions that only read. Everything else changes data, so it must be a same-site JSON POST: the session
+// cookie is SameSite=Lax, which a browser still sends when someone follows a link (a GET) from another site.
+const READS = new Set(["me", "billing", "leads", "settings", "sheet_status", "users_list", "projects_list", "units_list", "visits_list", "partners_list", "commissions_list", "report", "unit_doc_url", "sa_list"]);
 // Only available when the company has switched Real estate mode on (Menu > Real estate mode).
 const RE_ACTIONS = new Set(["projects_list", "project_save", "project_delete", "units_list", "unit_save", "units_import", "unit_delete", "unit_hold", "unit_release", "unit_status", "visits_list", "visit_save", "visit_done", "visit_delete", "partners_list", "commissions_list", "commission_update", "report", "upload_sign", "unit_doc_sign", "unit_doc_add", "unit_doc_url", "unit_doc_delete"]);
 // Channel partners can only use these (their own leads, the project list, and their own commissions).
@@ -492,6 +511,7 @@ async function handle(req: NextRequest) {
   }
 
   // Everything below needs a logged-in user; user and workspace are re-checked against the database on every call
+  if (!READS.has(r) && !sameSiteJsonPost(req)) return json({ error: "Not allowed: send this as a JSON POST from the CRM" }, req.method === "POST" ? 403 : 405);
   const tok = readToken(req);
   const found = tok ? await c.users.findOne({ _id: tok.id }) : null;
   const U = found && (found.sv || 0) === tok!.v ? found : null; // signed out everywhere since this cookie was made
@@ -504,7 +524,7 @@ async function handle(req: NextRequest) {
   const mode = modeOf(W);
   if (RE_ACTIONS.has(r) && mode !== "realestate") return json({ error: "Real estate mode is off. Turn it on in the menu." }, 403);
   const admin = U.role === "admin";
-  const sa = isSA(U.email);
+  const sa = isSA(U, W);
   const partner = U.role === "partner"; // external channel partner: sees only leads they brought in
   if (partner && mode !== "realestate") return json({ error: "Channel partner access is switched off for this company." }, 403);
   if (partner && !PARTNER_OK.has(r)) return json({ error: "Not available for channel partners" }, 403);
@@ -1053,6 +1073,17 @@ async function handle(req: NextRequest) {
       if (!admin && doc.by !== U.name) return json({ error: "Only an admin or the person who added it can delete this document" }, 403);
       await c.units.updateOne({ _id: unit._id, ws }, { $pull: { docs: { id: doc.id } } } as any);
       try { await cloudinary.uploader.destroy(doc.pid, { resource_type: "raw", type: "private", invalidate: true }); } catch (e) { console.error("[crm] doc delete", e); }
+      return json({ ok: 1 });
+    }
+
+    // A review from the in-app prompt (public/pt-review.js), saved with this signed-in user's email.
+    case "review": {
+      const rv = reviewSchema.safeParse({ ...body, product: "crm" });
+      if (!rv.success) return json({ error: rv.error.issues[0]?.message ?? "Please check the form" }, 400);
+      const { website, ...review } = rv.data;
+      if (website) return json({ ok: 1 });
+      if (!rateLimit(`review-by:crm:${U._id}`, 3, 24 * 3600_000)) return json({ error: "Thanks! We already have your review." }, 429);
+      await saveAppReview(await getPayloadClient(), review, String(U.email || ""));
       return json({ ok: 1 });
     }
 

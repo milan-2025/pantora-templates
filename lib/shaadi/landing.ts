@@ -3,10 +3,10 @@ import { trackingScript } from "@/lib/tracking";
 import { REVIEWS_CSS, reviewsHtml, type Review } from "@/lib/reviews";
 import { stickyCtaHtml } from "@/lib/appPage";
 import { pickVariant } from "@/lib/adVariants";
+import { whatsappHref, type SupportWhatsApp } from "@/lib/supportWhatsApp";
 import { BRAND_HEAD } from "@/lib/brand";
 import type { Plan } from "@/lib/invites";
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
 /** Every theme in the editor, with who it is made for. Colours follow the editor's own themes (each can be recoloured there). */
@@ -52,7 +52,7 @@ const FAQ: [string, string][] = [
 ];
 
 /** The wedding invite maker's landing page (/shaadi). `qs` is the visitor's query string, passed on to the editor links. */
-export function landingHtml(opts: { plans: Plan[]; banner: string; months: number; site: string; qs: string; reviews?: Review[]; v?: string | null; pack?: { on: boolean; price: number } | null }) {
+export function landingHtml(opts: { plans: Plan[]; banner: string; months: number; site: string; qs: string; reviews?: Review[]; v?: string | null; pack?: { on: boolean; price: number } | null; whatsapp?: SupportWhatsApp | null }) {
   const hero = pickVariant("invites", opts.v).headline;
   const proof = (opts.reviews ?? []).filter((r) => r.quote.length <= 140).sort((a, b) => a.quote.length - b.quote.length)[0];
   // NEXT_PUBLIC_SITE_URL may end in "/": without this the addresses read ".com//shaadi".
@@ -72,9 +72,9 @@ export function landingHtml(opts: { plans: Plan[]; banner: string; months: numbe
     )
     .join("");
   const from = Math.min(...opts.plans.map((p) => p.price));
-  const title = "Wedding Invite Maker: digital Indian wedding invitations with RSVP | Pandora Templates";
+  const title = "Wedding Invite Maker: digital invitations with RSVP | Pandora Templates";
   const description =
-    "Make a beautiful digital wedding invitation online: every function with its date, venue and map, RSVPs, photos and music. Share it on WhatsApp in minutes. Free to design.";
+    "Make a digital wedding invitation online: every function with its date, venue and map, RSVPs, photos and music. Share it on WhatsApp in minutes.";
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -91,7 +91,7 @@ export function landingHtml(opts: { plans: Plan[]; banner: string; months: numbe
   };
 
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
@@ -350,7 +350,7 @@ ${reviewsHtml(opts.reviews ?? [], "Couples who sent theirs")}
 ${stickyCtaHtml("Make my invite, free", create, { bg: "var(--sindoor)", fg: "#fff" })}
 <footer><div class="w">
   <span>Pandora Templates</span>
-  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a></span>
+  <span><a href="/planner">Wedding planner</a>, <a href="/wedding-planner-spreadsheet">Planner spreadsheet</a>, <a href="/stays">Stays</a>, <a href="/contact">Contact</a>, <a href="/refund">Refunds</a>${opts.whatsapp ? `, <a href="${esc(whatsappHref(opts.whatsapp))}" target="_blank" rel="noopener">WhatsApp us</a>` : ""}</span>
 </div></footer>
 
 <script>

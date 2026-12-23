@@ -8,7 +8,7 @@ import { FEATURE_ICONS } from "@/collections/Products";
 
 const link = (prefix: string, label: string) => [
   { name: `${prefix}Label`, type: "text" as const, label: `${label} text` },
-  { name: `${prefix}Url`, type: "text" as const, label: `${label} link`, admin: { description: "e.g. /wedding_planner_sheet or https://…" } },
+  { name: `${prefix}Url`, type: "text" as const, label: `${label} link`, admin: { description: "e.g. /wedding-planner-spreadsheet or https://…" } },
 ];
 
 export const HeroBlock: Block = {
@@ -209,7 +209,7 @@ export const HtmlBlock: Block = {
       defaultValue: "isolated",
       options: [
         { label: "Isolated: runs exactly as pasted, styles and scripts included (best for whole pages)", value: "isolated" },
-        { label: "Blend in: uses the site's fonts and styles; scripts won't run (best for small snippets, better for Google)", value: "inline" },
+        { label: "Blend in: uses the site's fonts and styles (best for small snippets, better for Google). <script> tags don't run here, but onclick/onload-style attributes do, on the main site: only paste HTML you trust", value: "inline" },
       ],
     },
     {
@@ -242,7 +242,7 @@ export const ProductHubBlock: Block = {
       fields: [
         { name: "title", type: "text", required: true },
         { name: "text", type: "textarea" },
-        { name: "url", type: "text", required: true, label: "Link", admin: { description: "e.g. /planner, /shaadi, /wedding_planner_sheet or https://…" } },
+        { name: "url", type: "text", required: true, label: "Link", admin: { description: "e.g. /planner, /shaadi, /wedding-planner-spreadsheet or https://…" } },
         { name: "buttonLabel", type: "text", label: "Link text", defaultValue: "Learn more" },
         { name: "icon", type: "select", options: FEATURE_ICONS, defaultValue: "Gift" },
         { name: "image", type: "upload", relationTo: "media", admin: { description: "Optional. Shown instead of the icon." } },

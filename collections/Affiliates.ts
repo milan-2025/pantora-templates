@@ -33,7 +33,7 @@ export const Affiliates: CollectionConfig = {
     description:
       "Discount codes for the shop, the wedding planner, the invite maker, wedding photo galleries, the workout app and HostBook. " +
       "Each code can give a % off, a flat ₹ off, or a special price, on everything or only on the products you pick (each product with its own deal). " +
-      "Affiliates can share links like pandoratemplates.com/wedding_planner_sheet?ref=CODE. See what you owe under 'Affiliate earnings'.",
+      "Affiliates can share links like pandoratemplates.com/wedding-planner-spreadsheet?ref=CODE. See what you owe under 'Affiliate earnings'.",
   },
   access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated },
   fields: [

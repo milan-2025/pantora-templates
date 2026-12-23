@@ -74,6 +74,7 @@ export default async function Page() {
             <h1 className="font-display text-5xl leading-tight text-plum md:text-6xl">A wedding card your guests can tap</h1>
             <p className="mt-5 max-w-xl text-lg text-charcoal/75">Illustrated PDF invites with a card for every function. One tap gives guests directions, a calendar reminder or the RSVP.</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a separate app with its own layout, so a full page load is right */}
               <a href={MAKE} className="inline-flex min-h-13 items-center rounded-full bg-plum px-7 font-semibold text-white transition hover:bg-plum/90">Make your PDF invite</a>
               <span className="text-charcoal/70">Free to design, no sign-up</span>
             </div>
@@ -192,6 +193,7 @@ export default async function Page() {
                 </li>
               ))}
             </ul>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a separate app with its own layout, so a full page load is right */}
             <a href={MAKE} className="mt-8 inline-flex min-h-13 items-center rounded-full bg-plum px-7 font-semibold text-white transition hover:bg-plum/90">Make your PDF invite</a>
           </div>
         </section>

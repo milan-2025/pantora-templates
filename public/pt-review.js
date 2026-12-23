@@ -19,13 +19,22 @@
   var product = (me && me.getAttribute('data-product')) || '';
   var appName = (me && me.getAttribute('data-app')) || 'the app';
   var KEY = 'pt_rv_' + product;
+  // Only people signed in to the app are asked, and the review is sent with the app's own proof of that (the server
+  // saves the account's email from it). Pages whose proof isn't a stored token set window.PTReviewProof.
+  var TOKEN_KEYS = { planner: 'pp_token', workout: 'wk_token', hostbook: 'hb_token' };
+  var ENDPOINT = (me && me.getAttribute('data-endpoint')) || '/api/reviews';
+  function proof() {
+    if (typeof window.PTReviewProof === 'function') { try { return window.PTReviewProof() || null; } catch (e) { return null; } }
+    var t = null; try { t = TOKEN_KEYS[product] && localStorage.getItem(TOKEN_KEYS[product]); } catch (e) { /* private mode */ }
+    return t ? { authorization: 'Bearer ' + t } : null;
+  }
   var DAYS_BEFORE_ASK = 4, SNOOZE_DAYS = 30;
 
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* private mode */ } }
   function today() { return new Date().toISOString().slice(0, 10); }
   function canAsk(st) {
-    if (!product || st.done || st.never) return false;
+    if (!product || st.done || st.never || !proof()) return false;
     if (st.snoozed && Date.now() - st.snoozed < SNOOZE_DAYS * 864e5) return false;
     return true;
   }
@@ -55,7 +64,6 @@
       '<div class="st" role="radiogroup" aria-label="Stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="false" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '" data-n="' + n + '">★</button>'; }).join('') + '</div>' +
       '<form hidden><textarea name="quote" maxlength="400" placeholder="What did it help you with?" required></textarea>' +
       '<div class="row"><input type="text" name="name" maxlength="60" placeholder="First name" required><input type="text" name="detail" maxlength="80" placeholder="e.g. Bride · Jaipur"></div>' +
-      '<input type="email" name="email" maxlength="120" placeholder="Email (optional, never shown)">' +
       '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<label class="ck"><input type="checkbox" name="consent"> You can show my words and first name on your website</label>' +
       '<p class="err" hidden></p><button class="go" type="submit">Send</button></form>' +
@@ -78,9 +86,11 @@
     form.onsubmit = function (e) {
       e.preventDefault();
       var btn = form.querySelector('.go'); btn.disabled = true; err.hidden = true;
-      fetch('/api/reviews', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ product: product, rating: rating, quote: el.quote.value, name: el.namedItem('name').value, detail: el.detail.value, email: el.email.value, consent: rating >= 4 && el.consent.checked, website: el.website.value })
+      var headers = { 'Content-Type': 'application/json' }, p = proof() || {};
+      for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) headers[k] = p[k];
+      fetch(ENDPOINT, {
+        method: 'POST', headers: headers, credentials: 'same-origin',
+        body: JSON.stringify({ product: product, rating: rating, quote: el.quote.value, name: el.namedItem('name').value, detail: el.detail.value, consent: rating >= 4 && el.consent.checked, website: el.website.value })
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
         if (!res.ok && !(res.j && res.j.ok)) { err.textContent = (res.j && res.j.error) || 'Could not send it. Please try again.'; err.hidden = false; btn.disabled = false; return; }
         var o = read(); o.done = true; write(o);

@@ -1,4 +1,5 @@
 import { createHash, createHmac } from "crypto";
+import { appSecret } from "@/lib/appSecret";
 
 /**
  * Object storage for wedding photos and videos, through the S3 API. Works with Cloudflare R2 (recommended: free
@@ -93,7 +94,7 @@ function objectUrl(cfg: S3Config, method: string, key: string, expires: number, 
 
 const LOCAL_DIR = () => process.env.PHOTOS_LOCAL_DIR || ".photos-local";
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-const localSig = (key: string, exp: number) => createHmac("sha256", `${process.env.PAYLOAD_SECRET || "dev-secret-change-me"}:photos-local`).update(`${key}:${exp}`).digest("hex").slice(0, 32);
+const localSig = (key: string, exp: number) => createHmac("sha256", `${appSecret()}:photos-local`).update(`${key}:${exp}`).digest("hex").slice(0, 32);
 
 export class StorageNotConfigured extends Error {
   constructor() {

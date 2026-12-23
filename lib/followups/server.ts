@@ -5,6 +5,7 @@ import { isOptedOut, optedOut, unsubscribeUrl } from "@/lib/buyerOffers";
 import { editLink } from "@/lib/invites";
 import { getPlans as hostbookPlans, getSettings as hostbookSettings } from "@/lib/hostbook/server";
 import { getPlans as workoutPlans, getSettings as workoutSettings } from "@/lib/workout/server";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 import {
   FOLLOW_UP_DAYS, type Found, type FollowUp, type LogEntry, type Person, type Status, groupPeople, guestAppItem, hostbookItem, inviteItem,
   leadflowItem, normEmail, photosItem, plannerItem, proItem, relId, shopItems, workoutItem,
@@ -155,7 +156,6 @@ export async function saveFollowUp(payload: Payload, contact: string, change: Ch
   else await payload.create({ collection: "follow-ups", data: { contact, status: "new", ...data } as never, depth: 0, overrideAccess: true });
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** One personal email, as typed. Links become clickable. Refused for people who unsubscribed. */
 export async function sendFollowUpEmail(payload: Payload, email: string, subject: string, text: string): Promise<{ sent: boolean; error?: string }> {

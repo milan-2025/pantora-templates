@@ -1,6 +1,7 @@
 import { getPayloadClient } from "@/lib/cms/queries";
 import { sendWithBrevo } from "@/lib/brevo";
 import { CAMPAIGNS, campaignStatus, getOfferSettings, offerEmail, recipients, sendBuyerOffers, type CampaignKey } from "@/lib/buyerOffers";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /**
  * Admin-only page for the past buyer offers (Settings → Past buyer offers):
@@ -9,7 +10,6 @@ import { CAMPAIGNS, campaignStatus, getOfferSettings, offerEmail, recipients, se
  *         action=send  sends today's batch now (the daily job does the same).
  */
 export const dynamic = "force-dynamic";
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const page = (body: string) =>
   new Response(
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Past buyer offers</title>

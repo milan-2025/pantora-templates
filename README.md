@@ -1,20 +1,22 @@
 # Pandora Templates website
 
-The full pandoratemplates.com site: a multi-product homepage, animated product sales pages (such as `/wedding_planner_sheet`), pages the owner builds in the admin (such as `/contact`, `/terms` and `/refund`), a blog, checkout with promo codes and affiliate commissions, and a **WordPress-style admin at `/admin`**, so day-to-day changes need no developer.
+The full pandoratemplates.com site: a multi-product homepage, animated product sales pages (such as `/wedding-planner-spreadsheet`), pages the owner builds in the admin (such as `/contact`, `/terms` and `/refund`), a blog, checkout with promo codes and affiliate commissions, and a **WordPress-style admin at `/admin`**, so day-to-day changes need no developer.
 
 **Stack:** Next.js 16, Payload CMS 3 (the admin), MongoDB Atlas, Cloudinary for uploads, Tailwind CSS v4, Motion, Brevo (email).
 
-## Live status (checked 4 Dec 2026)
+## Live status
+
+Each row says when it was last checked. Re-run `node scripts/check-live.cjs` (or the "Live site check" workflow) to refresh it.
 
 | Check | Result |
 |---|---|
-| Live site | pandoratemplates.com is up on Hostinger (hcdn) and runs the latest `main` (`3239299`, PR #66 "Workout: remove the unused pledge style"), deployed 4 Dec 2026 16:41 UTC. |
-| Every page in a real browser (`node scripts/check-live.cjs`) | All 96 pages opened without errors: homepage, category pages, every app landing page, free tools, legal pages, all blog posts, Stays and the public HostBook sites. |
-| CI on `main` | Green: type check, lint, tests, built apps match their sources, seed and production build. |
-| Tests (`npm test`) | 673 tests in 56 files, all passing. |
-| Pull requests and issues | None open. |
+| Live site | Up on Hostinger (hcdn) on 17 Dec 2026. The last full check of which commit runs there was 4 Dec 2026 (`3239299`, PR #66); `main` has moved on since (PR #122 on 17 Dec). |
+| Every page in a real browser (`node scripts/check-live.cjs`) | 4 Dec 2026: all 96 pages opened without errors: homepage, category pages, every app landing page, free tools, legal pages, all blog posts, Stays and the public HostBook sites. |
+| CI on `main` | 4 Dec 2026: green: type check, lint, tests, built apps match their sources, seed and production build. |
+| Tests (`npm test`) | 17 Dec 2026: 925 tests in 93 files, all passing. |
+| Pull requests and issues | 4 Dec 2026: none open. |
 | "Live site check" workflow (`.github/workflows/live-check.yml`, every 3 hours) | Added 4 Dec 2026; GitHub had not started a scheduled run yet. Start one by hand from **Actions → Live site check → Run workflow** to confirm it works. |
-| Scheduled jobs | All five cron addresses answer and refuse calls without `CRON_SECRET` (401), as they should. See "Hosting" below. |
+| Scheduled jobs | 4 Dec 2026: all five cron addresses answer and refuse calls without `CRON_SECRET` (401), as they should. See "Hosting" below. |
 | HostBook booking emails | `in.pandoratemplates.com` MX records point to Cloudflare Email Routing. |
 | Old addresses | `/wedding_planner` and `/workout_challenge` redirect (308). `/crm-software.html` and `/real-estate-crm.html` show the page itself instead of redirecting, because Hostinger serves files from `public/` before the app sees the request. |
 | Live prices (set in the admin) | Planner: free trial 31 days (100 guests, you + 2 family members), Family ₹1,999, Grand ₹4,999, Planner + Invite ₹2,499, Shaadi Pack ₹4,499. LeadFlow CRM: Starter ₹499/month, Growth ₹999/month. HostBook: Free (30-day trial), Starter ₹999, Pro ₹2,499, Business ₹5,999 a year. Photo galleries: see `docs/photos/README.md`. |
@@ -36,7 +38,7 @@ Log in at **pandoratemplates.com/admin**. Every change is live a few seconds aft
 | Edit the homepage | **Content → Pages → Home**. The **Our products (links)** section shows one tile per category, listing every app and product by itself; add your own cards to it to choose them instead. |
 | Show numbers on the homepage (e.g. "1,200+ weddings planned") | **Content → Pages → Home → Hero → Numbers**: up to 4, each a number and a label. The strip stays hidden until you add one. Use only real numbers. The hero's **Show app screens** box shows three real app screens when the hero has no image. |
 | Show customer reviews on an app page (planner, invite maker, photo sharing, workout, HostBook, CRM) | **Content → Reviews → Create new**: pick the app, the person's name, a short detail (e.g. *Bride · Jaipur*) and their words. Ticked reviews show on that app's page (the shortest one also appears as a one-line quote under the headline); the section stays hidden until there is one. Only use real words from real customers, with their permission. The planner also shows the testimonials under **Wedding planner → Landing page**. |
-| Collect reviews from customers | Automatic: inside each app (planner, invite editor, photo dashboard, workout, HostBook, CRM) `public/pt-review.js` asks a signed-in person for stars and a line after they have used it on 4 different days (workout: also at a 7-day streak). "Not now" waits 30 days, "Don't ask again" stops it. Answers land in **Content → Reviews** unticked, marked *From the app*, with the stars and email. Tick one to show it; reviews from the app only appear if the person ticked "You can show my words". |
+| Collect reviews from customers | Automatic: inside each app (planner, invite editor, photo dashboard, workout, HostBook, CRM) `public/pt-review.js` asks a signed-in person for stars and a line after they have used it on 4 different days (workout: also at a 7-day streak). "Not now" waits 30 days, "Don't ask again" stops it. Only someone signed in to that app can send one (the server checks the app's own sign-in, or the invite or gallery private key), and it is saved with that account's email, never a typed one. Answers land in **Content → Reviews** unticked, marked *From the app*, with the stars and email. Tick one to show it; reviews from the app only appear if the person ticked "You can show my words". |
 | Give a blog post a cover image | Blog posts → (post) → **Cover image**. Posts without one get a cover from `content/blog-covers/` by the content release; to draw new covers in the same style, add the slug to `scripts/make-blog-covers.mjs` and run `node scripts/make-blog-covers.mjs`. |
 | Email past sheet buyers an offer for the matching app | 1. **Shop → Affiliates → Create new**: a coupon code (e.g. SHEET500) with a product deal for the planner plans (and another for the workout plans). 2. **Settings → Past buyer offers**: put the codes in, write what each gives, tick the campaigns and **Sending is on**. 3. Open **/api/admin/buyer-offers** (logged in): see how many people each campaign will email, preview the email, **send a test to yourself**, then **Send today's batch now**. After that the daily job sends the next batch each day (up to the daily limit) until everyone has had it once. People who already use the app, or unsubscribed, are skipped. |
 | Write a blog post | **Content → Blog posts → Create new** (it appears at `/blog/<slug>`) |

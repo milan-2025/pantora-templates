@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { appSecret } from "@/lib/appSecret";
 
 /**
  * Short-lived signed links for paid downloads.
@@ -7,7 +8,7 @@ import { createHmac, timingSafeEqual } from "crypto";
  */
 const TTL_SECONDS = 10 * 60;
 
-const secret = () => process.env.PAYLOAD_SECRET || "dev-secret-change-me";
+const secret = () => appSecret();
 
 const sign = (filename: string, exp: number) =>
   createHmac("sha256", secret()).update(`${filename}:${exp}`).digest("hex");

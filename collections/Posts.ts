@@ -40,7 +40,7 @@ export const Posts: CollectionConfig = {
       type: "group",
       label: "SEO",
       fields: [
-        { name: "title", type: "text" },
+        { name: "title", type: "text", admin: { description: "Shown in Google. Under 45 characters fits \" | Pandora Templates\" after it; longer titles are shown without it, and Google cuts titles after about 60 characters." } },
         { name: "description", type: "textarea" },
       ],
     },

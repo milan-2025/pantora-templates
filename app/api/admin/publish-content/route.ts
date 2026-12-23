@@ -1,6 +1,7 @@
 import { getPayloadClient } from "@/lib/cms/queries";
 import { planContent } from "@/lib/content/publish";
 import { CONTENT_RELEASE_ID, markContentPublished } from "@/lib/content/autoPublish";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /**
  * Admin-only page to publish the content pack (lib/content/) by hand and see exactly what happened.
@@ -10,8 +11,6 @@ import { CONTENT_RELEASE_ID, markContentPublished } from "@/lib/content/autoPubl
  * Safe to run again: posts that already exist are skipped and the homepage is only rewritten if it differs.
  */
 export const dynamic = "force-dynamic";
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const page = (body: string) =>
   new Response(
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Publish content pack</title>

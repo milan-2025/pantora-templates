@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { getPublicSite } from "@/lib/hostbook/server";
+import { fitDescription } from "@/lib/metaText";
 import { SITE_PATH } from "@/lib/hostbook/site";
 import { ListingCard, SiteFooter, SiteHeader, cld, siteName } from "@/components/hostbook/site/SiteParts";
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const s = await getPublicSite(await getPayloadClient(), (await params).slug);
   if (!s) return { title: "Not found", robots: { index: false } };
   const title = s.site.tagline ? `${siteName(s)}: ${s.site.tagline}` : siteName(s);
-  const description = (s.site.about || s.site.tagline || `Book ${siteName(s)} directly with the host on WhatsApp.`).slice(0, 155);
+  const description = fitDescription(s.site.about || s.site.tagline, `Book ${siteName(s)} directly with the host on WhatsApp.`);
   const image = s.site.heroUrl || s.listings.find((l) => l.photos[0])?.photos[0];
   return {
     title: { absolute: title },

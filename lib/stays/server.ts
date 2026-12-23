@@ -14,6 +14,8 @@ import { approxCoords, cleanPrefix, formatCode, validLat, validLng } from "./cor
 import { auditDiff } from "./property";
 import { isListed, publicCard, type AmenityDef, type PublicCard, type StoredProperty } from "./views";
 import { hashScrypt, scryptMatches } from "@/lib/auth/scrypt";
+import { appSecret } from "@/lib/appSecret";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 const E = process.env;
 export const rid = (bytes = 9) => crypto.randomBytes(bytes).toString("base64url");
@@ -149,7 +151,7 @@ export async function nextHostCode(c: C) {
 
 // ---------- public positions ----------
 
-const secret = () => E.PAYLOAD_SECRET || "dev-secret-change-me";
+const secret = () => appSecret();
 /** Approximate public position (see approxCoords). Null when the exact position is unknown. */
 export function approxFor(id: string, lat: number | null, lng: number | null) {
   if (!validLat(lat) || !validLng(lng)) return null;
@@ -249,7 +251,6 @@ export async function notifyAdmin(c: C, kind: string, text: string, p?: { _id: s
     if (!to) return;
     const { sendWithBrevo } = await import("@/lib/brevo");
     const site = (E.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-    const esc = (x: string) => x.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
     await sendWithBrevo({
       to: [{ email: to }],
       subject: `[Stays] ${text}`,
@@ -260,14 +261,4 @@ export async function notifyAdmin(c: C, kind: string, text: string, p?: { _id: s
   }
 }
 
-/** Requests that change data must come from this site (blocks cross-site form posts). Missing Origin is allowed (non-browser clients). */
-export function sameOrigin(req: Request) {
-  const o = req.headers.get("origin");
-  if (!o) return true;
-  try {
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
-    return new URL(o).host === host;
-  } catch {
-    return false;
-  }
-}
+export { sameOrigin } from "@/lib/sameOrigin";

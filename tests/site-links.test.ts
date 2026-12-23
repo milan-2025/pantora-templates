@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pixelProductId, slugAndAliases } from "../lib/siteLinks";
 import { CATEGORIES, LANDING_PAGES, LEGACY_REDIRECTS, PRODUCT_PATHS, PRODUCT_SLUG_ALIASES, productPath, productSlugForPath, ROBOTS_DISALLOW, SITEMAP_LANDING_PAGES, categoryByKey, isStandalonePage, productCategory, relatedLandingPages } from "../lib/siteLinks";
 import robots from "../app/robots";
 import type { NextConfig } from "next";
@@ -6,16 +7,16 @@ import { fixUrl, PRODUCT_HUB_BLOCK, planHomeLayout, planMenu } from "../lib/cms/
 import { clip, mainHeadingPlan, pageDescription, withMainHeading } from "../lib/cms/pageText";
 
 /** How search engines read robots.txt: a rule blocks every path that starts with it. */
-const blocked = (path: string) => ROBOTS_DISALLOW.some((rule) => path.startsWith(rule));
+const blocked = (path: string) => ROBOTS_DISALLOW.some((rule) => (rule.endsWith("$") ? path === rule.slice(0, -1) : path.startsWith(rule)));
 
 describe("link map", () => {
   it("keeps every landing page crawlable", () => {
-    for (const p of [...LANDING_PAGES.map((l) => l.url), "/", "/blog", "/stays/search", "/wedding_planner_sheet", "/planner/signup"]) {
+    for (const p of [...LANDING_PAGES.map((l) => l.url), "/", "/blog", "/crm-software", "/real-estate-crm", "/stays/search", "/wedding_planner_sheet", "/planner/signup"]) {
       expect(blocked(p), p).toBe(false);
     }
   });
   it("keeps dashboards, checkout and private share links out of search", () => {
-    for (const p of ["/admin", "/api/crm", "/checkout", "/success", "/stays/admin", "/stays/host", "/stay/s/abc", "/planner/share/abc", "/CRM/index.html"]) {
+    for (const p of ["/admin", "/api/crm", "/checkout", "/success", "/stays/admin", "/stays/host", "/stay/s/abc", "/planner/share/abc", "/CRM/index.html", "/crm", "/crm/index.html"]) {
       expect(blocked(p), p).toBe(true);
     }
   });
@@ -47,7 +48,12 @@ describe("link map", () => {
     for (const [slug, path] of Object.entries(PRODUCT_PATHS)) expect(moved[`/${slug}`]).toBe(path);
   });
   it("finds moved products by their old slug at checkout", () => {
-    expect(PRODUCT_SLUG_ALIASES).toEqual({ wedding_planner: "wedding_planner_sheet", workout_challenge: "workout_challange" });
+    expect(PRODUCT_SLUG_ALIASES).toEqual({ wedding_planner: "wedding_planner_sheet", workout_challange: "workout_challenge", workout_challenge: "workout_challange" });
+    expect(slugAndAliases("workout_challenge")).toEqual(["workout_challenge", "workout_challange"]);
+    expect(slugAndAliases("workout_challange")).toEqual(["workout_challange", "workout_challenge"]);
+    expect(productPath("workout_challenge")).toBe("/workout-challenge-tracker");
+    expect(pixelProductId("workout_challenge")).toBe("workout_challange"); // ad conversions keep their id
+    expect(pixelProductId("wedding_planner_sheet")).toBe("wedding_planner_sheet");
   });
   it("knows which pages are outside the Next.js app, so they get plain links", () => {
     for (const u of ["/planner", "/planner/login", "/shaadi", "/shaadi?x=1", "/crm-software", "/crm", "/CRM/login.html", "/i/abc", "/property/x", "/photos", "/p/aditi-kabir", "/p/aditi-kabir/manage"]) expect(isStandalonePage(u), u).toBe(true);

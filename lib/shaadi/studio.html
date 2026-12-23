@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shaadi Studio – Invite Maker</title>
+<title>Invite Maker | Shaadi Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&amp;family=Great+Vibes&amp;family=Noto+Serif+Devanagari:wght@500;700&amp;family=Playfair+Display:ital,wght@0,700;1,500&amp;family=Italiana&amp;family=Bebas+Neue&amp;family=Marcellus&amp;family=Inter:wght@400;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&amp;family=Great+Vibes&amp;family=Noto+Serif+Devanagari:wght@500;700&amp;family=Playfair+Display:ital,wght@0,700;1,500&amp;family=Italiana&amp;family=Bebas+Neue&amp;family=Marcellus&amp;family=Inter:wght@400;600&amp;display=swap"></noscript>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6efe4;--card:#fffdf9;--ink:#2b1a1c;--mut:#7d6b68;--line:#e5d9cb;--acc:#7a1424}
@@ -1042,6 +1042,7 @@ window.addEventListener("message",function(e){if(!EMB||e.origin!==location.origi
 function keys(){try{return JSON.parse(localStorage.getItem("shaadi.keys")||"{}")}catch(e){return{}}}
 function setKey(sl,t){if(EMB||(t&&t.length==64))return;var k=keys();if(t)k[sl]=t;else delete k[sl];try{localStorage.setItem("shaadi.keys",JSON.stringify(k))}catch(e){}}
 function cred(){if(EDK)return EDK;if(EM)return{};try{return JSON.parse(localStorage.getItem("shaadi")||"{}")}catch(e){return{}}}
+window.PTReviewProof=function(){var c=cred();return c.slug&&c.token?{"x-review-slug":c.slug,"x-edit-token":c.token}:null};
 /* Remembers the invite being edited and shows its edit address (/i/<link>/edit) in the address bar. */
 function setCred(o){if(o&&o.preview)PVC=o.preview;else if(!o||!o.slug)PVC="";if(!EMB&&!(o&&o.token&&o.token.length==64))try{localStorage.setItem("shaadi",JSON.stringify(o))}catch(e){}
  if(o&&o.slug&&o.token){setKey(o.slug,o.token);EDK={slug:o.slug,token:o.token};if(!VIEW){var q=new URLSearchParams(location.search);q.delete("edit");q.delete("occasion");var qs=q.toString(),to="/i/"+o.slug+"/edit"+(qs?"?"+qs:"");if(location.pathname+location.search!==to)history.replaceState(null,"",to)}if(LIVE&&!VIEW)lockStart()}else EDK=null}

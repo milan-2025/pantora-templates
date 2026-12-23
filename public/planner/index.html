@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3B1F4A">
-<title>Online Indian Wedding Planner: guests, budget, vendors & shagun · Pandora</title>
-<meta name="description" content="Plan your Indian wedding online, from Roka to Vidaai: guests and RSVPs, budget, vendors, payments, stay, transport and shagun, shared with your family. Start a free trial.">
+<title>Online Indian Wedding Planner: guests and budget | Pandora Templates</title>
+<meta name="description" content="Plan your Indian wedding online, from Roka to Vidaai: guests and RSVPs, budget, vendors, payments and shagun, shared with your family. Start a free trial.">
 <link rel="canonical" href="https://pandoratemplates.com/planner">
 <meta property="og:type" content="website"><meta property="og:url" content="https://pandoratemplates.com/planner">
 <meta property="og:title" content="Your whole wedding, planned in one place · Pandora Wedding Planner">
@@ -2822,7 +2822,7 @@ function trialScreen() {
   const create = async st => {
     $$('.pitem', g).forEach(b => { b.style.opacity = .5; b.style.pointerEvents = 'none'; });
     try { const r = await api('/planners', { method: 'POST', body: { state: stripLocal(st), source: lpSource() } }); track('CompleteRegistration', { currency: 'INR' }); track('StartTrial', { value: 0, currency: 'INR' }); await openPlanner(r.meta.id, r); }
-    catch (err) { toast(err.message); $$('.pitem', g).forEach(b => { b.style.opacity = ''; b.style.pointerEvents = ''; }); if (err.data && err.data.reason === 'limit') toast(err.message); }
+    catch (err) { toast(err.message); if (err.status === 401) return signOut(true); $$('.pitem', g).forEach(b => { b.style.opacity = ''; b.style.pointerEvents = ''; }); if (err.data && err.data.reason === 'limit') toast(err.message); }
   };
   const start = (s, trad) => { const st = s === 'fresh' ? traditionState(trad) : s === 'demo' ? demoState() : normalize(local); st.demo = false;
     const lpDate = store.get('pp_lp_date'); if (s === 'fresh' && lpDate && st.settings && !st.settings.date) st.settings.date = lpDate; // date picked on the landing page

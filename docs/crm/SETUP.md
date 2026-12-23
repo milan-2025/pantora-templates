@@ -28,7 +28,9 @@ When a trial or "paid until" date passes, the company can still log in and read 
 
 ## Environment variables
 - `CRM_SUPERADMINS`: your email(s), comma separated. Lets you open `/CRM/admin.html` to see every company, change its plan, set "paid until",
-  extend a trial, or suspend it. **Set this, then redeploy.**
+  extend a trial, or suspend it. **Set this, then redeploy.** It only works for a CRM user of your own internal company
+  (the one with plan "internal"): signing up a new company with one of these emails gives no platform rights. If an
+  email can't act as platform admin, the server log says so when the CRM first starts.
 - `CRM_USERS`: only used when the CRM has no users at all (first install).
 - `CRM_COMPANY`: name of your own internal workspace.
 - Optional: `META_*` (live Meta leads, internal workspace only for now) and `SHEET_TOKEN` (old shared token, kept for your own sheet).

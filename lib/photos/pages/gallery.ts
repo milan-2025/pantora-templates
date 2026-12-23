@@ -8,7 +8,7 @@ export type DemoGallery = { names: string; message: string; cover: string; album
 
 /** /p/<link>: what guests see. The page is a shell; photos load from /api/photos/public/<link> (or come from `demo`). */
 export function galleryHtml(o: { slug: string; names: string; cover: string | null; site: string; dateText: string; demo?: DemoGallery }) {
-  const title = o.demo ? "Sample wedding gallery · Pandora Templates" : `${o.names} · Wedding photos`;
+  const title = o.demo ? "Sample wedding gallery | Pandora Templates" : `${o.names} | Wedding photos`;
   const body = `${o.demo ? `
 <div class="demo-bar"><span>This is a sample gallery. Yours looks just like it, with your photos.</span><a class="btn btn-p btn-s" href="/photos#start" id="demoCta">Make yours free</a></div>` : ""}
 <div id="pinScreen" class="screen" hidden><div class="card mini"><h1>${esc(o.names)}</h1><p class="hint">This gallery is private. Type the PIN the couple shared.</p>

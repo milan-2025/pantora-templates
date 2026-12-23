@@ -6,6 +6,7 @@ import { PlannerError, cleanState, normEmail, validEmail, type State } from "./c
 import { istToday } from "./notify";
 import { DEFAULT_PRO, PRO_PEOPLE, cleanBusiness, proAccess, proConfig, proRole, readLogo, weddingCard, type ProConfig, type ProRole } from "./proCore";
 import { addCollaborator, button, collabKeep, emailShell, getPlans, siteUrl } from "./server";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /**
  * Planner Pro on the database. A studio's weddings are ordinary planners owned by the studio's owner, marked with
@@ -13,7 +14,6 @@ import { addCollaborator, button, collabKeep, emailShell, getPlans, siteUrl } fr
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- documents with JSON state, as in ./server
 type Doc = Record<string, any>;
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const S = "planner-studios" as never;
 const P = "planners" as const;
 const idOf = (v: unknown) => String(v ?? "");

@@ -37,7 +37,8 @@ export function HtmlEmbed({ html, mode, width }: { html: string; mode: "isolated
   const wrap = width === "contained" ? "mx-auto w-full max-w-6xl px-4" : "w-full";
 
   if (mode === "inline") {
-    // Scripts in inline HTML don't run (browsers ignore <script> inserted this way).
+    // <script> tags inserted this way don't run, but event attributes (onerror, onload, onclick...) DO run, with the
+    // main site's access. So "inline" is only for HTML the admin trusts; "isolated" (the default) is the safe mode.
     return <div className={wrap} dangerouslySetInnerHTML={{ __html: html }} />;
   }
   return (

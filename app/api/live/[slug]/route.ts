@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { ensureVisitorStart } from "@/lib/offerWindow";
 import { findAffiliate } from "@/lib/pricing";
 import { REF_COOKIE } from "@/lib/referral";
+import { slugAndAliases } from "@/lib/siteLinks";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const payload = await getPayloadClient();
   const res = await payload.find({
     collection: "products",
-    where: { slug: { equals: slug }, _status: { equals: "published" } },
+    where: { slug: { in: slugAndAliases(slug) }, _status: { equals: "published" } },
     limit: 1,
     depth: 0,
   });

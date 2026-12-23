@@ -1,0 +1,16 @@
+# Security headers for the files the web server sends straight from public/ (the CRM, planner, workout and other
+# static pages). Pages from the Next app get the same headers from next.config.ts. The two policies below must match
+# lib/securityHeaders.ts (tests/security-headers.test.ts checks). Nothing here applies if the server lacks mod_headers.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html?|js|mjs|css|json|webmanifest|svg|png|jpe?g|webp|gif|ico|woff2?|txt|xml)$">
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000"
+  </FilesMatch>
+  <FilesMatch "\.html?$">
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), browsing-topics=()"
+    Header always set Reporting-Endpoints "csp=\"/api/csp-report\""
+    Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://checkout.razorpay.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.youtube.com https://www.youtube-nocookie.com https://iframe.mediadelivery.net https://www.google.com https://calendar.google.com https://docs.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'; report-uri /api/csp-report; report-to csp"
+  </FilesMatch>
+</IfModule>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieChoices } from "@/components/CookieChoices";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { MessageCircle } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -93,9 +94,12 @@ export async function Footer({ settings, catalogue }: { settings: SiteSetting; c
         <span>
           © {new Date().getFullYear()} {brand}. All rights reserved.
         </span>
-        <Link href="/" className="py-3.5 hover:text-marigold sm:py-0">
-          pandoratemplates.com
-        </Link>
+        <span className="flex gap-4">
+          <CookieChoices className="py-3.5 text-left hover:text-marigold sm:py-0" />
+          <Link href="/" className="py-3.5 hover:text-marigold sm:py-0">
+            pandoratemplates.com
+          </Link>
+        </span>
       </div>
     </footer>
   );

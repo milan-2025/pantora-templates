@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "crypto";
 import { bonusTiming } from "@/lib/pricing";
 import type { Product } from "@/payload-types";
+import { appSecret } from "@/lib/appSecret";
 
 /**
  * Quick-order bonus window: when a visitor first lands on a product page, the server records the
@@ -13,7 +14,7 @@ import type { Product } from "@/payload-types";
 
 const COOKIE_DAYS = 30;
 const cookieName = (productId: string) => `pt_offer_${productId}`;
-const secret = () => process.env.PAYLOAD_SECRET || "dev-secret-change-me";
+const secret = () => appSecret();
 const sign = (productId: string, startMs: number) =>
   createHmac("sha256", secret()).update(`offer:${productId}:${startMs}`).digest("hex").slice(0, 32);
 

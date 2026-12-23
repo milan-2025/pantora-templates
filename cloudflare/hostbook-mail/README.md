@@ -10,13 +10,14 @@ on the `in.` subdomain (mail for the main domain is untouched) and this Worker p
 `https://pandoratemplates.com/api/hostbook/inbound`, which fills in the booking (`lib/hostbook/mailbox.ts`).
 
 ## 1. A shared secret
-Make a long random text. Put it in **Hostinger → Node.js → Environment variables** as `HOSTBOOK_MAIL_SECRET`
-(if you skip this, the site uses `CRON_SECRET` instead), then rebuild.
+Make a long random text, different from `CRON_SECRET`. Put it in **Hostinger → Node.js → Environment variables** as
+`HOSTBOOK_MAIL_SECRET`, then rebuild. (Until it is set the site still accepts `CRON_SECRET`'s value and logs a warning
+each time, but then the Worker and the cron jobs share one secret.)
 
 ## 2. Create the Worker (dashboard, no install needed)
 **Workers & Pages → Create → Worker** (start from "Hello World"), name it `hostbook-mail`, **Deploy**, then
 **Edit code**: replace everything with `src/index.js` and **Deploy** again. Under **Settings → Variables and secrets**
-add a **Secret** `HOSTBOOK_MAIL_SECRET` with the same value as on Hostinger (or `CRON_SECRET`'s value).
+add a **Secret** `HOSTBOOK_MAIL_SECRET` with the same value as on Hostinger.
 (Command line alternative: `npx wrangler login`, `npx wrangler secret put HOSTBOOK_MAIL_SECRET`, `npx wrangler deploy`.)
 
 ## 3. Turn on Email Routing for the subdomain

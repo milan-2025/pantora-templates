@@ -7,7 +7,8 @@ import { NextRequest } from "next/server";
 import { makeFakeDb } from "./fakeMongo";
 
 const fake = makeFakeDb();
-vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => ({ db: { connection: { db: fake } } }) }));
+const created: any[] = [];
+vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => ({ db: { connection: { db: fake } }, create: async (a: any) => { created.push(a); return a.data; } }) }));
 
 process.env.PAYLOAD_SECRET = "test-secret";
 process.env.CRM_SUPERADMINS = "boss@platform.in";
@@ -20,7 +21,7 @@ async function call(r: string, opts: { method?: string; body?: unknown; cookie?:
   const req = new NextRequest(`http://localhost/api/crm?r=${r}${opts.query || ""}`, {
     method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    headers: { "x-forwarded-for": opts.ip ?? `10.0.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}) },
+    headers: { ...(opts.body !== undefined ? { "content-type": "application/json" } : {}), "x-forwarded-for": opts.ip ?? `10.0.0.${++ipN}`, ...(opts.cookie ? { cookie: opts.cookie } : {}) },
   });
   const res = await (req.method === "POST" ? route.POST(req) : route.GET(req));
   return { status: res.status, json: (await res.json().catch(() => ({}))) as any, setCookie: res.headers.get("set-cookie") || "" };
@@ -79,7 +80,15 @@ describe("mode switch", () => {
     expect((await as(B).get("me")).json.ws.mode).toBe("general"); // other company unaffected
   });
   it("platform admin can set the mode for a company", async () => {
+    // Signing up with a superadmin email gives nothing: CRM emails aren't verified, so anyone could have done it.
     const boss = await signup("Platform", "boss@platform.in");
+    expect((await as(boss).get("sa_list")).status).toBe(403);
+    expect((await as(boss).get("me")).json.sa).toBe(false);
+    expect((await as(boss).post("sa_update", { id: "x", plan: "internal" })).status).toBe(403);
+    // A user of the internal company with that email is the platform admin.
+    const u = await fake.collection("crm_users").findOne({ email: "boss@platform.in" });
+    await fake.collection("crm_workspaces").updateOne({ _id: u!.ws }, { $set: { plan: "internal" } });
+    expect((await as(boss).get("me")).json.sa).toBe(true);
     const list = (await as(boss).get("sa_list")).json as any[];
     const beta = list.find((w) => w.name === "Beta Homes");
     expect(beta.mode).toBe("general");
@@ -227,5 +236,41 @@ describe("password change", () => {
     expect((await as(other).get("me")).status).toBe(401);
     expect((await as({ cookie: r.setCookie.split(";")[0], email: first.email }).get("me")).status).toBe(200);
     expect((await call("login", { body: { email: "owner@epsilon.in", password: "brand-new-pass" } })).status).toBe(200);
+  });
+});
+
+describe("data-changing actions need a same-site JSON POST", () => {
+  it("a link (GET) or a cross-site form post can't change data; reads still work over GET", async () => {
+    await as(A).post("settings_set", { keep: 1 }, "&k=csrf-check");
+    // a link someone follows: SameSite=Lax still sends the cookie with it
+    expect((await call("settings_set", { cookie: A.cookie, query: "&k=csrf-check" })).status).toBe(405);
+    expect((await call("sheet_disconnect", { cookie: A.cookie })).status).toBe(405);
+    expect((await call("leads_delete", { cookie: A.cookie, query: "&id=x" })).status).toBe(405);
+    // a form on another site posting a plain (non-JSON) body
+    const form = new NextRequest("http://localhost/api/crm?r=settings_set&k=csrf-check", {
+      method: "POST", body: "a=1", headers: { "content-type": "application/x-www-form-urlencoded", cookie: A.cookie, "x-forwarded-for": "10.0.9.1" },
+    });
+    expect((await route.POST(form)).status).toBe(403);
+    // a JSON post that says it came from another site
+    const other = new NextRequest("http://localhost/api/crm?r=settings_set&k=csrf-check", {
+      method: "POST", body: "{}", headers: { "content-type": "application/json", origin: "https://evil.example", host: "localhost", cookie: A.cookie, "x-forwarded-for": "10.0.9.2" },
+    });
+    expect((await route.POST(other)).status).toBe(403);
+    expect((await as(A).get("settings", "&k=csrf-check")).json).toMatchObject({ keep: 1 });
+    // the CRM's own page: same Origin, JSON
+    const own = new NextRequest("http://localhost/api/crm?r=settings_set&k=csrf-check", {
+      method: "POST", body: JSON.stringify({ keep: 2 }), headers: { "content-type": "application/json", origin: "http://localhost", host: "localhost", cookie: A.cookie, "x-forwarded-for": "10.0.9.3" },
+    });
+    expect((await route.POST(own)).status).toBe(200);
+    expect((await as(A).get("settings", "&k=csrf-check")).json).toMatchObject({ keep: 2 });
+  });
+});
+
+describe("reviews from inside the CRM", () => {
+  it("are saved with the signed-in user's email, never a typed one", async () => {
+    const r = await as(A).post("review", { rating: 5, quote: "Leads never slip now.", name: "Owner", consent: true, email: "typed@other.in" });
+    expect(r.status).toBe(200);
+    expect(created.at(-1)).toMatchObject({ collection: "reviews", data: { product: "crm", email: A.email, show: false, source: "app" } });
+    expect((await call("review", { body: { rating: 5, quote: "Leads never slip now.", name: "X" } })).status).toBe(401);
   });
 });

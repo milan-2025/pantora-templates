@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
+import { appSecret } from "@/lib/appSecret";
 
 /**
  * Short-lived keys the wedding planner hands to the photo dashboard and the invite editor it shows inside its own
@@ -9,7 +10,7 @@ import { createHmac, timingSafeEqual } from "crypto";
  */
 export const PASS_HOURS = 6;
 const LEN = 64;
-const secret = () => `${process.env.PAYLOAD_SECRET || "dev-secret-change-me"}:planner-pass`;
+const secret = () => `${appSecret()}:planner-pass`;
 const sign = (kind: string, slug: string, exp: string) => createHmac("sha256", secret()).update(`${kind}:${slug}:${exp}`).digest("hex").slice(0, LEN - 8);
 
 export type PassKind = "photos" | "invite";

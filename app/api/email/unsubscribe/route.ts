@@ -1,5 +1,6 @@
 import { getPayloadClient } from "@/lib/cms/queries";
 import { checkUnsubscribeSig, optOut } from "@/lib/buyerOffers";
+import { escapeHtml as esc } from "@/lib/escapeHtml";
 
 /**
  * Unsubscribe from offer emails. The link is signed, so it only works for the address it was sent to.
@@ -12,7 +13,6 @@ const page = (body: string, status = 200) =>
 <style>body{font:16px/1.5 system-ui,sans-serif;background:#FBF5EA;color:#2A2A2A;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;box-sizing:border-box}main{max-width:420px;background:#FFFDF8;border:1px solid #EBE2EF;border-radius:24px;padding:28px;text-align:center}h1{color:#3B1F4A;font-size:22px}button{background:#3B1F4A;color:#fff;border:0;border-radius:999px;padding:12px 24px;font-size:16px;font-weight:600;cursor:pointer}a{color:#3B1F4A}</style><main>${body}</main>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 function read(req: Request, form?: URLSearchParams) {
   const url = new URL(req.url);

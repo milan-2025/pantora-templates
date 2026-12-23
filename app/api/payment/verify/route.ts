@@ -25,10 +25,9 @@ export async function POST(req: Request) {
     if (order.paymentStatus === "paid") return NextResponse.json({ ok: true, orderId });
 
     const result = await getPaymentProvider().verify({ orderId, payload: gatewayPayload });
-    if (!result.ok) {
-      await payload.update({ collection: "orders", id: order.id, data: { paymentStatus: "failed" } });
-      return NextResponse.json({ error: "Payment could not be verified" }, { status: 402 });
-    }
+    // Nothing is written on a bad check: this address needs no sign-in, so anyone with an order id could otherwise
+    // mark someone's order "failed". The order stays pending; Razorpay's webhook still marks it paid if it was.
+    if (!result.ok) return NextResponse.json({ error: "Payment could not be verified" }, { status: 402 });
 
     const done = await markOrderPaid(payload, orderId, result.paymentId);
     return NextResponse.json({ ok: true, orderId, emailSent: "emailSent" in done ? done.emailSent : false });

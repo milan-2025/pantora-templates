@@ -41,7 +41,7 @@ export const Reviews: CollectionConfig = {
       ],
       admin: { position: "sidebar", readOnly: true },
     },
-    { name: "email", type: "email", admin: { position: "sidebar", description: "Never shown on the page. Only to thank them or ask a follow-up." } },
+    { name: "email", type: "email", admin: { position: "sidebar", description: "Never shown on the page. For reviews sent from an app, the signed-in account that sent it. Only to thank them or ask a follow-up." } },
     { name: "consent", type: "checkbox", label: "Agreed to be quoted on the website", admin: { position: "sidebar", readOnly: true } },
     { name: "order", type: "number", defaultValue: 0, admin: { position: "sidebar", description: "Lower numbers show first" } },
   ],

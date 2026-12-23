@@ -1,6 +1,7 @@
 /** Bits shared by the photo gallery pages (landing, guest gallery, couple dashboard). Plain HTML + CSS, no framework. */
 
-export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { escapeHtml as esc } from "@/lib/escapeHtml";
+export { esc };
 export const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 /** JSON safe to put inside a <script> tag. */
 export const jsonScript = (v: unknown) =>
@@ -145,7 +146,7 @@ function download(url,name){fetch(corsUrl(url)).then(function(r){return r.blob()
 `;
 
 export const page = (o: { title: string; description?: string; head?: string; body: string; css?: string; js?: string; noindex?: boolean; canonical?: string; ogImage?: string | null; theme?: string; fonts?: string }) => `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(o.title)}</title>
 ${o.description ? `<meta name="description" content="${esc(o.description)}">` : ""}

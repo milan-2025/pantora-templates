@@ -749,11 +749,15 @@ export interface Order {
   commissionStatus?: ('none' | 'pending' | 'paid') | null;
   paymentId?: string | null;
   provider?: string | null;
+  /**
+   * Times this order's download link was used (all files together). It stops working at the limit (30 unless DOWNLOAD_LIMIT_PER_ORDER says otherwise). Set it back to 0 to let the buyer download again.
+   */
+  downloadCount?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Discount codes for the shop, the wedding planner, the invite maker, wedding photo galleries, the workout app and HostBook. Each code can give a % off, a flat ₹ off, or a special price, on everything or only on the products you pick (each product with its own deal). Affiliates can share links like pandoratemplates.com/wedding_planner_sheet?ref=CODE. See what you owe under 'Affiliate earnings'.
+ * Discount codes for the shop, the wedding planner, the invite maker, wedding photo galleries, the workout app and HostBook. Each code can give a % off, a flat ₹ off, or a special price, on everything or only on the products you pick (each product with its own deal). Affiliates can share links like pandoratemplates.com/wedding-planner-spreadsheet?ref=CODE. See what you owe under 'Affiliate earnings'.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "affiliates".
@@ -1902,12 +1906,12 @@ export interface Page {
             text?: string | null;
             primaryLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             primaryUrl?: string | null;
             secondaryLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             secondaryUrl?: string | null;
             image?: (string | null) | Media;
@@ -1978,7 +1982,7 @@ export interface Page {
             imageSide?: ('left' | 'right') | null;
             buttonLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             buttonUrl?: string | null;
             id?: string | null;
@@ -2047,7 +2051,7 @@ export interface Page {
                   title: string;
                   text?: string | null;
                   /**
-                   * e.g. /planner, /shaadi, /wedding_planner_sheet or https://…
+                   * e.g. /planner, /shaadi, /wedding-planner-spreadsheet or https://…
                    */
                   url: string;
                   buttonLabel?: string | null;
@@ -2092,7 +2096,7 @@ export interface Page {
             text?: string | null;
             buttonLabel?: string | null;
             /**
-             * e.g. /wedding_planner_sheet or https://…
+             * e.g. /wedding-planner-spreadsheet or https://…
              */
             buttonUrl?: string | null;
             style?: ('plum' | 'teal' | 'cream') | null;
@@ -2201,6 +2205,9 @@ export interface Post {
     [k: string]: unknown;
   };
   seo?: {
+    /**
+     * Shown in Google. Under 45 characters fits " | Pandora Templates" after it; longer titles are shown without it, and Google cuts titles after about 60 characters.
+     */
     title?: string | null;
     description?: string | null;
   };
@@ -2233,7 +2240,7 @@ export interface Review {
   rating?: number | null;
   source?: ('admin' | 'app') | null;
   /**
-   * Never shown on the page. Only to thank them or ask a follow-up.
+   * Never shown on the page. For reviews sent from an app, the signed-in account that sent it. Only to thank them or ask a follow-up.
    */
   email?: string | null;
   consent?: boolean | null;
@@ -2671,6 +2678,10 @@ export interface HostbookLogin {
 export interface User {
   id: string;
   name?: string | null;
+  /**
+   * Only owners can add, remove or change admin users. Admins made before roles existed count as owners until you pick one.
+   */
+  role?: ('owner' | 'editor') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -2679,8 +2690,6 @@ export interface User {
   salt?: string | null;
   hash?: string | null;
   resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
   sessions?:
     | {
         id: string;
@@ -3191,6 +3200,7 @@ export interface OrdersSelect<T extends boolean = true> {
   commissionStatus?: T;
   paymentId?: T;
   provider?: T;
+  downloadCount?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4290,6 +4300,7 @@ export interface HostbookLoginsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -4298,8 +4309,6 @@ export interface UsersSelect<T extends boolean = true> {
   salt?: T;
   hash?: T;
   resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
   sessions?:
     | T
     | {
@@ -4504,7 +4513,7 @@ export interface PlannerLanding {
   id: string;
   metaPixelId?: string | null;
   /**
-   * With country code, digits only. Leave empty to hide the button.
+   * With country code, digits only. Leave empty to use the WhatsApp number in Site settings.
    */
   whatsappNumber?: string | null;
   whatsappMessage?: string | null;

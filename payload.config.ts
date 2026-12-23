@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { cloudinaryStorage } from "./lib/storage/cloudinary";
 import { brevoAdapter } from "./lib/brevo";
 import { autoPublishContent } from "./lib/content/autoPublish";
+import { appSecret } from "./lib/appSecret";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -68,7 +69,7 @@ const withWww = (url?: string) => {
 const allowedOrigins = process.env.NODE_ENV === "production" ? withWww(process.env.NEXT_PUBLIC_SITE_URL).filter(Boolean) : [];
 
 export default buildConfig({
-  secret: process.env.PAYLOAD_SECRET || "dev-secret-change-me",
+  secret: appSecret(),
   csrf: allowedOrigins,
   cors: allowedOrigins,
   admin: {

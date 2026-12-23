@@ -48,6 +48,7 @@ export default async function Page() {
           <h1 className="max-w-3xl font-display text-5xl leading-tight text-plum md:text-6xl">Every wedding you’re running, on one screen</h1>
           <p className="mt-5 max-w-2xl text-lg text-charcoal/75">Planner Pro is for wedding planners. Open it in the morning and see which payment is late in Udaipur and which plate count is due in Jaipur, then go into that wedding and fix it.</p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a separate app with its own layout, so a full page load is right */}
             <a href={START} className="inline-flex min-h-13 items-center rounded-full bg-plum px-7 font-semibold text-white transition hover:bg-plum/90">Start free trial</a>
             <span className="text-charcoal/70">{days ? `${days} days, ${cfg!.trialWeddings} weddings, no card` : "No card needed"}</span>
           </div>
@@ -100,6 +101,7 @@ export default async function Page() {
                 </li>
               ))}
             </ul>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a separate app with its own layout, so a full page load is right */}
             <a href={START} className="mt-8 inline-flex min-h-13 items-center rounded-full bg-plum px-7 font-semibold text-white transition hover:bg-plum/90">Start free trial</a>
           </div>
         </section>
