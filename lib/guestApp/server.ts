@@ -7,7 +7,8 @@ import { ensurePlannerGallery } from "@/lib/plannerPhotos";
 import { finishUploads, startUploads } from "@/lib/photos/server";
 import { publicUrl } from "@/lib/photos/s3";
 import { PhotosError } from "@/lib/photos/core";
-import { cleanGuestAppConfig, type GuestAppFeature, type GuestAppPlanConfig } from "@/lib/guestApp/plans";
+import { cleanGuestAppConfig, guestAppPlanOf, type GuestAppFeature, type GuestAppPlanConfig } from "@/lib/guestApp/plans";
+import { outgrown } from "@/lib/ownLimits";
 import {
   type AppSettings, type GuestStats, REACTIONS, SCREEN, TRIAL_HOURS, badgesOf, bingoBoard, bingoLines, bingoPool, cameraOpen, cleanMarks, cleanSettings, effectivePlan, emptyStats,
   featuresOn, freeCell, fullCard, guessValue, guessWinners, letterFor, makeKey, readKey, readStamp, scoreOf, sideOf, stampCode, stayOf, tablesOf, swapCandidates, swapWait, weddingOver,
@@ -905,12 +906,16 @@ export async function markGuestAppPaid(payload: Payload, orderId: string, paymen
   const cfg = await getGuestAppConfig(payload);
   const until = new Date();
   until.setMonth(until.getMonth() + cfg.validityMonths);
+  // Extra families we gave on the old plan are cleared when the new plan has room for more.
+  const cap = (p: { families: number }) => ({ ownFamilies: p.families || null }), was = effectivePlan(cfg, { ...doc, ownFamilies: null }), next = guestAppPlanOf(cfg, doc.orderPlan);
+  const cleared = was.planId === next.planId ? {} : outgrown({ ownFamilies: doc.ownFamilies }, cap(was), cap(next));
   const res = await payload.update({
     collection: A,
     where: { and: [{ orderId: { equals: orderId } }, { orderPaid: { not_equals: true } }] },
-    data: { plan: doc.orderPlan, paymentStatus: "paid", paidAt: new Date().toISOString(), expiresAt: until.toISOString(), amount: doc.orderAmount, orderPaid: true, ...(paymentId ? { paymentId } : {}) } as never,
+    data: { plan: doc.orderPlan, ...cleared, paymentStatus: "paid", paidAt: new Date().toISOString(), expiresAt: until.toISOString(), amount: doc.orderAmount, orderPaid: true, ...(paymentId ? { paymentId } : {}) } as never,
     depth: 0,
     overrideAccess: true,
+    context: { ownLimits: Object.keys(cleared).length > 0 },
   });
   return { found: true as const, alreadyPaid: !res.docs.length };
 }

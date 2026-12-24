@@ -3,6 +3,7 @@
  * No database or server-only imports here.
  */
 import { createHmac, timingSafeEqual } from "crypto";
+import { heldBack, limitFor } from "@/lib/ownLimits";
 
 /** Row collections inside a planner's data. Every row has a string `id`. */
 export const COLLS = [
@@ -36,6 +37,27 @@ export const LIMIT_KEYS = Object.keys(LIMITS) as LimitKey[];
 
 /** null / undefined = unlimited. */
 export type Limits = Partial<Record<LimitKey, number | null>>;
+
+/** What a planner may hold: every capped list, and the family members its owner may add. */
+export type AllLimits = Limits & { collaborators?: number | null };
+export const ALL_LIMIT_KEYS = ["collaborators", ...LIMIT_KEYS] as const;
+/** Limits an admin set for this planner alone (Customer planners → Limits for this planner only). */
+export type OwnLimits = Partial<Record<(typeof ALL_LIMIT_KEYS)[number], number | null>>;
+
+/**
+ * Where a planner keeps each: ownGuests, ownCollaborators… One field each and not a group, because the app's saves
+ * leave them out of the write (keepOwnLimits), and a group left out is written back empty.
+ */
+export const ownField = (k: string) => `own${k[0].toUpperCase()}${k.slice(1)}`;
+export const ownLimitsOf = (doc: Record<string, unknown>): OwnLimits => Object.fromEntries(ALL_LIMIT_KEYS.flatMap((k) => (typeof doc[ownField(k)] === "number" ? [[k, doc[ownField(k)] as number]] : [])));
+
+/** The plan's limits with this planner's own ones on top. `held`: the ones a bigger plan wouldn't raise. */
+export function planLimits(plan: { limits: Limits; collaborators: number }, own: OwnLimits | null | undefined) {
+  const base: AllLimits = { ...plan.limits, collaborators: plan.collaborators };
+  const limits: Limits = {};
+  for (const k of LIMIT_KEYS) limits[k] = limitFor(own?.[k], base[k]);
+  return { limits, collaborators: limitFor(own?.collaborators, plan.collaborators), held: ALL_LIMIT_KEYS.filter((k) => heldBack(own?.[k], base[k])) };
+}
 
 export type Row = Record<string, unknown> & { id: string };
 export type State = Partial<Record<Coll, Row[]>> & Partial<Record<TopKey, unknown>>;

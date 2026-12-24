@@ -1203,8 +1203,21 @@ export interface Planner {
    * Off by default. When ticked, people on this planner also get their task and payment notifications (the ones they haven't muted in 🔔) by email. The app never mentions email notifications, so only you can switch this on.
    */
   notifyEmail?: boolean | null;
+  ownCollaborators?: number | null;
+  ownGuests?: number | null;
+  ownVendors?: number | null;
+  ownPayments?: number | null;
+  ownTasks?: number | null;
+  ownFunctions?: number | null;
+  ownHotels?: number | null;
+  ownVehicles?: number | null;
+  ownShopping?: number | null;
+  ownShagun?: number | null;
+  ownRunsheet?: number | null;
+  ownRituals?: number | null;
+  ownMilni?: number | null;
   /**
-   * Family members who can open this planner with their own email. The plan decides how many the owner may add themselves; you can add more here.
+   * Family members who can open this planner with their own email. Their plan, or “Limits for this planner only” above, decides how many the owner may add themselves; you can add more here.
    */
   collaborators?:
     | {
@@ -1349,6 +1362,7 @@ export interface GuestApp {
    * After this the app falls back to Free. Empty = no end.
    */
   expiresAt?: string | null;
+  ownFamilies?: number | null;
   /**
    * The couple's settings (letter, camera shots, bingo, which parts are on).
    */
@@ -1436,6 +1450,8 @@ export interface PlannerStudio {
   plan?: ('solo' | 'studio' | 'agency') | null;
   status: 'trial' | 'paid' | 'suspended';
   expiresAt?: string | null;
+  ownWeddings?: number | null;
+  ownTeam?: number | null;
   team?:
     | {
         email: string;
@@ -1662,6 +1678,8 @@ export interface PhotoGallery {
   paymentStatus?: ('unpaid' | 'paid') | null;
   expiresAt?: string | null;
   state?: ('active' | 'expired' | 'purged') | null;
+  ownMaxPhotos?: number | null;
+  ownVideoGb?: number | null;
   photoCount?: number | null;
   videoCount?: number | null;
   storageMb?: number | null;
@@ -3289,6 +3307,7 @@ export interface GuestAppsSelect<T extends boolean = true> {
   plan?: T;
   paymentStatus?: T;
   expiresAt?: T;
+  ownFamilies?: T;
   settings?: T;
   trialUsed?: T;
   orderId?: T;
@@ -3338,6 +3357,19 @@ export interface PlannersSelect<T extends boolean = true> {
   studioDone?: T;
   adminNote?: T;
   notifyEmail?: T;
+  ownCollaborators?: T;
+  ownGuests?: T;
+  ownVendors?: T;
+  ownPayments?: T;
+  ownTasks?: T;
+  ownFunctions?: T;
+  ownHotels?: T;
+  ownVehicles?: T;
+  ownShopping?: T;
+  ownShagun?: T;
+  ownRunsheet?: T;
+  ownRituals?: T;
+  ownMilni?: T;
   collaborators?:
     | T
     | {
@@ -3427,6 +3459,8 @@ export interface PlannerStudiosSelect<T extends boolean = true> {
   plan?: T;
   status?: T;
   expiresAt?: T;
+  ownWeddings?: T;
+  ownTeam?: T;
   team?:
     | T
     | {
@@ -3567,6 +3601,8 @@ export interface PhotoGalleriesSelect<T extends boolean = true> {
   paymentStatus?: T;
   expiresAt?: T;
   state?: T;
+  ownMaxPhotos?: T;
+  ownVideoGb?: T;
   photoCount?: T;
   videoCount?: T;
   storageMb?: T;

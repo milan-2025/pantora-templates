@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { BASE_FEATURES, GUEST_APP_FEATURES, guestAppPlanOf, type GuestAppFeature, type GuestAppPlanConfig } from "@/lib/guestApp/plans";
 import { PACK_SQUARES } from "@/lib/guestApp/packs";
+import { limitFor } from "@/lib/ownLimits";
 
 /*
  * The wedding guest app: pure helpers (no database), shared by the server and the tests.
@@ -146,9 +147,11 @@ export function cleanSettings(raw: unknown): AppSettings {
 }
 
 /** The plan in force: a paid plan past its end date falls back to Free. */
-export function effectivePlan(cfg: GuestAppPlanConfig, app: { plan?: string | null; expiresAt?: string | null }, now = Date.now()) {
+export function effectivePlan(cfg: GuestAppPlanConfig, app: { plan?: string | null; expiresAt?: string | null; ownFamilies?: number | null }, now = Date.now()) {
   const expired = app.expiresAt ? new Date(app.expiresAt).getTime() <= now : false;
-  return guestAppPlanOf(cfg, expired ? "free" : app.plan);
+  const plan = guestAppPlanOf(cfg, expired ? "free" : app.plan);
+  // Families an admin set for this wedding alone. Plans write "no limit" as 0, and so does this.
+  return typeof app.ownFamilies === "number" ? { ...plan, families: limitFor(app.ownFamilies, null) ?? 0 } : plan;
 }
 
 /** What guests get: the plan's parts, minus what the couple switched off. */

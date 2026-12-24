@@ -7,11 +7,12 @@ import { PasswordError, checkNewPassword, hasPassword, passwordSetBy, passwordsS
 import { quoteWithCode } from "@/lib/pricing";
 import {
   LIMIT_KEYS, PlannerError, applyOps, canEditSection, counts, daysLeft, describeOps, effectiveStatus, guardOps, hiddenFor, hiddenParts, hideList,
-  newExpiry, normEmail, overLimit, runSheetView, sectionAccess, stripHidden, stripOps, validEmail,
+  newExpiry, normEmail, overLimit, ownField, ownLimitsOf, planLimits, runSheetView, sectionAccess, stripHidden, stripOps, validEmail,
   type Limits, type Op, type State,
 } from "./core";
 import { appSecret } from "@/lib/appSecret";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
+import { outgrown } from "@/lib/ownLimits";
 
 export { PlannerError };
 
@@ -87,6 +88,15 @@ export async function getPlan(payload: Payload, id: unknown): Promise<PlanView |
   const d = await payload.findByID({ collection: "planner-plans", id: String(key), depth: 0, overrideAccess: true }).catch(() => null);
   return d ? toView(d as Doc) : null;
 }
+
+/** What this planner may hold today: its plan's limits, or its own where an admin set one. */
+export async function limitsOf(payload: Payload, doc: Doc) {
+  const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
+  return { plan, ...planLimits(plan, ownLimitsOf(doc)) };
+}
+/** Why there is no more room, and what helps: a bigger plan, or us when the limit is this planner's own. */
+const noRoom = (plan: PlanView, held: boolean, own: boolean, what: string) =>
+  held ? `Your planner is set up for ${what}. Contact us to add more.` : `Your ${own ? "planner" : `${plan.name} plan`} allows ${what}. Upgrade to add more.`;
 
 export async function trialPlan(payload: Payload) {
   const plans = await getPlans(payload);
@@ -177,7 +187,7 @@ const madeBy = (doc: Doc) => `planner:${doc.id}`;
 export const collabKeep = (c: Doc) => ({ email: c.email, role: c.role, addedAt: c.addedAt, photos: c.photos ?? null, invite: c.invite ?? null, ids: c.ids ?? null, hide: c.hide ?? null });
 
 export async function meta(payload: Payload, doc: Doc, role: Role, subject = "") {
-  const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
+  const { plan, limits, collaborators, held } = await limitsOf(payload, doc);
   const status = effectiveStatus(doc);
   const canWrite = (role === "owner" || role === "editor") && (status === "trial" || status === "active");
   return {
@@ -189,8 +199,12 @@ export async function meta(payload: Payload, doc: Doc, role: Role, subject = "")
     canWrite,
     expiresAt: doc.expiresAt ?? null,
     daysLeft: daysLeft(doc.expiresAt),
-    plan: { id: plan.id, planId: plan.planId, name: plan.name, isTrial: plan.isTrial, price: plan.price, collaborators: plan.collaborators },
-    limits: plan.limits,
+    plan: { id: plan.id, planId: plan.planId, name: plan.name, isTrial: plan.isTrial, price: plan.price, collaborators },
+    limits,
+    /** Limits of this planner's own that stay the same on any plan, so the app points to us and not to an upgrade. */
+    held,
+    /** Limits an admin set for this planner alone. */
+    own: Object.keys(ownLimitsOf(doc)),
     counts: counts(viewState(doc, subjectFor(doc, role, subject))),
     /** Pages the couple hid from the signed-in person (the server leaves their data out too). */
     hidden: hiddenFor(doc, subjectFor(doc, role, subject)),
@@ -266,10 +280,11 @@ export async function savePlanner(payload: Payload, id: string, by: string, role
     const before = (doc.state ?? {}) as State;
     const okOps = guardOps(ops, hiddenParts(hiddenFor(doc, by)), before);
     const after = applyOps(before, okOps);
-    const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
-    const over = overLimit(before, after, plan.limits);
+    const { plan, limits, held } = await limitsOf(payload, doc);
+    const over = overLimit(before, after, limits);
     if (over) {
-      throw new PlannerError(`Your ${plan.name} plan allows ${over.limit} ${over.label.toLowerCase()}. Upgrade to add more.`, 402, { reason: "limit", limit: over });
+      const stuck = held.includes(over.key);
+      throw new PlannerError(noRoom(plan, stuck, limits[over.key] !== plan.limits[over.key], `${over.limit} ${over.label.toLowerCase()}`), 402, { reason: "limit", limit: over, ...(stuck ? { held: true } : {}) });
     }
     const rev = (doc.rev ?? 0) + 1;
     const now = new Date().toISOString();
@@ -372,14 +387,15 @@ export async function addCollaborator(payload: Payload, doc: Doc, rawEmail: unkn
   if (wantsLogin) { try { checkNewPassword(opts.password); } catch (e) { throw new PlannerError(e instanceof PasswordError ? e.message : "Please choose another password"); } }
   const status = effectiveStatus(doc);
   if (!support && (status === "expired" || status === "suspended")) throw new PlannerError("Renew your plan to invite family members", 402, { reason: status });
-  const plan = (await getPlan(payload, doc.plan)) ?? (await trialPlan(payload));
+  const { plan, collaborators: max, held } = await limitsOf(payload, doc);
   const list = (doc.collaborators ?? []) as Doc[];
   if (list.some((c) => normEmail(c.email) === email)) throw new PlannerError("They already have access");
   // Pandora support may add more people than the plan allows (the admin can too, in the planner's record).
-  if (!support && list.length >= plan.collaborators) {
+  if (!support && max != null && list.length >= max) {
+    const stuck = held.includes("collaborators"), what = `${max} family member${max === 1 ? "" : "s"}`;
     throw new PlannerError(
-      plan.collaborators === 0 ? `Inviting family members comes with a paid plan. Upgrade to plan together.` : `Your ${plan.name} plan allows ${plan.collaborators} family member${plan.collaborators === 1 ? "" : "s"}. Upgrade to invite more.`,
-      402, { reason: "collaborators", limit: plan.collaborators },
+      stuck ? noRoom(plan, true, true, what) : max === 0 ? `Inviting family members comes with a paid plan. Upgrade to plan together.` : `Your ${max === plan.collaborators ? `${plan.name} plan` : "planner"} allows ${what}. Upgrade to invite more.`,
+      402, { reason: "collaborators", limit: max, ...(stuck ? { held: true } : {}) },
     );
   }
   // Joining a second planner: a password the first planner's owner chose for them must not open this one too.
@@ -536,12 +552,16 @@ export async function markPlannerPaid(payload: Payload, orderId: string, payment
   const plan = await getPlan(payload, doc.orderPlan);
   if (!plan) return { found: true as const, alreadyPaid: false, error: "plan missing" };
   const prevPlan = typeof doc.plan === "object" ? doc.plan?.id : doc.plan;
+  // An extra we gave on the old plan that the new plan beats is cleared; every other limit of theirs stays.
+  const before = await getPlan(payload, prevPlan);
+  const cleared = before && before.id !== plan.id ? outgrown(ownLimitsOf(doc), { ...before.limits, collaborators: before.collaborators }, { ...plan.limits, collaborators: plan.collaborators }) : {};
+  const own = { ...ownLimitsOf(doc), ...cleared }, family = planLimits(plan, own).collaborators;
   const expires = newExpiry({ expiresAt: doc.expiresAt, status: doc.status, plan: String(prevPlan) }, plan.id, plan.durationDays);
   const res = await payload.update({
     collection: "planners",
     where: { and: [{ orderId: { equals: orderId } }, { orderPaid: { not_equals: true } }] },
-    data: { plan: plan.id, status: "paid", paidAt: new Date().toISOString(), expiresAt: expires.toISOString(), amount: doc.orderAmount, orderPaid: true, ...(paymentId ? { paymentId } : {}) } as never,
-    depth: 0, overrideAccess: true,
+    data: { plan: plan.id, status: "paid", paidAt: new Date().toISOString(), expiresAt: expires.toISOString(), amount: doc.orderAmount, orderPaid: true, ...(paymentId ? { paymentId } : {}), ...Object.fromEntries(Object.keys(cleared).map((k) => [ownField(k), null])) } as never,
+    depth: 0, overrideAccess: true, context: { ownLimits: Object.keys(cleared).length > 0 },
   });
   if (!res.docs.length) return { found: true as const, alreadyPaid: true };
   let bundleNote = "";
@@ -569,7 +589,7 @@ export async function markPlannerPaid(payload: Payload, orderId: string, payment
     to: [{ email: doc.ownerEmail }],
     subject: `Your ${plan.name} plan is active 🎉`,
     html: emailShell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Thank you!</h2><p>Your wedding planner is now on the <b>${esc(plan.name)}</b> plan, valid until <b>${expires.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</b>.</p>
-      ${plan.collaborators ? `<p>You can now invite up to ${plan.collaborators} family members from <b>Sharing</b> in the planner.</p>` : ""}${bundleNote}<p>${button(`${siteUrl()}/planner`, "Open my planner")}</p>`),
+      ${family !== 0 ? `<p>You can now invite ${family == null ? "as many family members as you like" : `up to ${family} family member${family === 1 ? "" : "s"}`} from <b>Sharing</b> in the planner.</p>` : ""}${bundleNote}<p>${button(`${siteUrl()}/planner`, "Open my planner")}</p>`),
   }).catch((e) => console.error("[planner-paid-email]", e));
   return { found: true as const, alreadyPaid: false };
 }

@@ -8,9 +8,10 @@ import { bunnyDelete, bunnyEmbedUrl, bunnyEnabled, bunnyFetch, bunnyFind, bunnyS
 import {
   DEFAULT_ALBUMS, GUEST_ALBUM, MAX, PhotosError, VIDEO_TYPES, afterPayment, checkRoom, cleanAlbums, cleanUpload, deleteAt, freeClockStarts, graceDays, isOnline, orderBase,
   renewalFor, slugify,
-  type Album, type CleanUpload,
+  type Album, type CleanUpload, type PhotoPlan,
 } from "@/lib/photos/core";
-import { getPhotoPlans, planOf } from "@/lib/photos/plans";
+import { getPhotoPlans, planFor, planOf, roomOut, type PhotoPlanConfig } from "@/lib/photos/plans";
+import { outgrown } from "@/lib/ownLimits";
 import { deleteObjects, objectSize, publicUrl, readUrl, uploadUrl } from "@/lib/photos/s3";
 import { passValid } from "@/lib/embedPass";
 import { bookUnlocked, cleanBook } from "@/lib/photos/book";
@@ -160,7 +161,7 @@ async function ensurePositions(payload: Payload, galleryId: string) {
 export async function manageView(payload: Payload, g: Doc) {
   await ensurePositions(payload, String(g.id));
   const cfg = await getPhotoPlans(payload);
-  const plan = planOf(cfg, g.plan);
+  const plan = planFor(cfg, g);
   const items = (await payload.find({ collection: I, where: { gallery: { equals: g.id }, status: { not_equals: "pending" } }, pagination: false, depth: 0, sort: sortItems, overrideAccess: true })).docs as Doc[];
   await refreshBunny(payload, items.filter((d) => d.bunnyState === "sent").slice(0, 4)).catch((e) => console.error("[photos] bunny refresh", e));
   const u = await usage(payload, String(g.id));
@@ -190,7 +191,7 @@ export async function manageView(payload: Payload, g: Doc) {
       inviteSlug: g.inviteSlug ?? "",
     },
     grace: { free: graceDays("unpaid", cfg), paid: graceDays("paid", cfg) },
-    plan,
+    plan: { ...plan, maxPhotos: roomOut(plan.maxPhotos), videoGb: roomOut(plan.videoGb) },
     plans: cfg.plans,
     renewalPrice: renewalFor(cfg.plans, cfg.renewalPrice, g.plan),
     usage: { photos: u.photos, videos: u.videos, videoBytes: u.videoBytes, bytes: u.bytes },
@@ -210,7 +211,7 @@ export async function saveBook(payload: Payload, g: Doc, raw: unknown) {
 /** Settings the couple can change. */
 export async function saveSettings(payload: Payload, g: Doc, b: Doc) {
   const cfg = await getPhotoPlans(payload);
-  const plan = planOf(cfg, g.plan);
+  const plan = planFor(cfg, g);
   const data: Doc = {};
   if (b.names !== undefined) {
     const n = str(b.names, 80);
@@ -277,7 +278,7 @@ const keyFor = (base: string, part: string, ext = "jpg") => `${base}/${part}.${e
 export async function startUploads(payload: Payload, g: Doc, list: unknown, guest?: { name: string; app?: { id: string; by: string; fn: string } }) {
   if (!isOnline(g)) throw new PhotosError("This gallery has expired. Renew it to add photos.", 402);
   const cfg = await getPhotoPlans(payload);
-  const plan = planOf(cfg, g.plan);
+  const plan = planFor(cfg, g);
   // The wedding guest app's camera (lib/guestApp) is paid for on its own plan, so it doesn't need the gallery's guest uploads.
   if (guest && !guest.app && !(g.guestUploads && plan.guestUploads)) throw new PhotosError("The couple hasn't turned on guest uploads", 403);
   const arr = Array.isArray(list) ? list : [];
@@ -338,7 +339,7 @@ export async function finishUploads(payload: Payload, g: Doc, rawIds: unknown, g
   }
   const docs = (await payload.find({ collection: I, where: { gallery: { equals: g.id }, id: { in: ids }, status: { equals: "pending" } }, pagination: false, depth: 0, overrideAccess: true })).docs as Doc[];
   const cfg = await getPhotoPlans(payload);
-  const plan = planOf(cfg, g.plan);
+  const plan = planFor(cfg, g);
   const done: string[] = [], failed: string[] = [];
   for (const d of docs) {
     const files = Object.values((d.files ?? {}) as Record<string, { key: string; size: number }>);
@@ -493,7 +494,7 @@ export async function publicView(payload: Payload, g: Doc, opts: { pass: string 
   if (!isOnline(g)) return { ...head, expired: true };
   if (!passOk(g, opts.pass)) return { ...head, needPin: true };
   const cfg = await getPhotoPlans(payload);
-  const plan = planOf(cfg, g.plan);
+  const plan = planFor(cfg, g);
   if (opts.page === 1 || !opts.page) await ensurePositions(payload, String(g.id));
   const counts = await Promise.all(
     albumsOf(g).map(async (a) => ({ ...a, n: (await payload.count({ collection: I, where: { gallery: { equals: g.id }, album: { equals: a.id }, status: { equals: "ready" } }, overrideAccess: true })).totalDocs })),
@@ -553,6 +554,12 @@ export async function quote(payload: Payload, g: Doc, want: string, coupon?: str
   return { total: q.total, discount: q.discount, name, label: q.label };
 }
 
+/** Extra room we gave on the old plan that the new plan beats: cleared when they pay, so nobody pays for more and gets less. */
+function clearedRoom(cfg: PhotoPlanConfig, g: Doc, next: PhotoPlan) {
+  const was = planOf(cfg, g.plan), room = (p: PhotoPlan) => ({ ownMaxPhotos: p.maxPhotos, ownVideoGb: p.videoGb });
+  return was.id === next.id ? {} : outgrown({ ownMaxPhotos: g.ownMaxPhotos, ownVideoGb: g.ownVideoGb }, room(was), room(next));
+}
+
 /** Marks a gallery paid once Razorpay confirms the order. Safe to call twice (verify + webhook). */
 export async function markPhotosPaid(payload: Payload, orderId: string, paymentId?: string) {
   const found = await payload.find({ collection: G, where: { orderId: { equals: orderId } }, limit: 1, depth: 0, overrideAccess: true });
@@ -569,7 +576,7 @@ export async function markPhotosPaid(payload: Payload, orderId: string, paymentI
     return { found: true as const, alreadyPaid: false };
   }
   const next = afterPayment(cfg.plans, g, bought);
-  const plan = planOf(cfg, next.plan);
+  const plan = planOf(cfg, next.plan), cleared = clearedRoom(cfg, g, plan);
   await payload.update({
     collection: G,
     id: g.id,
@@ -585,8 +592,10 @@ export async function markPhotosPaid(payload: Payload, orderId: string, paymentI
       deleteWarnAt: null,
       ...(plan.guestUploads ? {} : { guestUploads: false }),
       ...(paymentId ? { paymentId } : {}),
+      ...cleared,
     } as never,
     overrideAccess: true,
+    context: { ownLimits: Object.keys(cleared).length > 0 },
     depth: 0,
   });
   await sendPaid({ ...g, plan: next.plan, expiresAt: next.expiresAt }, plan.name, bought === "renew").catch((e) => console.error("[photos] paid email", e));
@@ -632,7 +641,9 @@ export async function grantPackGallery(
   const rank = (id?: string | null) => cfg.plans.findIndex((p) => p.id === id);
   const keepPlan = g.paymentStatus === "paid" && rank(g.plan) > rank(plan.id);
   const next = afterPayment(cfg.plans, g, plan.id);
+  const cleared = keepPlan ? {} : clearedRoom(cfg, g, planOf(cfg, next.plan));
   const data = {
+    ...cleared,
     plan: keepPlan ? g.plan : next.plan,
     expiresAt: next.expiresAt,
     paymentStatus: "paid",
@@ -645,7 +656,7 @@ export async function grantPackGallery(
     ...(o.planner ? { planner: o.planner } : {}),
     manualNote: [g.manualNote, o.note].filter(Boolean).join(" · "),
   };
-  const done = (await payload.update({ collection: G, id: g.id, data: data as never, overrideAccess: true, depth: 0 })) as Doc;
+  const done = (await payload.update({ collection: G, id: g.id, data: data as never, overrideAccess: true, depth: 0, context: { ownLimits: Object.keys(cleared).length > 0 } })) as Doc;
   await sendPaid(done, planOf(cfg, done.plan).name, false).catch((e) => console.error("[photos] pack email", e));
   return done;
 }

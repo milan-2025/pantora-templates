@@ -7,6 +7,7 @@ import { istToday } from "./notify";
 import { DEFAULT_PRO, PRO_PEOPLE, cleanBusiness, proAccess, proConfig, proRole, readLogo, weddingCard, type ProConfig, type ProRole } from "./proCore";
 import { addCollaborator, button, collabKeep, emailShell, getPlans, siteUrl } from "./server";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
+import { limitFor, outgrown } from "@/lib/ownLimits";
 
 /**
  * Planner Pro on the database. A studio's weddings are ordinary planners owned by the studio's owner, marked with
@@ -48,7 +49,7 @@ async function weddingPlan(payload: Payload) {
 }
 
 const weddingsWhere = (studio: Doc): Where => ({ studio: { equals: idOf(studio.id) } });
-const openCount = async (payload: Payload, studio: Doc) => (await payload.count({ collection: P, where: { and: [weddingsWhere(studio), { studioDone: { not_equals: true } }] }, overrideAccess: true })).totalDocs;
+export const openWeddings = async (payload: Payload, studio: Doc) => (await payload.count({ collection: P, where: { and: [weddingsWhere(studio), { studioDone: { not_equals: true } }] }, overrideAccess: true })).totalDocs;
 /** Open weddings end when the studio's plan ends. */
 async function syncDates(payload: Payload, studio: Doc) {
   const status = studio.status === "suspended" ? "suspended" : "paid";
@@ -120,7 +121,7 @@ export async function studioLogo(payload: Payload, id: string) {
 const roomForOne = async (payload: Payload, studio: Doc, cfg: ProConfig) => {
   const a = proAccess(studio, cfg);
   if (!a.live) throw new PlannerError(a.status === "suspended" ? "Your account is paused. Please contact us." : "Your plan has ended. Renew it to open weddings again.", 402, { reason: "ended" });
-  if ((await openCount(payload, studio)) >= a.weddings) throw new PlannerError(`Your plan has room for ${a.weddings} open wedding${a.weddings === 1 ? "" : "s"}. Mark a finished one as done, or choose a bigger plan.`, 402, { reason: "weddings" });
+  if ((await openWeddings(payload, studio)) >= a.weddings) throw new PlannerError(`Your plan has room for ${a.weddings} open wedding${a.weddings === 1 ? "" : "s"}. Mark a finished one as done, or ${a.held.weddings ? "contact us for more room" : "choose a bigger plan"}.`, 402, { reason: "weddings" });
 };
 
 /** A new wedding: a full planner for this couple, shared with the team, and with the couple if their email is given. */
@@ -188,7 +189,7 @@ export async function setTeam(payload: Payload, studio: Doc, role: ProRole, rawE
     if (email === normEmail(studio.ownerEmail)) throw new PlannerError("That's your own email");
     if (team.includes(email)) throw new PlannerError("They're already on your team");
     const a = proAccess(studio, await getProConfig(payload));
-    if (team.length >= a.team) throw new PlannerError(`Your plan has room for ${a.team} team member${a.team === 1 ? "" : "s"}. Choose a bigger plan to add more.`, 402, { reason: "team" });
+    if (team.length >= a.team) throw new PlannerError(`Your plan has room for ${a.team} team member${a.team === 1 ? "" : "s"}. ${a.held.team ? "Contact us" : "Choose a bigger plan"} to add more.`, 402, { reason: "team" });
     if (await studioFor(payload, email)) throw new PlannerError("They already use Planner Pro with another business");
   }
   const next = add ? [...team, email] : team.filter((e) => e !== email);
@@ -214,8 +215,9 @@ export async function proCheckout(payload: Payload, studio: Doc, role: ProRole, 
   mustOwn(role);
   const plan = (await getProConfig(payload)).plans.find((p) => p.id === planId && p.on);
   if (!plan) throw new PlannerError("Please pick a plan");
-  const open = await openCount(payload, studio);
-  if (open > plan.weddings) throw new PlannerError(`You have ${open} open weddings and ${plan.name} has room for ${plan.weddings}. Mark some as done first, or pick a bigger plan.`);
+  const open = await openWeddings(payload, studio);
+  const room = limitFor(studio.ownWeddings, plan.weddings);
+  if (room != null && open > room) throw new PlannerError(`You have ${open} open weddings and ${plan.name} has room for ${room}. Mark some as done first, or pick a bigger plan.`);
   const order = await getPaymentProvider().createOrder({ amount: plan.price, currency: "INR", customer: { name: studio.name, email: studio.ownerEmail, phone: studio.phone ?? "", city: "" }, description: `Planner Pro – ${plan.name} plan` });
   await payload.update({ collection: S, id: studio.id, data: { orderId: order.orderId, orderPlan: plan.id, orderAmount: plan.price, orderPaid: false, checkoutAt: new Date().toISOString() } as never, depth: 0, overrideAccess: true });
   return { orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total: plan.price };
@@ -233,17 +235,21 @@ export async function markProPaid(payload: Payload, orderId: string, paymentId?:
   if (!s) return { found: false as const };
   if (s.orderPaid) return { found: true as const, alreadyPaid: true };
   const cfg = await getProConfig(payload), plan = cfg.plans.find((p) => p.id === s.orderPlan) ?? DEFAULT_PRO.plans[0];
+  // An extra we gave on the old plan that the new one beats is cleared, so nobody pays for more and gets less.
+  const was = s.status === "paid" ? cfg.plans.find((p) => p.id === s.plan) : null;
+  const cleared = was?.id === plan.id ? {} : outgrown({ ownWeddings: s.ownWeddings, ownTeam: s.ownTeam }, { ownWeddings: was?.weddings ?? cfg.trialWeddings, ownTeam: was?.team ?? 1 }, { ownWeddings: plan.weddings, ownTeam: plan.team });
+  const now = { ...s, ...cleared } as Doc, maxWeddings = limitFor(now.ownWeddings, plan.weddings), maxTeam = limitFor(now.ownTeam, plan.team);
   const left = s.status === "paid" && s.plan === plan.id && s.expiresAt ? Math.max(0, Date.parse(s.expiresAt) - Date.now()) : 0;
   const expiresAt = new Date(Date.now() + left + plan.days * 864e5).toISOString();
   const done = (await payload.update({
     collection: S, where: { and: [{ orderId: { equals: orderId } }, { orderPaid: { not_equals: true } }] },
-    data: { plan: plan.id, status: "paid", expiresAt, paidAt: new Date().toISOString(), amount: s.orderAmount, orderPaid: true, ...(paymentId ? { paymentId } : {}) } as never, depth: 0, overrideAccess: true,
+    data: { plan: plan.id, status: "paid", expiresAt, paidAt: new Date().toISOString(), amount: s.orderAmount, orderPaid: true, ...(paymentId ? { paymentId } : {}), ...cleared } as never, depth: 0, overrideAccess: true, context: { ownLimits: Object.keys(cleared).length > 0 },
   })) as unknown as { docs: Doc[] };
   if (!done.docs.length) return { found: true as const, alreadyPaid: true };
   await syncDates(payload, done.docs[0]);
   await sendWithBrevo({
     to: [{ email: s.ownerEmail }], subject: `Planner Pro ${plan.name} is active`,
-    html: emailShell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Thank you!</h2><p><b>${esc(String(s.name))}</b> is on the <b>${esc(plan.name)}</b> plan until <b>${new Date(expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</b>: up to ${plan.weddings} open weddings and ${plan.team} team member${plan.team === 1 ? "" : "s"}.</p><p>${button(`${siteUrl()}/planner/login`, "Open my weddings")}</p>`),
+    html: emailShell(`<h2 style="margin:0 0 8px;color:#3B1F4A">Thank you!</h2><p><b>${esc(String(s.name))}</b> is on the <b>${esc(plan.name)}</b> plan until <b>${new Date(expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</b>: ${maxWeddings == null ? "any number of" : `up to ${maxWeddings}`} open wedding${maxWeddings === 1 ? "" : "s"} and ${maxTeam ?? "any number of"} team member${maxTeam === 1 ? "" : "s"}.</p><p>${button(`${siteUrl()}/planner/login`, "Open my weddings")}</p>`),
   }).catch((e) => console.error("[pro-paid-email]", e));
   return { found: true as const, alreadyPaid: false };
 }
