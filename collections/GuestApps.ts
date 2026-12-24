@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { authenticated, nobody } from "@/lib/cms/access";
+import { keepOwnLimits, ownLimitField } from "@/lib/cms/ownLimitField";
 
 /**
  * A wedding's guest app (/w/<invite link>/<family>): the plan, the couple's settings and payment.
@@ -16,6 +17,7 @@ export const GuestApps: CollectionConfig = {
   },
   defaultSort: "-updatedAt",
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
+  hooks: { beforeChange: [keepOwnLimits("ownFamilies")] },
   fields: [
     { name: "slug", type: "text", required: true, index: true, admin: { description: "The invite's link (/i/<link>); the app is at /w/<link>.", readOnly: true } },
     { name: "invite", type: "relationship", relationTo: "invites", required: true, unique: true, index: true },
@@ -39,6 +41,7 @@ export const GuestApps: CollectionConfig = {
         { name: "expiresAt", type: "date", label: "Paid until", admin: { width: "33%", description: "After this the app falls back to Free. Empty = no end." } },
       ],
     },
+    ownLimitField({ name: "ownFamilies", label: "Families for this wedding only", kind: "guestapp", width: "50%", lower: "Nobody is deleted, but links of families after this number stop opening." }),
     { name: "settings", type: "json", admin: { description: "The couple's settings (letter, camera shots, bingo, which parts are on)." } },
     { name: "trialUsed", type: "checkbox", label: "Free trial used", admin: { description: "The couple has started their one free 48-hour Royal trial." } },
     {

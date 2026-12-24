@@ -2,8 +2,10 @@ import { ExtraFileRowLabel as ExtraFileRowLabel_effde69f59edd8b5da78ced11291278e
 import { SheetTabRowLabel as SheetTabRowLabel_a46bdde4411019975f07ff2c767af4fd } from '@/components/admin/SheetTabRowLabel'
 import { InviteLinksField as InviteLinksField_2c229788147671386bad7dc5b5300bb3 } from '@/components/admin/InviteLinks'
 import { InviteLinksCell as InviteLinksCell_2c229788147671386bad7dc5b5300bb3 } from '@/components/admin/InviteLinks'
+import { OwnLimitField as OwnLimitField_dd04e084489f7ed27ab7a1c1f61e6b9e } from '@/components/admin/OwnLimit'
 import { PlannerLinksField as PlannerLinksField_34f3b5981afaf6598d513d9f0948931c } from '@/components/admin/PlannerLinks'
 import { PlannerLinksCell as PlannerLinksCell_34f3b5981afaf6598d513d9f0948931c } from '@/components/admin/PlannerLinks'
+import { OwnLimitLinks as OwnLimitLinks_dd04e084489f7ed27ab7a1c1f61e6b9e } from '@/components/admin/OwnLimit'
 import { PhotoGalleryLinksField as PhotoGalleryLinksField_50a34db199eb5c135fc2a41917c01f1e } from '@/components/admin/PhotoGalleryLinks'
 import { PhotoGalleryLinksCell as PhotoGalleryLinksCell_50a34db199eb5c135fc2a41917c01f1e } from '@/components/admin/PhotoGalleryLinks'
 import { CouponDealRowLabel as CouponDealRowLabel_a3480cf0e065b49002cd34cde830bc2c } from '@/components/admin/CouponDealRowLabel'
@@ -45,8 +47,10 @@ export const importMap = {
   "@/components/admin/SheetTabRowLabel#SheetTabRowLabel": SheetTabRowLabel_a46bdde4411019975f07ff2c767af4fd,
   "@/components/admin/InviteLinks#InviteLinksField": InviteLinksField_2c229788147671386bad7dc5b5300bb3,
   "@/components/admin/InviteLinks#InviteLinksCell": InviteLinksCell_2c229788147671386bad7dc5b5300bb3,
+  "@/components/admin/OwnLimit#OwnLimitField": OwnLimitField_dd04e084489f7ed27ab7a1c1f61e6b9e,
   "@/components/admin/PlannerLinks#PlannerLinksField": PlannerLinksField_34f3b5981afaf6598d513d9f0948931c,
   "@/components/admin/PlannerLinks#PlannerLinksCell": PlannerLinksCell_34f3b5981afaf6598d513d9f0948931c,
+  "@/components/admin/OwnLimit#OwnLimitLinks": OwnLimitLinks_dd04e084489f7ed27ab7a1c1f61e6b9e,
   "@/components/admin/PhotoGalleryLinks#PhotoGalleryLinksField": PhotoGalleryLinksField_50a34db199eb5c135fc2a41917c01f1e,
   "@/components/admin/PhotoGalleryLinks#PhotoGalleryLinksCell": PhotoGalleryLinksCell_50a34db199eb5c135fc2a41917c01f1e,
   "@/components/admin/CouponDealRowLabel#CouponDealRowLabel": CouponDealRowLabel_a3480cf0e065b49002cd34cde830bc2c,

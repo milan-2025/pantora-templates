@@ -429,7 +429,7 @@ function bulkImport(coll) {
       if (fit < take.length) {
         if (!fit && !fills.length) { canAdd(coll, paxOf(take[0])); return; }
         take = take.slice(0, fit);
-        setTimeout(() => upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + lim + ' ' + (LIMIT_LABEL[coll] || coll) + ', so the first ' + (guests ? used : fit) + ' were added. Upgrade to add the rest.'), 300);
+        setTimeout(() => noRoom(coll, 'The first ' + (guests ? used : fit) + ' were added.'), 300);
       }
     }
     const tidy = p => on('phonecheck') ? phoneFmt(p) : String(p || '').trim();

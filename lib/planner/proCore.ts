@@ -4,6 +4,7 @@
  */
 import { counts, normEmail, validEmail, type State } from "./core";
 import { dayNum, taskDeadline } from "./notify";
+import { heldBack, limitFor } from "@/lib/ownLimits";
 
 export type ProPlan = { id: string; name: string; price: number; days: number; weddings: number; team: number; tagline: string; badge: string; on: boolean };
 export type ProConfig = { trialDays: number; trialWeddings: number; plans: ProPlan[] };
@@ -40,15 +41,17 @@ export function proConfig(doc: { trialDays?: unknown; trialWeddings?: unknown; p
   };
 }
 
-type StudioLike = { plan?: string | null; status?: string | null; expiresAt?: string | null; team?: { email?: string | null }[] | null; ownerEmail?: string | null };
-/** What a studio may do today: trial or its plan, until its end date. */
+type StudioLike = { plan?: string | null; status?: string | null; expiresAt?: string | null; team?: { email?: string | null }[] | null; ownerEmail?: string | null; ownWeddings?: number | null; ownTeam?: number | null };
+/** What a studio may do today: trial or its plan (with any limits an admin set for it alone; Infinity = no limit), until its end date. */
 export function proAccess(s: StudioLike, cfg: ProConfig, now = Date.now()) {
   const until = s.expiresAt ? Date.parse(s.expiresAt) : NaN;
   const plan = s.status === "paid" ? cfg.plans.find((p) => p.id === s.plan) ?? cfg.plans[0] : null;
   const live = s.status !== "suspended" && until > now;
   return {
     status: s.status === "suspended" ? ("suspended" as const) : !live ? ("ended" as const) : plan ? ("active" as const) : ("trial" as const),
-    live, plan, weddings: plan ? plan.weddings : cfg.trialWeddings, team: plan ? plan.team : 1,
+    live, plan, weddings: limitFor(s.ownWeddings, plan ? plan.weddings : cfg.trialWeddings) ?? Infinity, team: limitFor(s.ownTeam, plan ? plan.team : 1) ?? Infinity,
+    /** Set for this business alone, so a bigger plan won't add more: only we can. */
+    held: { weddings: heldBack(s.ownWeddings, plan ? plan.weddings : cfg.trialWeddings), team: heldBack(s.ownTeam, plan ? plan.team : 1) },
     daysLeft: Number.isNaN(until) ? 0 : Math.max(0, Math.ceil((until - now) / 864e5)),
   };
 }

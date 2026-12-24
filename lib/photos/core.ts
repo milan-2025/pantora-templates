@@ -119,8 +119,11 @@ const size = (v: unknown, max: number, what: string) => {
   return n;
 };
 
+/** A gallery's plan with its own room (planFor in ./plans). held: set for this couple alone, so a bigger plan won't add more. */
+type RoomPlan = PhotoPlan & { held?: { photos: boolean; video: boolean } };
+
 /** Checks one upload request; throws a friendly error if something's off. */
-export function cleanUpload(raw: unknown, plan: PhotoPlan, albums: string[], guest = false): CleanUpload {
+export function cleanUpload(raw: unknown, plan: RoomPlan, albums: string[], guest = false): CleanUpload {
   const r = (raw ?? {}) as UploadRequest;
   const kind = r.kind === "video" ? "video" : "photo";
   const album = albums.includes(String(r.album)) ? String(r.album) : (albums[0] ?? "main");
@@ -131,6 +134,7 @@ export function cleanUpload(raw: unknown, plan: PhotoPlan, albums: string[], gue
   const t = size(r.t, MAX.thumbBytes, "thumbnail");
   if (kind === "video") {
     if (guest) throw new PhotosError("Guests can add photos only");
+    if (plan.videoGb <= 0 && plan.held?.video) throw new PhotosError("Videos aren't included in your gallery. Contact us to add them.");
     if (plan.videoGb <= 0) throw new PhotosError("Videos are part of the Premium and Royal plans. Upgrade to add your wedding film.");
     const type = String(r.type ?? "");
     if (!VIDEO_TYPES[type]) throw new PhotosError("Please upload an MP4, MOV or WebM video");
@@ -148,11 +152,13 @@ export function cleanUpload(raw: unknown, plan: PhotoPlan, albums: string[], gue
 export type Usage = { photos: number; videoBytes: number };
 
 /** Can these uploads fit in the plan? Throws with what is left if not. */
-export function checkRoom(plan: PhotoPlan, used: Usage, adding: CleanUpload[]) {
+export function checkRoom(plan: RoomPlan, used: Usage, adding: CleanUpload[]) {
   const photos = adding.filter((a) => a.kind === "photo").length;
   const video = adding.reduce((s, a) => s + (a.v ?? 0), 0);
   if (used.photos + photos > plan.maxPhotos) {
     const left = Math.max(0, plan.maxPhotos - used.photos);
+    // Room we set for this couple alone: a bigger plan wouldn't add to it.
+    if (plan.held?.photos) throw new PhotosError(left ? `Your gallery has room for ${left} more photo${left === 1 ? "" : "s"}. Contact us for more.` : `Your gallery is full (${plan.maxPhotos.toLocaleString("en-IN")} photos). Contact us for more room.`, 402);
     throw new PhotosError(
       left ? `Your ${plan.name} plan has room for ${left} more photo${left === 1 ? "" : "s"}. Upgrade for more.` : `Your ${plan.name} plan is full (${plan.maxPhotos.toLocaleString("en-IN")} photos). Upgrade for more room.`,
       402,

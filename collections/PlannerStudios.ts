@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { authenticated } from "@/lib/cms/access";
+import { keepOwnLimits, ownLimitField } from "@/lib/cms/ownLimitField";
 
 /** A wedding planner's business (Planner Pro): their plan, team and branding. Their weddings are Customer planners with this studio. */
 export const PlannerStudios: CollectionConfig = {
@@ -16,7 +17,7 @@ export const PlannerStudios: CollectionConfig = {
       if (typeof data?.ownerEmail === "string") data.ownerEmail = data.ownerEmail.trim().toLowerCase();
       if (Array.isArray(data?.team)) data.team = data.team.map((t: { email?: string }) => ({ ...t, email: String(t.email ?? "").trim().toLowerCase() }));
       return data;
-    }],
+    }, keepOwnLimits("ownWeddings", "ownTeam")],
   },
   fields: [
     { type: "row", fields: [
@@ -28,6 +29,10 @@ export const PlannerStudios: CollectionConfig = {
       { name: "status", type: "select", required: true, defaultValue: "trial", options: [{ label: "Free trial", value: "trial" }, { label: "Paid", value: "paid" }, { label: "Paused by us", value: "suspended" }], admin: { width: "33%" } },
       { name: "expiresAt", type: "date", label: "Valid until", admin: { width: "33%" } },
     ] },
+    { type: "collapsible", label: "Limits for this business only", admin: { initCollapsed: false, description: "Give this business more, less or no limit, whatever its plan. It stays until you set it back to “Same as plan”. Lowering a limit never removes anyone or closes a wedding; they just can't add more." }, fields: [{ type: "row", fields: [
+      ownLimitField({ name: "ownWeddings", label: "Open weddings", kind: "studio", width: "50%", lower: "They keep every open wedding but can't add more." }),
+      ownLimitField({ name: "ownTeam", label: "Team members", kind: "studio", width: "50%", lower: "Everyone stays on the team, but they can't add more." }),
+    ] }] },
     { name: "team", type: "array", label: "Team", fields: [{ name: "email", type: "email", required: true }] },
     { type: "row", fields: [
       { name: "phone", type: "text", admin: { width: "34%" } },

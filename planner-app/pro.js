@@ -63,7 +63,7 @@ function proDraw() {
   ({ weddings: proWeddings, team: proTeam, business: proBusiness, plan: proPlans })[PRO_TAB]($('[data-body]', g));
 }
 function proBanner(s, own) {
-  const t = s.status === 'suspended' ? 'Your account is paused. Please contact Pandora Templates.' : s.status === 'ended' ? 'Your plan has ended. Every wedding can still be read; renew to edit them again.' : s.status === 'trial' ? 'Free trial: ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + ' left, with room for ' + s.limits.weddings + ' weddings.' : s.daysLeft <= 14 ? 'Your plan ends in ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + '.' : '';
+  const t = s.status === 'suspended' ? 'Your account is paused. Please contact Pandora Templates.' : s.status === 'ended' ? 'Your plan has ended. Every wedding can still be read; renew to edit them again.' : s.status === 'trial' ? 'Free trial: ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + ' left, with room for ' + (s.limits.weddings == null ? '∞' : s.limits.weddings) + ' weddings.' : s.daysLeft <= 14 ? 'Your plan ends in ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + '.' : '';
   return t ? '<div class="banner"><span>' + esc(t) + '</span>' + (own && s.status !== 'suspended' && PRO_TAB !== 'plan' ? '<button class="btn sm pri keep" data-renew>' + (s.status === 'trial' ? 'See plans' : 'Renew') + '</button>' : '') + '</div>' : '';
 }
 const proWhen = l => l < -1 ? -l + ' days late' : l === -1 ? '1 day late' : l === 0 ? 'Today' : l === 1 ? 'Tomorrow' : 'In ' + l + ' days';
@@ -119,7 +119,7 @@ function proMore(w) {
 }
 function proTeam(box) {
   const s = PRO.studio;
-  box.innerHTML = '<div class="card"><h3>Team <small>' + s.team.length + ' of ' + s.limits.team + '</small></h3><p>Everyone here can open and edit every wedding, and add new ones. Only you can change the team, the business details and the plan.</p><ul class="plist2">' +
+  box.innerHTML = '<div class="card"><h3>Team <small>' + s.team.length + ' of ' + (s.limits.team == null ? '∞' : s.limits.team) + '</small></h3><p>Everyone here can open and edit every wedding, and add new ones. Only you can change the team, the business details and the plan.</p><ul class="plist2">' +
     s.team.map(e => '<li><span>' + esc(e) + '</span><button class="btn sm ghost" data-rm="' + esc(e) + '">Remove</button></li>').join('') + '</ul><form class="bar" style="margin-top:12px"><input class="inp" type="email" name="email" required placeholder="teammate@example.com" aria-label="Email" style="flex:1;min-width:200px"><button class="btn pri">Add</button></form></div>';
   $('form', box).onsubmit = async e => { e.preventDefault(); const b = $('.pri', box); b.disabled = true; await proDo({ op: 'teamAdd', email: e.target.email.value }, 'Added. We’ve emailed them.'); b.disabled = false; };
   $$('[data-rm]', box).forEach(b => b.onclick = async () => { if (await askPro('Remove ' + b.dataset.rm + '?', 'They lose access to all your weddings straight away.', 'Remove')) proDo({ op: 'teamRemove', email: b.dataset.rm }, 'Removed'); });
@@ -143,7 +143,7 @@ function proBusiness(box) {
 }
 function proPlans(box) {
   const s = PRO.studio, open = PRO.weddings.filter(w => !w.done).length;
-  box.innerHTML = '<div class="card" style="margin-bottom:14px"><h3>' + (s.plan ? esc(s.plan.name) + ' plan' : 'Free trial') + '</h3><p>' + (s.live ? 'Until <b>' + fdt(s.expiresAt) + '</b>' : 'Ended ' + (s.expiresAt ? 'on ' + fdt(s.expiresAt) : '')) + ' · ' + open + ' of ' + s.limits.weddings + ' open weddings · ' + s.team.length + ' of ' + s.limits.team + ' team members</p></div><div class="plans">' +
+  box.innerHTML = '<div class="card" style="margin-bottom:14px"><h3>' + (s.plan ? esc(s.plan.name) + ' plan' : 'Free trial') + '</h3><p>' + (s.live ? 'Until <b>' + fdt(s.expiresAt) + '</b>' : 'Ended ' + (s.expiresAt ? 'on ' + fdt(s.expiresAt) : '')) + ' · ' + open + ' of ' + (s.limits.weddings == null ? '∞' : s.limits.weddings) + ' open weddings · ' + s.team.length + ' of ' + (s.limits.team == null ? '∞' : s.limits.team) + ' team members</p></div><div class="plans">' +
     PRO.plans.map(p => '<div class="plan' + (p.badge ? ' hot' : '') + '">' + (p.badge ? '<span class="pb">' + esc(p.badge) + '</span>' : '') + '<h3>' + esc(p.name) + '</h3><div class="pp">' + inr(p.price) + '</div><div class="note">' + esc(p.tagline) + ' · valid ' + (p.days % 365 === 0 ? p.days / 365 + ' year' + (p.days > 365 ? 's' : '') : p.days + ' days') + '</div><ul><li>' + p.weddings + ' weddings open at once</li><li>' + p.team + ' team member' + (p.team === 1 ? '' : 's') + '</li><li>No limit on guests or vendors</li><li>Your logo for every couple</li></ul><button class="btn pri wide keep" data-buy="' + esc(p.id) + '">' + (s.plan && s.plan.id === p.id ? 'Renew' : 'Choose ' + esc(p.name)) + '</button></div>').join('') + '</div><p class="note" style="margin-top:12px">Done weddings don’t count. When a plan ends, every wedding stays readable and can be exported.</p>';
   $$('[data-buy]', box).forEach(b => b.onclick = async () => {
     const label = b.textContent; b.disabled = true; b.textContent = 'Opening payment…';

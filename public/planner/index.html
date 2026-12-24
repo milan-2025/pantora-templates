@@ -2523,7 +2523,7 @@ function loadHindi() {
   if (HI_LOADING) return HI_LOADING;
   HI_LOADING = new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = '/planner/hi.js?v=4fdaad03dc99';
+    s.src = '/planner/hi.js?v=c2158e5bec85';
     s.onload = () => { Object.assign(HI, window.PP_HI || {}); TR_PATS = null; TR_MEMO.clear(); HI_READY = Object.keys(HI).length > 0; if (HI_READY) ok(); else { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); } };
     s.onerror = () => { HI_LOADING = null; bad(new Error('Couldn’t load Hindi. Check your connection and try again.')); };
     document.head.appendChild(s);
@@ -2669,7 +2669,7 @@ async function push() {
     if (e.status === 402 || e.status === 403) {
       // Plan limit, plan ended or view-only: put back what's saved and explain.
       S = normalize(copy(CLOUD.base || {})); D = null; saveCache(); renderAll();
-      if (e.data && (e.data.reason === 'limit' || e.data.reason === 'expired' || e.data.reason === 'collaborators')) upgradeModal(e.message); else toast(e.message);
+      if (e.data && e.data.held) askUsModal(e.message); else if (e.data && (e.data.reason === 'limit' || e.data.reason === 'expired' || e.data.reason === 'collaborators')) upgradeModal(e.message); else toast(e.message);
       poll(true);
     } else if (e.status === 0 || e.status >= 500 || e.status === 429 || e.status === 409) {
       CLOUD.offline = e.status === 0; setSync(e.status === 0 ? 'offline' : 'retry');
@@ -2727,13 +2727,28 @@ function applyMeta(m) {
 /* ---------- plan limits in the app ---------- */
 const LIMIT_LABEL = { guests: 'guests', vendors: 'vendor quotes', payments: 'payments', tasks: 'tasks', functions: 'functions', hotels: 'hotel room types', vehicles: 'vehicles', shopping: 'shopping items', shagun: 'shagun entries', runsheet: 'run sheet activities', rituals: 'ritual items', milni: 'milni pairs' };
 const limitOf = k => CLOUD.on && CLOUD.meta && CLOUD.meta.limits ? CLOUD.meta.limits[k] : null;
-function limitNote(k, n) { const l = limitOf(k); return l == null ? '' : '<b>' + n + ' / ' + l + '</b> on your ' + esc(CLOUD.meta.plan.name) + ' plan'; }
+/** Limits Pandora set for this planner alone. A held one stays the same on any plan, so we point to us, not to an upgrade. */
+const heldLimit = k => !!(CLOUD.meta && (CLOUD.meta.held || []).indexOf(k) >= 0);
+const ownLimit = k => !!(CLOUD.meta && (CLOUD.meta.own || []).indexOf(k) >= 0);
+/** No room for more of `k`: what the limit is (and `then`, what happened), with the way to get more. */
+function noRoom(k, then) {
+  const what = limitOf(k) + ' ' + (LIMIT_LABEL[k] || k), more = then ? '. ' + then : '. ';
+  if (heldLimit(k)) return askUsModal('Your planner is set up for ' + what + more + (then ? ' Contact us to add the rest.' : 'Contact us to add more.'));
+  upgradeModal((ownLimit(k) ? 'Your planner' : 'Your ' + CLOUD.meta.plan.name + ' plan') + ' allows ' + what + (then ? more + ' Upgrade to add the rest.' : '. Upgrade to add more.'));
+}
+async function askUsModal(msg) {
+  const m = modal('<h2>Need more room?</h2><p>' + esc(msg) + '</p><div class="bar" style="justify-content:flex-end;margin-top:14px"><button class="btn keep" data-n>Close</button></div>');
+  $('[data-n]', m).onclick = () => m.remove();
+  const w = await api('/landing').then(r => r.whatsapp, () => null);
+  if (w) $('.bar', m).appendChild(el('<a class="btn pri keep" target="_blank" rel="noopener" href="https://wa.me/' + esc(w.number) + '?text=' + encodeURIComponent('Hi! I need more room in my Pandora wedding planner (' + CLOUD.meta.owner + ').') + '">Message us on WhatsApp</a>'));
+}
+function limitNote(k, n) { const l = limitOf(k); return l == null ? '' : '<b>' + n + ' / ' + l + '</b>' + (ownLimit(k) ? ' in your planner' : ' on your ' + esc(CLOUD.meta.plan.name) + ' plan'); }
 /** Is there room for `more` on this plan? Guests are counted as people, so a head with +3 is 4. */
 function canAdd(k, more) {
   const l = limitOf(k); if (l == null) return true;
   const n = k === 'guests' ? headsOf(S.guests.filter(g => g.name || g.group)) : (S[k] || []).length;
   if (n + (more || 1) <= l) return true;
-  upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + l + ' ' + (LIMIT_LABEL[k] || k) + '. Upgrade to add more.');
+  noRoom(k);
   return false;
 }
 
@@ -2920,6 +2935,8 @@ async function upgradeModal(reason, only) {
   let plans = [];
   try { if (typeof invLoad === 'function') await invLoad(); plans = (await api('/plans')).plans.filter(p => !p.isTrial); } catch (e) { $('.plans', m).innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
   const owner = CLOUD.meta.role === 'owner', cur = CLOUD.meta.plan;
+  const held = CLOUD.meta.held || [];
+  if (held.length) $('.plans', m).insertAdjacentHTML('beforebegin', '<div class="banner info"><span>' + esc('Your planner has its own limits, set with Pandora Templates: ' + held.map(k => k === 'collaborators' ? cur.collaborators + ' family members' : limitOf(k) + ' ' + (LIMIT_LABEL[k] || k)).join(', ') + '. These stay the same on every plan. Contact us to change them.') + '</span></div>');
   const packOnly = only === 'pack' && typeof invPackCard === 'function' && owner && invPackCard(owner);
   if (packOnly) {
     $('.plans', m).innerHTML = invPackCard(owner);
@@ -2960,7 +2977,7 @@ VIEWS.plan = function () {
   const rows = Object.keys(LIMIT_LABEL).map(k => { const l = lim[k], n = k === 'guests' ? d().nGuests : (S[k] || []).length; return '<div class="hb"><div class="n">' + esc(LIMIT_LABEL[k].replace(/^./, c => c.toUpperCase())) + '</div><div class="tr"><i style="width:' + (l == null ? 4 : Math.min(100, l ? n / l * 100 : 100)) + '%;background:' + (l != null && n >= l ? '#E0675A' : '#1F7A74') + '"></i></div><div class="v">' + n + ' / ' + (l == null ? '∞' : l) + '</div></div>'; }).join('');
   const st = m.status === 'expired' ? pill('Ended', 'bad') : m.status === 'suspended' ? pill('Paused', 'bad') : m.status === 'trial' ? pill('Free trial', 'warn') : pill('Active', 'ok');
   return [el('<div>' + ph('Plan & billing', 'Your plan, what it includes and how much of it you are using.') + '</div>').firstChild,
-    el('<div class="grid g3" style="margin-bottom:14px">' + kpi('Plan', esc(m.plan.name), st) + kpi('Valid until', m.expiresAt ? fdt(m.expiresAt) : '–', m.daysLeft != null ? m.daysLeft + ' days left' : '', 'm') + kpi('Family members', (m.collaborators || []).length + ' / ' + m.plan.collaborators, 'can be invited', 't') + '</div>'),
+    el('<div class="grid g3" style="margin-bottom:14px">' + kpi('Plan', esc(m.plan.name), st) + kpi('Valid until', m.expiresAt ? fdt(m.expiresAt) : '–', m.daysLeft != null ? m.daysLeft + ' days left' : '', 'm') + kpi('Family members', (m.collaborators || []).length + ' / ' + (m.plan.collaborators == null ? '∞' : m.plan.collaborators), 'can be invited', 't') + '</div>'),
     el('<div class="grid g2"><div class="card"><h3>Usage</h3>' + rows + '</div><div class="card"><h3>' + (m.plan.isTrial ? 'Keep everything after your trial' : 'Change or renew') + '</h3><p>' + (m.plan.isTrial ? 'Your trial ends ' + (m.expiresAt ? 'on <b>' + fdt(m.expiresAt) + '</b>' : 'soon') + '. Upgrade any time: everything you have entered stays as it is.' : 'Upgrade for more guests and family members, or renew early to add another year.') + '</p>' + (m.role === 'owner' ? '<button class="btn pri keep" data-upgrade>See plans</button>' : '<p class="note">Only the owner (' + esc(m.owner) + ') can change the plan.</p>') + '<p class="note" style="margin-top:14px">When a plan ends, the planner stays readable and exportable; editing resumes as soon as you renew.</p></div></div>')];
 };
 
@@ -2972,14 +2989,14 @@ VIEWS.sharing = function () {
   const eyes = box => $$('[data-eye]', box).forEach(b => b.onclick = () => { const i = b.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; });
   const draw = () => {
     const ls = CLOUD.meta.collaborators || [];
-    wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? ls.length + ' of ' + max + ' invites used' : support ? 'plan allows ' + max : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
+    wrap.innerHTML = '<div class="card"><h3>People on this planner <small>' + (owner ? (max == null ? ls.length + ' invited' : ls.length + ' of ' + max + ' invites used') : support ? (max == null ? 'no limit' : 'plan allows ' + max) : '') + '</small></h3><ul class="todo"><li><span class="dot g"></span><div><b>' + esc(m.owner) + '</b><small>Owner</small></div></li>' +
       ls.map(c => '<li><span class="dot"></span><div style="flex:1"><b>' + esc(c.email) + '</b><small>' + (c.role === 'viewer' ? 'View only' : 'Can edit') + ' the planner' + (c.login ? ' · 🔑 Login made here' : '') + '</small>' +
         (manage ? '<div class="secs"><label title="May edit the photo gallery (Photo Gallery page)"><input type="checkbox" data-free data-sec="photos" data-em="' + esc(c.email) + '"' + (c.photos ? ' checked' : '') + '> 📸 Can edit photos</label><label title="May edit the wedding invite (Wedding Invite page)"><input type="checkbox" data-free data-sec="invite" data-em="' + esc(c.email) + '"' + (c.invite ? ' checked' : '') + '> 💌 Can edit the invite</label>' + (owner ? '<label title="May see and download the photo IDs guests send (Guest IDs page)"><input type="checkbox" data-free data-sec="ids" data-em="' + esc(c.email) + '"' + (c.ids ? ' checked' : '') + '> 🪪 Can see guest IDs</label>' : '') + '</div>' +
           '<div class="secs hidep"><span>🙈 Hide from them:</span>' + HIDE_PAGE_LIST.map(([k, l]) => '<label><input type="checkbox" data-free data-hide="' + k + '" data-em="' + esc(c.email) + '"' + ((c.hide || []).indexOf(k) >= 0 ? ' checked' : '') + '> ' + l + '</label>').join('') + '</div>' : '') +
         '</div>' + (manage ? '<div class="bar" style="gap:6px">' + (c.login ? '<button class="btn sm keep" data-cpw="' + esc(c.email) + '">Change password</button>' : '') + '<button class="btn sm danger keep" data-rm="' + esc(c.email) + '">Remove</button></div>' : '') + '</li>').join('') + '</ul>' +
       (manage && ls.length ? '<p class="note">Tick who may edit the <b>photo gallery</b> and the <b>wedding invite</b>. Everyone else can still see them. Pages ticked under “Hide from them” disappear for that person, and their data isn’t sent to them at all.</p>' : '') +
       (!manage ? '<p class="note">You were invited by ' + esc(m.owner) + '.</p><button class="btn danger keep" data-leave>Leave this planner</button>' : support ? '<p class="note">Support view: you can add or remove family members and make them a login.</p>' : '') + '</div>' +
-      (manage ? '<div class="card" style="margin-top:14px"><h3>Add a family member</h3>' + (max === 0 && !support ? '<p>Planning together comes with a paid plan. Family members sign in with their own email and see changes live.</p><button class="btn pri keep" data-upgrade>See plans</button>' :
+      (manage ? '<div class="card" style="margin-top:14px"><h3>Add a family member</h3>' + (max === 0 && !support && heldLimit('collaborators') ? '<p>Your planner is set up for you alone. Contact us to plan together with family.</p>' : max === 0 && !support ? '<p>Planning together comes with a paid plan. Family members sign in with their own email and see changes live.</p><button class="btn pri keep" data-upgrade>See plans</button>' :
         '<p class="note" style="margin-top:0">They get an email and sign in with their address. “View only” is good for elders who just want to look.</p><form class="row2" style="align-items:flex-end;flex-wrap:wrap" data-inv><label class="field" style="flex:2;min-width:200px">Email<input class="inp" type="email" name="email" required data-free></label><label class="field">Access<select class="sel" name="role" data-free><option value="editor">Can edit</option><option value="viewer">View only</option></select></label>' + pwField('password', 'Password (optional)') + '<button class="btn pri keep">Add</button></form>' +
         '<p class="note">With a password, they can sign in straight away with their email and that password. Leave it empty and they sign in with a code sent to their email. The password is never emailed, so give it to them yourself; they can change it later in Account. If they already use Pandora Planner, they keep their own password.</p>') + '</div>' : '');
     eyes(wrap);
@@ -2994,7 +3011,7 @@ VIEWS.sharing = function () {
         CLOUD.meta.collaborators = r.collaborators;
         toast(r.login === 'made' ? 'Login made for ' + em + '. They can sign in with this email and password.' : r.login === 'exists' ? em + ' already has a login, so they keep their own password or use a code.' : 'Invite sent to ' + em);
         draw();
-      } catch (err) { b.disabled = false; if (err.status === 402) upgradeModal(err.message); else toast(err.message); }
+      } catch (err) { b.disabled = false; if (err.data && err.data.held) askUsModal(err.message); else if (err.status === 402) upgradeModal(err.message); else toast(err.message); }
     };
     $$('[data-hide]', wrap).forEach(b => b.onchange = async () => {
       const em = b.dataset.em, hide = $$('[data-hide][data-em="' + em + '"]', wrap).filter(x => x.checked).map(x => x.dataset.hide);
@@ -4616,7 +4633,7 @@ function bulkImport(coll) {
       if (fit < take.length) {
         if (!fit && !fills.length) { canAdd(coll, paxOf(take[0])); return; }
         take = take.slice(0, fit);
-        setTimeout(() => upgradeModal('Your ' + CLOUD.meta.plan.name + ' plan allows ' + lim + ' ' + (LIMIT_LABEL[coll] || coll) + ', so the first ' + (guests ? used : fit) + ' were added. Upgrade to add the rest.'), 300);
+        setTimeout(() => noRoom(coll, 'The first ' + (guests ? used : fit) + ' were added.'), 300);
       }
     }
     const tidy = p => on('phonecheck') ? phoneFmt(p) : String(p || '').trim();
@@ -5398,7 +5415,7 @@ VIEWS.photos = function () {
     const online = off ? 'Offline' : paid ? 'Until ' + phDate(PH.expiresAt) : PH.freeStarted ? PH.daysLeft + ' day' + (PH.daysLeft === 1 ? '' : 's') + ' left' : 'Not started';
     const onlineSub = off ? 'Deleted on ' + phDate(PH.deleteAt) : paid ? 'Paid plan' : PH.freeStarted ? 'Free until ' + phDate(PH.expiresAt) : 'Free days start with your first photo';
     card.innerHTML = '<h3>📸 ' + esc(PH.names || 'Photo gallery') + ' <small>' + esc(PH.url.replace(/^https?:\/\//, '')) + '</small></h3>' +
-      '<div class="grid g4" style="margin:6px 0 10px">' + kpi('Plan', esc(PH.planName), paid ? 'Paid' : 'Free plan', paid ? 't' : '') + kpi('Photos', Number(PH.photos).toLocaleString('en-IN') + ' <small>/ ' + Number(PH.maxPhotos).toLocaleString('en-IN') + '</small>', PH.videos ? PH.videos + ' videos' : (PH.videoGb ? 'Videos up to ' + PH.videoGb + ' GB' : 'Videos on Premium and Royal'), 'm') + kpi('Online', online, onlineSub, off ? 'c' : '') + kpi('Guest link', '<a href="' + esc(PH.url) + '" target="_blank" rel="noopener">Open</a>', 'Share it on WhatsApp or as a QR code') + '</div>' +
+      '<div class="grid g4" style="margin:6px 0 10px">' + kpi('Plan', esc(PH.planName), paid ? 'Paid' : 'Free plan', paid ? 't' : '') + kpi('Photos', Number(PH.photos).toLocaleString('en-IN') + ' <small>/ ' + (PH.maxPhotos == null ? '∞' : Number(PH.maxPhotos).toLocaleString('en-IN')) + '</small>', PH.videos ? PH.videos + ' videos' : (PH.videoGb === null ? 'Videos: no limit' : PH.videoGb ? 'Videos up to ' + PH.videoGb + ' GB' : 'Videos on Premium and Royal'), 'm') + kpi('Online', online, onlineSub, off ? 'c' : '') + kpi('Guest link', '<a href="' + esc(PH.url) + '" target="_blank" rel="noopener">Open</a>', 'Share it on WhatsApp or as a QR code') + '</div>' +
       (!paid && !off ? '<p class="note">' + (PH.freeStarted ? 'You are on the Free plan.' : 'You are on the Free plan: your ' + PH.freeDays + ' free days start with your first photo.') + ' Upgrade any time; photos you add now stay.</p>' : '') +
       '<div class="bar" style="margin-top:10px">' +
       (can ? '<button class="btn pri" data-ph="plan">' + (paid ? (PH.plan === 'royal' ? '⭐ Add a year' : '⭐ Upgrade or renew') : '⭐ Upgrade') + '</button><button class="btn" data-ph="share">📲 Share &amp; QR code</button><button class="btn" data-ph="full">⛶ Full screen</button>' : '') +
@@ -5443,7 +5460,7 @@ function phDashCard() {
   }
   if (!PH.online) return el('<div class="banner bad noprint"><span>⚠️ <b>Your photo gallery is offline, and its photos will be deleted forever on ' + phDate(PH.deleteAt) + '.</b> ' + (PH.paid ? 'Renew' : 'Upgrade') + ' to keep them.</span><span class="sp"></span><button class="btn pri sm keep" data-go="photos">' + (can ? (PH.paid ? 'Renew now' : 'Upgrade now') : 'Open') + '</button></div>');
   const left = PH.paid ? 'online until ' + phDate(PH.expiresAt) : PH.freeStarted ? PH.daysLeft + ' free day' + (PH.daysLeft === 1 ? '' : 's') + ' left' : 'free days start with your first photo';
-  return el('<div class="banner noprint' + (PH.daysLeft != null && PH.daysLeft <= 7 ? '' : ' info') + '"><span>📸 <b>Photo gallery</b> (' + esc(PH.planName) + '): ' + Number(PH.photos).toLocaleString('en-IN') + ' of ' + Number(PH.maxPhotos).toLocaleString('en-IN') + ' photos, ' + left + '.</span><span class="sp"></span><button class="btn sm keep" data-go="photos">Open</button></div>');
+  return el('<div class="banner noprint' + (PH.daysLeft != null && PH.daysLeft <= 7 ? '' : ' info') + '"><span>📸 <b>Photo gallery</b> (' + esc(PH.planName) + '): ' + Number(PH.photos).toLocaleString('en-IN') + ' of ' + (PH.maxPhotos == null ? '∞' : Number(PH.maxPhotos).toLocaleString('en-IN')) + ' photos, ' + left + '.</span><span class="sp"></span><button class="btn sm keep" data-go="photos">Open</button></div>');
 }
 const _appsDash = VIEWS.dash;
 VIEWS.dash = function () {
@@ -8108,7 +8125,7 @@ function proDraw() {
   ({ weddings: proWeddings, team: proTeam, business: proBusiness, plan: proPlans })[PRO_TAB]($('[data-body]', g));
 }
 function proBanner(s, own) {
-  const t = s.status === 'suspended' ? 'Your account is paused. Please contact Pandora Templates.' : s.status === 'ended' ? 'Your plan has ended. Every wedding can still be read; renew to edit them again.' : s.status === 'trial' ? 'Free trial: ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + ' left, with room for ' + s.limits.weddings + ' weddings.' : s.daysLeft <= 14 ? 'Your plan ends in ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + '.' : '';
+  const t = s.status === 'suspended' ? 'Your account is paused. Please contact Pandora Templates.' : s.status === 'ended' ? 'Your plan has ended. Every wedding can still be read; renew to edit them again.' : s.status === 'trial' ? 'Free trial: ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + ' left, with room for ' + (s.limits.weddings == null ? '∞' : s.limits.weddings) + ' weddings.' : s.daysLeft <= 14 ? 'Your plan ends in ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + '.' : '';
   return t ? '<div class="banner"><span>' + esc(t) + '</span>' + (own && s.status !== 'suspended' && PRO_TAB !== 'plan' ? '<button class="btn sm pri keep" data-renew>' + (s.status === 'trial' ? 'See plans' : 'Renew') + '</button>' : '') + '</div>' : '';
 }
 const proWhen = l => l < -1 ? -l + ' days late' : l === -1 ? '1 day late' : l === 0 ? 'Today' : l === 1 ? 'Tomorrow' : 'In ' + l + ' days';
@@ -8164,7 +8181,7 @@ function proMore(w) {
 }
 function proTeam(box) {
   const s = PRO.studio;
-  box.innerHTML = '<div class="card"><h3>Team <small>' + s.team.length + ' of ' + s.limits.team + '</small></h3><p>Everyone here can open and edit every wedding, and add new ones. Only you can change the team, the business details and the plan.</p><ul class="plist2">' +
+  box.innerHTML = '<div class="card"><h3>Team <small>' + s.team.length + ' of ' + (s.limits.team == null ? '∞' : s.limits.team) + '</small></h3><p>Everyone here can open and edit every wedding, and add new ones. Only you can change the team, the business details and the plan.</p><ul class="plist2">' +
     s.team.map(e => '<li><span>' + esc(e) + '</span><button class="btn sm ghost" data-rm="' + esc(e) + '">Remove</button></li>').join('') + '</ul><form class="bar" style="margin-top:12px"><input class="inp" type="email" name="email" required placeholder="teammate@example.com" aria-label="Email" style="flex:1;min-width:200px"><button class="btn pri">Add</button></form></div>';
   $('form', box).onsubmit = async e => { e.preventDefault(); const b = $('.pri', box); b.disabled = true; await proDo({ op: 'teamAdd', email: e.target.email.value }, 'Added. We’ve emailed them.'); b.disabled = false; };
   $$('[data-rm]', box).forEach(b => b.onclick = async () => { if (await askPro('Remove ' + b.dataset.rm + '?', 'They lose access to all your weddings straight away.', 'Remove')) proDo({ op: 'teamRemove', email: b.dataset.rm }, 'Removed'); });
@@ -8188,7 +8205,7 @@ function proBusiness(box) {
 }
 function proPlans(box) {
   const s = PRO.studio, open = PRO.weddings.filter(w => !w.done).length;
-  box.innerHTML = '<div class="card" style="margin-bottom:14px"><h3>' + (s.plan ? esc(s.plan.name) + ' plan' : 'Free trial') + '</h3><p>' + (s.live ? 'Until <b>' + fdt(s.expiresAt) + '</b>' : 'Ended ' + (s.expiresAt ? 'on ' + fdt(s.expiresAt) : '')) + ' · ' + open + ' of ' + s.limits.weddings + ' open weddings · ' + s.team.length + ' of ' + s.limits.team + ' team members</p></div><div class="plans">' +
+  box.innerHTML = '<div class="card" style="margin-bottom:14px"><h3>' + (s.plan ? esc(s.plan.name) + ' plan' : 'Free trial') + '</h3><p>' + (s.live ? 'Until <b>' + fdt(s.expiresAt) + '</b>' : 'Ended ' + (s.expiresAt ? 'on ' + fdt(s.expiresAt) : '')) + ' · ' + open + ' of ' + (s.limits.weddings == null ? '∞' : s.limits.weddings) + ' open weddings · ' + s.team.length + ' of ' + (s.limits.team == null ? '∞' : s.limits.team) + ' team members</p></div><div class="plans">' +
     PRO.plans.map(p => '<div class="plan' + (p.badge ? ' hot' : '') + '">' + (p.badge ? '<span class="pb">' + esc(p.badge) + '</span>' : '') + '<h3>' + esc(p.name) + '</h3><div class="pp">' + inr(p.price) + '</div><div class="note">' + esc(p.tagline) + ' · valid ' + (p.days % 365 === 0 ? p.days / 365 + ' year' + (p.days > 365 ? 's' : '') : p.days + ' days') + '</div><ul><li>' + p.weddings + ' weddings open at once</li><li>' + p.team + ' team member' + (p.team === 1 ? '' : 's') + '</li><li>No limit on guests or vendors</li><li>Your logo for every couple</li></ul><button class="btn pri wide keep" data-buy="' + esc(p.id) + '">' + (s.plan && s.plan.id === p.id ? 'Renew' : 'Choose ' + esc(p.name)) + '</button></div>').join('') + '</div><p class="note" style="margin-top:12px">Done weddings don’t count. When a plan ends, every wedding stays readable and can be exported.</p>';
   $$('[data-buy]', box).forEach(b => b.onclick = async () => {
     const label = b.textContent; b.disabled = true; b.textContent = 'Opening payment…';

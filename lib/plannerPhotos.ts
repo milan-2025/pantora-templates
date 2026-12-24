@@ -2,7 +2,7 @@ import "server-only";
 import type { Payload } from "payload";
 import { makePass } from "@/lib/embedPass";
 import { deleteAt, graceDays, isOnline } from "@/lib/photos/core";
-import { getPhotoPlans, planOf } from "@/lib/photos/plans";
+import { getPhotoPlans, planFor, planOf, roomOut } from "@/lib/photos/plans";
 import { createGallery, findGallery, guestLink } from "@/lib/photos/server";
 import { canEditSection, normEmail } from "@/lib/planner/core";
 
@@ -80,7 +80,7 @@ export async function photosSummary(payload: Payload, planner: Doc, subject: str
   const base = { canEdit, plans, freeDays: free.freeDays, freeMax: free.maxPhotos, grace: { free: graceDays("unpaid", cfg), paid: graceDays("paid", cfg) } };
   const g = await plannerGallery(payload, planner);
   if (!g || g.state === "purged") return { linked: false as const, purged: Boolean(g), ...base };
-  const plan = planOf(cfg, g.plan);
+  const plan = planFor(cfg, g);
   const online = isOnline(g, now);
   const paid = g.paymentStatus === "paid";
   return {
@@ -92,8 +92,9 @@ export async function photosSummary(payload: Payload, planner: Doc, subject: str
     plan: plan.id,
     planName: plan.name,
     paid,
-    maxPhotos: plan.maxPhotos,
-    videoGb: plan.videoGb,
+    /** null = no limit */
+    maxPhotos: roomOut(plan.maxPhotos),
+    videoGb: roomOut(plan.videoGb),
     photos: g.photoCount ?? 0,
     videos: g.videoCount ?? 0,
     online,

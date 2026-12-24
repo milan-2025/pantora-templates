@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { authenticated, nobody } from "@/lib/cms/access";
+import { keepOwnLimits, ownLimitField } from "@/lib/cms/ownLimitField";
 
 type BeforeChange = NonNullable<NonNullable<CollectionConfig["hooks"]>["beforeChange"]>[number];
 type AfterDelete = NonNullable<NonNullable<CollectionConfig["hooks"]>["afterDelete"]>[number];
@@ -46,7 +47,7 @@ export const PhotoGalleries: CollectionConfig = {
   },
   defaultSort: "-createdAt",
   access: { read: authenticated, create: nobody, update: authenticated, delete: authenticated },
-  hooks: { beforeChange: [setPlanManually], afterDelete: [removeFiles] },
+  hooks: { beforeChange: [setPlanManually, keepOwnLimits("ownMaxPhotos", "ownVideoGb")], afterDelete: [removeFiles] },
   fields: [
     {
       name: "dashboardLink",
@@ -105,6 +106,20 @@ export const PhotoGalleries: CollectionConfig = {
             { label: "Files deleted", value: "purged" },
           ],
           admin: { width: "25%" },
+        },
+      ],
+    },
+    {
+      type: "collapsible",
+      label: "Limits for this gallery only",
+      admin: { initCollapsed: false, description: "Give this couple more, less or no limit, whatever their plan. It stays until you set it back to “Same as plan”. Lowering a limit never deletes a photo or video. Remember that more photos and video cost storage." },
+      fields: [
+        {
+          type: "row",
+          fields: [
+            ownLimitField({ name: "ownMaxPhotos", label: "Photos", kind: "gallery", width: "50%", lower: "They keep every photo but can't add more." }),
+            ownLimitField({ name: "ownVideoGb", label: "Video (GB)", kind: "gallery", width: "50%", decimals: true, lower: "They keep every video but can't add more." }),
+          ],
         },
       ],
     },

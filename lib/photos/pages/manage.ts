@@ -208,7 +208,7 @@ document.querySelectorAll(".nav button").forEach(function(b){b.onclick=function(
 function tab(t){document.querySelector('.nav button[data-tab="'+t+'"]').click()}
 
 function fmtDay(d){return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
-function render(){var g=M.gallery,p=M.plan,u=M.usage;$("tNames").textContent=g.names;document.title=g.names+" · Gallery dashboard";
+function render(){var g=M.gallery,p=M.plan,u=M.usage;/* null = no limit */if(p.maxPhotos===null)p.maxPhotos=Infinity;if(p.videoGb===null)p.videoGb=Infinity;$("tNames").textContent=g.names;document.title=g.names+" · Gallery dashboard";
  var until=g.expiresAt?new Date(g.expiresAt).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
  $("tPlan").textContent=p.name+" plan"+(until?(g.online?" · online until ":" · expired on ")+until:"");$("viewBtn").href="/p/"+g.slug;
  var days=g.expiresAt?Math.ceil((new Date(g.expiresAt)-Date.now())/864e5):999;
@@ -220,7 +220,7 @@ function render(){var g=M.gallery,p=M.plan,u=M.usage;$("tNames").textContent=g.n
   :'You are on the Free plan ('+p.maxPhotos+' photos, '+days+' days left). <a href="#" data-go="plan">Upgrade any time</a>';
  $("notice").querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();tab(a.dataset.go)}});
  $("useText").textContent=u.photos.toLocaleString("en-IN")+" of "+p.maxPhotos.toLocaleString("en-IN")+" photos used";var pct=u.photos/p.maxPhotos*100;$("useBar").style.width=Math.min(100,pct)+"%";$("useBar").className=pct>=100?"full":pct>=85?"warn":"";
- $("vidText").textContent=p.videoGb>0?"Video: "+fmtBytes(u.videoBytes)+" of "+p.videoGb+" GB":"Videos: available on Premium and Royal";
+ $("vidText").textContent=p.videoGb>0?"Video: "+fmtBytes(u.videoBytes)+" of "+(p.videoGb===Infinity?"∞":p.videoGb)+" GB":"Videos: available on Premium and Royal";
  $("origWrap").hidden=!p.originals;
  var opts=g.albums.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+"</option>"}).join("");$("upAlbum").innerHTML=opts;$("moveTo").innerHTML='<option value="">Move to album…</option>'+opts;
  chips();grid();share();settings();plans();fRender();if(!$("tab-book").hidden)bookTab();barH()}

@@ -1,5 +1,7 @@
 import type { CollectionConfig } from "payload";
 import { authenticated } from "@/lib/cms/access";
+import { keepOwnLimits, ownLimitField } from "@/lib/cms/ownLimitField";
+import { ALL_LIMIT_KEYS, LIMITS, ownField } from "@/lib/planner/core";
 
 type BeforeChange = NonNullable<NonNullable<CollectionConfig["hooks"]>["beforeChange"]>[number];
 
@@ -30,6 +32,16 @@ const adminPlanChange: BeforeChange = async ({ data, originalDoc, req, operation
   return data;
 };
 
+/**
+ * The admin form also sends back the parts of the planner the couple edits (its hidden data and counters), as they were
+ * when the page was opened. Left in, saving a limit would undo whatever the family changed meanwhile.
+ */
+const APP_FIELDS = ["state", "rev", "names", "guestCount", "lastActivityAt"] as const;
+export const keepCouplesEdits: BeforeChange = ({ data, req, operation }) => {
+  if (operation === "update" && data && req.user) for (const f of APP_FIELDS) delete data[f];
+  return data;
+};
+
 /** One wedding plan per row: the couple's data, plan, validity and collaborators. */
 export const Planners: CollectionConfig = {
   slug: "planners",
@@ -44,7 +56,7 @@ export const Planners: CollectionConfig = {
   },
   defaultSort: "-createdAt",
   access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated },
-  hooks: { beforeChange: [adminPlanChange] },
+  hooks: { beforeChange: [adminPlanChange, keepOwnLimits(...ALL_LIMIT_KEYS.map(ownField)), keepCouplesEdits] },
   fields: [
     {
       name: "supportLink",
@@ -97,10 +109,32 @@ export const Planners: CollectionConfig = {
       ],
     },
     {
+      type: "collapsible",
+      label: "Limits for this planner only",
+      admin: {
+        initCollapsed: false,
+        description:
+          "Give this customer more, less or no limit, whatever their plan. What you set stays when they renew or change plan, until you pick “Same as plan” again. One exception: if they pay for a plan that gives more than the extra you added, the plan's bigger limit applies. Lowering a limit never deletes or hides anything: they keep what they have and can edit it, but can't add more.",
+      },
+      fields: [
+        { name: "ownLimitLinks", type: "ui", admin: { components: { Field: "@/components/admin/OwnLimit#OwnLimitLinks" } } },
+        {
+          type: "row",
+          fields: ALL_LIMIT_KEYS.map((k) =>
+            ownLimitField(
+              k === "collaborators"
+                ? { name: ownField(k), limit: k, label: "Collaborators (family members)", kind: "planner", lower: "Everyone keeps their access, but the owner can't add more." }
+                : { name: ownField(k), limit: k, label: k === "guests" ? "Guests (people)" : LIMITS[k], kind: "planner", lower: "They keep what they have but can't add more." },
+            ),
+          ),
+        },
+      ],
+    },
+    {
       name: "collaborators",
       type: "array",
       labels: { singular: "Collaborator", plural: "Collaborators" },
-      admin: { description: "Family members who can open this planner with their own email. The plan decides how many the owner may add themselves; you can add more here." },
+      admin: { description: "Family members who can open this planner with their own email. Their plan, or “Limits for this planner only” above, decides how many the owner may add themselves; you can add more here." },
       fields: [
         {
           type: "row",
