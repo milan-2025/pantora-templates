@@ -179,9 +179,19 @@ export type Report = {
   nights: number; available: number; occupancy: number; adr: number; revpar: number; bookings: number;
   byCategory: { name: string; amount: number }[]; bySource: { name: string; amount: number; count: number }[];
   byMonth: { month: string; income: number; expenses: number; profit: number }[];
-  byListing: { id: string; name: string; income: number; expenses: number; profit: number; nights: number; occupancy: number }[];
+  /** Listings in use, plus archived ones that had money in or out in this period. */
+  byListing: { id: string; name: string; archived: boolean; income: number; expenses: number; profit: number; nights: number; occupancy: number }[];
+  /** Money that belongs to no listing above (other income saved for "All", deleted listings), so the rows add up to the total. */
+  unlinked: { income: number; expenses: number };
   gst: number; platformFees: number;
 };
+
+/** How much of a shared expense (no listing) counts here: all of it for the account, an even share for a listing in use, none for an archived one. */
+function sharedPart(items: Rec[], listingId: string) {
+  if (!listingId) return 1;
+  const listings = items.filter((x) => x.kind === "listing");
+  return listings.find((l) => l.id === listingId)?.archived ? 0 : 1 / Math.max(1, listings.filter((l) => !l.archived).length);
+}
 
 /**
  * Income, expenses and occupancy for a date range. A booking's payout is spread over its nights, so a stay across two
@@ -193,7 +203,11 @@ export function buildReport(items: Rec[], from: string, to: string, listingId = 
   const months = new Map<string, { income: number; expenses: number }>();
   for (let d = from.slice(0, 7) + "-01"; d <= to; d = addMonths(d, 1)) months.set(monthOf(d), { income: 0, expenses: 0 });
   const m = (day: string) => months.get(monthOf(day));
-  const per = new Map(listings.map((l) => [l.id, { id: l.id, name: String(l.name || "Listing"), income: 0, expenses: 0, profit: 0, nights: 0, occupancy: 0 }]));
+  const per = new Map(items.filter((x) => x.kind === "listing" && (!listingId || x.id === listingId)).map((l) => [l.id, { id: l.id, name: String(l.name || "Listing"), archived: !!l.archived, income: 0, expenses: 0, nights: 0 }]));
+  const none = { income: 0, expenses: 0, nights: 0 };
+  const rowOf = (id: string) => per.get(id) ?? none;
+  const inUse = [...per.values()].filter((p) => !p.archived);
+  const part1 = sharedPart(items, listingId);
   const cat = new Map<string, number>(), src = new Map<string, { amount: number; count: number }>();
   let bIncome = 0, oIncome = 0, exp = 0, n = 0, count = 0, gst = 0, fees = 0;
 
@@ -206,23 +220,23 @@ export function buildReport(items: Rec[], from: string, to: string, listingId = 
     if (b.start >= from && b.start <= to) count++;
     const s = src.get(b.source || "Other") ?? { amount: 0, count: 0 };
     s.amount += money; s.count += b.start >= from && b.start <= to ? 1 : 0; src.set(b.source || "Other", s);
-    const p = per.get(b.listingId); if (p) { p.income += money; p.nights += inside; }
+    const p = rowOf(b.listingId); p.income += money; p.nights += inside;
     // Spread over the months the nights fall in.
     for (let d = b.start > from ? b.start : from; d < b.end && d <= to; d = addDays(d, 1)) { const mm = m(d); if (mm) mm.income += bookingIncome(b) / total; }
   }
   for (const x of items) {
     if (!isDay(x.date) || x.date < from || x.date > to) continue;
-    if (listingId && x.listingId !== listingId && !(x.kind === "expense" && !x.listingId)) continue;
+    if (listingId && x.listingId !== listingId && !((x.kind === "expense" || x.kind === "maint") && !x.listingId)) continue;
     const amt = Number(x.amount ?? x.cost) || 0;
-    if (x.kind === "income") { oIncome += amt; const mm = m(x.date); if (mm) mm.income += amt; const p = per.get(x.listingId); if (p) p.income += amt; }
-    // Expenses with no listing are shared: in a single-listing report, its even share counts.
+    if (x.kind === "income") { oIncome += amt; const mm = m(x.date); if (mm) mm.income += amt; rowOf(x.listingId).income += amt; }
+    // Expenses and repairs with no listing are shared: in a single-listing report, its even share counts.
     if (x.kind === "expense" || (x.kind === "maint" && amt && x.status !== "planned")) {
       const shared = !x.listingId;
-      const part = shared && listingId ? amt / Math.max(1, items.filter((l) => l.kind === "listing" && !l.archived).length) : amt;
+      const part = shared ? amt * part1 : amt;
       exp += part; cat.set(x.kind === "maint" ? "Maintenance & repairs" : x.category || "Other", (cat.get(x.kind === "maint" ? "Maintenance & repairs" : x.category || "Other") ?? 0) + part);
       const mm = m(x.date); if (mm) mm.expenses += part;
-      if (shared) { const k = per.size || 1; for (const p of per.values()) p.expenses += amt / k; }
-      else { const p = per.get(x.listingId); if (p) p.expenses += amt; }
+      if (shared && inUse.length) for (const p of inUse) p.expenses += part / inUse.length;
+      else rowOf(x.listingId).expenses += part;
     }
   }
   const avail = days * Math.max(1, listings.length);
@@ -233,9 +247,38 @@ export function buildReport(items: Rec[], from: string, to: string, listingId = 
     byCategory: [...cat].map(([name, amount]) => ({ name, amount: r2(amount) })).sort((a, b) => b.amount - a.amount),
     bySource: [...src].map(([name, v]) => ({ name, amount: r2(v.amount), count: v.count })).sort((a, b) => b.amount - a.amount),
     byMonth: [...months].map(([month, v]) => ({ month, income: r2(v.income), expenses: r2(v.expenses), profit: r2(v.income - v.expenses) })),
-    byListing: [...per.values()].map((p) => ({ ...p, income: r2(p.income), expenses: r2(p.expenses), profit: r2(p.income - p.expenses), occupancy: Math.round((p.nights / days) * 1000) / 10 })),
+    byListing: [...per.values()].filter((p) => !p.archived || p.income || p.expenses || p.nights).map((p) => ({ ...p, income: r2(p.income), expenses: r2(p.expenses), profit: r2(p.income - p.expenses), occupancy: Math.round((p.nights / days) * 1000) / 10 })),
+    unlinked: { income: r2(none.income), expenses: r2(none.expenses) },
     gst: r2(gst), platformFees: r2(fees),
   };
+}
+
+export type ReportEntry = { id: string; kind: "booking" | "income" | "expense" | "maint"; date: string; listingId: string; category: string; note: string; nights: number; amount: number; full: number; shared: boolean };
+
+/**
+ * The bookings, other income, expenses and repairs behind buildReport's totals, newest first. `amount` is what counts in
+ * the report (money out is negative): the nights inside the dates, or one listing's share of a shared expense. `full` is the whole amount.
+ */
+export function reportEntries(items: Rec[], from: string, to: string, listingId = ""): ReportEntry[] {
+  const out: ReportEntry[] = [], part = sharedPart(items, listingId);
+  for (const x of items) {
+    const base = { id: x.id, listingId: x.listingId || "", nights: 0, shared: false };
+    if (live(x)) {
+      const inside = nightsIn(x, from, to);
+      if (!inside || (listingId && x.listingId !== listingId)) continue;
+      const full = bookingIncome(x);
+      out.push({ ...base, kind: "booking", date: x.start, category: x.source || "Other", note: x.guestName || "", nights: inside, amount: (full * inside) / nights(x), full });
+    } else if (x.kind === "income" || x.kind === "expense" || x.kind === "maint") {
+      if (!isDay(x.date) || x.date < from || x.date > to || (x.kind === "maint" && x.status === "planned")) continue;
+      const shared = x.kind !== "income" && !x.listingId;
+      if (listingId && x.listingId !== listingId && !shared) continue;
+      const full = Number(x.amount ?? x.cost) || 0, amount = shared ? full * part : full;
+      if (!amount) continue;
+      if (x.kind === "income") out.push({ ...base, kind: "income", date: x.date, category: x.source || "Other income", note: x.note || "", amount, full });
+      else out.push({ ...base, kind: x.kind, date: x.date, category: x.kind === "maint" ? "Maintenance & repairs" : x.category || "Other", note: (x.kind === "maint" ? [x.title, x.note] : [x.vendor, x.note]).filter(Boolean).join(" · "), amount: -amount, full, shared });
+    }
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** Owner statement for one listing and month: what the manager earned and what the owner is owed. */

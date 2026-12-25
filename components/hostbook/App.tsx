@@ -225,7 +225,7 @@ function Shell({ onSwitch, onOut }: { onSwitch: (id: string) => void; onOut: () 
       case "booking": return <BookingDetail id={id} />;
       case "guests": return <Guests key={query} query={query} />;
       case "guest": return <GuestDetail id={id} />;
-      case "money": return <MoneyScreen />;
+      case "money": return <MoneyScreen listingId={id} />;
       case "tasks": return <TasksScreen />;
       case "listings": return <Listings key={query} query={query} />;
       case "website": return <WebsiteScreen />;

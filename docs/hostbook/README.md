@@ -69,6 +69,9 @@ The same on-device reading is on the normal forms: **New / Edit booking** and **
 - **Fixing details**: guests can change their details until the host approves them. The host can tap "Ask guest to fix" on a booking, pick the items and add a note. The booking goes to `checkinStatus: "changes"`, and the guest's link opens again pre-filled (ID numbers masked; a blank ID keeps the saved one) with the items marked. A new photo of a side replaces the old one.
 - A returning guest matched by phone is updated (not duplicated), and doesn't need to resend an ID the host already has.
 
+## Profit for each listing
+Money → By listing shows every listing side by side (income, expenses, profit, margin, occupancy), plus a "Not linked to a listing" row when needed so the rows add up to the total. Tapping a listing opens its own report at `#money/<listing id>`: the figures, month by month, expense categories, booking sources, PDF and Excel, and an income & expense ledger (every booking, other income, expense and repair, oldest first, with the profit so far after each; new income or expenses can be added from it). The Listings screen links to the same report. Bookings count for the nights inside the dates. Expenses and repairs with no listing are split evenly between listings that aren't archived. Archived listings show only when they had money in or out in the period. Occupancy, charts and PDF/Excel need the `reports` feature (Excel also `export`). Logic: `buildReport` and `reportEntries` in `lib/hostbook/core.ts`.
+
 ## Account statement
 Money → Statement: every booking payout (on its check-in date), other income, expense and paid repair, oldest first. It shows money in, money out, a running balance from an opening balance, and a closing balance. Filters: dates, listing (shared expenses only under All listings), in/out, and search. PDF and Excel (Excel needs the export feature). Logic: `buildStatement` in `lib/hostbook/core.ts`.
 
