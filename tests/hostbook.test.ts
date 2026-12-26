@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  addMonths, buildReport, cleanRecord, fillTemplate, icalIsBlock, icalPhoneLast4, maskId, nextDue, nights, nightsIn, ownerStatement, parseIcal, planQuote, toCsv, waLink,
+  addMonths, buildReport, cleanRecord, fillTemplate, icalIsBlock, icalPhoneLast4, maskId, nextDue, nights, nightsIn, ownerStatement, reportEntries, parseIcal, planQuote, toCsv, waLink,
   type PlanLite, type Rec,
 } from "@/lib/hostbook/core";
 import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone, checkTyped, TYPED_CHECKS, bookingIdGuests, cleanIdGuests, idGuestsLabel, idNeeded } from "@/lib/hostbook/core";
@@ -120,6 +120,33 @@ describe("reports", () => {
     const r = buildReport(items, "2026-11-01", "2026-11-30", "l1");
     expect(r.expenses).toBe(1000 + 300);
     expect(r.income).toBe(6000 + 500);
+  });
+  it("one row per listing, adding up to the account total", () => {
+    const more = [...items,
+      { id: "l3", kind: "listing", name: "Old flat", archived: true }, { id: "l4", kind: "listing", name: "Unused", archived: true },
+      { id: "e3", kind: "expense", listingId: "l3", date: "2026-11-07", amount: 250, category: "Laundry" },
+      { id: "m1", kind: "maint", listingId: "", date: "2026-11-08", cost: 400, title: "Pump", status: "done" },
+      { id: "i2", kind: "income", listingId: "", date: "2026-11-09", amount: 700, source: "Refund" },
+      { id: "e4", kind: "expense", listingId: "gone", date: "2026-11-09", amount: 90, category: "Other" },
+    ] as Rec[];
+    const r = buildReport(more, "2026-11-01", "2026-11-30");
+    expect(r.byListing.map((x) => [x.id, x.income, x.expenses, x.profit])).toEqual([["l1", 6500, 1500, 5000], ["l2", 4500, 500, 4000], ["l3", 0, 250, -250]]);
+    expect(r.unlinked).toEqual({ income: 700, expenses: 90 });
+    expect(r.byListing.reduce((t, x) => t + x.profit, 0) + 700 - 90).toBe(r.profit);
+    // Opening a listing shows the same figures as its row, and its entries add up to them.
+    for (const row of r.byListing) {
+      const one = buildReport(more, "2026-11-01", "2026-11-30", row.id);
+      expect(one).toMatchObject({ income: row.income, expenses: row.expenses, profit: row.profit, nights: row.nights });
+      expect(one.byListing[0]).toMatchObject({ expenses: row.expenses });
+      expect(reportEntries(more, "2026-11-01", "2026-11-30", row.id).reduce((t, x) => t + x.amount, 0)).toBe(row.profit);
+    }
+    expect(reportEntries(more, "2026-11-01", "2026-11-30").reduce((t, x) => t + x.amount, 0)).toBe(r.profit);
+  });
+  it("entries show the counted part and the whole amount", () => {
+    const e = reportEntries(items, "2026-11-01", "2026-11-30", "l1");
+    expect(e.map((x) => x.id)).toEqual(["i1", "b1", "e2", "e1"]);
+    expect(e[1]).toMatchObject({ kind: "booking", nights: 3, amount: 6000, full: 8000 });
+    expect(e[2]).toMatchObject({ shared: true, amount: -300, full: 600 });
   });
   it("owner statement", () => {
     const st = ownerStatement(items, "l1", "2026-11", 20);

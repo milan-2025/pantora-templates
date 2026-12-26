@@ -1,8 +1,9 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Cloudinary photos, resized in the URL */
 import { useState } from "react";
-import { Building2, CalendarSync, Globe, Plus, Undo2 } from "lucide-react";
+import { Building2, CalendarSync, Globe, IndianRupee, Plus, Undo2 } from "lucide-react";
 import { type Rec } from "@/lib/hostbook/core";
+import { go } from "../App";
 import { useStore } from "../store";
 import { Badge, Button, Card, Empty, PageHead } from "../ui";
 import { ListingEditor } from "./ListingEditor";
@@ -32,6 +33,7 @@ export function Listings({ query = "" }: { query?: string }) {
                 </div>
               </div>
               <p className="mt-2 text-xs text-muted">{s.of("booking").filter((b) => b.listingId === l.id && b.status !== "cancelled").length} bookings · {s.of("task").filter((t) => t.listingId === l.id && t.active !== false).length} tasks</p>
+              {s.can("money") && <Button size="sm" tone="soft" className="mt-3" onClick={(e) => { e.stopPropagation(); go(`money/${l.id}`); }}><IndianRupee className="size-3.5" /> Ledger &amp; profit</Button>}
             </Card>
           ))}
         </div>
