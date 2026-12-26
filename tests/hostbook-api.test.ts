@@ -551,6 +551,14 @@ describe("HostBook instant notices", () => {
     // The person who added it already knows.
     expect((await desk.get("items")).json.items.find((x: any) => x.kind === "notice" && x.title === "New booking: Kabir").read).toBe(true);
 
+    // Tax held back is money: staff without money access neither see it nor change it.
+    await o.save("booking", { payout: 2900, taxHeld: 3 }, b.id);
+    await desk.save("booking", { taxHeld: 99, phone: "9876543210" }, b.id);
+    const seen = (r: any) => r.json.items.find((x: any) => x.id === b.id);
+    expect(seen(await desk.get("items"))).toMatchObject({ phone: "98765 43210" });
+    expect(seen(await desk.get("items")).taxHeld).toBeUndefined();
+    expect(seen(await o.get("items"))).toMatchObject({ taxHeld: 3, payout: 2900, phone: "98765 43210" });
+
     await o.save("booking", { status: "cancelled" }, b.id);
     const cancelled = (await desk.get("items")).json.items.find((x: any) => x.kind === "notice" && x.title === "Booking cancelled: Kabir");
     expect(cancelled).toMatchObject({ read: false });

@@ -261,7 +261,7 @@ export async function publicPlans(payload: Payload) {
 
 /* ---------- reading records ---------- */
 
-const MONEY_FIELDS = ["payout", "platformFee", "gross", "taxes", "deposit", "depositBack", "cleaningFee"];
+const MONEY_FIELDS = ["payout", "platformFee", "gross", "taxes", "taxHeld", "deposit", "depositBack", "cleaningFee"];
 function canSee(ctx: Ctx, r: Doc) {
   if (!isKind(r.kind)) return false;
   const need = KIND_PERM[r.kind as Kind];

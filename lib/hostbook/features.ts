@@ -79,7 +79,7 @@ export const KINDS = {
     feature: null,
     fields: {
       listingId: "ref", start: "date", end: "date", status: "text", source: "text", guestId: "ref", guestIds: "list", guestName: "text", phone: "phone",
-      adults: "num", children: "num", payout: "num", platformFee: "num", cleaningFee: "num", taxes: "num", gross: "num", deposit: "num", depositStatus: "text",
+      adults: "num", children: "num", payout: "num", platformFee: "num", cleaningFee: "num", taxes: "num", taxHeld: "num", gross: "num", deposit: "num", depositStatus: "text",
       depositBack: "num", notes: "long", icalUid: "text", icalFeed: "text", ref: "text", checkinCode: "text", checkinStatus: "text", idGuests: "text", rating: "num", reviewAsked: "bool",
     },
   },

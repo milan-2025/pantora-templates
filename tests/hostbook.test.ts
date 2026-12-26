@@ -4,6 +4,7 @@ import {
   type PlanLite, type Rec,
 } from "@/lib/hostbook/core";
 import { buildStatement, inr, checkEmail, checkGuest, checkId, checkPhone, checkTyped, TYPED_CHECKS, bookingIdGuests, cleanIdGuests, idGuestsLabel, idNeeded } from "@/lib/hostbook/core";
+import { airbnbStayUrl, bankPayout, bookingIncome, syncedLast4, wantsAirbnbPhone } from "@/lib/hostbook/core";
 import { DEFAULT_HOSTBOOK_PLANS, FEATURE_KEYS } from "@/lib/hostbook/features";
 import { dealFor } from "@/lib/coupons";
 
@@ -265,5 +266,35 @@ describe("guest ID, phone and email checks while typing", () => {
     const g = { name: "Asha", idType: "Aadhaar", idNumber: "2341 2341 2347", phone: "123", email: "x@", passport: "zz" };
     const onSend = checkGuest(g, { required: [], all: true, main: true });
     for (const k of TYPED_CHECKS) expect(checkTyped(k, g).error).toBe(onSend[k]);
+  });
+});
+
+describe("what only Airbnb's booking page shows", () => {
+  const b = { id: "b1", kind: "booking", source: "Airbnb", ref: "HMABCD1234", status: "confirmed", start: "2026-12-25", end: "2026-12-26", payout: 2900 } as unknown as Rec;
+  it("links to the stay only for Airbnb bookings with a real code", () => {
+    expect(airbnbStayUrl(b)).toBe("https://www.airbnb.com/hosting/stay/HMABCD1234");
+    expect(airbnbStayUrl({ ...b, source: "Direct" })).toBe("");
+    expect(airbnbStayUrl({ ...b, ref: "" })).toBe("");
+    expect(airbnbStayUrl({ ...b, ref: "HM12/../../x" })).toBe("");
+  });
+  it("reads the last 4 digits calendar sync left in the notes", () => {
+    expect(syncedLast4("Late arrival\nPhone ends 4417 (from Airbnb)")).toBe("4417");
+    expect(syncedLast4("Call 4417")).toBe("");
+    expect(syncedLast4(undefined)).toBe("");
+  });
+  it("asks for the number until just after checkout, and only while it's missing", () => {
+    expect(wantsAirbnbPhone(b, "", "2026-12-20")).toBe(true);
+    expect(wantsAirbnbPhone(b, "", "2026-12-28")).toBe(true);
+    expect(wantsAirbnbPhone(b, "", "2026-12-29")).toBe(false);
+    expect(wantsAirbnbPhone(b, "98765 43210", "2026-12-20")).toBe(false);
+    expect(wantsAirbnbPhone({ ...b, status: "cancelled" }, "", "2026-12-20")).toBe(false);
+    expect(wantsAirbnbPhone({ ...b, status: "blocked" }, "", "2026-12-20")).toBe(false);
+  });
+  it("keeps tax held back out of income, and off what reaches the bank", () => {
+    const taxed = { ...b, taxHeld: 3 } as Rec;
+    expect(bookingIncome(taxed)).toBe(2900);
+    expect(bankPayout(taxed)).toBe(2897);
+    expect(bankPayout(b)).toBe(2900);
+    expect(cleanRecord("booking", { taxHeld: "3.5" }, () => true)).toEqual({ taxHeld: 3.5 });
   });
 });
