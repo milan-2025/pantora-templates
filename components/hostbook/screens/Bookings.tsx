@@ -1,8 +1,8 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowLeft, BedDouble, Check, Copy, MessageCircle, Pencil, Plus, Search, Trash2, UserPlus, Zap } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BedDouble, Check, Copy, ExternalLink, MessageCircle, Pencil, Plus, Search, Trash2, UserPlus, Zap } from "lucide-react";
 import { BOOKING_SOURCES, ID_TYPES } from "@/lib/hostbook/features";
-import { ID_FIELDS, ID_GUEST_OPTIONS, ID_RULES, addDays, bookingIncome, checkId, fillTemplate, idGuestsLabel, isIndian, istDay, nights, overlaps, waLink, type Rec } from "@/lib/hostbook/core";
+import { ID_FIELDS, ID_GUEST_OPTIONS, ID_RULES, addDays, airbnbStayUrl, bankPayout, bookingIncome, checkId, checkPhone, fillTemplate, idGuestsLabel, isIndian, istDay, nights, overlaps, syncedLast4, waLink, wantsAirbnbPhone, type Rec } from "@/lib/hostbook/core";
 import { applyId, matchGuest, quickName, realName, undoFill, type IdRead } from "@/lib/hostbook/quick";
 import { api } from "../api";
 import { useLookups, useStore } from "../store";
@@ -20,6 +20,8 @@ export const statusBadge = (b: Rec) => {
   if (b.end <= t) return <Badge>Past</Badge>;
   return <Badge tone="teal">Upcoming</Badge>;
 };
+/** Numbers are kept as "98765 43210" for India or "+…" for the rest; a call link needs the country code. */
+const telOf = (phone: string) => { const d = phone.replace(/[^\d+]/g, ""); return d.length === 10 ? `+91${d}` : d; };
 export const checkinBadge = (b: Rec) =>
   b.checkinStatus === "approved" ? <Badge tone="ok"><Check className="size-3" />Details OK</Badge>
     : b.checkinStatus === "submitted" ? <Badge tone="warn">Details to review</Badge>
@@ -220,6 +222,7 @@ export function BookingEditor({ booking, onClose, onSaved, defaults }: { booking
               <Field label="Cleaning fee (₹)"><Input type="number" inputMode="decimal" value={f.cleaningFee ?? listing?.cleaningFee ?? ""} onChange={(e) => set("cleaningFee", e.target.value)} /></Field>
               <Field label="GST / taxes (₹)"><Input type="number" inputMode="decimal" value={f.taxes ?? ""} onChange={(e) => set("taxes", e.target.value)} /></Field>
               <Field label="You receive (payout ₹)" className="col-span-2" hint={!f.payout && f.gross ? `Leave empty to use ${money((Number(f.gross) || 0) - (Number(f.platformFee) || 0))} (paid − fee)` : undefined}><Input type="number" inputMode="decimal" value={f.payout ?? ""} onChange={(e) => set("payout", e.target.value)} /></Field>
+              <Field label="Income tax held back (₹)" className="col-span-2" hint="Tax the platform keeps from your payout. Airbnb shows it on the booking's page, not in its emails."><Input type="number" inputMode="decimal" value={f.taxHeld ?? ""} onChange={(e) => set("taxHeld", e.target.value)} /></Field>
             </div>
             {s.has("deposits") ? (
               <div className="mt-3 grid grid-cols-2 gap-3">
@@ -253,6 +256,38 @@ export function SendWhatsApp({ b, onClose }: { b: Rec; onClose: () => void }) {
       ))}
       {!s.has("whatsapp") && <Locked feature="whatsapp" />}
     </Sheet>
+  );
+}
+
+/** Airbnb sends only the last 4 digits to calendars and emails. This opens the stay on Airbnb, where the full number is, and saves the number the host copies. */
+function AirbnbPhone({ b, guest }: { b: Rec; guest?: Rec }) {
+  const s = useStore();
+  const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!wantsAirbnbPhone(b, guest?.phone || b.phone, istDay())) return null;
+  const typed = checkPhone(phone);
+  const last4 = syncedLast4(b.notes);
+  const other = Boolean(last4 && typed.value && !typed.error && !typed.value.endsWith(last4));
+  const save = async () => {
+    if (!typed.value || typed.error) return s.toast(typed.error ?? "Paste the phone number first", "bad");
+    setBusy(true);
+    try {
+      if (guest && s.can("guests")) await s.save("guest", { phone: typed.value }, guest.id);
+      await s.save("booking", { phone: typed.value }, b.id);
+      s.toast("Phone number saved");
+    } catch (e) { s.toast((e as Error).message, "bad"); } finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-3 rounded-xl border border-dashed border-line p-3">
+      <p className="text-xs font-semibold">Guest&apos;s phone number</p>
+      <p className="mt-0.5 text-xs text-muted">Airbnb shows the full number only on its own page, until about checkout. Open it, copy the number and paste it here.</p>
+      <a href={airbnbStayUrl(b)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1.5 text-xs font-semibold text-teal transition hover:bg-mist/70"><ExternalLink className="size-3.5" /> Get number from Airbnb</a>
+      <div className="mt-2 flex gap-2">
+        <Input type="tel" inputMode="tel" aria-label="Guest's phone number" placeholder={last4 ? `Ends in ${last4}` : "Paste the number"} value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Button size="sm" onClick={save} disabled={busy || !phone.trim()}>{busy ? "Saving…" : "Save"}</Button>
+      </div>
+      {other && <p className="mt-1 text-[11px] text-rust">Airbnb says this guest&apos;s number ends in {last4}. Check it&apos;s the right booking.</p>}
+    </div>
   );
 }
 
@@ -296,6 +331,8 @@ export function BookingDetail({ id }: { id: string }) {
               <span className="flex gap-1"><NeedsDetails g={g} />{g.flag === "blocked" && <Badge tone="bad">Do not host</Badge>}{g.idPhotos?.length ? <Badge tone="ok">ID</Badge> : <Badge tone="warn">No ID</Badge>}</span>
             </a>
           )) : <p className="text-sm text-muted">No guest details yet.</p>}
+          {!people.length && b.phone && <p className="mt-1 text-sm">Phone: <a className="font-semibold text-teal underline" href={`tel:${telOf(b.phone)}`}>{b.phone}</a></p>}
+          {s.can("bookings") && <AirbnbPhone b={b} guest={people[0]} />}
           {s.has("checkin") && link ? (
             <div className="mt-3 rounded-xl border border-dashed border-line p-3">
               <p className="text-xs font-semibold">Online check-in link</p>
@@ -325,6 +362,10 @@ export function BookingDetail({ id }: { id: string }) {
             {[["Guest paid", b.gross], ["Platform fee", b.platformFee], ["Cleaning fee", b.cleaningFee], ["GST / taxes", b.taxes]].filter(([, v]) => Number(v)).map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{money(v)}</dd></div>)}
             <div className="flex justify-between border-t border-line pt-1 font-semibold"><dt>You receive</dt><dd>{money(bookingIncome(b))}</dd></div>
             {nights(b) > 0 && <div className="flex justify-between text-xs text-muted"><dt>Per night</dt><dd>{money(bookingIncome(b) / nights(b))}</dd></div>}
+            {Number(b.taxHeld) > 0 && <>
+              <div className="flex justify-between pt-2"><dt className="text-muted">Income tax held back</dt><dd>{money(b.taxHeld)}</dd></div>
+              <div className="flex justify-between font-semibold"><dt>Reaches your bank</dt><dd>{money(bankPayout(b))}</dd></div>
+            </>}
             {s.has("deposits") && Number(b.deposit) > 0 && <div className="flex justify-between pt-2"><dt className="text-muted">Deposit</dt><dd>{money(b.deposit)} · {({ held: "holding", returned: "returned", deducted: `returned ${money(b.depositBack)}`, kept: "kept" } as Record<string, string>)[b.depositStatus] ?? "—"}</dd></div>}
           </dl>
         </Card>}

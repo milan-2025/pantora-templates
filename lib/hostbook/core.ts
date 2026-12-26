@@ -168,10 +168,25 @@ export const waLink = (phone: string, text: string) => {
   return `https://wa.me/${p}?text=${encodeURIComponent(text)}`;
 };
 
+/* ---------- what only Airbnb's own booking page shows ---------- */
+
+/** The host's page for this stay on Airbnb, where the guest's full phone number is; "" when it isn't an Airbnb booking with a code. */
+export const airbnbStayUrl = (b: Record<string, unknown>) => {
+  const code = String(b.ref ?? "").trim().toUpperCase();
+  return b.source === "Airbnb" && /^HM[A-Z0-9]{6,12}$/.test(code) ? `https://www.airbnb.com/hosting/stay/${code}` : "";
+};
+/** The last 4 digits calendar sync wrote in the notes ("Phone ends 4417 (from Airbnb)"). */
+export const syncedLast4 = (notes: unknown) => /Phone ends (\d{4}) \(from /.exec(String(notes ?? ""))?.[1] ?? "";
+/** Whether to offer adding the number from Airbnb: no number yet, and the stay isn't long over (Airbnb hides it soon after checkout). */
+export const wantsAirbnbPhone = (b: Record<string, unknown>, phone: unknown, today: string) =>
+  Boolean(airbnbStayUrl(b)) && b.status !== "blocked" && b.status !== "cancelled" && !String(phone ?? "").trim() && String(b.end ?? "") >= addDays(today, -2);
+
 /* ---------- money & reports ---------- */
 
 /** What the host keeps from a booking (the platform payout). Falls back to gross − platform fee. */
 export const bookingIncome = (b: Rec) => (Number(b.payout) || Math.max(0, (Number(b.gross) || 0) - (Number(b.platformFee) || 0)));
+/** What reaches the bank: the payout less income tax the platform held back. Reports keep using `bookingIncome`, as that tax is still the host's income. */
+export const bankPayout = (b: Rec) => Math.max(0, bookingIncome(b) - (Number(b.taxHeld) || 0));
 const live = (b: Rec) => b.kind === "booking" && b.status !== "cancelled" && b.status !== "blocked";
 
 export type Report = {
