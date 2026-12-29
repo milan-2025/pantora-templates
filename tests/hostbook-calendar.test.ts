@@ -5,7 +5,7 @@ import { fakePayload } from "./plannerFakePayload";
 import { makeFakeDb } from "./fakeMongo";
 vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => fakePayload }));
 import { NextRequest } from "next/server";
-import { addDays, istDay, parseIcal } from "@/lib/hostbook/core";
+import { MAX_CALENDARS, addDays, istDay, parseIcal } from "@/lib/hostbook/core";
 import { busyRuns, calendarIcs, isAirbnbUrl, matchLinks, noteRead, ownRuns, sendable, toldSite, type OutLink } from "@/lib/hostbook/calendarOut";
 
 const mongo = makeFakeDb();
@@ -313,6 +313,22 @@ describe("calendar links: HostBook and the booking sites reading each other", ()
     a.booked.push(stay(90, 92)); a.blocked.push({ start: day(95), end: day(96) }); c.booked.push(stay(90, 92));
     await pass(1);
     expect((await bookings()).map((x) => [x.start, x.status])).toEqual([[day(90), "confirmed"], [day(90), "blocked"], [day(95), "blocked"]]);
+  });
+
+  it("reads up to 10 calendars for one flat: a booking on the last one closes the others, and an 11th is left out", async () => {
+    expect(MAX_CALENDARS).toBe(10);
+    const urls = [...Array.from({ length: 5 }, (_, i) => `https://www.airbnb.co.in/calendar/ical/70${i}.ics?s=x`), ...Array.from({ length: 6 }, (_, i) => `https://www.agoda.com/ical/80${i}`)];
+    sites = urls.map((u, i) => new Site(u, i < 5 ? "airbnb" : "booking"));
+    if (listing) await save("listing", { archived: true }, listing);
+    listing = (await save("listing", { name: "Ten calendars", ical: urls.map((url, i) => ({ source: i < 5 ? "Airbnb" : "Agoda", url })) })).id;
+    const l = (await call("calendar/links", { listingId: listing })).json;
+    // One shared link for the Airbnb listings, one each for the 5 other calendars that are read, none for the 11th.
+    expect(l.own).toHaveLength(5);
+    for (const [i, s] of sites.slice(0, 10).entries()) s.link = i < 5 ? l.all.url : l.own[i - 5].url;
+    sites[9].booked.push(stay(120, 122)); sites[10].booked.push(stay(130, 132));
+    await pass(8);
+    expect((await bookings()).map((x) => x.start)).toEqual([day(120)]);
+    for (const s of sites.slice(0, 10)) expect(s.free(day(120))).toBe(false);
   });
 
   it("a site's error page is an error, not an empty calendar", async () => {

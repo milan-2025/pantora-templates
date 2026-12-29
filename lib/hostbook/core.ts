@@ -100,6 +100,8 @@ export function repeatLabel(every: number, unit: string) {
 
 /* ---------- iCal (Airbnb / Booking.com export links) ---------- */
 
+/** How many calendars HostBook reads per listing. The same flat can be on several sites, with more than one Airbnb listing. */
+export const MAX_CALENDARS = 10;
 export type IcalEvent = { uid: string; start: string; end: string; summary: string; description: string };
 const icalDay = (v: string) => {
   const m = /(\d{4})(\d{2})(\d{2})/.exec(v);

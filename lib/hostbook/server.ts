@@ -17,7 +17,7 @@ import { stillNeeds } from "./quick";
 import { makeZip } from "./zip";
 import { EMPTY_SITE, busyNights, cleanSite, cleanSlug, datesFree, publicListing, showsOnSite, type PublicListing, type SiteSettings } from "@/lib/hostbook/site";
 import {
-  CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, bookingIdGuests, cleanIdGuests, idNeeded, isIndian, type CheckinField,
+  MAX_CALENDARS, CHECKIN_FIELD_KEYS, DEFAULT_REQUIRED, checkEmail, checkGuest, checkId, checkPhone, bookingIdGuests, cleanIdGuests, idNeeded, isIndian, type CheckinField,
   HostBookError, addDays, cleanRecord, icalIsBlock, idSides, icalPhoneLast4, isDay, istDay, maskId, monthOf, nextDue, parseIcal, planQuote,
   type PlanLite, type Rec,
 } from "./core";
@@ -901,7 +901,7 @@ export async function latestNotice(payload: Payload, email: string) {
 /* ---------- Airbnb / Booking.com calendar sync ---------- */
 
 const feedsOf = (l: Doc): { url: string; source: string; label: string }[] =>
-  (Array.isArray(l.ical) ? l.ical : []).filter((f: Doc) => typeof f?.url === "string" && /^https?:\/\/\S{8,1000}$/.test(f.url.trim())).slice(0, 5)
+  (Array.isArray(l.ical) ? l.ical : []).filter((f: Doc) => typeof f?.url === "string" && /^https?:\/\/\S{8,1000}$/.test(f.url.trim())).slice(0, MAX_CALENDARS)
     .map((f: Doc) => ({ url: f.url.trim().replace(/^webcal:/, "https:"), source: String(f.source || (/airbnb/i.test(f.url) ? "Airbnb" : /booking\.com/i.test(f.url) ? "Booking.com" : "Other")), label: String(f.label ?? "") }));
 
 export async function syncAccount(payload: Payload, acct: Doc, access?: Access) {

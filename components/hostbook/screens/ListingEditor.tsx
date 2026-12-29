@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Archive, MapPin, Plus, Trash2 } from "lucide-react";
 import MapView from "@/components/stays/MapView";
 import { BOOKING_SOURCES } from "@/lib/hostbook/features";
-import { type Rec } from "@/lib/hostbook/core";
+import { MAX_CALENDARS, type Rec } from "@/lib/hostbook/core";
 import {
   MAX_HIGHLIGHTS, MAX_ROOMS, POLICY_TEXT, POLICY_YESNO, SITE_AMENITIES, cleanPolicies, cleanRooms, geoFromMapUrl, mapModeOf, validGeo,
   type MapMode, type MediaInfo, type SiteRoom,
@@ -215,7 +215,9 @@ export function ListingEditor({ listing, onClose, tab: startTab = "basics" }: { 
             <button onClick={() => set("ical", feeds.filter((_, j) => j !== i))} className="rounded-full p-2 text-rust hover:bg-rust/10" aria-label="Remove"><Trash2 className="size-4" /></button>
           </div>
         ))}
-        {feeds.length < 5 && <Button size="sm" tone="soft" onClick={() => set("ical", [...feeds, { source: "Airbnb", url: "" }])}><Plus className="size-3.5" /> Calendar link</Button>}
+        {feeds.length < MAX_CALENDARS
+          ? <Button size="sm" tone="soft" onClick={() => set("ical", [...feeds, { source: "Airbnb", url: "" }])}><Plus className="size-3.5" /> Calendar link</Button>
+          : <p className="text-xs text-muted">That&apos;s the most a listing can have: {MAX_CALENDARS} calendars.</p>}
         {s.can("owner") && <>
           <h3 className="mb-1 mt-6 font-semibold">2. Send your dates out</h3>
           {listing ? <CalendarLinks listingId={listing.id} /> : <p className="text-sm text-muted">Save the listing first, then open it again to get its links.</p>}
