@@ -16,6 +16,7 @@ import { useStore } from "../store";
 import { Button, Field, Input, Locked, Select, Sheet, Tabs, Textarea, cx } from "../ui";
 import { MediaEditor, type MediaValue } from "./MediaEditor";
 import { SyncButton } from "../SyncButton";
+import { CalendarLinks } from "../CalendarLinks";
 
 const DEFAULT_CHECKLIST = ["Change bed sheets & towels", "Clean bathroom", "Sweep & mop floors", "Empty bins", "Restock toiletries", "Check for damage or lost items"];
 const MAP_CFG = { tileUrl: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: "&copy; OpenStreetMap contributors", defaultLat: 22.6, defaultLng: 79, defaultZoom: 4 };
@@ -204,6 +205,7 @@ export function ListingEditor({ listing, onClose, tab: startTab = "basics" }: { 
       )}
 
       {tab === "sync" && (s.has("ical") ? <>
+        <h3 className="mb-1 font-semibold">1. Bring bookings in</h3>
         <p className="mb-2 text-xs text-muted">Airbnb: Listing → Availability → Connect calendars → Export calendar, copy the link. Booking.com: Calendar → Sync calendars → Export. Bookings come in every few minutes on their own. After adding a link, Save, then tap Sync now to bring bookings in straight away.</p>
         <SyncButton className="mb-3" />
         {feeds.map((x, i) => (
@@ -214,6 +216,11 @@ export function ListingEditor({ listing, onClose, tab: startTab = "basics" }: { 
           </div>
         ))}
         {feeds.length < 5 && <Button size="sm" tone="soft" onClick={() => set("ical", [...feeds, { source: "Airbnb", url: "" }])}><Plus className="size-3.5" /> Calendar link</Button>}
+        {s.can("owner") && <>
+          <h3 className="mb-1 mt-6 font-semibold">2. Send your dates out</h3>
+          {listing ? <CalendarLinks listingId={listing.id} /> : <p className="text-sm text-muted">Save the listing first, then open it again to get its links.</p>}
+          {listing && feeds.some((x) => x.url.trim() && !((listing.ical ?? []) as { url: string }[]).some((y) => y.url === x.url)) && <p className="mt-2 text-xs text-rust">You added a calendar link above. Save, then open this again: some sites get a link of their own.</p>}
+        </>}
       </> : <Locked feature="ical" />)}
 
       {tab === "ops" && (

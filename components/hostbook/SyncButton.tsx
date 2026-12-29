@@ -9,7 +9,7 @@ import { api } from "./api";
 import { useStore } from "./store";
 import { Button, cx } from "./ui";
 
-const ago = (t: number) => {
+export const ago = (t: number) => {
   const m = Math.round((Date.now() - t) / 60_000);
   if (m < 1) return "just now";
   if (m < 60) return `${m} min ago`;

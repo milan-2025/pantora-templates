@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeft, BedDouble, Check, Copy, ExternalLink, MessageCircle, Pencil, Plus, Search, Trash2, UserPlus, Zap } from "lucide-react";
 import { BOOKING_SOURCES, ID_TYPES } from "@/lib/hostbook/features";
 import { ID_FIELDS, ID_GUEST_OPTIONS, ID_RULES, addDays, airbnbStayUrl, bankPayout, bookingIncome, checkId, checkPhone, fillTemplate, idGuestsLabel, isIndian, istDay, nights, overlaps, syncedLast4, waLink, wantsAirbnbPhone, type Rec } from "@/lib/hostbook/core";
+import { isAirbnbUrl } from "@/lib/hostbook/calendarOut";
 import { applyId, matchGuest, quickName, realName, undoFill, type IdRead } from "@/lib/hostbook/quick";
 import { api } from "../api";
 import { useLookups, useStore } from "../store";
@@ -376,6 +377,8 @@ export function BookingDetail({ id }: { id: string }) {
         </Card>}
 
         {clean && <Card><h2 className="mb-1 font-semibold">Cleaning after checkout</h2><p className="text-sm text-muted">{clean.items?.filter((i: { done: boolean }) => i.done).length ?? 0} of {clean.items?.length ?? 0} done{clean.doneAt ? " · finished" : ""}</p><Button size="sm" tone="soft" className="mt-2" onClick={() => go("tasks")}>Open checklist</Button></Card>}
+
+        {b.status === "blocked" && b.icalUid && isAirbnbUrl(b.icalFeed) && <Card className="md:col-span-2"><p className="text-sm text-muted">Airbnb closed these dates on that one listing (a block, preparation time or its booking window). They aren&apos;t sent to your other sites. To close them everywhere, add blocked dates for this listing in HostBook.</p></Card>}
 
         {b.notes && <Card className="md:col-span-2"><h2 className="mb-1 font-semibold">Notes</h2><p className="whitespace-pre-line text-sm">{b.notes}</p></Card>}
       </div>
