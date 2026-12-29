@@ -11,6 +11,7 @@ import {
 } from "./features";
 import { makeVapidKeys, sendPush, validSub, type PushSub, type VapidKeys } from "@/lib/workout/push";
 import { approxCoords } from "@/lib/stays/core";
+import { LINK_PATH, busyRuns, calendarIcs, inUse, isAirbnbUrl, isClosedDate, isOutLink, isOwnEvent, matchLinks, noteRead, ownRuns, toldSite, type OutLink } from "./calendarOut";
 import { icalCode } from "./mail";
 import { stillNeeds } from "./quick";
 import { makeZip } from "./zip";
@@ -50,6 +51,7 @@ export async function items(payload: Payload) {
     c.createIndex({ acct: 1, updatedAt: 1 }),
     c.createIndex({ checkinCode: 1 }, { sparse: true }),
     c.createIndex({ "idPhotos.deleteAt": 1 }, { sparse: true }),
+    c.createIndex({ "links.token": 1 }, { sparse: true }),
   ]).then(() => undefined).catch((e) => { indexed = null; console.error("[hostbook] indexes", e); });
   await indexed;
   return c;
@@ -381,6 +383,9 @@ export async function saveRecord(payload: Payload, ctx: Ctx, kindRaw: unknown, i
     }
   }
   if (kind === "listing" && !existing && !data.name) throw new HostBookError("Give the listing a name");
+  if (kind === "listing" && Array.isArray(data.ical) && data.ical.some((f: Doc) => isOutLink(f?.url))) {
+    throw new HostBookError("That's a HostBook link. It goes into Airbnb or Booking.com; here, paste the link you copied from them.", 400, { field: "ical" });
+  }
 
   if (existing) {
     await c.updateOne({ _id: id, acct }, { $set: { ...data, updatedAt: now, editedBy: ctx.email } });
@@ -908,16 +913,24 @@ export async function syncAccount(payload: Payload, acct: Doc, access?: Access) 
   let added = 0, updated = 0, cancelled = 0, newStays = 0;
   const errors: string[] = [];
   const today = istDay();
+  const outs = new Map<string, OutLink[]>(((await c.find({ acct: acctId, kind: OUT }).toArray()) as Doc[]).map((d) => [String(d.listingId), (d.links ?? []) as OutLink[]]));
   for (const l of listings) {
+    const current = new Set(feedsOf(l).map((f) => f.url.slice(0, 300)));
     for (const f of feedsOf(l)) {
       let events;
       try {
         const res = await fetch(f.url, { headers: { "user-agent": "PandoraHostBook/1.0" }, signal: AbortSignal.timeout(15_000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        events = parseIcal((await res.text()).slice(0, 2_000_000));
+        const text = (await res.text()).slice(0, 2_000_000);
+        // An error page isn't an empty calendar: reading it as one would cancel every booking, and open the dates on the other sites too.
+        if (!text.includes("BEGIN:VCALENDAR")) throw new Error("not a calendar link");
+        events = parseIcal(text);
       } catch (e) { errors.push(`${l.name} (${f.source}): ${(e as Error).message}`); continue; }
       const seen = new Set<string>();
       const now = Date.now();
+      const feed = f.url.slice(0, 300);
+      events = await withoutOurs(c, { acct: acctId, listing: l, feed, links: outs.get(String(l._id)) ?? [], events, today, now });
+      const uids = new Set(events.map((e) => e.uid));
       for (const e of events) {
         if (e.end < addDays(today, -60)) continue;
         seen.add(e.uid);
@@ -930,17 +943,30 @@ export async function syncAccount(payload: Payload, acct: Doc, access?: Access) 
           const byDates = byCode ? [] : ((await c.find({ acct: acctId, kind: "booking", listingId: l._id, start: e.start, end: e.end, by: "email", deleted: { $ne: true } }).toArray()) as Doc[]).filter((x) => !x.icalUid);
           const adopt = byCode ?? (byDates.length === 1 ? byDates[0] : null);
           if (adopt) {
-            await c.updateOne({ _id: adopt._id }, { $set: { icalUid: e.uid, icalFeed: f.url.slice(0, 300), listingId: l._id, ...(code ? { ref: code } : {}), updatedAt: now } });
+            await c.updateOne({ _id: adopt._id }, { $set: { icalUid: e.uid, icalFeed: feed, icalBlock: false, listingId: l._id, ...(code ? { ref: code } : {}), updatedAt: now } });
             seen.add(e.uid);
             continue;
           }
         }
+        if (!existing && block) {
+          // Some sites give a closed date a new id when its neighbours change: the same dates are the same record, with the host's notes.
+          const same: Doc[] = await c.find({ acct: acctId, kind: "booking", listingId: l._id, icalFeed: feed, start: e.start, end: e.end, status: { $ne: "cancelled" }, deleted: { $ne: true } }).toArray();
+          const moved = same.find((x) => isClosedDate(x) && !uids.has(x.icalUid));
+          if (moved) { await c.updateOne({ _id: moved._id }, { $set: { icalUid: e.uid, icalBlock: true, updatedAt: now } }); continue; }
+        }
         if (existing) {
           const fix: Doc = {};
           if (existing.start !== e.start || existing.end !== e.end || existing.status === "cancelled") {
-            Object.assign(fix, { start: e.start, end: e.end, status: block ? "blocked" : existing.status === "cancelled" ? "confirmed" : existing.status });
+            // A closed date the host turned into a booking here stays a booking when its dates change.
+            Object.assign(fix, { start: e.start, end: e.end, status: existing.status === "cancelled" ? (block ? "blocked" : "confirmed") : existing.status });
             updated++;
           }
+          if (existing.icalBlock !== block) {
+            fix.icalBlock = block;
+            if (!block && isClosedDate(existing) && existing.status === "blocked") fix.status = "confirmed";
+          }
+          // The site gave the calendar a new address: its bookings follow.
+          if (existing.icalFeed !== feed && !current.has(existing.icalFeed)) fix.icalFeed = feed;
           if (code && existing.ref !== code) fix.ref = code;
           if (Object.keys(fix).length) await c.updateOne({ _id: existing._id }, { $set: { ...fix, updatedAt: now } });
           existing = null;
@@ -950,17 +976,20 @@ export async function syncAccount(payload: Payload, acct: Doc, access?: Access) 
         await c.insertOne({
           _id: rid(), acct: acctId, kind: "booking", listingId: l._id, start: e.start, end: e.end, status: block ? "blocked" : "confirmed", source: f.source,
           guestName: block ? "" : e.summary && !/^reserved$/i.test(e.summary) ? e.summary : "", notes: last4 ? `Phone ends ${last4} (from ${f.source})` : "",
-          icalUid: e.uid, icalFeed: f.url.slice(0, 300), ...(code ? { ref: code } : {}), ...(block || !a.features.includes("checkin") ? {} : { checkinCode: rid(8) }), createdAt: now, updatedAt: now, by: "sync",
+          icalUid: e.uid, icalFeed: feed, icalBlock: block, ...(code ? { ref: code } : {}), ...(block || !a.features.includes("checkin") ? {} : { checkinCode: rid(8) }), createdAt: now, updatedAt: now, by: "sync",
         });
         added++;
         if (!block) newStays++;
       }
       // A future booking that dropped out of the feed was cancelled on the platform.
-      const gone: Doc[] = await c.find({ acct: acctId, kind: "booking", listingId: l._id, icalFeed: f.url.slice(0, 300), status: { $ne: "cancelled" }, start: { $gte: today }, deleted: { $ne: true } }).toArray();
+      const gone: Doc[] = await c.find({ acct: acctId, kind: "booking", listingId: l._id, icalFeed: feed, status: { $ne: "cancelled" }, start: { $gte: today }, deleted: { $ne: true } }).toArray();
       for (const g of gone) if (!seen.has(g.icalUid)) {
         if (g.status === "blocked") await c.replaceOne({ _id: g._id }, { _id: g._id, acct: acctId, kind: "booking", deleted: true, updatedAt: now });
         else { await c.updateOne({ _id: g._id }, { $set: { status: "cancelled", updatedAt: now, notes: `${g.notes ? g.notes + "\n" : ""}Cancelled on ${f.source} (no longer in its calendar).` } }); cancelled++; }
       }
+      // A block that had already started and was lifted: the nights so far stay, tonight onwards is free again.
+      const lifted: Doc[] = await c.find({ acct: acctId, kind: "booking", listingId: l._id, icalFeed: feed, status: "blocked", start: { $lt: today }, end: { $gt: today }, deleted: { $ne: true } }).toArray();
+      for (const g of lifted) if (g.icalUid && !seen.has(g.icalUid)) await c.updateOne({ _id: g._id }, { $set: { end: today, updatedAt: now } });
     }
   }
   if (newStays || cancelled) {
@@ -975,6 +1004,96 @@ export async function syncAccount(payload: Payload, acct: Doc, access?: Access) 
     await c.updateOne({ _id: `meta:${acctId}` }, { $set: { acct: acctId, kind: "meta", lastSync: Date.now(), lastSyncErrors: errors.slice(0, 5) } }, { upsert: true });
   }
   return { listings: listings.length, added, updated, cancelled, errors };
+}
+
+/**
+ * What a site's calendar says, minus the closed dates it only shows because it read them from our link (see calendarOut.ts).
+ * A closed date that is half ours, half the site's own is cut to its own part. Listings with no link in use are left as they are.
+ */
+async function withoutOurs(c: Awaited<ReturnType<typeof items>>, o: { acct: string; listing: Doc; feed: string; links: OutLink[]; events: ReturnType<typeof parseIcal>; today: string; now: number }) {
+  const events = o.events.filter((e) => !isOwnEvent(e));
+  const all = o.links.find((k) => !k.feed), own = o.links.find((k) => k.feed === o.feed);
+  // The site's own link, or the general one when the host pasted that instead.
+  const link = inUse(own, o.now) ? own : all;
+  if (!inUse(link, o.now)) return events;
+  const airbnb = isAirbnbUrl(o.feed);
+  const recs: Doc[] = ((await c.find({ acct: o.acct, kind: "booking", listingId: o.listing._id, status: { $ne: "cancelled" }, end: { $gt: addDays(o.today, -61) }, deleted: { $ne: true } }).toArray()) as Doc[]).filter(isClosedDate);
+  const covers = (x: Doc, d: string) => x.start <= d && d < x.end;
+  const booked = (x: Doc) => x.status !== "blocked";
+  const older = (a: Doc, b: Doc) => (booked(a) !== booked(b) ? booked(a) : (a.createdAt ?? 0) !== (b.createdAt ?? 0) ? (a.createdAt ?? 0) < (b.createdAt ?? 0) : String(a._id) < String(b._id));
+  const isEcho = (d: string) => {
+    // Nights already over count only when a record holds them: what we said about them isn't kept.
+    if (d < o.today) return !recs.some((x) => x.icalFeed === o.feed && covers(x, d));
+    if (!toldSite(link, d, o.now)) return false;
+    const mine = recs.find((x) => x.icalFeed === o.feed && covers(x, d) && (booked(x) || !airbnb));
+    if (!mine) return true;
+    if (booked(mine)) return false;
+    // Two sites closed on the same night would each keep the other closed for ever, so only the first one counts.
+    return recs.some((x) => x.icalFeed !== o.feed && !(isAirbnbUrl(x.icalFeed) && !booked(x)) && covers(x, d) && older(x, mine));
+  };
+  return events.flatMap((e) => {
+    if (!icalIsBlock(e)) return [e];
+    if (e.end <= o.today) return recs.some((x) => x.icalUid === e.uid) ? [e] : [];
+    return ownRuns(e, isEcho).map((r, i) => ({ ...e, ...r, uid: i ? `${e.uid.slice(0, 180)}#${r.start}` : e.uid }));
+  });
+}
+
+/* ---------- calendar links other sites read (iCal export) ---------- */
+
+/** One document per listing in hb_items: its links and what each last said. Never sent to the app as a record. */
+const OUT = "calout";
+const outId = (listingId: string) => `cal:${listingId}`;
+
+/** The links to paste into Airbnb, Booking.com and other sites. Made the first time the owner opens a listing's Calendar sync. */
+export async function calendarLinks(payload: Payload, ctx: Ctx, b: Doc) {
+  if (!ctx.has("ical")) throw new HostBookError("Calendar sync isn't on your plan", 402, { reason: "feature", feature: "ical" });
+  if (!ctx.can("owner")) throw new HostBookError("Only the account owner can see calendar links", 403);
+  const c = await items(payload);
+  const acct = String(ctx.acct.id);
+  const l: Doc | null = await c.findOne({ _id: String(b.listingId ?? ""), acct, kind: "listing", deleted: { $ne: true } });
+  if (!l) throw new HostBookError("Listing not found", 404);
+  const _id = outId(l._id);
+  const doc: Doc | null = await c.findOne({ _id, acct });
+  let on = doc ? doc.on !== false : true;
+  let links: OutLink[] = doc?.links ?? [];
+  if (b.action === "off") { on = false; links = []; }
+  else if (b.action === "new") { on = true; links = []; }
+  else if (b.action === "on") on = true;
+  const feeds = feedsOf(l);
+  if (on) links = matchLinks(links, feeds.map((f) => f.url.slice(0, 300)), () => rid(18));
+  const key = (x: OutLink[]) => x.map((k) => `${k.token} ${k.feed}`).join("|");
+  if (!doc || (doc.on !== false) !== on || key(doc.links ?? []) !== key(links)) {
+    await c.updateOne({ _id }, { $set: { acct, kind: OUT, listingId: l._id, on, links } }, { upsert: true });
+  }
+  const view1 = (k: OutLink, source: string) => ({ source, url: `${siteUrl()}${LINK_PATH}${k.token}.ics`, readAt: k.at ?? null });
+  const all = links.find((k) => !k.feed);
+  return {
+    on,
+    all: all ? view1(all, "") : null,
+    own: links.flatMap((k) => { const f = k.feed ? feeds.find((x) => x.url.slice(0, 300) === k.feed) : null; return f ? [view1(k, f.source)] : []; }),
+  };
+}
+
+/**
+ * The calendar behind a link: null when the link was replaced or turned off. `note` = false when a person just opened it in
+ * a browser, so it isn't taken for a site reading it. Works while an account is locked too: stopping would open booked dates.
+ */
+export async function calendarFeed(payload: Payload, token: string, o: { agent?: string; note?: boolean } = {}): Promise<string | null> {
+  if (!/^[\w-]{16,60}$/.test(token)) return null;
+  const c = await items(payload);
+  const doc: Doc | null = await c.findOne({ kind: OUT, "links.token": token });
+  const i = ((doc?.links ?? []) as OutLink[]).findIndex((k) => k.token === token);
+  if (!doc || i < 0) return null;
+  const link = doc.links[i] as OutLink;
+  const today = istDay();
+  const bookings: Doc[] = await c.find({ acct: doc.acct, kind: "booking", listingId: doc.listingId, status: { $ne: "cancelled" }, end: { $gt: today }, deleted: { $ne: true } }).toArray();
+  // Booking.com's link pasted into Airbnb by mistake would hide Booking.com's bookings there: give Airbnb everything.
+  const runs = busyRuns(bookings, /airbnb/i.test(o.agent ?? "") ? "" : link.feed, today);
+  if (o.note !== false) {
+    const { at, runs: r, gone } = noteRead(link, runs, Date.now(), today);
+    await c.updateOne({ _id: doc._id, [`links.${i}.token`]: token }, { $set: { [`links.${i}.at`]: at, [`links.${i}.runs`]: r, [`links.${i}.gone`]: gone } });
+  }
+  return calendarIcs(token, runs);
 }
 
 /** Last calendar sync for this account: when, and which feeds failed. */

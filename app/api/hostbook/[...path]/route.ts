@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import {
-  HostBookError, addIdPhoto, attachFile, bootstrap, checkinSign, checkinSubmit, checkinView, checkout, completeTask, ctxFor, deleteRecord, emailOf, fileLink,
+  HostBookError, addIdPhoto, attachFile, bootstrap, calendarLinks, checkinSign, checkinSubmit, checkinView, checkout, completeTask, ctxFor, deleteRecord, emailOf, fileLink,
   idLinks, idLinksMany, idZip, latestNotice, linkStaysHost, markNoticesRead, meView, pushKey, pushSubscribe, requestChanges, ownAccount, passwordLogin, publicPlans, quote, refreshedToken, removeIdPhoto, removeIdsMany, runCron, saveRecord, setMyPassword,
   signFile, signIdUpload, startLogin, syncNow, updateAccount, verifyCheckout, verifyLogin, saveSite, signSitePhoto, siteEnquiry,
 } from "@/lib/hostbook/server";
@@ -141,6 +141,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
     case "POST site": limit(req, "site", 30, 60_000); return saveSite(payload, c, b);
     case "POST site/sign": limit(req, "site-sign", 240, 60 * 60_000); return signSitePhoto(payload, c, b);
     case "POST password": limit(req, "setpw", 10, 15 * 60_000); return setMyPassword(payload, email, b.password, b.remove === true);
+    case "POST calendar/links": limit(req, "cal-links", 60, 15 * 60_000); return calendarLinks(payload, c, b);
     case "POST sync": limit(req, "sync", 10, 15 * 60_000); return syncNow(payload, c);
     case "GET mail": return mailStatus(payload, c);
     case "POST mail/rotate": limit(req, "mail-rotate", 5, 60 * 60_000); return mailRotate(payload, c);
