@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#2b0f22" />
+    <!--PT:HEAD-->
+    <link rel="preload" href="__A__/press-start.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="__A__/baloo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!--
+      Khel: the invitation as an arcade game. One invite, three things:
+        1. the invitation (#card): a web page with the families, a card per event, story, photos and the reply form;
+        2. the reel (#reel): the save the date as a 9:16 video that plays itself, and can be saved as an MP4;
+        3. the game (#play): walk to the wedding; each arch tells an event's details, each gift box holds a piece of the date.
+      The art is drawn by code (khel-art.js) and the reel is the game playing itself (khel-game.js);
+      scripts/build-studio.mjs puts both files into this page.
+    -->
+    <style>
+      @font-face { font-family: "Khel PS"; src: url(__A__/press-start.woff2) format("woff2"); font-display: swap; }
+      @font-face { font-family: "Khel Baloo"; src: url(__A__/baloo-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20B9, U+2122; }
+      @font-face { font-family: "Khel Baloo"; src: url(__A__/baloo-hindi.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
+      :root { --ink: #2b0f22; --soft: #6b4257; --paper: #fff3d6; --paper2: #ecd2a0; --gold: #f7c545; --red: #b3123f; --deep: #6d1035; --teal: #0b6d66; }
+      * { box-sizing: border-box; margin: 0; }
+      html { -webkit-text-size-adjust: 100%; background: #741a3a; }
+      body { font-family: "Khel Baloo", system-ui, sans-serif; font-size: 18px; line-height: 1.5; color: var(--ink); background: #741a3a; min-height: 100vh; }
+      canvas { display: block; image-rendering: pixelated; }
+      button, input, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      a { color: inherit; }
+      [hidden] { display: none !important; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      :focus-visible { outline: 3px solid #fff; outline-offset: 5px; box-shadow: 0 0 0 5px var(--ink); }
+      .ps { font-family: "Khel PS", "Khel Baloo", monospace; line-height: 1.6; }
+      html[lang="hi"] .ps { font-family: "Khel Baloo", sans-serif; font-weight: 800; font-size: 1.35em; line-height: 1.35; }
+
+      /* a stepped pixel edge round panels and buttons */
+      .px { --e: var(--ink); background: var(--paper); box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e); margin: 4px; }
+      .btn { --e: var(--ink); --b: var(--gold); --s: #c9861f; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 18px; border: 0; margin: 4px; background: var(--b); color: var(--ink); font-weight: 700; font-size: 18px; line-height: 1.2; text-decoration: none; text-align: center;
+        box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e), inset 0 -5px 0 var(--s), inset 0 3px 0 rgb(255 255 255 / 0.45); }
+      .btn:active { transform: translateY(2px); box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e), inset 0 3px 0 var(--s); }
+      .btn.red { --b: #d8264a; --s: #96143a; color: #fff; }
+      .btn.pale { --b: #fff3d6; --s: #ecd2a0; }
+      .btn[disabled] { opacity: 0.6; cursor: default; }
+      .btn svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+
+      /* ---------- the arcade screen: title, game, reel ---------- */
+      #stage { position: fixed; inset: 0; z-index: 20; background: #1c0a17; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; overflow: hidden; }
+      #screen { position: relative; flex: none; overflow: hidden; }
+      #cv { width: 100%; height: 100%; }
+      .bar { position: absolute; z-index: 3; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; justify-content: space-between; padding: 6px 8px; pointer-events: none; }
+      .bar button { pointer-events: auto; border: 0; background: rgb(43 15 34 / 0.78); color: #fff3d6; min-height: 40px; min-width: 44px; padding: 4px 12px; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+      .bar svg { width: 20px; height: 20px; fill: currentColor; }
+      .bar .off { opacity: 0.75; }
+      .layer { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 16px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
+      .layer .say { color: #fff3d6; font-weight: 600; font-size: 18px; line-height: 1.3; text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); text-wrap: balance; padding-bottom: 4px; }
+      .layer .say b { color: #ffe27a; font-weight: 800; }
+      .two { display: flex; gap: 8px; }
+      .two > * { flex: 1; }
+      #pick { background: linear-gradient(transparent, rgb(43 15 34 / 0.72) 24%); padding-top: 40px; }
+      .hero { border: 0; padding: 12px 8px 14px; font-weight: 800; font-size: 19px; line-height: 1.15; background: var(--paper); overflow-wrap: anywhere; }
+      .hero canvas { width: 104px; height: 156px; margin: 0 auto 6px; }
+      .hero:hover, .hero:focus-visible { background: #ffe9a8; }
+      #menu, #over { padding-top: 18px; }
+      #reelbox { width: 100%; max-width: 480px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); color: #fff3d6; text-align: center; font-size: 16px; line-height: 1.35; }
+      #reelbox .two { margin-bottom: 4px; }
+      #rmsg { min-height: 1.35em; color: #f0d5e4; }
+      #prog { height: 10px; margin: 8px 4px; background: #43182f; }
+      #prog i { display: block; height: 100%; width: 0; background: var(--gold); }
+
+      /* ---------- the invitation ---------- */
+      #card { max-width: 480px; margin: 0 auto; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+      #heroBox { position: relative; overflow: hidden; }
+      #heroCv { width: 100%; }
+      .in { padding: 0 14px; }
+      .panel { padding: 24px 18px 26px; margin: 4px 4px 30px; text-align: center; box-shadow: 0 -4px 0 var(--ink), 0 4px 0 var(--ink), -4px 0 0 var(--ink), 4px 0 0 var(--ink), inset 0 -5px 0 var(--paper2); }
+      .panel h2 { font-size: 17px; color: var(--red); margin-bottom: 14px; font-weight: 400; text-wrap: balance; }
+      .names { font-weight: 800; font-size: clamp(36px, 11vw, 52px); line-height: 1.02; color: var(--red); overflow-wrap: anywhere; }
+      .par { color: var(--soft); font-size: 17px; line-height: 1.35; margin-top: 4px; }
+      .amp { display: flex; justify-content: center; margin: 12px 0; }
+      .amp canvas { width: 40px; height: 40px; }
+      .lead { font-size: 19px; line-height: 1.45; text-wrap: pretty; white-space: pre-line; }
+      .hosts { margin-top: 18px; display: grid; gap: 12px; }
+      .hosts h3 { font-size: 15px; font-weight: 700; color: var(--teal); }
+      .big { font-weight: 800; font-size: 29px; line-height: 1.15; }
+      .to { font-size: 17px; font-weight: 700; color: var(--teal); margin-bottom: 14px; overflow-wrap: anywhere; }
+      .count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 4px 4px; }
+      .count div { background: var(--ink); color: #fff3d6; padding: 12px 2px 8px; font-size: 14px; line-height: 1.2; box-shadow: 0 0 0 3px var(--gold); }
+      .count b { display: block; font: 400 19px/1.3 "Khel PS", monospace; color: #ffe27a; font-variant-numeric: tabular-nums; }
+      .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+      .acts .btn { font-size: 16px; min-height: 46px; padding: 8px 14px; }
+      .head { text-align: center; color: #ffe27a; font-size: 17px; margin: 14px 0 20px; text-shadow: 3px 3px 0 var(--ink); font-weight: 400; }
+      .ev { padding: 0 0 22px; overflow: hidden; }
+      .ev > canvas { width: 100%; }
+      .ev .lv { display: inline-block; font-size: 11px; background: var(--c, var(--deep)); color: var(--ct, #fff); padding: 6px 10px 5px; margin: -14px auto 0; position: relative; box-shadow: 0 0 0 3px var(--ink); }
+      .ev h3 { font-weight: 800; font-size: 29px; line-height: 1.1; margin: 12px 16px 6px; overflow-wrap: anywhere; }
+      .ev p { padding: 0 18px; }
+      .ev .wh { font-weight: 700; color: var(--red); font-size: 19px; }
+      .ev .ve { text-wrap: balance; }
+      .ev .no { color: var(--soft); font-size: 17px; margin-top: 4px; }
+      .dr { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 17px; font-weight: 600; }
+      .dr i { width: 18px; height: 18px; box-shadow: 0 0 0 2px var(--ink); background: var(--d); }
+      .st { text-align: left; display: grid; gap: 20px; }
+      .st li { list-style: none; padding-left: 44px; position: relative; }
+      .st { padding: 0; }
+      .st li canvas { position: absolute; left: 0; top: 0; width: 30px; height: 34px; }
+      .st small { color: var(--teal); font-weight: 700; font-size: 16px; }
+      .st b { display: block; font-size: 20px; line-height: 1.2; }
+      .ph { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .ph > * { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--paper2); box-shadow: 0 0 0 4px var(--ink); }
+      .ph > :first-child:nth-last-child(odd) { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+      form { text-align: left; }
+      label, .lb { display: block; font-weight: 700; margin: 16px 4px 8px; font-size: 17px; }
+      input, textarea { width: calc(100% - 8px); margin: 4px; border: 0; border-radius: 0; background: #fff; padding: 12px; font-size: 18px; box-shadow: 0 0 0 4px var(--ink); resize: none; }
+      .opts { display: flex; gap: 8px; }
+      .opts .btn { flex: 1; font-size: 17px; --b: #fff; --s: #e6d8c6; }
+      .opts .btn[aria-pressed="true"] { --b: #1f9d55; --s: #146c3a; color: #fff; }
+      .opts .btn[data-a="no"][aria-pressed="true"] { --b: var(--deep); --s: #430820; }
+      .stepper { display: flex; align-items: center; gap: 16px; }
+      .stepper .btn { width: 52px; font-size: 24px; }
+      .stepper b { font: 400 22px "Khel PS", monospace; min-width: 52px; text-align: center; }
+      form .go { width: calc(100% - 8px); margin-top: 20px; }
+      .hint { font-size: 16px; line-height: 1.35; color: var(--soft); margin: 14px 4px 0; text-align: center; }
+      .thanks canvas { width: 72px; height: 72px; margin: 0 auto 10px; }
+      .con { display: grid; gap: 10px; }
+      .con a { color: var(--red); font-weight: 700; }
+      .close { color: #fff3d6; text-align: center; font-size: 20px; line-height: 1.4; margin: 6px 14px 18px; text-wrap: balance; text-shadow: 2px 2px 0 var(--ink); }
+      #mono { width: 130px; height: 130px; object-fit: contain; display: block; margin: 0 auto 16px; background: var(--paper); box-shadow: 0 0 0 4px var(--ink); padding: 8px; }
+      footer { text-align: center; color: #f3bccb; font-size: 15px; padding: 0 20px 20px; }
+      #tabs { position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(100% - 24px, 500px); display: flex; background: var(--ink); box-shadow: 0 0 0 4px var(--gold), 0 0 0 8px var(--ink); }
+      #tabs button { flex: 1; border: 0; background: none; color: #fff3d6; font-weight: 700; font-size: 16px; padding: 10px 4px 8px; line-height: 1.1; display: grid; justify-items: center; gap: 5px; }
+      #tabs button svg { width: 22px; height: 22px; fill: currentColor; }
+      #tabs [aria-current] { background: var(--gold); color: var(--ink); }
+      /* in the invite maker, its "Preview" label sits along the bottom */
+      .pv #tabs { bottom: 62px; }
+      .pv .layer, .pv #reelbox { padding-bottom: 62px; }
+      body.arcade { overflow: hidden; }
+      body.arcade #tabs, body.arcade #card { visibility: hidden; }
+    </style>
+  </head>
+  <body class="arcade">
+    <div id="stage">
+      <div id="screen">
+        <canvas id="cv" width="180" height="320"></canvas>
+        <div class="bar">
+          <button type="button" id="quit" hidden></button>
+          <span></span>
+          <button type="button" id="snd"></button>
+        </div>
+        <div class="layer" id="menu" hidden>
+          <p class="say" id="hello"></p>
+          <button type="button" class="btn red" data-go="play"></button>
+          <div class="two">
+            <button type="button" class="btn" data-go="card"></button>
+            <button type="button" class="btn pale" data-go="reel"></button>
+          </div>
+        </div>
+        <div class="layer" id="pick" hidden>
+          <p class="say" data-t="pick"></p>
+          <div class="two" id="heroes"></div>
+        </div>
+        <div class="layer" id="over" hidden>
+          <p class="say" id="score" role="status"></p>
+          <button type="button" class="btn red" data-go="card"></button>
+          <div class="two">
+            <button type="button" class="btn" id="tell"></button>
+            <button type="button" class="btn pale" id="again"></button>
+          </div>
+        </div>
+      </div>
+      <div id="reelbox" hidden>
+        <div class="two">
+          <button type="button" class="btn pale" id="replay"></button>
+          <button type="button" class="btn" id="save"></button>
+        </div>
+        <div id="prog" hidden><i></i></div>
+        <p id="rmsg" role="status"></p>
+      </div>
+    </div>
+
+    <main id="card">
+      <h1 class="sr" id="h1"></h1>
+      <div id="heroBox"><canvas id="heroCv" width="180" height="300" role="img"></canvas></div>
+      <div class="in">
+        <section class="panel px" id="invite">
+          <p class="to" id="to" hidden></p>
+          <p class="lead" id="line"></p>
+          <div style="margin-top: 18px"><div class="names" id="n1"></div><div class="par" id="p1"></div></div>
+          <div class="amp" id="amp"></div>
+          <div><div class="names" id="n2"></div><div class="par" id="p2"></div></div>
+          <div class="hosts" id="hosts"></div>
+          <p class="par" id="fam"></p>
+        </section>
+        <section class="panel px" id="whenBox">
+          <h2 class="ps" data-t="when"></h2>
+          <div class="big" id="date"></div>
+          <div class="par" id="time"></div>
+          <div class="count" id="count"></div>
+          <div class="acts" id="mainActs"></div>
+        </section>
+        <section id="events">
+          <h2 class="head ps" data-t="events"></h2>
+          <div id="evs"></div>
+        </section>
+        <section class="panel px" id="storyBox">
+          <h2 class="ps" data-t="story"></h2>
+          <ul class="st" id="story"></ul>
+        </section>
+        <section class="panel px" id="photoBox">
+          <h2 class="ps" data-t="photos"></h2>
+          <div class="ph" id="photos"></div>
+        </section>
+        <section class="panel px" id="rsvpForm">
+          <h2 class="ps" data-t="rf_title"></h2>
+          <form id="rf" novalidate>
+            <label for="rn" data-t="rf_name"></label>
+            <input id="rn" autocomplete="name" maxlength="120" />
+            <span class="lb" id="attL" data-t="rf_att"></span>
+            <div class="opts" role="group" aria-labelledby="attL">
+              <button type="button" class="btn" data-a="yes" aria-pressed="true" data-t="rf_yes"></button>
+              <button type="button" class="btn" data-a="no" aria-pressed="false" data-t="rf_no"></button>
+            </div>
+            <div class="guests">
+              <span class="lb" data-t="rf_guests"></span>
+              <div class="stepper">
+                <button type="button" class="btn" id="gm">−</button><b id="gn" aria-live="polite">1</b><button type="button" class="btn" id="gp">+</button>
+              </div>
+            </div>
+            <label for="rm" data-t="rf_msg"></label>
+            <textarea id="rm" rows="2" maxlength="500"></textarea>
+            <button class="btn red go" type="submit" data-t="rf_send"></button>
+            <p class="hint" data-t="rf_hint"></p>
+          </form>
+        </section>
+        <section class="panel px" id="assist">
+          <h2 class="ps" data-t="assist"></h2>
+          <div class="con" id="contacts"></div>
+        </section>
+        <img id="mono" alt="" hidden />
+        <p class="close" id="closing"></p>
+        <footer data-t="credit"></footer>
+      </div>
+    </main>
+    <nav id="tabs">
+      <button type="button" data-go="card" aria-current="page"></button>
+      <button type="button" data-go="play"></button>
+      <button type="button" data-go="reel"></button>
+    </nav>
+
+    <script>
+      /*INCLUDE khel-art.js*/
+      /*INCLUDE khel-game.js*/
+      function khelBoot(INV) {
+        /* =====================================================================
+           Everything below comes from the couple's invite (the invite maker at /shaadi): names, families (Hosts),
+           date, functions, story, photos, RSVP number, contacts, monogram and song.
+           Guest pages receive it as window.__INVITE__; the editor's live preview sends it by postMessage.
+           ===================================================================== */
+        INV = INV || {};
+        const ST = (INV && INV.state) || {};
+        const LANG = ST.lang === "hi" ? "hi" : "en";
+        document.documentElement.lang = LANG;
+        const s = (v) => (v == null ? "" : String(v)).trim();
+        const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+        const make = (tag, cls, txt) => {
+          const e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (txt != null) e.textContent = txt;
+          return e;
+        };
+        if (INV.preview) document.body.classList.add("pv");
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ------------------------------ dates: the couple's local time in India (IST, UTC+5:30) ------------------------------ */
+        const MONTHS = {
+          en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+          hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+        };
+        const DAYS = {
+          en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          hi: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+        }[LANG];
+        const when = (v) => {
+          const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s(v));
+          return m ? { y: +m[1], mo: +m[2], d: +m[3], h: m[4] == null ? null : +m[4], mi: +(m[5] || 0) } : null;
+        };
+        const wday = (p) => DAYS[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()];
+        const month = (p) => MONTHS[LANG][p.mo - 1];
+        const fDate = (p) => (p ? `${wday(p)}, ${p.d} ${month(p)} ${p.y}` : "");
+        const fShort = (p) => (p ? (LANG === "en" ? `${wday(p).slice(0, 3)}, ${p.d} ${month(p).slice(0, 3)}` : `${wday(p).replace("वार", "")}, ${p.d} ${month(p)}`) : "");
+        const fTime = (p) => (p && p.h != null ? `${p.h % 12 || 12}:${String(p.mi).padStart(2, "0")} ${p.h < 12 ? "AM" : "PM"}` : "");
+        const ms = (p, plus = 0) => Date.UTC(p.y, p.mo - 1, p.d, (p.h == null ? 10 : p.h) + plus, p.mi) - 330 * 60000;
+
+        const mapsOk = (u) => /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]{2,8}\/maps|maps\.google\.[a-z.]{2,8}\/)/i.test(s(u));
+        const mapFor = (e) => (mapsOk(e.mp) ? s(e.mp) : s(e.v) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s(e.v)) : "");
+        // The town from an address ("…, Udaipur, Rajasthan 313001" → "Udaipur"): the name on the mandap.
+        const STATES = /^(andhra pradesh|arunachal pradesh|assam|bihar|chhattisgarh|goa|gujarat|haryana|himachal pradesh|jharkhand|karnataka|kerala|madhya pradesh|maharashtra|manipur|meghalaya|mizoram|nagaland|odisha|punjab|rajasthan|sikkim|tamil nadu|telangana|tripura|uttar pradesh|uttarakhand|west bengal|india|भारत)$/i;
+        const placeParts = (addr) => {
+          const parts = s(addr).split(",").map((x) => s(x.replace(/\b\d{3}\s?\d{3}\b/g, ""))).filter(Boolean);
+          while (parts.length > 1 && STATES.test(parts[parts.length - 1])) parts.pop();
+          return parts;
+        };
+        const cityOf = (addr) => (placeParts(addr).length > 1 ? placeParts(addr).pop() : "");
+        // The game's card has two short lines: the hall, the venue and the town. The page shows the full address.
+        const shortPlace = (addr) => {
+          const p = placeParts(addr);
+          return (p.length > 3 ? [p[0], p[1], p[p.length - 1]] : p).join(", ");
+        };
+        const COLOURS = { yellow: "#f4b81d", green: "#2f9a55", red: "#cf2140", pink: "#e8559a", gold: "#d9a02b", golden: "#d9a02b", orange: "#ee7d1c", saffron: "#ee7d1c", blue: "#2f6fc4", purple: "#7a3fb8", lavender: "#9a80cf", maroon: "#8a1a38", wine: "#8a1a38", peach: "#ee8f6a", teal: "#148a86", rust: "#b5532a", sage: "#7b9f78", lilac: "#a784d0", mustard: "#d9a02b", navy: "#2a4390", emerald: "#1f8a5b", coral: "#ee6f5c", white: "#ffffff", ivory: "#fff6e0", cream: "#fdeccb", black: "#2a2026", silver: "#c3c8cf", beige: "#dcc6a2", pastel: "#f4c6d2", mint: "#8fdcb8" };
+        const colourOf = (t) => {
+          const w = (s(t).toLowerCase().match(/[a-z]+/g) || []).find((x) => Object.hasOwn(COLOURS, x));
+          return w ? COLOURS[w] : "";
+        };
+        const light = (c) => parseInt(c.slice(1, 3), 16) * 0.3 + parseInt(c.slice(3, 5), 16) * 0.59 + parseInt(c.slice(5, 7), 16) * 0.11;
+        // The event's note: "Dress code: Yellow", "Time: 2:00 PM onwards", anything else is shown as a note.
+        const noteParts = (x) => {
+          const o = { dress: "", time: "", note: [] };
+          s(x).split(/\s*[·;|\n]\s*/).filter(Boolean).forEach((part) => {
+            let m;
+            if ((m = /^(?:dress(?:\s*code)?|theme)\s*[:\-–]\s*(.+)$/i.exec(part))) o.dress = m[1];
+            else if ((m = /^time\s*[:\-–]\s*(.+)$/i.exec(part))) o.time = m[1];
+            else o.note.push(part);
+          });
+          return o;
+        };
+
+        const HOSTS = (Array.isArray(ST.hs) ? ST.hs : []).filter((x) => x && s(x.l));
+        const isBrideSide = (t) => /bride|वधू|kany|dulhan|दुल्हन/i.test(s(t)) && !/bridegroom/i.test(s(t));
+        const isGroomSide = (t) => /groom|वर\b|dulha|दूल्हा/i.test(s(t));
+        const hostLine = (test) => {
+          const h = HOSTS.find((x) => test(x.t));
+          return h ? s(h.l).split(/\n+/).map(s).filter(Boolean).join(" & ") : "";
+        };
+        // The couple's own order, or by date and time (as the invite maker shows them).
+        const sorted = (list) =>
+          ST.evm ? list : list.map((e, i) => [e, i]).sort((x, y) => {
+            const p = s(x[0].d), q = s(y[0].d);
+            if (p && q && p !== q) return p < q ? -1 : 1;
+            if (!p !== !q) return p ? -1 : 1;
+            return x[1] - y[1];
+          }).map((x) => x[0]);
+        const EVENTS = sorted((Array.isArray(ST.ev) ? ST.ev : []).filter((e) => e && s(e.n)));
+        const MAIN = [...EVENTS].reverse().find((e) => /wedding|vivah|phera|phere|shaadi|lagna|nikah|anand karaj|शादी|विवाह|फेरे/i.test(s(e.n))) || EVENTS[EVENTS.length - 1] || {};
+        const mainWhen = when(ST.date) || when(MAIN.d);
+        const sectionOn = (k) => !(Array.isArray(ST.ord) && ST.ord.some((o) => o && o.k === k && o.on === false));
+        const mediaOk = (u) => /^(https:\/\/|data:image\/)/.test(s(u));
+        const isVideo = (u) => /\/video\/upload\//.test(u);
+        const sized = (u, w) => (u.indexOf("res.cloudinary.com") < 0 ? u : isVideo(u) ? u.replace("/video/upload/", "/video/upload/q_auto,w_" + w + "/") : u.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_" + w + "/"));
+
+        const CONFIG = {
+          brideName: s(ST.b), groomName: s(ST.g),
+          brideParents: hostLine(isBrideSide), groomParents: hostLine(isGroomSide),
+          otherHosts: HOSTS.filter((h) => !isBrideSide(h.t) && !isGroomSide(h.t)).map((h) => ({ title: s(h.t).replace(/\s*\([^)]*\)\s*$/, ""), lines: s(h.l).split(/\n+/).map(s).filter(Boolean) })),
+          familyNames: s(ST.fam),
+          guestName: (INV.guest && s(INV.guest.n)) || "",
+          inviteLine: s(ST.story), closingLine: s(ST.cl),
+          rsvp: s(ST.wa), rsvpOn: ST.rs !== false,
+          music: ST.mu !== false,
+          song: ST.mu !== false && ST.pk === "custom" && /^https:\/\//.test(s(ST.au)) ? s(ST.au) : "",
+          sounds: ST.cs !== false,
+          monogram: s(ST.mono),
+          contacts: s(ST.cx).split(/\n+/).map((line) => {
+            const m = /^(.*?)[\s,:–-]*(\+?\d[\d\s-]{6,})\s*$/.exec(s(line));
+            return m ? { name: s(m[1]), phone: s(m[2]) } : s(line) ? { name: s(line), phone: "" } : null;
+          }).filter(Boolean).slice(0, 12),
+          story: sectionOn("journey") ? (Array.isArray(ST.js) ? ST.js : []).filter((j) => j && (s(j.t) || s(j.x))).slice(0, 8) : [],
+          photos: sectionOn("gallery") ? (Array.isArray(ST.ph) ? ST.ph : []).map(s).filter(mediaOk).slice(0, 9) : [],
+          events: EVENTS.map((e, i) => {
+            const p = when(e.d), x = noteParts(e.x);
+            return { name: s(e.n), main: e === MAIN, place: "", i, p, dress: x.dress, colour: colourOf(x.dress), note: x.note.join(" · "), day: fShort(p), date: fDate(p), time: x.time || fTime(p), venue: s(e.v), map: mapFor(e) };
+          }),
+        };
+
+        const T = {
+          play: { en: "Play the game", hi: "गेम खेलें" },
+          card: { en: "Invitation", hi: "निमंत्रण" },
+          reel: { en: "Watch the reel", hi: "रील देखें" },
+          tCard: { en: "Invitation", hi: "निमंत्रण" },
+          tPlay: { en: "Game", hi: "गेम" },
+          tReel: { en: "Reel", hi: "रील" },
+          open: { en: "Open the invitation", hi: "निमंत्रण खोलें" },
+          pick: { en: "Who will you play as?", hi: "किसके साथ खेलेंगे?" },
+          invites: { en: "are getting married", hi: "का शुभ विवाह" },
+          dear: { en: "For", hi: "सादर:" },
+          score: { en: "You brought # coins of shagun!", hi: "आप # सिक्के शगुन लाए!" },
+          again: { en: "Play again", hi: "फिर खेलें" },
+          tell: { en: "Share", hi: "शेयर करें" },
+          tellMsg: { en: "I made it to the wedding of @ with # coins of shagun!", hi: "मैं @ की शादी में # सिक्के शगुन लेकर पहुँच गया!" },
+          copied: { en: "Copied", hi: "कॉपी हुआ" },
+          replay: { en: "Replay", hi: "फिर चलाएँ" },
+          save: { en: "Save video", hi: "वीडियो सेव करें" },
+          making: { en: "Making your video… keep this page open", hi: "वीडियो बन रहा है… पेज खुला रखें" },
+          saveNow: { en: "Download", hi: "डाउनलोड" },
+          shareNow: { en: "Share video", hi: "वीडियो भेजें" },
+          ready: { en: "Your video is ready", hi: "वीडियो तैयार है" },
+          readyMark: { en: "Ready, with a preview mark. The mark goes once the invite is live.", hi: "तैयार है, प्रीव्यू निशान के साथ। निमंत्रण लाइव होने पर निशान हट जाएगा।" },
+          noVideo: { en: "This browser can't make the video. Please open this page in the latest Chrome or Safari.", hi: "यह ब्राउज़र वीडियो नहीं बना सकता। कृपया नए Chrome या Safari में खोलें।" },
+          failed: { en: "The video couldn't be made. Please try again.", hi: "वीडियो नहीं बन पाया। कृपया फिर कोशिश करें।" },
+          reelHint: { en: "A vertical video for Reels, Status and Stories", hi: "Reels, Status और Stories के लिए वीडियो" },
+          soundOn: { en: "Sound is on. Turn it off", hi: "आवाज़ बंद करें" },
+          soundOff: { en: "Sound is off. Turn it on", hi: "आवाज़ चालू करें" },
+          line: { en: "Together with their families, invite you to the wedding of", hi: "अपने परिवार के साथ आपको विवाह में सादर आमंत्रित करते हैं" },
+          line1: { en: "Together with their family, invite you to celebrate", hi: "अपने परिवार के साथ आपको सादर आमंत्रित करते हैं" },
+          dof: { en: "Daughter of", hi: "सुपुत्री" },
+          sof: { en: "Son of", hi: "सुपुत्र" },
+          when: { en: "Save the date", hi: "शुभ मुहूर्त" },
+          d: { en: "days", hi: "दिन" }, h: { en: "hours", hi: "घंटे" }, m: { en: "mins", hi: "मिनट" }, sec: { en: "secs", hi: "सेकंड" },
+          events: { en: "The celebrations", hi: "कार्यक्रम" },
+          level: { en: "Level", hi: "पड़ाव" },
+          bonus: { en: "Bonus level", hi: "अगला पड़ाव" },
+          final: { en: "Final level", hi: "मुख्य पड़ाव" },
+          cal: { en: "Add to calendar", hi: "कैलेंडर में जोड़ें" },
+          map: { en: "Directions", hi: "रास्ता देखें" },
+          dress: { en: "Dress code:", hi: "पोशाक:" },
+          story: { en: "Our story", hi: "हमारी कहानी" },
+          photos: { en: "Photo album", hi: "कुछ यादें" },
+          rf_title: { en: "Are you coming?", hi: "क्या आप आएँगे?" },
+          rf_name: { en: "Your name", hi: "आपका नाम" },
+          rf_att: { en: "Will you join us?", hi: "क्या आप शामिल होंगे?" },
+          rf_yes: { en: "Yes, I'm in!", hi: "हाँ, ज़रूर!" },
+          rf_no: { en: "Sorry, can't", hi: "नहीं आ पाएँगे" },
+          rf_guests: { en: "How many of you?", hi: "कितने लोग?" },
+          rf_msg: { en: "A note for the couple (optional)", hi: "वर-वधू के लिए संदेश (वैकल्पिक)" },
+          rf_send: { en: "Send on WhatsApp", hi: "WhatsApp पर भेजें" },
+          rf_hint: { en: "This opens WhatsApp with your reply ready to send.", hi: "WhatsApp आपके उत्तर के साथ खुलेगा।" },
+          rf_send2: { en: "Send my reply", hi: "उत्तर भेजें" },
+          rf_hint2: { en: "Your reply goes straight to the family.", hi: "आपका उत्तर सीधे परिवार तक पहुँचेगा।" },
+          rf_hint3: { en: "Your reply goes straight to the family, then WhatsApp opens with a copy you can send them too.", hi: "आपका उत्तर सीधे परिवार तक पहुँचेगा, फिर WhatsApp पर उसकी एक प्रति भी भेज सकते हैं।" },
+          rf_thanks: { en: "Thank you!", hi: "धन्यवाद!" },
+          rf_thanks_sub: { en: "Your reply has reached the family.", hi: "आपका उत्तर परिवार तक पहुँच गया है।" },
+          rf_preview: { en: "Preview: guests' replies are saved once the invite is live.", hi: "पूर्वावलोकन: निमंत्रण लाइव होने पर मेहमानों के उत्तर सेव होंगे।" },
+          fewer: { en: "One fewer", hi: "एक कम" }, more: { en: "One more", hi: "एक और" },
+          closing: { en: "Every game is better with you in it. See you at the wedding!", hi: "आपके बिना यह खेल अधूरा है। शादी में मिलते हैं!" },
+          assist: { en: "Need any help?", hi: "सहायता के लिए" },
+          credit: { en: "Made with love, one pixel at a time", hi: "प्रेम से बना, एक-एक पिक्सेल" },
+          ourDay: { en: "Our wedding", hi: "हमारी शादी" },
+          cta: { en: "Play and reply", hi: "खेलें और उत्तर दें" },
+          cta2: { en: "Open your invitation link", hi: "अपना निमंत्रण लिंक खोलें" },
+        };
+        const t = (k) => T[k][LANG];
+        const COUPLE = [CONFIG.brideName, CONFIG.groomName].filter(Boolean).join(" & ");
+
+        /* ------------------------------ the invite, as the game needs it ------------------------------ */
+        const A = khelArt((w, h) => {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          return c;
+        });
+        CONFIG.events.forEach((e) => (e.place = A.placeOf(e.name, e.i)));
+        const toStop = (e) => ({ name: e.name, place: e.place, day: e.day, time: e.time, venue: shortPlace(e.venue), colour: e.colour && light(e.colour) < 190 && light(e.colour) > 45 ? e.colour : "" });
+        const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        const pieces = mainWhen ? [String(mainWhen.d).padStart(2, "0"), MON[mainWhen.mo - 1], String(mainWhen.y)] : [];
+        function gameData(max) {
+          let list = CONFIG.events;
+          const mi = list.findIndex((e) => e.main);
+          // One or two events after the wedding (a reception) are told on the last screen, so the road ends at the wedding.
+          const after = mi > 0 && list.length - 1 - mi <= 2 ? list.slice(mi + 1) : [];
+          if (after.length) list = list.slice(0, mi + 1);
+          if (list.length > max) {
+            const keep = list.filter((e) => !e.main).slice(0, max - 1);
+            list = list.filter((e) => e.main || keep.includes(e));
+          }
+          const stops = list.map(toStop);
+          if (!stops.length) stops.push({ name: t("ourDay"), place: "wedding", day: fShort(mainWhen), time: "", venue: "", colour: "" });
+          const main = CONFIG.events[mi];
+          return {
+            bride: CONFIG.brideName, groom: CONFIG.groomName, town: cityOf(MAIN.v) || (LANG === "hi" ? "विवाह" : "VIVAH"), pieces, dateText: pieces.join(" "),
+            over: LANG === "hi" ? "शुभ विवाह" : "SAVE THE DATE", stops,
+            pages: [main ? toStop(main) : stops[0], ...after.map(toStop)],
+          };
+        }
+        const GAME = gameData(10), REEL = gameData(6);
+        REEL.pages = [...REEL.pages.slice(0, 2), { name: t("cta"), place: "wedding", day: t("cta2"), time: "", venue: "", colour: "#0b6d66" }];
+
+        /* ------------------------------ words on the page ------------------------------ */
+        const ICON = {
+          card: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h11v9H0zM1 3v6h9V3L6 6H5zM2 2l3 2h1l3-2z" fill-rule="evenodd"/></svg>',
+          play: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 2h9v1h1v6h-1v1H8V8H3v2H1V9H0V3h1zM2 5h1v1h1V5h1V4H4V3H3v1H2zm5 0h1V4H7zm1 1h1V5H8z" fill-rule="evenodd"/></svg>',
+          reel: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h7v11H2zM4 3v5h1V7h1V6h1V5H6V4H5V3z" fill-rule="evenodd"/></svg>',
+          on: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 4h2V3h1V2h1V1h1v9H4V9H3V8H2V7H0zM7 4h1v3H7zM9 2h1v7H9z"/></svg>',
+          off: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 4h2V3h1V2h1V1h1v9H4V9H3V8H2V7H0zM7 4h1v1h1V4h1v1H9v1h1v1H9V6H8v1H7V6h1V5H7z"/></svg>',
+          back: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 1h1v3h5v3H6v3H5V9H4V8H3V7H2V6H1V5h1V4h1V3h1V2h1z"/></svg>',
+        };
+        $$("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+        const label = (el, icon, txt) => {
+          el.innerHTML = ICON[icon] || "";
+          el.append(txt);
+        };
+        label($('#menu [data-go="play"]'), "play", t("play"));
+        label($('#menu [data-go="card"]'), "card", t("card"));
+        label($('#menu [data-go="reel"]'), "reel", t("reel"));
+        label($('#over [data-go="card"]'), "card", t("open"));
+        label($('#tabs [data-go="card"]'), "card", t("tCard"));
+        label($('#tabs [data-go="play"]'), "play", t("tPlay"));
+        label($('#tabs [data-go="reel"]'), "reel", t("tReel"));
+        label($("#quit"), "back", t("card"));
+        $("#again").textContent = t("again");
+        $("#tell").textContent = t("tell");
+        $("#replay").textContent = t("replay");
+        const hello = $("#hello");
+        hello.append(make("b", "", COUPLE), " " + t("invites"));
+        if (CONFIG.guestName) hello.append(make("br"), `${t("dear")} ${CONFIG.guestName}`);
+
+        const putCanvas = (box, c) => box.append(c);
+        const copyOf = (c) => {
+          const n = make("canvas");
+          n.width = c.width;
+          n.height = c.height;
+          n.getContext("2d").drawImage(c, 0, 0);
+          n.setAttribute("aria-hidden", "true");
+          return n;
+        };
+        const gcal = (o) => {
+          const q = new URLSearchParams({ action: "TEMPLATE", text: o.text, location: o.location || "" });
+          const stamp = (x) => new Date(x).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+          q.set("dates", `${stamp(o.start)}/${stamp(o.end)}`);
+          return "https://calendar.google.com/calendar/render?" + q;
+        };
+        const link = (href, txt, cls = "btn pale") => {
+          const a = make("a", cls, txt);
+          a.href = href;
+          a.target = "_blank";
+          a.rel = "noopener";
+          return a;
+        };
+        /** Drawn once the letters have loaded. */
+        function paintCard() {
+          $("#h1").textContent = COUPLE + (mainWhen ? " · " + fDate(mainWhen) : "");
+          $("#heroCv").setAttribute("aria-label", [COUPLE, fDate(mainWhen), cityOf(MAIN.v)].filter(Boolean).join(", "));
+          // the page stands on the same carved stone as the game
+          const tile = copyOf(A.ground("wedding", 89)), cut = make("canvas");
+          cut.width = 48;
+          cut.height = 64;
+          cut.getContext("2d").drawImage(tile, 0, -25);
+          document.body.style.background = `#741a3a url(${cut.toDataURL()}) center top / 144px 192px`;
+          document.body.style.imageRendering = "pixelated";
+
+          if (CONFIG.guestName) {
+            $("#to").hidden = false;
+            $("#to").textContent = `${t("dear")} ${CONFIG.guestName}`;
+          }
+          $("#line").textContent = CONFIG.inviteLine || t(CONFIG.groomName ? "line" : "line1");
+          $("#n1").textContent = CONFIG.brideName;
+          $("#n2").textContent = CONFIG.groomName;
+          const par = (id, who, names) => (names ? ($(id).textContent = `${t(who)} ${names}`) : $(id).remove());
+          par("#p1", "dof", CONFIG.brideParents);
+          par("#p2", "sof", CONFIG.groomParents);
+          if (CONFIG.brideName && CONFIG.groomName) putCanvas($("#amp"), copyOf(A.heart(18)));
+          CONFIG.otherHosts.forEach((h) => {
+            const d = make("div");
+            d.append(make("h3", "", h.title), ...h.lines.map((l) => make("div", "par", l)));
+            $("#hosts").append(d);
+          });
+          if (!CONFIG.otherHosts.length) $("#hosts").remove();
+          CONFIG.familyNames ? ($("#fam").textContent = CONFIG.familyNames) : $("#fam").remove();
+
+          if (mainWhen) {
+            $("#date").textContent = fDate(mainWhen);
+            $("#time").textContent = [fTime(mainWhen), s(MAIN.v)].filter(Boolean).join(" · ");
+            $("#mainActs").append(link(gcal({ text: COUPLE, start: ms(mainWhen), end: ms(mainWhen, 3), location: s(MAIN.v) }), t("cal"), "btn"));
+            if (mapFor(MAIN)) $("#mainActs").append(link(mapFor(MAIN), t("map")));
+            const box = $("#count"), cells = ["d", "h", "m", "sec"].map((k) => {
+              const d = make("div"), b = make("b", "", "0");
+              d.append(b, t(k));
+              box.append(d);
+              return b;
+            });
+            const tick = () => {
+              const left = Math.max(0, ms(mainWhen) - Date.now()) / 1000;
+              if (!left) return box.remove();
+              [left / 86400, (left / 3600) % 24, (left / 60) % 60, left % 60].forEach((v, i) => (cells[i].textContent = Math.floor(v)));
+              setTimeout(tick, 1000);
+            };
+            tick();
+          } else $("#whenBox").remove();
+
+          const mainAt = CONFIG.events.findIndex((e) => e.main);
+          CONFIG.events.forEach((e, i) => {
+            const box = make("article", "panel px ev"), c = toStop(e).colour || A.PLACES[e.place].gate;
+            box.style.setProperty("--c", c);
+            if (light(c) > 140) box.style.setProperty("--ct", "#2b0f22");
+            const pic = khelScene(A, e, i, 180, 104);
+            pic.setAttribute("aria-hidden", "true");
+            box.append(pic, make("span", "lv ps", e.main && CONFIG.events.length > 1 ? t("final") : i > mainAt ? t("bonus") : `${t("level")} ${i + 1}`), make("h3", "", e.name));
+            const w = [e.date, e.time].filter(Boolean).join(" · ");
+            if (w) box.append(make("p", "wh", w));
+            if (e.venue) box.append(make("p", "ve", e.venue));
+            if (e.dress) {
+              const d = make("p"), n = make("span", "dr");
+              if (e.colour) {
+                const sw = make("i");
+                sw.style.setProperty("--d", e.colour);
+                n.append(sw);
+              }
+              n.append(`${t("dress")} ${e.dress}`);
+              d.append(n);
+              box.append(d);
+            }
+            if (e.note) box.append(make("p", "no", e.note));
+            const acts = make("div", "acts");
+            if (e.p) acts.append(link(gcal({ text: `${e.name} · ${COUPLE}`, start: ms(e.p), end: ms(e.p, 2), location: e.venue }), t("cal")));
+            if (e.map) acts.append(link(e.map, t("map")));
+            if (acts.children.length) box.append(acts);
+            $("#evs").append(box);
+          });
+          if (!CONFIG.events.length) $("#events").remove();
+
+          CONFIG.story.forEach((j) => {
+            const li = make("li");
+            li.append(copyOf(A.coin(0)));
+            if (s(j.y || j.d)) li.append(make("small", "", s(j.y || j.d)));
+            if (s(j.t)) li.append(make("b", "", s(j.t)));
+            if (s(j.x)) li.append(make("div", "", s(j.x)));
+            $("#story").append(li);
+          });
+          if (!CONFIG.story.length) $("#storyBox").remove();
+          CONFIG.photos.forEach((u) => {
+            const v = isVideo(u), m = make(v ? "video" : "img");
+            if (v) (m.muted = true), (m.loop = true), (m.autoplay = true), m.setAttribute("playsinline", "");
+            else (m.loading = "lazy"), (m.alt = "");
+            m.src = sized(u, 640);
+            m.addEventListener("error", () => m.remove());
+            $("#photos").append(m);
+          });
+          if (!CONFIG.photos.length) $("#photoBox").remove();
+
+          CONFIG.contacts.forEach((c) => {
+            const d = make("div");
+            d.append(make("div", "", c.name));
+            if (c.phone) {
+              let tel = c.phone.replace(/[^\d+]/g, "");
+              if (/^\d{10}$/.test(tel)) tel = "+91" + tel;
+              const a = make("a", "", c.phone);
+              a.href = "tel:" + tel;
+              d.append(a);
+            }
+            $("#contacts").append(d);
+          });
+          if (!CONFIG.contacts.length) $("#assist").remove();
+          if (CONFIG.monogram) {
+            const m = $("#mono");
+            m.src = CONFIG.monogram;
+            m.alt = COUPLE;
+            m.hidden = false;
+          }
+          $("#closing").textContent = CONFIG.closingLine || t("closing");
+        }
+
+        /* ------------------------------ the reply ------------------------------ */
+        (function () {
+          // No form for a guest invited to none of the functions on the invite: a reply would read as "not coming".
+          if (!CONFIG.rsvpOn || (INV.guest && !CONFIG.events.length)) return $("#rsvpForm").remove();
+          let att = "yes", n = 1, sent = false;
+          const form = $("#rf");
+          $$(".opts button", form).forEach((b) =>
+            b.addEventListener("click", () => {
+              att = b.dataset.a;
+              $$(".opts button", form).forEach((x) => x.setAttribute("aria-pressed", x === b));
+              $(".guests", form).hidden = att !== "yes";
+            }),
+          );
+          const step = (d) => {
+            n = Math.max(1, Math.min(20, n + d));
+            $("#gn").textContent = n;
+          };
+          $("#gm").setAttribute("aria-label", t("fewer"));
+          $("#gp").setAttribute("aria-label", t("more"));
+          $("#gm").addEventListener("click", () => step(-1));
+          $("#gp").addEventListener("click", () => step(1));
+          if (CONFIG.guestName) $("#rn").value = CONFIG.guestName;
+          const wa = (() => {
+            let num = CONFIG.rsvp.replace(/\D/g, "");
+            if (num.length === 10) num = "91" + num;
+            return num.length >= 11 ? num : "";
+          })();
+          if (!wa) {
+            $(".go", form).textContent = t("rf_send2");
+            $(".hint", form).textContent = t("rf_hint2");
+          } else if (INV.live && INV.slug) {
+            // On the live invite the reply is saved first (and reaches the wedding planner); WhatsApp is the copy.
+            $(".go", form).textContent = t("rf_send2");
+            $(".hint", form).textContent = t("rf_hint3");
+          }
+          // The functions this guest is invited to (what the page shows), as the planner names them.
+          const functions = () => {
+            let out = "";
+            CONFIG.events.forEach((ev) => {
+              const next = out ? `${out}, ${ev.name}` : ev.name;
+              if (next.length <= 250) out = next;
+            });
+            return out;
+          };
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const nm = $("#rn").value.trim(), msg = $("#rm").value.trim();
+            if (!nm) return $("#rn").focus();
+            if (sent) return;
+            sent = true;
+            // Saved with the invite: the couple's RSVP list, and the wedding planner's guest list when connected.
+            if (INV.live && INV.slug) {
+              fetch("/api/shaadi/rsvp/" + encodeURIComponent(INV.slug), {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                keepalive: true,
+                body: JSON.stringify({
+                  name: nm.slice(0, 120),
+                  guests: att === "yes" ? n : 1,
+                  events: att === "yes" ? functions() : "",
+                  message: (att === "yes" ? msg : "Declined with regret" + (msg ? ` · ${msg}` : "")).slice(0, 500),
+                  guest: s(INV.gs).slice(0, 90),
+                }),
+              }).catch(() => {});
+            }
+            const done = make("div", "thanks");
+            done.setAttribute("role", "status");
+            done.append(copyOf(A.heart(34, att === "yes" ? undefined : "#b48aa4")), make("div", "big", t("rf_thanks")), make("p", "", INV.live ? t("rf_thanks_sub") : t("rf_preview")));
+            form.replaceWith(done);
+            if (att === "yes") sound("win");
+            // The reply, ready to send, in the family's WhatsApp.
+            if (!wa || INV.preview) return;
+            const text = `Namaste 🙏\nRSVP for the wedding of ${COUPLE} 💍\n\nName: ${nm}\nAttending: ${att === "yes" ? "Yes, with pleasure ✅" : "No, with regret"}\nGuests: ${att === "yes" ? n : 0}` + (msg ? `\nMessage: ${msg}` : "");
+            const url = "https://wa.me/" + wa + "?text=" + encodeURIComponent(text);
+            setTimeout(() => {
+              if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = url;
+              else window.open(url, "_blank");
+            }, 1200);
+          });
+        })();
+
+        /* ------------------------------ sound ------------------------------ */
+        let ac = null, fx = null, mus = null, next = 0, beatNo = 0, timer = 0, muted = false, tune = false;
+        const bgm = CONFIG.song ? new Audio() : null;
+        let songOK = !!bgm;
+        if (bgm) {
+          bgm.loop = true;
+          bgm.preload = "auto";
+          bgm.src = CONFIG.song;
+          bgm.addEventListener("error", () => (songOK = false));
+        }
+        /** Called inside a tap, so the browser allows sound. */
+        function wake() {
+          if (!ac) {
+            try {
+              ac = new (window.AudioContext || window.webkitAudioContext)();
+              const out = ac.createGain();
+              out.gain.value = 0.8;
+              out.connect(ac.destination);
+              fx = khelSound(ac, out);
+              mus = ac.createGain();
+              mus.gain.value = 0.62;
+              mus.connect(ac.destination);
+            } catch {
+              ac = null;
+            }
+          }
+          if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+        }
+        const sound = (name) => ac && !muted && CONFIG.sounds && ac.state === "running" && fx.play(name);
+        function music(on, restart) {
+          tune = on;
+          clearInterval(timer);
+          if (!CONFIG.music) return;
+          if (songOK) {
+            if (on && !muted) {
+              if (restart) bgm.currentTime = 0;
+              bgm.play().catch(() => {});
+            } else bgm.pause();
+            return;
+          }
+          if (!ac) return;
+          mus.gain.cancelScheduledValues(ac.currentTime);
+          mus.gain.setValueAtTime(on && !muted ? 0.62 : 0, ac.currentTime);
+          if (!on || muted) return;
+          if (restart) beatNo = 0;
+          next = ac.currentTime + 0.06;
+          const fill = () => {
+            // a page left in the background starts again from now, not with a burst of missed notes
+            if (next < ac.currentTime - 0.2) next = ac.currentTime + 0.05;
+            while (next < ac.currentTime + 0.35) {
+              fx.beat(beatNo++, next, mus);
+              next += fx.eighth;
+            }
+          };
+          fill();
+          timer = setInterval(fill, 110);
+        }
+        const snd = $("#snd");
+        const sndUI = () => {
+          snd.innerHTML = muted ? ICON.off : ICON.on;
+          snd.classList.toggle("off", muted);
+          snd.setAttribute("aria-label", t(muted ? "soundOff" : "soundOn"));
+        };
+        if (!CONFIG.music && !CONFIG.sounds) snd.hidden = true;
+        snd.addEventListener("click", () => {
+          muted = !muted;
+          wake();
+          music(tune);
+          sndUI();
+        });
+        sndUI();
+
+        /* ------------------------------ the arcade screen ------------------------------ */
+        const stage = $("#stage"), screen = $("#screen"), cv = $("#cv"), g = cv.getContext("2d");
+        let view = "", sim = null, H = 320, opts = {}, last = 0, acc = 0, hero = "groom", reelTimer = 0;
+        const mark = INV.live ? "" : "PREVIEW";
+        function fit() {
+          const W0 = innerWidth, H0 = innerHeight, reel = view === "reel", room = H0 - (reel ? $("#reelbox").offsetHeight : 0);
+          let w = Math.min(W0, reel ? (room * 9) / 16 : (room * 180) / 312), h = reel ? (w * 16) / 9 : room;
+          H = reel ? 320 : Math.max(290, Math.min(400, Math.round((h / w) * 180)));
+          h = (w * H) / 180;
+          if (h > room) (w *= room / h), (h = room);
+          screen.style.width = Math.round(w) + "px";
+          screen.style.height = Math.round(h) + "px";
+          if (cv.height !== H) cv.height = H;
+          const k = 180 / w;
+          opts.top = reel ? 27 : Math.max(20, Math.ceil(54 * k) + 1);
+          opts.titleTop = reel ? 30 : opts.top;
+          if (view === "title" || view === "pick") {
+            // stand the road just above the buttons
+            const menu = $("#menu").offsetHeight * k;
+            opts.ground = Math.max(0.52, Math.min(0.7, (H - menu) / H));
+          } else if (view === "game") opts.ground = 0;
+          if (view === "over") opts.ground = Math.max(0.5, Math.min(0.74, (H - $("#over").offsetHeight * k) / H));
+        }
+        addEventListener("resize", () => (fit(), draw()));
+        const draw = () => sim && khelDraw(A, sim, g, H, opts);
+        function frame(now) {
+          requestAnimationFrame(frame);
+          if (document.body.classList.contains("arcade") ? !sim : true) return;
+          const dt = Math.min(80, now - last);
+          last = now;
+          if ((view === "reel" && making) || (reduce && (view === "title" || view === "pick"))) return;
+          acc += dt * 0.06;
+          let moved = false;
+          while (acc >= 1) {
+            acc--;
+            sim.step();
+            moved = true;
+          }
+          if (moved) draw();
+        }
+        function run(mode, extra = {}) {
+          acc = 0;
+          last = performance.now();
+          sim = khelSim({
+            mode, hero, D: mode === "reel" ? REEL : GAME, ...extra,
+            on(what, name) {
+              if (what === "sfx") sound(name);
+              else if (what === "door") best = sim.coins;
+              else if (what === "done") mode === "reel" ? (reelTimer = setTimeout(() => view === "reel" && !making && startReel(), 900)) : finished();
+            },
+          });
+        }
+        function show(v) {
+          view = v;
+          clearTimeout(reelTimer);
+          const arcade = v !== "card";
+          document.body.classList.toggle("arcade", arcade);
+          stage.hidden = !arcade;
+          $("#menu").hidden = v !== "title";
+          $("#pick").hidden = v !== "pick";
+          $("#over").hidden = v !== "over";
+          $("#reelbox").hidden = v !== "reel";
+          $("#quit").hidden = v === "title";
+          opts = { mark: v === "reel" ? mark : "", still: reduce && v === "title" };
+          if (arcade) fit();
+        }
+        function title() {
+          show("title");
+          run("title");
+          draw();
+        }
+        function pick() {
+          wake();
+          sound("start");
+          show("pick");
+          run("title");
+          fit();
+          if (!$("#heroes").children.length)
+            [["bride", CONFIG.brideName], ["groom", CONFIG.groomName]].forEach(([k, n]) => {
+              const b = make("button", "hero px");
+              b.type = "button";
+              b.append(copyOf(A.person(k, "stand", true)), n || k);
+              b.addEventListener("click", () => {
+                hero = k;
+                play();
+              });
+              $("#heroes").append(b);
+            });
+          $("#heroes button").focus({ preventScroll: true });
+        }
+        function play() {
+          wake();
+          show("game");
+          run("game");
+          sim.start();
+          music(true, true);
+          if (document.activeElement) document.activeElement.blur();
+        }
+        function finished() {
+          if (view !== "game") return;
+          view = "over";
+          $("#score").textContent = t("score").replace("#", best);
+          $("#over").hidden = false;
+          opts.bare = true;
+          fit();
+        }
+        // the coins carried up to the door, before they are given away
+        let best = 0;
+        function startReel() {
+          run("reel");
+          if (tune) music(true, true);
+        }
+        function reel() {
+          wake();
+          show("reel");
+          tune = true;
+          startReel();
+          reelUI();
+          fit();
+        }
+        function card(y) {
+          wake();
+          sim = null;
+          show("card");
+          music(songOK);
+          scrollTo(0, y || 0);
+          if (INV.preview) parent.postMessage({ type: "pt-theme-opened" }, location.origin);
+        }
+        const GO = { card, play: pick, reel, title };
+        $$("[data-go]").forEach((b) => b.addEventListener("click", () => GO[b.dataset.go]()));
+        $("#quit").addEventListener("click", () => card());
+        $("#again").addEventListener("click", play);
+        $("#replay").addEventListener("click", () => !making && (wake(), startReel()));
+        // One tap does everything in the game.
+        stage.addEventListener("pointerdown", (e) => {
+          if (view !== "game" || e.target.closest("button")) return;
+          e.preventDefault();
+          tap();
+        });
+        function tap() {
+          if (sim.phase === "run" || sim.phase === "door") sim.tap();
+        }
+        addEventListener("keydown", (e) => {
+          if (view !== "game" || !["Space", "ArrowUp", "Enter", "KeyW"].includes(e.code) || e.target.closest("button")) return;
+          e.preventDefault();
+          if (!e.repeat) tap();
+        });
+        document.addEventListener("visibilitychange", () => {
+          const was = tune;
+          if (document.hidden) {
+            music(false);
+            tune = was;
+          } else {
+            last = performance.now();
+            if (was) music(true);
+          }
+        });
+        $("#tell").addEventListener("click", async () => {
+          let text = t("tellMsg").replace("@", COUPLE).replace("#", best);
+          // A guest's own link opens their own invitation, so it is never passed on.
+          const url = INV.live && INV.slug && !s(INV.gs) ? `${location.origin}/i/${encodeURIComponent(INV.slug)}#play` : "";
+          if (navigator.share) {
+            const e = await navigator.share(url ? { text, url } : { text }).then(() => null, (x) => x);
+            if (!e || e.name === "AbortError") return;
+          }
+          if (url) text += " " + url;
+          await navigator.clipboard.writeText(text).catch(() => {});
+          $("#tell").textContent = t("copied");
+          setTimeout(() => ($("#tell").textContent = t("tell")), 1800);
+        });
+
+        /* ------------------------------ the reel as a video file ------------------------------ */
+        let making = false, made = null;
+        const fileName = (ext) => (COUPLE.normalize("NFD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "wedding") + "-save-the-date." + ext;
+        function reelUI(msg) {
+          const save = $("#save"), can = made && navigator.canShare && navigator.canShare({ files: [made] });
+          save.textContent = making ? "0%" : made ? t(can ? "shareNow" : "saveNow") : t("save");
+          save.disabled = making;
+          $("#replay").disabled = making;
+          $("#prog").hidden = !making;
+          $("#rmsg").textContent = msg || (made ? t(mark ? "readyMark" : "ready") : t("reelHint"));
+          fit();
+        }
+        const download = (f) => {
+          const a = make("a"), u = URL.createObjectURL(f);
+          a.href = u;
+          a.download = f.name;
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(u), 60000);
+        };
+        $("#save").addEventListener("click", async () => {
+          if (made) {
+            if (navigator.canShare && navigator.canShare({ files: [made] })) {
+              try {
+                return await navigator.share({ files: [made] });
+              } catch (e) {
+                if (e && e.name === "AbortError") return;
+              }
+            }
+            return download(made);
+          }
+          making = true;
+          clearTimeout(reelTimer);
+          const was = tune;
+          music(false);
+          reelUI(t("making"));
+          let msg = "";
+          try {
+            made = await makeReel((p) => {
+              $("#prog i").style.width = p * 100 + "%";
+              $("#save").textContent = Math.floor(p * 100) + "%";
+            });
+            if (!made) msg = t("noVideo");
+          } catch (e) {
+            console.error(e);
+            msg = t("failed");
+          }
+          making = false;
+          tune = was;
+          reelUI(msg);
+          if (view === "reel") startReel();
+        });
+        const script = (src) =>
+          new Promise((ok, no) => {
+            const e = make("script");
+            e.src = src;
+            e.onload = ok;
+            e.onerror = no;
+            document.head.append(e);
+          });
+        async function pickVideo() {
+          if (!window.VideoEncoder || !window.VideoFrame) return null;
+          const tries = [];
+          for (const [w, h, codecs] of [[1080, 1920, ["avc1.640028", "avc1.4d0028", "avc1.42e028"]], [720, 1280, ["avc1.64001f", "avc1.42e01f"]]]) for (const codec of codecs) tries.push({ codec, w, h, mux: "avc" });
+          tries.push({ codec: "vp09.00.40.08", w: 1080, h: 1920, mux: "vp9" });
+          for (const q of tries) {
+            const cfg = { codec: q.codec, width: q.w, height: q.h, bitrate: q.w > 720 ? 9e6 : 5e6, framerate: 30, ...(q.mux === "avc" ? { avc: { format: "avc" } } : {}) };
+            const ok = await VideoEncoder.isConfigSupported(cfg).catch(() => null);
+            if (ok && ok.supported) return { ...q, cfg };
+          }
+          return null;
+        }
+        async function pickAudio(codec, mux) {
+          if (!window.AudioEncoder || !window.AudioData) return null;
+          const cfg = { codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
+          const ok = await AudioEncoder.isConfigSupported(cfg).catch(() => null);
+          return ok && ok.supported ? { cfg, mux } : null;
+        }
+        async function makeReel(progress) {
+          const plan = khelReelLength(REEL), frames = Math.ceil(plan.steps / 2), seconds = frames / 30;
+          let song = null;
+          if (CONFIG.song) {
+            try {
+              const data = await (await fetch(CONFIG.song)).arrayBuffer();
+              song = await new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 48000, 48000).decodeAudioData(data);
+            } catch {
+              // the song can't be read from here: the reel plays the theme's own tune
+            }
+          }
+          const wantsSound = CONFIG.music || CONFIG.sounds;
+          // the sound is mixed while the pictures are being made
+          const mix = wantsSound ? khelReelAudio(plan.sounds, seconds, { music: CONFIG.music, fx: CONFIG.sounds, song }) : null;
+          if (mix) mix.catch(() => {});
+          const small = make("canvas"), sg = small.getContext("2d");
+          small.width = 180;
+          small.height = 320;
+          const v = await pickVideo();
+          const aac = mix && (await pickAudio("mp4a.40.2", "aac"));
+          const canRecord = (m) => !!window.MediaRecorder && MediaRecorder.isTypeSupported(m), full = "video/mp4;codecs=avc1.42E01E,mp4a.40.2";
+          // Older Safari has no AudioEncoder, but its plain "video/mp4" recording is H.264 with AAC.
+          const recMime = canRecord(full) ? full : !window.AudioEncoder && canRecord("video/mp4") ? "video/mp4" : "";
+          // Phones that can't encode AAC sound by themselves record the reel as it plays instead (half a minute).
+          if (!v || (mix && !aac && recMime)) return window.MediaRecorder ? recordReel(small, sg, frames, await mix, recMime, progress) : null;
+          const a = aac || (mix && (await pickAudio("opus", "opus")));
+
+          if (!window.Mp4Muxer) await script("/vendor/mp4-muxer-5.2.2.min.js");
+          const target = new Mp4Muxer.ArrayBufferTarget();
+          const muxer = new Mp4Muxer.Muxer({
+            target, fastStart: "in-memory",
+            video: { codec: v.mux, width: v.w, height: v.h, frameRate: 30 },
+            ...(a ? { audio: { codec: a.mux, numberOfChannels: 2, sampleRate: 48000 } } : {}),
+          });
+          let bad = null;
+          const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => (bad = e) });
+          enc.configure(v.cfg);
+          const big = make("canvas"), bg = big.getContext("2d", { alpha: false });
+          big.width = v.w;
+          big.height = v.h;
+          bg.imageSmoothingEnabled = false;
+          const S = khelSim({ D: REEL, mode: "reel" });
+          for (let f = 0; f < frames; f++) {
+            S.step();
+            S.step();
+            khelDraw(A, S, sg, 320, { mark });
+            bg.drawImage(small, 0, 0, v.w, v.h);
+            const fr = new VideoFrame(big, { timestamp: Math.round((f * 1e6) / 30), duration: 33333 });
+            enc.encode(fr, { keyFrame: f % 60 === 0 });
+            fr.close();
+            if (bad) throw bad;
+            if (f % 3 === 0 || enc.encodeQueueSize > 8) {
+              do await new Promise((r) => setTimeout(r, 0));
+              while (enc.encodeQueueSize > 8 && !bad);
+              progress((f / frames) * 0.94);
+              g.drawImage(small, 0, 0);
+            }
+          }
+          await enc.flush();
+          enc.close();
+          if (a) {
+            const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => (bad = e) });
+            ae.configure(a.cfg);
+            const audio = await mix, L = audio.getChannelData(0), R = audio.getChannelData(1), N = 4800;
+            for (let i = 0; i < L.length; i += N) {
+              const n = Math.min(N, L.length - i), data = new Float32Array(n * 2);
+              data.set(L.subarray(i, i + n), 0);
+              data.set(R.subarray(i, i + n), n);
+              const d = new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / 48000) * 1e6), data });
+              ae.encode(d);
+              d.close();
+            }
+            await ae.flush();
+            ae.close();
+          }
+          if (bad) throw bad;
+          muxer.finalize();
+          progress(1);
+          return new File([target.buffer], fileName("mp4"), { type: "video/mp4" });
+        }
+        async function recordReel(small, sg, frames, audio, mime, progress) {
+          const big = make("canvas"), bg = big.getContext("2d", { alpha: false });
+          big.width = 720;
+          big.height = 1280;
+          bg.imageSmoothingEnabled = false;
+          if (!big.captureStream) return null;
+          const stream = big.captureStream(30);
+          let src = null;
+          if (audio && ac) {
+            const dest = ac.createMediaStreamDestination();
+            src = ac.createBufferSource();
+            src.buffer = audio;
+            src.connect(dest);
+            stream.addTrack(dest.stream.getAudioTracks()[0]);
+          }
+          const rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 7e6 }), parts = [];
+          rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+          const ended = new Promise((r) => (rec.onstop = r));
+          const S = khelSim({ D: REEL, mode: "reel" });
+          khelDraw(A, S, sg, 320, { mark });
+          bg.drawImage(small, 0, 0, 720, 1280);
+          rec.start(1000);
+          if (src) src.start();
+          const t0 = performance.now();
+          await new Promise((done) => {
+            const go = () => {
+              const f = Math.min(frames, Math.floor(((performance.now() - t0) / 1000) * 30));
+              while (S.n < f * 2) S.step();
+              khelDraw(A, S, sg, 320, { mark });
+              bg.drawImage(small, 0, 0, 720, 1280);
+              g.drawImage(small, 0, 0);
+              progress(f / frames);
+              f >= frames ? done() : requestAnimationFrame(go);
+            };
+            go();
+          });
+          rec.stop();
+          await ended;
+          const type = (rec.mimeType || "video/webm").split(";")[0];
+          return new File(parts, fileName(type.includes("mp4") ? "mp4" : "webm"), { type });
+        }
+
+        /* ------------------------------ the picture at the top of the invitation ------------------------------ */
+        const hc = $("#heroCv"), hg = hc.getContext("2d"), top = khelSim({ D: GAME, mode: "final" });
+        let seen = true, hAcc = 0, hLast = 0;
+        const HERO = { ground: 262 / 280, bare: true, top: 8, still: reduce };
+        hc.height = 280;
+        function heroFrame(now) {
+          if (!reduce) requestAnimationFrame(heroFrame);
+          const dt = Math.min(80, now - hLast);
+          hLast = now;
+          if (view !== "card" || !seen) return;
+          hAcc += dt * 0.06;
+          if (hAcc < 1 && !reduce) return;
+          while (hAcc >= 1) {
+            hAcc--;
+            top.step();
+          }
+          khelDraw(A, top, hg, 280, HERO);
+        }
+        if (window.IntersectionObserver) new IntersectionObserver((e) => (seen = e[0].isIntersecting)).observe(hc);
+
+        /* ------------------------------ start, once the letters are here ------------------------------ */
+        const all = JSON.stringify(ST).replace(/[^\u0900-\u097f]/g, "") || "क";
+        const fonts = document.fonts ? Promise.all(['8px "Khel PS"', '800 40px "Khel Baloo"', '700 14px "Khel Baloo"'].flatMap((f) => [document.fonts.load(f), document.fonts.load(f, LANG === "hi" || all !== "क" ? all.slice(0, 200) : "A")])) : Promise.resolve();
+        Promise.race([fonts, new Promise((r) => setTimeout(r, 3500))])
+          .catch(() => {})
+          .then(() => {
+            A.clear();
+            paintCard();
+            requestAnimationFrame(heroFrame);
+            requestAnimationFrame(frame);
+            // A link can open straight at the invitation, the game or the reel.
+            const want = { "#card": "card", "#play": "play", "#game": "play", "#reel": "reel" }[location.hash];
+            if (INV.preview && INV.skip) {
+              card();
+              requestAnimationFrame(() => scrollTo(0, INV.y || 0));
+            } else if (want) GO[want]();
+            else title();
+            // Letters that arrive late: draw the words again with them.
+            fonts.then(() => A.clear()).catch(() => {});
+            if (INV.preview) {
+              let tm = 0;
+              addEventListener("scroll", () => {
+                clearTimeout(tm);
+                tm = setTimeout(() => view === "card" && parent.postMessage({ type: "pt-theme-scroll", y: scrollY }, location.origin), 120);
+              }, { passive: true });
+              parent.postMessage({ type: "pt-theme-booted" }, location.origin);
+            }
+          });
+      }
+
+      (function () {
+        if (window.__INVITE__) return khelBoot(window.__INVITE__);
+        // Inside the invite maker: wait for the couple's details from the editor (same site only).
+        let booted = false;
+        addEventListener("message", (e) => {
+          const d = e.data;
+          if (booted || e.origin !== location.origin || !d || d.type !== "pt-theme-state") return;
+          booted = true;
+          khelBoot(d.invite || {});
+        });
+        if (parent !== window) parent.postMessage({ type: "pt-theme-ready" }, location.origin);
+      })();
+    </script>
+  </body>
+</html>

@@ -93,6 +93,73 @@ describe("bespoke theme pages", () => {
   });
 });
 
+describe("Khel: a game, a reel and an invitation from one invite", () => {
+  type Stop = { name: string; place: string; day: string; time: string; venue: string };
+  type Sim = { step: () => void; start: () => void; done: boolean; n: number; found: boolean[]; phase: string; p: { hurt: number }; road: { levels: unknown[] } };
+  type Khel = {
+    khelArt: (make: () => unknown) => { placeOf: (name: string, i?: number) => string };
+    khelSim: (o: object) => Sim;
+    khelReelLength: (D: object) => { steps: number; sounds: { t: number; name: string }[]; sim: Sim };
+  };
+  const src = ["khel-art.js", "khel-game.js"].map((f) => readFileSync(`lib/shaadi/themes/${f}`, "utf8"));
+  const K = new Function(`${src.join("\n")};return { khelArt, khelSim, khelReelLength };`)() as Khel;
+  const { placeOf } = K.khelArt(() => ({}));
+  const data = (names: string[], pieces = ["12", "DEC", "2027"]) => {
+    const stops: Stop[] = names.map((name, i) => ({ name, place: placeOf(name, i), day: "", time: "", venue: "" }));
+    return { bride: "Asha", groom: "Dev", town: "Jaipur", pieces, stops, pages: stops.slice(-1) };
+  };
+  const MIXES = [
+    ["Wedding"], ["Roka", "Wedding"], ["Haldi", "Mehendi", "Wedding"], ["Haldi", "Mehendi", "Sangeet", "Wedding"], ["Mehendi", "Mehendi", "Mehendi"],
+    ["Ganesh Puja", "Haldi", "Mehendi", "Cocktail", "Sangeet", "Wedding"], ["Roka", "Tilak", "Haldi", "Mehendi", "Sangeet", "Engagement", "Cocktail", "Baraat", "Brunch", "Wedding"],
+  ];
+
+  it("is offered in the invite maker, with its scripts in the page and its lettering shipped", async () => {
+    const { STUDIO_HTML } = await import("@/lib/shaadi/studioHtml");
+    expect(STUDIO_HTML).toContain('<option value="khel">');
+    expect(STUDIO_HTML).toMatch(/var BSP=\{[^}]*\bkhel:1/);
+    const html = themeHtml("khel", head);
+    expect(html).not.toContain("/*INCLUDE");
+    for (const s of src) expect(html).toContain(s); // `npm run build-studio` was run after the last edit
+    for (const msg of ["pt-theme-ready", "pt-theme-state", "pt-theme-booted", "pt-theme-scroll", "pt-theme-opened"]) expect(html).toContain(msg);
+    const files = [...html.matchAll(/\/(?:invite-themes\/khel|vendor)\/[\w.-]+/g)].map((m) => m[0]);
+    expect(files.length).toBeGreaterThan(3);
+    for (const f of files) expect(() => readFileSync(`public${f}`), f).not.toThrow();
+  });
+
+  it("knows each event's world, in English and Hindi", () => {
+    expect(["Haldi", "Mehndi ki raat", "Sangeet", "Reception", "Ganesh Puja", "Wedding Ceremony", "मेहंदी", "शुभ विवाह"].map((n) => placeOf(n))).toEqual(["haldi", "mehendi", "sangeet", "party", "sacred", "wedding", "mehendi", "wedding"]);
+  });
+
+  for (const names of MIXES) {
+    it(`the reel and the game reach the wedding and reveal the whole date (${names.length}: ${names[0]}…)`, () => {
+      const reel = K.khelReelLength(data(names));
+      expect(reel.sim.done).toBe(true);
+      expect(reel.sim.found).toEqual([true, true, true]);
+      expect(reel.sounds.some((s) => s.name === "oops")).toBe(false); // the autopilot never stumbles
+      expect(reel.steps / 60).toBeGreaterThan(18);
+      expect(K.khelReelLength(data(names)).steps).toBe(reel.steps); // the same every time
+      if (names.length <= 6) expect(reel.steps / 60).toBeLessThan(45);
+
+      // A guest who never touches the screen again still sees everything: only the date boxes wait for a tap.
+      const game = K.khelSim({ D: data(names), mode: "game", auto: true });
+      game.start();
+      while (!game.done && game.n < 60 * 240) game.step();
+      expect(game.done).toBe(true);
+      expect(game.found).toEqual([true, true, true]);
+      expect(game.road.levels).toHaveLength(names.length);
+    });
+  }
+
+  it("the game waits under a date box until it is opened, and works before a date is chosen", () => {
+    const game = K.khelSim({ D: data(["Haldi", "Wedding"]), mode: "game" });
+    game.start();
+    for (let i = 0; i < 60 * 60; i++) game.step();
+    expect(game.phase).toBe("run");
+    expect(game.found).toEqual([false, false, false]);
+    expect(K.khelReelLength(data(["Haldi", "Wedding"], [])).sim.done).toBe(true);
+  });
+});
+
 describe("every bespoke theme works with the wedding planner", () => {
   // The rules a new theme page must keep, so guest links and RSVPs work for every invite and planner by default.
   for (const name of Object.keys(BESPOKE_THEMES) as (keyof typeof BESPOKE_THEMES)[]) {
