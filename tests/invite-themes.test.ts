@@ -21,7 +21,7 @@ const payload = {
 vi.mock("@/lib/cms/queries", () => ({ getPayloadClient: async () => payload }));
 vi.mock("@/lib/shaadi/page", () => ({ studioResponse: (t: string) => new Response(`STUDIO:${t}`, { status: 200 }) }));
 
-import { BESPOKE_THEMES, isBespokeTheme, scriptJson, themeHtml } from "@/lib/shaadi/themes";
+import { ARCADE_THEMES, BESPOKE_THEMES, isBespokeTheme, scriptJson, themeHtml } from "@/lib/shaadi/themes";
 import { cleanState } from "@/lib/invites";
 import { inviteResponse } from "@/lib/shaadi/invitePage";
 import { CHHATRI_INVITE_SLUG, CHHATRI_INVITE_STATE, planChhatriInviteRelease } from "@/lib/content/chhatriInviteRelease";
@@ -90,6 +90,83 @@ describe("bespoke theme pages", () => {
       expect(STUDIO_HTML).toContain(`<option value="${name}">`);
       expect(STUDIO_HTML).toMatch(new RegExp(`var BSP=\\{[^}]*\\b${name}:1`));
     }
+  });
+});
+
+describe.each(ARCADE_THEMES)("%s: a game, a reel and an invitation from one invite", (theme) => {
+  type Stop = { name: string; place: string; day: string; time: string; venue: string };
+  type Sim = { step: () => void; start: () => void; tap: (dir?: number) => void; done: boolean; n: number; found: boolean[]; phase: string; level: number };
+  type Kit = {
+    khelArt: (make: () => unknown) => { placeOf: (name: string, i?: number) => string };
+    khelSim: (o: object) => Sim;
+    khelReelLength: (D: object) => { steps: number; sounds: { t: number; name: string }[]; sim: Sim };
+  };
+  const src = ["art.js", "engine.js", `game-${theme}.js`].map((f) => readFileSync(`lib/shaadi/themes/arcade/${f}`, "utf8"));
+  const K = new Function(`${src.join("\n")};return { khelArt, khelSim, khelReelLength };`)() as Kit;
+  const { placeOf } = K.khelArt(() => ({}));
+  const data = (names: string[], pieces = ["20", "FEB", "2028"]) => {
+    const stops: Stop[] = names.map((name, i) => ({ name, place: placeOf(name, i), day: "", time: "", venue: "" }));
+    return { bride: "Asha", groom: "Dev", town: "Jodhpur", pieces, stops, pages: stops.slice(-1) };
+  };
+  const MIXES = [
+    ["Wedding"], ["Roka", "Wedding"], ["Haldi", "Mehendi", "Wedding"], ["Haldi", "Mehendi", "Sangeet", "Wedding"], ["Mehendi", "Mehendi", "Mehendi"],
+    ["Ganesh Puja", "Haldi", "Mehendi", "Cocktail", "Sangeet", "Wedding"], ["Roka", "Tilak", "Haldi", "Mehendi", "Sangeet", "Engagement", "Cocktail", "Baraat", "Brunch", "Wedding"],
+  ];
+
+  it("is offered in the invite maker, with its scripts in the page and its lettering shipped", async () => {
+    const { STUDIO_HTML } = await import("@/lib/shaadi/studioHtml");
+    expect(STUDIO_HTML).toContain(`<option value="${theme}">`);
+    expect(STUDIO_HTML).toMatch(new RegExp(`var BSP=\\{[^}]*\\b${theme}:1`));
+    expect(STUDIO_HTML).toMatch(new RegExp(`\\bARC=\\{[^}]*\\b${theme}:1`));
+    expect(STUDIO_HTML).toContain(`\n${theme}:["`); // its box in the form
+    const html = themeHtml(theme, head);
+    expect(html).not.toMatch(/\/\*(INCLUDE|GAME)/);
+    for (const s of src) expect(html).toContain(s); // `npm run build-studio` was run after the last edit
+    for (const msg of ["pt-theme-ready", "pt-theme-state", "pt-theme-booted", "pt-theme-scroll", "pt-theme-opened"]) expect(html).toContain(msg);
+    const files = [...html.matchAll(/\/(?:invite-themes\/arcade|vendor)\/[\w.-]+/g)].map((m) => m[0]);
+    expect(files.length).toBeGreaterThan(3);
+    for (const f of files) expect(() => readFileSync(`public${f}`), f).not.toThrow();
+  });
+
+  it("knows each event's world, in English and Hindi", () => {
+    expect(["Haldi", "Mehndi ki raat", "Sangeet", "Reception", "Ganesh Puja", "Wedding Ceremony", "मेहंदी", "शुभ विवाह"].map((n) => placeOf(n))).toEqual(["haldi", "mehendi", "sangeet", "party", "sacred", "wedding", "mehendi", "wedding"]);
+  });
+
+  for (const names of MIXES) {
+    it(`the reel and the game reach the end and reveal the whole date (${names.length}: ${names[0]}…)`, () => {
+      const reel = K.khelReelLength(data(names));
+      expect(reel.sim.done).toBe(true);
+      expect(reel.sim.found).toEqual([true, true, true]);
+      expect(reel.sim.level).toBe(names.length - 1); // every event had its turn
+      expect(reel.sounds.some((s) => s.name === "oops")).toBe(false); // the autopilot never stumbles
+      expect(reel.steps / 60).toBeGreaterThan(16);
+      expect(K.khelReelLength(data(names)).steps).toBe(reel.steps); // the same every time
+      if (names.length <= 6) expect(reel.steps / 60).toBeLessThan(45);
+
+      const game = K.khelSim({ D: data(names), mode: "game", auto: true });
+      game.start();
+      while (!game.done && game.n < 60 * 240) game.step();
+      expect(game.done).toBe(true);
+      expect(game.found).toEqual([true, true, true]);
+      expect(game.level).toBe(names.length - 1);
+    });
+  }
+
+  it("nobody gets stuck: tapping without looking still reaches the wedding and the whole date", () => {
+    for (const every of [23, 41, 67]) {
+      const game = K.khelSim({ D: data(["Haldi", "Mehendi", "Sangeet", "Wedding"]), mode: "game" });
+      game.start();
+      while (!game.done && game.n < 60 * 600) {
+        if (game.n % every === 0) game.tap(game.n % 2 ? 1 : -1);
+        game.step();
+      }
+      expect(game.done, `a tap every ${every} steps`).toBe(true);
+      expect(game.found).toEqual([true, true, true]);
+    }
+  });
+
+  it("works before a date is chosen", () => {
+    expect(K.khelReelLength(data(["Haldi", "Wedding"], [])).sim.done).toBe(true);
   });
 });
 

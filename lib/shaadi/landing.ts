@@ -36,6 +36,10 @@ const THEMES = [
   { id: "jalrang", name: "Jalrang", tag: "Watercolour · guests paint it in", bg1: "#fbf6ee", bg2: "#f6d2c8", tx: "#463a44", hl: "#d9707f" },
   { id: "roshni", name: "Roshni", tag: "Evening · light a diya, lanterns", bg1: "#241a46", bg2: "#0d0b1f", tx: "#fbeedb", hl: "#f2c46d" },
   { id: "safar", name: "Safar", tag: "A train ticket for every guest", bg1: "#f6eddb", bg2: "#e7d8b8", tx: "#1f2a44", hl: "#b23a2e" },
+  { id: "khel", name: "Khel", tag: "A game, a reel and an invite in one", bg1: "#2d1160", bg2: "#a32c79", tx: "#fff3d6", hl: "#f7c545" },
+  { id: "baraat", name: "Baraat", tag: "A driving game, a reel and an invite", bg1: "#4d1a5e", bg2: "#b8405f", tx: "#fff3d6", hl: "#ffc93c" },
+  { id: "udaan", name: "Udaan", tag: "Fly the love letter over the rooftops", bg1: "#10406a", bg2: "#1f7a8c", tx: "#fff3d6", hl: "#ffb27a" },
+  { id: "haveli", name: "Haveli", tag: "Build the house, floor by floor", bg1: "#7a3a2c", bg2: "#d9705c", tx: "#fff3d6", hl: "#f9bf3b" },
 ];
 
 /** The languages the editor writes the invite in. */
