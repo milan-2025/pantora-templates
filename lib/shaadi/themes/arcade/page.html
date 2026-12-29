@@ -6,24 +6,24 @@
     <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#2b0f22" />
     <!--PT:HEAD-->
-    <link rel="preload" href="__A__/press-start.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="__A__/baloo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/invite-themes/arcade/press-start.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/invite-themes/arcade/baloo-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!--
-      Khel: the invitation as an arcade game. One invite, three things:
+      An arcade theme (Khel, Baraat, Udaan or Haveli): the invitation as a pixel game. One invite, three things:
         1. the invitation (#card): a web page with the families, a card per event, story, photos and the reply form;
         2. the reel (#reel): the save the date as a 9:16 video that plays itself, and can be saved as an MP4;
-        3. the game (#play): walk to the wedding; each arch tells an event's details, each gift box holds a piece of the date.
-      The art is drawn by code (khel-art.js) and the reel is the game playing itself (khel-game.js);
-      scripts/build-studio.mjs puts both files into this page.
+        3. the game (#play): it tells each event's details and gives up the date piece by piece.
+      The art is drawn by code (art.js), engine.js holds what the games share, and game-<name>.js is this theme's game;
+      the reel is that game playing itself. scripts/build-studio.mjs puts the files into this page, once per theme.
     -->
     <style>
-      @font-face { font-family: "Khel PS"; src: url(__A__/press-start.woff2) format("woff2"); font-display: swap; }
-      @font-face { font-family: "Khel Baloo"; src: url(__A__/baloo-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20B9, U+2122; }
-      @font-face { font-family: "Khel Baloo"; src: url(__A__/baloo-hindi.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
-      :root { --ink: #2b0f22; --soft: #6b4257; --paper: #fff3d6; --paper2: #ecd2a0; --gold: #f7c545; --red: #b3123f; --deep: #6d1035; --teal: #0b6d66; }
+      @font-face { font-family: "Khel PS"; src: url(/invite-themes/arcade/press-start.woff2) format("woff2"); font-display: swap; }
+      @font-face { font-family: "Khel Baloo"; src: url(/invite-themes/arcade/baloo-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20B9, U+2122; }
+      @font-face { font-family: "Khel Baloo"; src: url(/invite-themes/arcade/baloo-hindi.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
+      :root { --bg: #741a3a; --ink: #2b0f22; --soft: #6b4257; --paper: #fff3d6; --paper2: #ecd2a0; --gold: #f7c545; --red: #b3123f; --deep: #6d1035; --teal: #0b6d66; }
       * { box-sizing: border-box; margin: 0; }
-      html { -webkit-text-size-adjust: 100%; background: #741a3a; }
-      body { font-family: "Khel Baloo", system-ui, sans-serif; font-size: 18px; line-height: 1.5; color: var(--ink); background: #741a3a; min-height: 100vh; }
+      html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+      body { font-family: "Khel Baloo", system-ui, sans-serif; font-size: 18px; line-height: 1.5; color: var(--ink); background: var(--bg); min-height: 100vh; }
       canvas { display: block; image-rendering: pixelated; }
       button, input, textarea { font: inherit; color: inherit; }
       button { cursor: pointer; }
@@ -62,6 +62,7 @@
       .hero canvas { width: 104px; height: 156px; margin: 0 auto 6px; }
       .hero:hover, .hero:focus-visible { background: #ffe9a8; }
       #menu, #over { padding-top: 18px; }
+      #over .say { align-self: center; padding: 3px 12px; margin-bottom: 4px; background: rgb(43 15 34 / 0.8); }
       #reelbox { width: 100%; max-width: 480px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); color: #fff3d6; text-align: center; font-size: 16px; line-height: 1.35; }
       #reelbox .two { margin-bottom: 4px; }
       #rmsg { min-height: 1.35em; color: #f0d5e4; }
@@ -248,8 +249,9 @@
     </nav>
 
     <script>
-      /*INCLUDE khel-art.js*/
-      /*INCLUDE khel-game.js*/
+      /*INCLUDE art.js*/
+      /*INCLUDE engine.js*/
+      /*GAME*/
       function khelBoot(INV) {
         /* =====================================================================
            Everything below comes from the couple's invite (the invite maker at /shaadi): names, families (Hosts),
@@ -257,6 +259,8 @@
            Guest pages receive it as window.__INVITE__; the editor's live preview sends it by postMessage.
            ===================================================================== */
         INV = INV || {};
+        for (const [k, v] of Object.entries(ARCADE.css)) document.documentElement.style.setProperty("--" + k, v);
+        document.querySelector("meta[name=theme-color]").content = ARCADE.css.bg;
         const ST = (INV && INV.state) || {};
         const LANG = ST.lang === "hi" ? "hi" : "en";
         document.documentElement.lang = LANG;
@@ -437,6 +441,7 @@
           cta: { en: "Play and reply", hi: "खेलें और उत्तर दें" },
           cta2: { en: "Open your invitation link", hi: "अपना निमंत्रण लिंक खोलें" },
         };
+        Object.assign(T, ARCADE.text);
         const t = (k) => T[k][LANG];
         const COUPLE = [CONFIG.brideName, CONFIG.groomName].filter(Boolean).join(" & ");
 
@@ -446,7 +451,7 @@
           c.width = w;
           c.height = h;
           return c;
-        });
+        }, ARCADE.look);
         CONFIG.events.forEach((e) => (e.place = A.placeOf(e.name, e.i)));
         const toStop = (e) => ({ name: e.name, place: e.place, day: e.day, time: e.time, venue: shortPlace(e.venue), colour: e.colour && light(e.colour) < 190 && light(e.colour) > 45 ? e.colour : "" });
         const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -528,12 +533,13 @@
         function paintCard() {
           $("#h1").textContent = COUPLE + (mainWhen ? " · " + fDate(mainWhen) : "");
           $("#heroCv").setAttribute("aria-label", [COUPLE, fDate(mainWhen), cityOf(MAIN.v)].filter(Boolean).join(", "));
-          // the page stands on the same carved stone as the game
-          const tile = copyOf(A.ground("wedding", 89)), cut = make("canvas");
-          cut.width = 48;
-          cut.height = 64;
-          cut.getContext("2d").drawImage(tile, 0, -25);
-          document.body.style.background = `#741a3a url(${cut.toDataURL()}) center top / 144px 192px`;
+          // the page stands on the same ground as the game (Khel's is carved stone)
+          let tile = ARCADE.tile && ARCADE.tile(A);
+          if (!tile) {
+            tile = A.layer(48, 64);
+            tile.getContext("2d").drawImage(A.ground("wedding", 89), 0, -25);
+          }
+          document.body.style.background = `${ARCADE.css.bg} url(${tile.toDataURL()}) center top / ${tile.width * 3}px ${tile.height * 3}px`;
           document.body.style.imageRendering = "pixelated";
 
           if (CONFIG.guestName) {
@@ -937,16 +943,22 @@
         stage.addEventListener("pointerdown", (e) => {
           if (view !== "game" || e.target.closest("button")) return;
           e.preventDefault();
-          tap();
+          const b = screen.getBoundingClientRect();
+          tap(e.clientX < b.left + b.width / 2 ? -1 : 1);
+          sim.held = true;
         });
-        function tap() {
-          if (sim.phase === "run" || sim.phase === "door") sim.tap();
+        for (const ev of ["pointerup", "pointercancel", "blur"]) addEventListener(ev, () => sim && (sim.held = false));
+        function tap(dir) {
+          if (sim.phase === "run" || sim.phase === "door") sim.tap(dir);
         }
         addEventListener("keydown", (e) => {
-          if (view !== "game" || !["Space", "ArrowUp", "Enter", "KeyW"].includes(e.code) || e.target.closest("button")) return;
+          const dir = { Space: 0, ArrowUp: 0, Enter: 0, KeyW: 0, ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code];
+          if (view !== "game" || dir === undefined || e.target.closest("button")) return;
           e.preventDefault();
-          if (!e.repeat) tap();
+          sim.held = true;
+          if (!e.repeat) tap(dir);
         });
+        addEventListener("keyup", () => sim && (sim.held = false));
         document.addEventListener("visibilitychange", () => {
           const was = tune;
           if (document.hidden) {

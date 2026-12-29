@@ -13,21 +13,28 @@ import { markPreview } from "@/lib/previewMark";
 import { THEME_HTML as CHHATRI } from "./chhatriHtml";
 import { escapeHtml as esc } from "@/lib/escapeHtml";
 import { THEME_HTML as JALRANG } from "./jalrangHtml";
+import { THEME_HTML as BARAAT } from "./baraatHtml";
+import { THEME_HTML as HAVELI } from "./haveliHtml";
 import { THEME_HTML as KHEL } from "./khelHtml";
 import { THEME_HTML as ROSHNI } from "./roshniHtml";
 import { THEME_HTML as SAFAR } from "./safarHtml";
+import { THEME_HTML as UDAAN } from "./udaanHtml";
+
+/** The arcade themes: one page and engine (themes/arcade), a game each. */
+export const ARCADE_THEMES = ["khel", "baraat", "udaan", "haveli"] as const;
 
 /**
  * - chhatri: a client's own card design (envelope, Ganesha, pull-down scroll, chhatri with RSVP).
  * - jalrang: watercolour. The guest taps a pencil sketch and it is painted in; painted cards per event.
  * - roshni: an evening invite. Light a diya, lanterns per event, the moon on the wedding night.
  * - safar: a train ticket in the guest's name; a departure board, a station per event, a stamped reply.
- * - khel: the invite as a pixel arcade game. One invite gives three things: the invitation page, a 9:16 reel that
- *   plays itself (and saves as an MP4) and a game that tells each event's details and the date piece by piece.
- *   Links ending in #card, #reel or #play open straight at one of them.
- * Jalrang, Roshni, Safar and Khel draw their art in the page (Khel only loads its lettering from public/invite-themes).
+ * - khel, baraat, udaan, haveli: the invite as a pixel arcade game. One invite gives three things: the invitation
+ *   page, a 9:16 reel that plays itself (and saves as an MP4) and a game that tells each event's details and the date
+ *   piece by piece. Links ending in #card, #reel or #play open straight at one of them.
+ *   khel walks and jumps to the wedding, baraat drives there, udaan flies a love letter, haveli builds the house.
+ * All but Chhatri draw their art in the page (the arcade ones load their lettering from public/invite-themes/arcade).
  */
-export const BESPOKE_THEMES = { chhatri: CHHATRI, jalrang: JALRANG, roshni: ROSHNI, safar: SAFAR, khel: KHEL } as const;
+export const BESPOKE_THEMES = { chhatri: CHHATRI, jalrang: JALRANG, roshni: ROSHNI, safar: SAFAR, khel: KHEL, baraat: BARAAT, udaan: UDAAN, haveli: HAVELI } as const;
 export type BespokeTheme = keyof typeof BESPOKE_THEMES;
 
 export const isBespokeTheme = (t: unknown): t is BespokeTheme => typeof t === "string" && Object.hasOwn(BESPOKE_THEMES, t);
