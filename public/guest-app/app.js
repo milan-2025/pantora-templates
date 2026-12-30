@@ -158,14 +158,19 @@
   function draw() { var m = $("#main"); if (!m) return; m.innerHTML = ""; ({ home: home, schedule: schedule, camera: camera, chat: chat, games: games }[TAB] || home)(m); }
 
   /* ---------- home ---------- */
+  /** Counts down to the family's next function. A roka or engagement months before must not end it early. */
   function countdown() {
-    var first = (D.events || []).map(function (e) { return istMs(e.d); }).filter(function (x) { return !isNaN(x); }).sort(function (a, b) { return a - b; })[0];
-    if (!first) first = istMs(D.date);
-    if (isNaN(first)) return "";
-    var left = first - Date.now();
-    if (left <= 0) return '<div class="cd"><div><b>🎉</b><span>' + esc(t("Today is the day!")) + "</span></div></div>";
-    var days = Math.floor(left / 864e5), hours = Math.floor((left % 864e5) / 36e5);
-    return '<div class="cd"><div><b>' + days + "</b><span>" + esc(t("days to go")) + "</span></div><div><b>" + hours + "</b><span>" + esc(t("hours")) + "</span></div></div>";
+    var now = Date.now(), day = function (ms) { return Math.floor((ms + 330 * 60000) / 864e5); };
+    var times = (D.events || []).map(function (e) { return istMs(e.d); }).filter(function (x) { return !isNaN(x); }).sort(function (a, b) { return a - b; });
+    if (!times.length && !isNaN(istMs(D.date))) times = [istMs(D.date)];
+    var next = times.filter(function (x) { return x > now; })[0];
+    if (times.some(function (x) { return x <= now && day(x) === day(now); })) return '<div class="cd"><div><b>🎉</b><span>' + esc(t("Today is the day!")) + "</span></div></div>";
+    if (!next) return "";
+    var ev = (D.events || []).filter(function (e) { return istMs(e.d) === next; })[0];
+    var left = next - now, days = Math.floor(left / 864e5), hours = Math.floor((left % 864e5) / 36e5);
+    return '<div class="cd"><div><b>' + days + "</b><span>" + esc(t("days to go")) + "</span></div><div><b>" + hours + "</b><span>" + esc(t("hours")) + "</span></div></div>" +
+      // The date above is the wedding's: say so when this counts to an earlier function.
+      (ev && ev.n && day(next) !== day(istMs(D.date)) ? '<div style="font-size:12px;opacity:.85;margin-top:6px">' + esc(t("Next up")) + ": " + esc(ev.n) + "</div>" : "");
   }
   /** The function happening right now: from 30 minutes before it starts until 5 hours after. */
   function liveEvent() { var now = Date.now(); return (D.events || []).filter(function (e) { var s = istMs(e.d); return !isNaN(s) && now >= s - 30 * 60000 && now < s + 5 * 3600000; })[0] || null; }

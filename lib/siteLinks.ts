@@ -206,7 +206,7 @@ export const LANDING_PAGES: readonly LandingPage[] = [
     key: "hostbook",
     label: "HostBook",
     url: "/hostbook",
-    description: "Your own booking website with WhatsApp enquiries, plus guest register and online check-in, bookings, cleaning and profit for every listing.",
+    description: "Guest register with check-in from ID photos, Airbnb and Booking.com calendars synced both ways, cleaning, profit for every listing and your own booking website.",
     cta: "Start free",
     icon: "BookOpen",
     category: "hospitality",

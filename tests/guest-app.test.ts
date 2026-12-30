@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import {
   cleanSettings, effectivePlan, featuresOn, makeKey, readKey, letterFor, istTime, cameraOpen,
@@ -280,5 +281,34 @@ describe("scavenger hunt, venue screen and recap", () => {
   it("every pack has enough squares for a full board", () => {
     for (const p of GAME_PACKS) expect(p.bingo.length).toBeGreaterThanOrEqual(9);
     expect(PACK_SQUARES.length).toBeGreaterThan(40);
+  });
+});
+
+describe("the countdown on the guest's home page", () => {
+  // The page's own code (public/guest-app/app.js), run for a family invited to a roka in November and the wedding in February.
+  const js = readFileSync("public/guest-app/app.js", "utf8");
+  const from = js.indexOf("function countdown()"), body = js.slice(from, js.indexOf("\n  }\n", from) + 4);
+  const line = (name: string) => new RegExp(`^  function ${name}\\(.*$`, "m").exec(js)![0];
+  const at = (now: string, events: { d: string; n?: string }[], date = "2027-02-14T20:00") =>
+    new Function("D", "Date", "esc", "t", `${line("parts")}\n${line("istMs")}\n${body}\nreturn countdown();`)(
+      { events, date }, { now: () => new Date(now).getTime(), UTC: Date.UTC }, String, String,
+    ) as string;
+  const events = [{ d: "2026-11-15T11:00", n: "Roka" }, { d: "2027-02-14T20:00", n: "Wedding" }];
+
+  it("counts to the next function once an earlier one is over", () => {
+    expect(at("2026-11-13T05:30:00Z", events)).toContain("<b>2</b><span>days to go");
+    expect(at("2026-12-30T14:30:00Z", events)).toContain("<b>46</b><span>days to go");
+  });
+  it("names the function when it isn't on the wedding date shown above", () => {
+    expect(at("2026-11-13T05:30:00Z", events)).toContain("Next up: Roka");
+    expect(at("2026-12-30T14:30:00Z", events)).not.toContain("Next up");
+  });
+  it("says today only on a function's own day in India, and nothing after the last one", () => {
+    expect(at("2026-11-15T12:00:00Z", events)).toContain("Today is the day!");
+    expect(at("2026-11-15T19:00:00Z", events)).toContain("days to go"); // already 16 November in India
+    expect(at("2027-02-20T12:00:00Z", events)).toBe("");
+  });
+  it("uses the wedding date when the family has no dated function", () => {
+    expect(at("2027-02-12T14:30:00Z", [])).toContain("<b>2</b><span>days to go");
   });
 });
