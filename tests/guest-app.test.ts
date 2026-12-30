@@ -13,8 +13,8 @@ import { guestAppHtml, guestAppMessageHtml } from "@/lib/guestApp/page";
 const cfg = DEFAULT_GUEST_APP_CONFIG;
 
 describe("guest app plans", () => {
-  it("ships with sales off and four plans", () => {
-    expect(cfg.salesOn).toBe(false);
+  it("ships on sale with four plans", () => {
+    expect(cfg.salesOn).toBe(true);
     expect(cfg.plans.map((p) => p.planId)).toEqual(["free", "classic", "royal", "custom"]);
   });
   it("cleans admin config and falls back to defaults", () => {
@@ -141,8 +141,8 @@ describe("page shell", () => {
 });
 
 describe("under development notice", () => {
-  it("is on by default and switchable from the admin", () => {
-    expect(cleanGuestAppConfig(null).devNotice).toMatch(/Under development/);
+  it("is off by default and switchable from the admin", () => {
+    expect(cleanGuestAppConfig(null).devNotice).toBe("");
     expect(cleanGuestAppConfig({ devOn: true, devText: "Testing, please ignore" }).devNotice).toBe("Testing, please ignore");
     expect(cleanGuestAppConfig({ devOn: false, devText: "x" }).devNotice).toBe("");
   });

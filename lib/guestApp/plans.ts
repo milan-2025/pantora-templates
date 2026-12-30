@@ -1,7 +1,6 @@
 /**
  * Guest app plans (the wedding app guests open from WhatsApp, /w/<link>/<family>).
  * Admin → Guest app plans & prices can change names, prices and what each plan unlocks; these are the defaults.
- * Prices are suggestions from the Dec 2026 market report and stay off sale until salesOn is ticked.
  */
 export const GUEST_APP_FEATURES = ["schedule", "rsvp", "news", "letter", "chat", "stay", "camera", "gallery", "games"] as const;
 export type GuestAppFeature = (typeof GUEST_APP_FEATURES)[number];
@@ -26,7 +25,7 @@ export type GuestAppPlanConfig = {
   banner?: string;
   validityMonths: number;
   plans: GuestAppPlan[];
-  /** Line shown at the top of every guest screen while the app is being tested ("" = no notice). */
+  /** Line shown at the top of every guest screen when the admin turns it on, e.g. during maintenance ("" = no notice). */
   devNotice: string;
 };
 
@@ -48,7 +47,7 @@ export const DEFAULT_GUEST_APP_PLANS: GuestAppPlan[] = [
   {
     planId: "classic",
     name: "Classic",
-    price: 2999,
+    price: 1999,
     tagline: "For most weddings",
     families: 120,
     unlocks: [...BASE_FEATURES, "letter", "chat", "stay"],
@@ -57,7 +56,7 @@ export const DEFAULT_GUEST_APP_PLANS: GuestAppPlan[] = [
   {
     planId: "royal",
     name: "Royal",
-    price: 5999,
+    price: 3999,
     tagline: "The full wedding experience",
     badge: "Most loved",
     families: 300,
@@ -67,7 +66,7 @@ export const DEFAULT_GUEST_APP_PLANS: GuestAppPlan[] = [
   {
     planId: "custom",
     name: "Custom",
-    price: 9999,
+    price: 7999,
     tagline: "We set it up for you",
     families: 0,
     contactOnly: true,
@@ -76,7 +75,7 @@ export const DEFAULT_GUEST_APP_PLANS: GuestAppPlan[] = [
   },
 ];
 
-export const DEFAULT_GUEST_APP_CONFIG: GuestAppPlanConfig = { salesOn: false, validityMonths: 12, plans: DEFAULT_GUEST_APP_PLANS, devNotice: DEFAULT_DEV_NOTICE };
+export const DEFAULT_GUEST_APP_CONFIG: GuestAppPlanConfig = { salesOn: true, validityMonths: 12, plans: DEFAULT_GUEST_APP_PLANS, devNotice: "" };
 
 /** Plans from the admin global, falling back to the defaults for anything missing or broken. */
 export function cleanGuestAppConfig(raw: unknown): GuestAppPlanConfig {
@@ -99,10 +98,9 @@ export function cleanGuestAppConfig(raw: unknown): GuestAppPlanConfig {
     };
   });
   const months = Number(r.validityMonths);
-  // The "under development" notice is on unless the admin unticks it (missing = on, so a fresh site shows it).
-  const devOn = r.devOn === undefined || r.devOn === null ? true : Boolean(r.devOn);
-  const devNotice = devOn ? String(r.devText ?? "").trim().slice(0, 160) || DEFAULT_DEV_NOTICE : "";
-  return { salesOn: Boolean(r.salesOn), banner: r.banner ? String(r.banner) : undefined, validityMonths: months >= 1 && months <= 60 ? Math.round(months) : 12, plans, devNotice };
+  // Off unless the admin ticks it.
+  const devNotice = r.devOn ? String(r.devText ?? "").trim().slice(0, 160) || DEFAULT_DEV_NOTICE : "";
+  return { salesOn: r.salesOn === undefined || r.salesOn === null ? true : Boolean(r.salesOn), banner: r.banner ? String(r.banner) : undefined, validityMonths: months >= 1 && months <= 60 ? Math.round(months) : 12, plans, devNotice };
 }
 
 export const guestAppPlanOf = (cfg: GuestAppPlanConfig, id?: string | null) => cfg.plans.find((p) => p.planId === id) ?? cfg.plans[0];

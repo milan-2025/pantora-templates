@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "crypto";
 import type { Payload } from "payload";
 import { brandOf } from "@/lib/planner/pro";
 import { coupleNames, findInvite, guestSlugs, isLive, liveState, publicView, slugify, type InviteState } from "@/lib/invites";
@@ -10,7 +11,7 @@ import { PhotosError } from "@/lib/photos/core";
 import { cleanGuestAppConfig, guestAppPlanOf, type GuestAppFeature, type GuestAppPlanConfig } from "@/lib/guestApp/plans";
 import { outgrown } from "@/lib/ownLimits";
 import {
-  type AppSettings, type GuestStats, REACTIONS, SCREEN, TRIAL_HOURS, badgesOf, bingoBoard, bingoLines, bingoPool, cameraOpen, cleanMarks, cleanSettings, effectivePlan, emptyStats,
+  type AppSettings, type GuestStats, DEFAULT_LETTER, DEFAULT_LETTER_NO_CAMERA, REACTIONS, SCREEN, TRIAL_HOURS, badgesOf, bingoBoard, bingoLines, bingoPool, cameraOpen, cleanMarks, cleanSettings, effectivePlan, emptyStats,
   featuresOn, freeCell, fullCard, guessValue, guessWinners, letterFor, makeKey, readKey, readStamp, scoreOf, sideOf, stampCode, stayOf, tablesOf, swapCandidates, swapWait, weddingOver,
 } from "@/lib/guestApp/core";
 import { appSecret } from "@/lib/appSecret";
@@ -55,6 +56,34 @@ export function eventsOf(state: InviteState): AppEvent[] {
   return ev
     .map((e, i) => ({ id: str(e.pk, 60) || slugify(e.n) || `f${i}`, n: str(e.n, 80), d: str(e.d, 20), v: str(e.v, 200), x: str(e.x, 300), mp: /^https:\/\//.test(String(e.mp ?? "")) ? str(e.mp, 500) : "", ic: str(e.ic, 8) }))
     .sort((a, b) => (a.d || "9").localeCompare(b.d || "9"));
+}
+
+/* ---------- one write at a time ---------- */
+/**
+ * Runs writes that belong together one after another. Every game keeps one post per family, found and then saved, so
+ * two quick taps (or two phones of one family) at the same moment could otherwise make two posts, or lose one's change.
+ */
+const TURNS = new Map<string, Promise<unknown>>();
+export async function inTurn<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const run = (TURNS.get(key) ?? Promise.resolve()).then(fn, fn);
+  const tail = run.catch(() => null);
+  TURNS.set(key, tail);
+  try {
+    return await run;
+  } finally {
+    if (TURNS.get(key) === tail) TURNS.delete(key);
+  }
+}
+
+/** A family's side, remembered for a minute: every phone asks for the feed every few seconds. */
+const SIDES = new Map<string, { at: number; side: "bride" | "groom" | "" }>();
+async function sideOfFamily(payload: Payload, invite: Doc, family: string) {
+  const key = `${invite.id}:${family}`, have = SIDES.get(key);
+  if (have && Date.now() - have.at < 60_000) return have.side;
+  const side = sideOf((await plannerState(payload, invite))?.state, family);
+  if (SIDES.size > 5000) SIDES.clear();
+  SIDES.set(key, { at: Date.now(), side });
+  return side;
 }
 
 /* ---------- opening the app as a guest ---------- */
@@ -116,12 +145,13 @@ export async function openAsGuest(payload: Payload, slug: string, key: unknown):
     guestSlug = who;
   }
   const view = publicView(state, guestSlug, invite.plan);
-  if (family && !side) {
-    const ps = await plannerState(payload, invite);
-    side = sideOf(ps?.state, family);
-  }
+  if (family && !side) side = await sideOfFamily(payload, invite, family);
   return { ...base, who, name, family, side, events: eventsOf(view.state), state: view.state, guestSlug };
 }
+
+const camOpenOf = (ctx: GuestCtx) => Object.fromEntries(ctx.events.map((e) => [e.id, ctx.settings.camAlways || cameraOpen(e.d)]));
+/** Changes when the couple changes the names, date, functions or settings, so an app left open can fetch the new ones. */
+const revOf = (ctx: GuestCtx) => createHash("sha256").update(JSON.stringify([ctx.state.b, ctx.state.g, ctx.state.date, ctx.events, ctx.settings, ctx.features, ctx.side])).digest("base64url").slice(0, 10);
 
 const rooms = (ctx: Pick<GuestCtx, "side">) => ["all", ...(ctx.side ? [ctx.side] : [])];
 
@@ -155,13 +185,14 @@ export async function startView(payload: Payload, ctx: GuestCtx) {
     side: ctx.side,
     features: ctx.features,
     events: ctx.events,
-    letter: on("letter") ? letterFor(ctx.settings.letter, ctx.name, couple) : "",
+    letter: on("letter") ? letterFor(ctx.settings.letter === DEFAULT_LETTER && !on("camera") ? DEFAULT_LETTER_NO_CAMERA : ctx.settings.letter, ctx.name, couple) : "",
     stay,
     ids,
     table,
     shots: ctx.settings.shots,
     camAlways: ctx.settings.camAlways,
-    camOpen: Object.fromEntries(ctx.events.map((e) => [e.id, ctx.settings.camAlways || cameraOpen(e.d)])),
+    camOpen: camOpenOf(ctx),
+    rev: revOf(ctx),
     bingo,
     rooms: on("chat") ? rooms(ctx) : [],
     invite: `${siteUrl()}/i/${encodeURIComponent(ctx.invite.slug)}${ctx.guestSlug ? `/${ctx.guestSlug}` : ""}`,
@@ -205,7 +236,7 @@ async function tally(payload: Payload, appId: string): Promise<Tally> {
   const have = TALLY.get(appId);
   if (have && Date.now() - have.at < 4000) return have;
   const [posts, chats, photos] = await Promise.all([
-    payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { in: GAME_KINDS } }] }, pagination: false, depth: 0, overrideAccess: true }),
+    payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { in: GAME_KINDS } }] }, sort: "createdAt", pagination: false, depth: 0, overrideAccess: true }),
     payload.find({ collection: P, where: { and: [{ app: { equals: appId } }, { kind: { equals: "chat" } }, { status: { equals: "shown" } }] }, pagination: false, depth: 0, overrideAccess: true, select: { by: true } as never }),
     payload.find({ collection: "photo-items", where: { and: [{ guestApp: { equals: appId } }, { status: { in: ["ready", "review"] } }] }, pagination: false, depth: 0, overrideAccess: true, select: { appBy: true, status: true, guestName: true } as never }),
   ]);
@@ -287,7 +318,7 @@ export async function feed(payload: Payload, ctx: GuestCtx) {
     tally(payload, appId),
   ]);
   const news = newsDocs.docs as Doc[];
-  const out: Doc = { news: news.map(postOut) };
+  const out: Doc = { news: news.map(postOut), rev: revOf(ctx) };
   // Reactions on announcements and photos: counts for everyone, and this family's own.
   const reacts: Record<string, Record<string, number>> = {}, myReacts: Record<string, string> = {};
   for (const r of t.posts) {
@@ -313,6 +344,7 @@ export async function feed(payload: Payload, ctx: GuestCtx) {
     const used: Record<string, number> = {};
     for (const m of mine) used[m.appFn] = (used[m.appFn] ?? 0) + 1;
     out.used = used;
+    out.camOpen = camOpenOf(ctx);
     // Photos the couple still has to OK, so a guest knows a shot arrived even though it isn't in the gallery yet.
     out.waiting = mine.filter((m) => m.status === "review").length;
   }
@@ -468,11 +500,19 @@ export async function saveBingo(payload: Payload, ctx: GuestCtx, b: Doc) {
   need(ctx, "games");
   const fn = fnOf(ctx, b);
   const size = ctx.settings.bingoSize, free = freeCell(size, ctx.settings.bingoFree);
-  const marks = cleanMarks(b.marks, size * size).filter((i) => i !== free);
   const have = await mineOf(payload, ctx, "bingo", fn);
+  const old = cleanMarks(have?.data?.marks, size * size).filter((i) => i !== free);
+  // One square at a time (cell, on), so quick taps and a family's other phones add up. Apps opened before this send the whole card.
+  let marks = old;
+  if (b.cell !== undefined) {
+    const cell = Math.round(Number(b.cell));
+    if (!Number.isInteger(cell) || cell < 0 || cell >= size * size || cell === free) throw new GuestAppError("Pick a square on your card");
+    marks = cleanMarks(b.on ? [...old, cell] : old.filter((i) => i !== cell), size * size);
+  } else marks = cleanMarks(b.marks, size * size).filter((i) => i !== free);
   await upsert(payload, have, { app: ctx.app.id, kind: "bingo", fn, by: ctx.who, name: shownName(ctx, b.as), side: ctx.side, status: "shown", data: { ...(have?.data ?? {}), marks } });
   bust(ctx.app.id);
-  return { ok: true, lines: bingoLines(marks, size, free), full: fullCard(marks, size, free) };
+  const lines = bingoLines(marks, size, free), full = fullCard(marks, size, free);
+  return { ok: true, marks, lines, full, newLine: lines > bingoLines(old, size, free), newFull: full && !fullCard(old, size, free) };
 }
 
 /**
@@ -559,13 +599,16 @@ export async function song(payload: Payload, ctx: GuestCtx, b: Doc) {
   need(ctx, "games");
   if (!ctx.settings.songs) throw new GuestAppError("The couple hasn't turned on song requests.", 403);
   if (b.id) {
-    const p = (await payload.findByID({ collection: P, id: String(b.id), depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
-    if (!p || p.kind !== "song" || idOf(p.app) !== String(ctx.app.id) || p.status !== "shown") throw new GuestAppError("That song has gone.", 404);
-    const v: string[] = Array.isArray(p.data?.v) ? p.data.v : [];
-    const next = v.includes(ctx.who) ? v.filter((x) => x !== ctx.who) : [...v, ctx.who];
-    await payload.update({ collection: P, id: p.id, data: { data: { ...p.data, v: next } } as never, overrideAccess: true, depth: 0 });
-    bust(ctx.app.id);
-    return { ok: true, votes: next.length };
+    // Every family's vote is kept on the song itself, so votes for one song take turns.
+    return inTurn(`${ctx.app.id}:song:${b.id}`, async () => {
+      const p = (await payload.findByID({ collection: P, id: String(b.id), depth: 0, overrideAccess: true }).catch(() => null)) as Doc | null;
+      if (!p || p.kind !== "song" || idOf(p.app) !== String(ctx.app.id) || p.status !== "shown") throw new GuestAppError("That song has gone.", 404);
+      const v: string[] = Array.isArray(p.data?.v) ? p.data.v : [];
+      const next = v.includes(ctx.who) ? v.filter((x) => x !== ctx.who) : [...v, ctx.who];
+      await payload.update({ collection: P, id: p.id, data: { data: { ...p.data, v: next } } as never, overrideAccess: true, depth: 0 });
+      bust(ctx.app.id);
+      return { ok: true, votes: next.length };
+    });
   }
   const text = str(b.text, 80);
   if (text.length < 2) throw new GuestAppError("Type a song name");
@@ -756,6 +799,7 @@ export async function hostSummary(payload: Payload, invite: Doc | null, canEdit:
       plan: plan.planId,
       planName: plan.name,
       paidUntil: app.expiresAt ?? null,
+      paid: Boolean(paidPlan(cfg, app)),
       settings,
       features: featuresOn(cfg, app, settings),
       url: appUrl(String(invite.slug)),
@@ -882,7 +926,7 @@ export async function hostAction(payload: Payload, planner: Doc, invite: Doc | n
       const cfg = await getGuestAppConfig(payload);
       if (effectivePlan(cfg, app).planId !== "free") throw new PlannerError("Your plan already has everything in the trial.", 409);
       const until = new Date(Date.now() + TRIAL_HOURS * 3600_000).toISOString();
-      await payload.update({ collection: A, id: appId, data: { plan: "royal", expiresAt: until, trialUsed: true } as never, overrideAccess: true, depth: 0 });
+      await payload.update({ collection: A, id: appId, data: { plan: "royal", expiresAt: until, trialUsed: true, paymentStatus: "unpaid" } as never, overrideAccess: true, depth: 0 });
       return { ok: true, until };
     }
     case "photo": {
@@ -895,6 +939,23 @@ export async function hostAction(payload: Payload, planner: Doc, invite: Doc | n
     default:
       throw new PlannerError("Unknown action");
   }
+}
+
+/** The plan this wedding has paid for (or was given) and still has; null on Free and on the free trial. */
+export function paidPlan(cfg: GuestAppPlanConfig, app: Doc) {
+  const plan = effectivePlan(cfg, app);
+  return plan.planId !== "free" && (app.paymentStatus === "paid" || app.paymentStatus === "given") ? plan : null;
+}
+
+/** What a plan costs this wedding: moving up pays only the difference, and a plan they already have can't be bought again. */
+export function guestAppQuote(cfg: GuestAppPlanConfig, app: Doc, planId: string) {
+  const plan = guestAppPlanOf(cfg, planId);
+  if (plan.planId !== planId || plan.contactOnly || plan.price < 1) throw new PlannerError("Please pick a plan");
+  const have = paidPlan(cfg, app);
+  if (!have) return { plan, total: plan.price };
+  const rank = (id: string) => cfg.plans.findIndex((p) => p.planId === id);
+  if (rank(plan.planId) <= rank(have.planId)) throw new PlannerError("You already have this plan or a higher one.", 409);
+  return { plan, total: Math.max(1, plan.price - have.price) };
 }
 
 /** Payment for a guest app plan (from the planner): marks the app paid once Razorpay confirms. */

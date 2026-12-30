@@ -37,6 +37,35 @@ async function gaDo(body, ok) {
   catch (e) { toast(e.message); return null; }
 }
 
+/**
+ * Keeps what is typed in a card but not saved yet. The page is drawn again whenever guests chat, vote or play,
+ * which used to put the saved values back over a half-written letter or quiz.
+ */
+const GA_KEEP = new Map();
+function gaKeep(c, name) {
+  const boxes = $$('input,textarea,select', c), id = CLOUD.id + ':' + name, kept = GA_KEEP.get(id);
+  const val = x => x.type === 'checkbox' ? x.checked : x.value;
+  if (kept && kept.length === boxes.length) boxes.forEach((x, i) => {
+    if (kept[i] === undefined) return;
+    if (x.type === 'checkbox') x.checked = kept[i]; else x.value = kept[i];
+    const d = x.closest('details'); if (d) d.open = true;
+  });
+  const save = e => {
+    const i = boxes.indexOf(e.target); if (i < 0 || e.target.dataset.pack !== undefined) return;
+    let k = GA_KEEP.get(id); if (!k || k.length !== boxes.length) { k = boxes.map(() => undefined); GA_KEEP.set(id, k); }
+    k[i] = val(e.target);
+  };
+  c.addEventListener('input', save); c.addEventListener('change', save);
+  return c;
+}
+const gaSaved = name => GA_KEEP.set(CLOUD.id + ':' + name, null);
+
+/** The WhatsApp message that sends a link: it only names the parts this wedding's guests really get. */
+const gaPitch = A => {
+  const has = k => A.features.includes(k), more = [].concat(has('stay') ? 'your stay' : [], has('chat') ? 'a chat with everyone' : [], has('games') ? 'wedding bingo, polls and a quiz about us' : [], has('camera') ? 'a disposable camera for the functions' : []);
+  return 'your functions, venues and directions' + (more.length ? ', plus ' + (more.length > 1 ? more.slice(0, -1).join(', ') + ' and ' + more[more.length - 1] : more[0]) : '');
+};
+
 /** A family's guest app link, for WhatsApp messages ({app}). */
 function gaLink(g) {
   if (!GA.app || !GA.invite || !GA.invite.live) return '';
@@ -96,9 +125,13 @@ VIEWS.guestapp = function () {
 
 function gaPlansCard() {
   const cfg = GA.cfg || { plans: [] }, cur = GA.app ? GA.app.plan : '', owner = CLOUD.meta.role === 'owner';
+  // A paid plan can only move up, for the difference; on the free trial every plan is still for sale.
+  const paid = Boolean(GA.app && GA.app.paid), rank = id => cfg.plans.findIndex(p => p.planId === id), have = cfg.plans[rank(cur)];
+  const mine = p => p.planId === cur && (paid || !p.price), under = p => paid && rank(p.planId) < rank(cur);
+  const label = p => paid && have ? 'Upgrade for ' + inr(Math.max(1, p.price - have.price)) : 'Choose ' + p.name;
   const c = el('<div class="card"><h3>Guest app plans</h3>' + (cfg.banner ? '<div class="banner">' + esc(cfg.banner) + '</div>' : '') + '<div class="plans">' + cfg.plans.map(p =>
     '<div class="plan' + (p.badge ? ' hot' : '') + '">' + (p.badge ? '<span class="pb">' + esc(p.badge) + '</span>' : '') + '<h3>' + esc(p.name) + '</h3><div class="pp">' + (p.price ? (p.contactOnly ? 'from ' : '') + inr(p.price) : 'Free') + '</div><div class="note">' + esc(p.tagline || '') + '</div><ul>' + p.features.map(x => '<li>' + esc(x.text) + '</li>').join('') + '</ul>' +
-    (p.planId === cur ? '<p class="note"><b>Your plan</b></p>' : p.price && cfg.salesOn && owner && !p.contactOnly && GA.app ? '<button class="btn pri wide keep" data-gabuy="' + esc(p.planId) + '">Choose ' + esc(p.name) + '</button>' : p.price ? '<p class="note">' + (cfg.salesOn && !p.contactOnly ? (GA.app ? 'Only the owner can buy a plan.' : 'Switch the app on first.') : 'Message us to get this plan.') + '</p>' : '') + '</div>').join('') + '</div></div>');
+    (mine(p) ? '<p class="note"><b>Your plan</b></p>' : under(p) ? '' : p.price && cfg.salesOn && owner && !p.contactOnly && GA.app ? '<button class="btn pri wide keep" data-gabuy="' + esc(p.planId) + '">' + esc(label(p)) + '</button>' : p.price ? '<p class="note">' + (cfg.salesOn && !p.contactOnly ? (GA.app ? 'Only the owner can buy a plan.' : 'Switch the app on first.') : 'Message us to get this plan.') + '</p>' : '') + '</div>').join('') + '</div></div>');
   $$('[data-gabuy]', c).forEach(b => b.onclick = async () => {
     b.disabled = true; const label = b.textContent; b.textContent = 'Opening payment…';
     try {
@@ -170,6 +203,7 @@ function gaSettingsCard(A) {
     if (!confirm('Fill bingo squares and the quiz from the “' + pk.name + '” pack? It replaces what is in those boxes now (nothing is saved until you press Save).')) return;
     c.querySelector('[data-bingo]').value = pk.bingo.join('\n');
     c.querySelector('[data-quiz]').value = pk.quiz.map(q => q + ' | *The right answer | Another answer | Another answer').join('\n');
+    ['[data-bingo]', '[data-quiz]'].forEach(q => c.querySelector(q).dispatchEvent(new Event('input', { bubbles: true })));
     toast('Filled. Edit the quiz answers, then Save.');
   };
   c.querySelector('[data-save]').onclick = () => gaDo({ op: 'settings', settings: {
@@ -188,8 +222,8 @@ function gaSettingsCard(A) {
     qotd: c.querySelector('[data-qotd]').value,
     blessings: c.querySelector('[data-bless]').value,
     songs: c.querySelector('[data-songs]').checked, joota: c.querySelector('[data-joota]').checked, recap: c.querySelector('[data-recap]').checked
-  } }, 'Saved. Guests see it next time they open the app.');
-  return c;
+  } }, 'Saved. Guests see it in a few seconds.').then(r => { if (r) { gaSaved('settings'); requestRender(); } });
+  return gaKeep(c, 'settings');
 }
 
 /** Running the games live: polls and predictions, the leaderboard, joota chupai. */
@@ -263,16 +297,16 @@ function gaNewsCard(A, can) {
   const c = el('<div class="card"><h3>📣 Announcements</h3>' + (can ? '<p class="note">Shows at the top of every guest’s app, e.g. “Baraat leaves at 6:30 from the hotel lobby”.</p><textarea class="inp" rows="3" maxlength="600" data-news placeholder="Write an announcement"></textarea><div class="bar" style="margin:8px 0 12px"><button class="btn pri" data-post>Post to all guests</button></div>' : '') +
     (news.length ? news.map(p => '<div class="hb" style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#eee)"><div style="flex:1;white-space:pre-wrap' + (p.status === 'hidden' ? ';opacity:.5' : '') + '">' + esc(p.text) + '<div class="note">' + esc(ago(p.at)) + (p.status === 'hidden' ? ' · hidden' : '') + '</div></div>' + (can ? '<button class="btn sm" data-pin="' + p.id + '" data-on="' + (p.pin ? '' : '1') + '">' + (p.pin ? 'Unpin' : '📌 Pin') + '</button> <button class="btn sm" data-tog="' + p.id + '" data-st="' + p.status + '">' + (p.status === 'hidden' ? 'Show' : 'Hide') + '</button>' : '') + '</div>').join('') : '<p class="note">No announcements yet.</p>') + '</div>');
   $$('[data-pin]', c).forEach(x => x.onclick = () => gaDo({ op: 'pin', id: x.dataset.pin, on: Boolean(x.dataset.on) }, x.dataset.on ? 'Pinned' : 'Unpinned'));
-  const b = c.querySelector('[data-post]'); if (b) b.onclick = () => { const t = c.querySelector('[data-news]').value.trim(); if (!t) return toast('Write the announcement first'); gaDo({ op: 'news', text: t }, 'Posted to every guest'); };
+  const b = c.querySelector('[data-post]'); if (b) b.onclick = () => { const t = c.querySelector('[data-news]').value.trim(); if (!t) return toast('Write the announcement first'); b.disabled = true; gaSaved('news'); gaDo({ op: 'news', text: t }, 'Posted to every guest').then(r => { if (!r) b.disabled = false; }); };
   $$('[data-tog]', c).forEach(x => x.onclick = () => gaDo({ op: x.dataset.st === 'hidden' ? 'show' : 'hide', id: x.dataset.tog }));
-  return c;
+  return gaKeep(c, 'news');
 }
 
 function gaJoinsCard(A) {
   const pend = A.joins.filter(j => j.status === 'pending'), ok = A.joins.filter(j => j.status === 'approved');
   if (!pend.length && !ok.length) return el('<div class="card"><h3>🙋 Join requests</h3><p class="note">Nobody has asked to join yet. People without a family link can ask at ' + esc(A.url.replace(/^https?:\/\//, '')) + '.</p></div>');
   const row = j => '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#eee)"><div style="flex:1;min-width:180px"><b>' + esc(j.name) + '</b> ' + (j.side ? pill(j.side === 'bride' ? 'Bride’s side' : 'Groom’s side') : '') + (j.phone ? ' <span class="note">' + esc(j.phone) + '</span>' : '') + (j.note ? '<div class="note">' + esc(j.note) + '</div>' : '') + '</div>' +
-    (j.status === 'pending' ? '<button class="btn sm pri" data-ok="' + j.id + '">Let in</button><button class="btn sm" data-no="' + j.id + '">Decline</button>' : '<button class="btn sm" data-copy="' + esc(j.link) + '">Copy link</button>' + (j.phone ? ' <a class="btn sm" target="_blank" rel="noopener" href="' + esc(waHref(j.phone, 'Here is your link to our wedding app, with the schedule, games and a disposable camera: ' + j.link)) + '">💬 WhatsApp</a>' : '')) + '</div>';
+    (j.status === 'pending' ? '<button class="btn sm pri" data-ok="' + j.id + '">Let in</button><button class="btn sm" data-no="' + j.id + '">Decline</button>' : '<button class="btn sm" data-copy="' + esc(j.link) + '">Copy link</button>' + (j.phone ? ' <a class="btn sm" target="_blank" rel="noopener" href="' + esc(waHref(j.phone, 'Here is your link to our wedding app: ' + gaPitch(A) + '. No download, just open: ' + j.link)) + '">💬 WhatsApp</a>' : '')) + '</div>';
   const c = el('<div class="card"><h3>🙋 Join requests' + (pend.length ? ' <small>' + pend.length + ' waiting</small>' : '') + '</h3>' + pend.map(row).join('') + (ok.length ? '<p class="note" style="margin-top:12px">Let in (they open the app from the same page; their link is here too):</p>' + ok.map(row).join('') : '') + '</div>');
   $$('[data-ok]', c).forEach(b => b.onclick = () => gaDo({ op: 'approve', id: b.dataset.ok }, 'Let in. Their page opens the app by itself.'));
   $$('[data-no]', c).forEach(b => b.onclick = () => gaDo({ op: 'decline', id: b.dataset.no }, 'Declined'));
@@ -285,7 +319,7 @@ function gaLinksCard(A) {
   if (!links.length) return el('<div class="card"><h3>👨‍👩‍👧 Family links</h3><p class="note">Add families to your guest list (and to the invite) to get their links.</p></div>');
   const fam = k => d().groups.get(k) || [];
   const c = el('<div class="card"><h3>👨‍👩‍👧 Family links <small>' + links.length + '</small></h3><p class="note">Each link opens that family’s own app. Sending it from here opens WhatsApp with the message ready; you press send.</p><div class="tw"><table class="tbl"><thead><tr><th>Family</th><th></th></tr></thead><tbody>' +
-    links.map((l, i) => { const g = fam(l.k || l.n)[0], phone = g && g.phone; return '<tr><td>' + esc(l.n) + (l.included ? '' : ' ' + pill('Not in your plan', 'warn')) + '</td><td style="white-space:nowrap;text-align:right">' + (l.included ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(l.link) + '">Open</a> <button class="btn sm" data-cp="' + i + '">Copy</button>' + (phone ? ' <a class="btn sm" target="_blank" rel="noopener" href="' + esc(waHref(phone, 'Namaste ' + l.n + '! 💛 Here is your family’s own wedding app: your schedule and stay, plus wedding bingo, live polls, a quiz about us and a disposable camera for the functions. No download, just open: ' + l.link)) + '">💬</a>' : '') : '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>');
+    links.map((l, i) => { const g = fam(l.k || l.n)[0], phone = g && g.phone; return '<tr><td>' + esc(l.n) + (l.included ? '' : ' ' + pill('Not in your plan', 'warn')) + '</td><td style="white-space:nowrap;text-align:right">' + (l.included ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(l.link) + '">Open</a> <button class="btn sm" data-cp="' + i + '">Copy</button>' + (phone ? ' <a class="btn sm" target="_blank" rel="noopener" href="' + esc(waHref(phone, 'Namaste ' + l.n + '! 💛 Here is your family’s own wedding app: ' + gaPitch(A) + '. No download, just open: ' + l.link)) + '">💬</a>' : '') : '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>');
   $$('[data-cp]', c).forEach(b => b.onclick = () => gaCopy(links[+b.dataset.cp].link));
   return c;
 }

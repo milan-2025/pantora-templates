@@ -37,7 +37,7 @@ const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 const FAQS = [
   { question: "Can I try it before I pay?", answer: "Yes. Design the whole invite free and make a preview link to open on your phone or show close family. It has a Pandora Templates watermark and doesn’t save replies. You pay once, when you want to send it." },
   { question: "What do guests need?", answer: "Only the link. It opens in their phone’s browser from WhatsApp, with the date, the venue map and a reply form. No app and no account." },
-  { question: "Which languages can I use?", answer: "English, Hindi, Gujarati, Marathi, Tamil, Telugu, Bengali, Punjabi, Kannada and Malayalam. The invitation line changes to match your function in each of them." },
+  { question: "Which languages can I use?", answer: "Hindi and English. The invitation line changes to match your function in both." },
   { question: "Can I put more than one function in it?", answer: "Yes. Add a puja in the morning and dinner at night, each with its own time and place." },
   { question: "I already have a wedding invite. Is this separate?", answer: "Yes. It’s a new invite with its own link, and your wedding invite isn’t touched. If the function is part of the wedding, such as the Haldi or Sangeet, add it to your wedding invite instead: it’s included there." },
 ];
@@ -80,7 +80,7 @@ export default async function Page() {
           </div>
           <div>
             <h2 className="font-display text-4xl text-plum">Your look, your language</h2>
-            <p className="mt-4 max-w-lg text-charcoal/75">22 themes, 8 colours and 10 languages. Add photos, choose the music, and change anything after you’ve sent it: the link stays the same.</p>
+            <p className="mt-4 max-w-lg text-charcoal/75">22 themes and 8 colours, in Hindi or English. Add photos, choose the music, and change anything after you’ve sent it: the link stays the same.</p>
           </div>
         </div>
       </section>

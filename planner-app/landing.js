@@ -150,6 +150,19 @@ function lpMarkup(brand, variant, year) {
         '<div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74">' + lpI('check', 16) + '</i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B">' + lpI('heart', 16) + '</i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">' + lpI('mail', 16) + '</i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div>' +
     '</div></section>' +
 
+    // GUEST APP (planner-app/guestapp.js; guests open it from the published invite)
+    '<section class="lp-sec" id="lp-guestapp"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Wedding guest app</p><h2>An app for your guests, <em>with nothing to download.</em></h2>' +
+      '<p>Send each family one link on WhatsApp. It opens like an app, in Hindi or English, and answers the questions you would otherwise get by phone.</p><ul class="lp-ticks">' +
+      '<li><b>Only their functions</b>, with the time, dress code, directions and a calendar reminder</li>' +
+      '<li>Their <b>hotel, room and pickup</b>, and the table they are seated at</li>' +
+      '<li>A <b>disposable camera</b>: a few shots each per function, saved to your photo gallery</li>' +
+      '<li><b>Games for the whole hall:</b> wedding bingo, a quiz about you two, live polls, song requests and bride’s side vs groom’s side</li>' +
+      '<li>Guest chat, a blessings wall, your announcements, and a big-screen view for the venue</li></ul>' +
+      '<p class="note"><b>Free for your first <span data-ga-free>10</span> families:</b> functions, RSVP and announcements. <span data-ga-from>Stay details, chat, games and the camera come with a guest app plan.</span> It opens from your published wedding invite.</p>' +
+      '<div class="lp-ctas">' + lpCta('Start planning, free', '', 'guest app') + '</div></div>' +
+      '<div style="display:grid;justify-items:center">' + lpPhone('guestapp', 'The wedding guest app on a phone: a family’s bingo board, with the camera, chat and games tabs') + '</div>' +
+    '</div></section>' +
+
     // PHOTO GALLERY (the gallery from /photos, inside the planner)
     '<section class="lp-sec"><div class="lp-w lp-split"><div><p class="lp-eyebrow">Included · Wedding photo gallery</p><h2>All your wedding photos, <em>in one private link.</em></h2>' +
       '<p>Every planner comes with a free wedding photo gallery, right inside the app. Albums for every function, a QR code for the venue and one link to share on WhatsApp.</p><ul class="lp-ticks">' +
@@ -290,6 +303,9 @@ function lpFill(root, c) {
   // Planner + Invite bundle (price from the admin)
   const bundle = c.bundle && c.bundle.on ? c.bundle : null;
   const fam = paid.find(p => p.planId === 'family');
+  const gs = c.guestApp || {}, gf = $('[data-ga-free]', root), gp = $('[data-ga-from]', root);
+  if (gf && gs.freeFamilies) gf.textContent = gs.freeFamilies;
+  if (gp && gs.chatFrom && gs.gamesFrom) gp.textContent = 'Stay details and chat start at ' + inr(gs.chatFrom) + ', and games and the camera at ' + inr(gs.gamesFrom) + ', paid once for the wedding.';
   const bb = $('[data-lp-bundle]', root);
   if (bundle && bb) {
     const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;

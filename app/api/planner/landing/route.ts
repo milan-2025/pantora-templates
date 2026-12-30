@@ -3,6 +3,8 @@ import { route } from "@/lib/planner/http";
 import { getPlans } from "@/lib/planner/server";
 import { bundleInfo, packInfo } from "@/lib/invitePlanner";
 import { getPhotoPlans, planOf } from "@/lib/photos/plans";
+import { getGuestAppConfig } from "@/lib/guestApp/server";
+import { guestAppPlanOf } from "@/lib/guestApp/plans";
 import { getPlanConfig } from "@/lib/invites";
 import { SAMPLE_TESTIMONIALS } from "@/globals/PlannerLanding";
 import { getReviews } from "@/lib/reviewsServer";
@@ -28,12 +30,17 @@ export const GET = route(async () => {
   const photoCfg = await getPhotoPlans(payload);
   const photo = planOf(photoCfg, pack.photoPlan);
   const freePhotos = planOf(photoCfg, "free");
+  const guestApp = await getGuestAppConfig(payload);
+  // The cheapest plan on sale that has a part of the app, so the page never quotes a price that doesn't include it.
+  const cheapest = (part: "chat" | "games") => (guestApp.salesOn ? guestApp.plans.filter((p) => p.price > 0 && !p.contactOnly && p.unlocks.includes(part)).map((p) => p.price).sort((a, b) => a - b)[0] ?? null : null);
   return {
     plans,
     bundle: { on: bundle.on, price: bundle.price, invitePremium: Number(premium?.price) || null },
     pack: { on: pack.on, price: pack.price, photoPlanName: photo.name, photoPrice: photo.price },
     // Every planner includes a free photo gallery (its free days start with the first photo).
     photos: { freeMax: freePhotos.maxPhotos, freeDays: freePhotos.freeDays, freeGraceDays: photoCfg.freeGraceDays, paidGraceDays: photoCfg.paidGraceDays },
+    // The wedding guest app: families on its free plan, and what chat and stay details, then games and the camera, start at.
+    guestApp: { freeFamilies: guestAppPlanOf(guestApp, "free").families, chatFrom: cheapest("chat"), gamesFrom: cheapest("games") },
     offerText: String(g.offerText ?? "").trim() || null,
     whatsapp,
     // Ticked ones from the landing-page settings, then ticked ones sent from inside the planner (Content → Reviews).

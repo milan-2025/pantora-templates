@@ -60,6 +60,10 @@ export type BoardSize = 3 | 4 | 5;
 /** A quiz question: q, the options, and the right option's index. */
 export type QuizQ = { q: string; o: string[]; a: number };
 
+/** The starting letter for plans without the camera. */
+export const DEFAULT_LETTER_NO_CAMERA =
+  "Dear {name},\n\nWe can't wait to celebrate with you. This little app has everything you need for the wedding: where to be, when, and how to get there.\n\nWith love,\n{couple}";
+
 export const DEFAULT_LETTER =
   "Dear {name},\n\nWe can't wait to celebrate with you. This little app has everything you need for the wedding: where to be and when, your stay, and a camera to capture the moments we miss.\n\nWith love,\n{couple}";
 

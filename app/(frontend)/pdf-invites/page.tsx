@@ -58,7 +58,7 @@ const FAQS = [
   { question: "Can I add more events?", answer: "Yes, up to 30. Tap a suggested function or add your own, and it gets its own page in the PDF. Every theme has cards for the engagement, Mehendi, Haldi, Sangeet, prayers, the ceremony, the reception and any other event." },
   { question: "Can I change the verse or symbol on a religious theme?", answer: "Yes. The opening line, verse, invitation line and symbol can each be changed or removed in the Cover tab. If your family or place of worship prefers certain words, use theirs." },
   { question: "Can I change the theme later?", answer: "Yes. Pick another theme in the Look tab whenever you like. It changes the artwork and colours on every card and keeps all your details. Press Save for guests and each family’s PDF link opens the new look." },
-  { question: "Can I write names in Hindi or Punjabi?", answer: "Yes. Names, venues and messages can be in Hindi, Punjabi, Gujarati, Bengali, Tamil, Telugu, Kannada or Malayalam as well as English." },
+  { question: "Can I write names in Hindi?", answer: "Yes. Names, venues and messages can be in Hindi or English." },
 ];
 
 /** pandoratemplates.com/pdf-invites: the PDF invite maker. Same plans as the invite website (/shaadi). */
