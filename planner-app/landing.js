@@ -58,7 +58,7 @@ function lpPhone(src, alt, eager) {
 }
 
 const LP_FEATURES = [
-  ['guests', 'Guests & RSVP', 'Every family and every function, in one list.', ['Bring your list in at once: paste it from Excel, or import your phone contacts', 'Families grouped by bride’s side and groom’s side', 'RSVP per function: who’s coming to Haldi, who’s only at the Reception', 'Send your invite on WhatsApp in one tap, with each family’s own invite link, and see who still hasn’t got it', 'Ready WhatsApp messages for invites, reminders and thank-yous, sent one family after another: tap, send, next', 'Guests entered twice found and merged in one click, wrong phone numbers flagged']],
+  ['guests', 'Guests & RSVP', 'Every family and every function, in one list.', ['Bring your list in at once: paste it from Excel, or import your phone contacts. A “No. of guests” column is read too', 'Add a whole family by its head (“Sharma uncle +4”), then answer the RSVP for all of them in one tap', 'Families grouped by bride’s side and groom’s side', 'RSVP per function: who’s coming to Haldi, who’s only at the Reception', 'Send your invite on WhatsApp in one tap, with each family’s own invite link, and see who still hasn’t got it', 'Ready WhatsApp messages for invites, reminders and thank-yous, sent one family after another: tap, send, next', 'Guests entered twice found and merged in one click, wrong phone numbers flagged']],
   ['functions', 'Every function', 'From Roka to Vidaai, all set up.', ['Roka, Haldi, Mehndi, Sangeet, Baraat & Milni, Pheras, Reception…', 'Starter plans for Punjabi, Marwari, Gujarati, Bengali and South Indian weddings, with their own functions, rituals and tasks; two traditions in one wedding work too', 'Rename, switch off, or add your own functions', 'Date, time and countdown for each', 'Day-of run sheet: who does what, when', 'On the day: what’s on now and what’s next, and a nudge 15 minutes before your part', 'Send each vendor just their timings, place and contact on WhatsApp']],
   ['budget', 'Budget', 'Planned, committed and paid, side by side.', ['Your total budget split into categories, ready to adjust', 'Planned vs committed vs paid, for every line', 'Warns you before a category goes over', 'What the bride’s family and the groom’s family have each paid and still have to pay']],
   ['vendors', 'Vendors & quotes', 'Three caterers, three quotes? Compare them side by side.', ['Log every quote with contact, rating and notes', 'Compare quotes for the same job and pick one', 'The chosen vendor flows straight into your budget', 'Keep photos of quotes and signed contracts with each vendor']],
@@ -148,6 +148,19 @@ function lpMarkup(brand, variant, year) {
       '<div class="lp-ctas">' + lpCta('Plan & invite, free', '', 'invite') + '<a class="lp-link" href="/shaadi" target="_blank" rel="noopener">See invite designs →</a></div></div>' +
       '<div class="lp-invmock" aria-hidden="true"><div class="lp-invcard"><small>Together with their families</small><b>Aanya &amp; Rohan</b><span>request the pleasure of your company</span><div class="lp-invfn"><i>Mehendi · 12 Feb</i><i>Wedding · 14 Feb</i></div><em>Dear Sharma family</em></div>' +
         '<div class="lp-famcard lp-invfeed"><div class="lp-act"><i style="background:#1F7A74">' + lpI('check', 16) + '</i><div><b>Sharma family</b> replied: 4 coming<small>Mehendi, Wedding · veg · just now</small></div></div><div class="lp-act"><i style="background:#F2A93B">' + lpI('heart', 16) + '</i><div><b>Verma ji</b> left a blessing<small>“Bahut bahut badhai!” · 5 min ago</small></div></div><div class="lp-act"><i style="background:#552C69">' + lpI('mail', 16) + '</i><div><b>12 families</b> got their invite<small>Sent from the Guest List · today</small></div></div></div></div>' +
+    '</div></section>' +
+
+    // GUEST APP (planner-app/guestapp.js; guests open it from the published invite)
+    '<section class="lp-sec" id="lp-guestapp"><div class="lp-w lp-split"><div><p class="lp-eyebrow">New · Wedding guest app</p><h2>An app for your guests, <em>with nothing to download.</em></h2>' +
+      '<p>Send each family one link on WhatsApp. It opens like an app, in Hindi or English, and answers the questions you would otherwise get by phone.</p><ul class="lp-ticks">' +
+      '<li><b>Only their functions</b>, with the time, dress code, directions and a calendar reminder</li>' +
+      '<li>Their <b>hotel, room and pickup</b>, and the table they are seated at</li>' +
+      '<li>A <b>disposable camera</b>: a few shots each per function, saved to your photo gallery</li>' +
+      '<li><b>Games for the whole hall:</b> wedding bingo, a quiz about you two, live polls, song requests and bride’s side vs groom’s side</li>' +
+      '<li>Guest chat, a blessings wall, your announcements, and a big-screen view for the venue</li></ul>' +
+      '<p class="note"><b>Free for your first <span data-ga-free>10</span> families:</b> functions, RSVP and announcements. <span data-ga-from>Stay details, chat, games and the camera come with a guest app plan.</span> It opens from your published wedding invite.</p>' +
+      '<div class="lp-ctas">' + lpCta('Start planning, free', '', 'guest app') + '</div></div>' +
+      '<div style="display:grid;justify-items:center">' + lpPhone('guestapp', 'The wedding guest app on a phone: a family’s bingo board, with the camera, chat and games tabs') + '</div>' +
     '</div></section>' +
 
     // PHOTO GALLERY (the gallery from /photos, inside the planner)
@@ -290,6 +303,9 @@ function lpFill(root, c) {
   // Planner + Invite bundle (price from the admin)
   const bundle = c.bundle && c.bundle.on ? c.bundle : null;
   const fam = paid.find(p => p.planId === 'family');
+  const gs = c.guestApp || {}, gf = $('[data-ga-free]', root), gp = $('[data-ga-from]', root);
+  if (gf && gs.freeFamilies) gf.textContent = gs.freeFamilies;
+  if (gp && gs.chatFrom && gs.gamesFrom) gp.textContent = 'Stay details and chat start at ' + inr(gs.chatFrom) + ', and games and the camera at ' + inr(gs.gamesFrom) + ', paid once for the wedding.';
   const bb = $('[data-lp-bundle]', root);
   if (bundle && bb) {
     const save = fam && c.bundle.invitePremium ? fam.price + c.bundle.invitePremium - bundle.price : 0;

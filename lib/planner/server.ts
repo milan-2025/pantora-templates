@@ -40,7 +40,7 @@ export const DEFAULT_PLANNER_PLANS = [
   {
     name: "Free trial", planId: "trial", isTrial: true, active: false, price: 0, durationDays: 31, collaborators: 2, sortOrder: 0,
     tagline: "Try everything for 31 days", badge: "",
-    features: [{ text: "All planner screens" }, { text: "Up to 30 guests" }, { text: "You + 3 family members" }, { text: "Saved to the cloud" }],
+    features: [{ text: "All planner screens" }, { text: "Up to 30 guests" }, { text: "You + 2 family members" }, { text: "Saved to the cloud" }],
     limits: { guests: 30, vendors: 25, payments: 25, hotels: 5, vehicles: 5, shopping: 20, shagun: 20, runsheet: 20 },
   },
   {

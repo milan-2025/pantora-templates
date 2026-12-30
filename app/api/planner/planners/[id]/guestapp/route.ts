@@ -4,8 +4,7 @@ import { body, route } from "@/lib/planner/http";
 import { openPlanner } from "@/lib/planner/server";
 import { linkedInvite } from "@/lib/invitePlanner";
 import { getPaymentProvider } from "@/lib/payments";
-import { appOfInvite, getGuestAppConfig, hostAction, hostSummary, markGuestAppPaid } from "@/lib/guestApp/server";
-import { guestAppPlanOf } from "@/lib/guestApp/plans";
+import { appOfInvite, getGuestAppConfig, guestAppQuote, hostAction, hostSummary, markGuestAppPaid } from "@/lib/guestApp/server";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
 /**
@@ -46,16 +45,15 @@ export const POST = route(async (req, { id }) => {
     }
     const cfg = await getGuestAppConfig(payload);
     if (!cfg.salesOn) throw new PlannerError("Guest app plans aren't on sale online yet. Please message us to get one.", 409);
-    const plan = guestAppPlanOf(cfg, String(b.plan ?? ""));
-    if (plan.planId !== b.plan || plan.contactOnly || plan.price < 1) throw new PlannerError("Please pick a plan");
+    const { plan, total } = guestAppQuote(cfg, app, String(b.plan ?? ""));
     const order = await getPaymentProvider().createOrder({
-      amount: plan.price,
+      amount: total,
       currency: "INR",
       customer: { name: doc.names || "Wedding guest app", email: doc.ownerEmail, phone: "", city: "" } as never,
       description: `Wedding guest app – ${plan.name} plan`,
     });
-    await payload.update({ collection: "guest-apps", id: app.id, data: { orderId: order.orderId, orderPlan: plan.planId, orderAmount: plan.price, orderPaid: false, checkoutAt: new Date().toISOString() } as never, overrideAccess: true, depth: 0 });
-    return { orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total: plan.price };
+    await payload.update({ collection: "guest-apps", id: app.id, data: { orderId: order.orderId, orderPlan: plan.planId, orderAmount: total, orderPaid: false, checkoutAt: new Date().toISOString() } as never, overrideAccess: true, depth: 0 });
+    return { orderId: order.orderId, provider: order.provider, clientData: order.clientData ?? null, total };
   }
   return hostAction(payload, doc, invite, b);
 });

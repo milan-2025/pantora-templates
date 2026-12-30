@@ -42,8 +42,6 @@ const THEMES = [
   { id: "haveli", name: "Haveli", tag: "Build the house, floor by floor", bg1: "#7a3a2c", bg2: "#d9705c", tx: "#fff3d6", hl: "#f9bf3b" },
 ];
 
-/** The languages the editor writes the invite in. */
-const LANGUAGES = ["English", "Hindi", "Gujarati", "Marathi", "Tamil", "Telugu", "Bengali", "Punjabi", "Kannada", "Malayalam"];
 
 const FAQ: [string, string][] = [
   ["Do I pay before I start?", "No. Design the whole invite for free and see exactly how guests will see it. You pay only when you want to publish it on your own link."],
@@ -51,7 +49,7 @@ const FAQ: [string, string][] = [
   ["How do guests open it?", "It is a link, like pandoratemplates.com/i/aditi-kabir. Send it on WhatsApp, Instagram or SMS. Guests don't need an app or an account."],
   ["Can I change things after sending it?", "Yes. Change a venue, a time or a photo whenever you like. Everyone who opens the link sees the latest version."],
   ["Can some guests see only some functions?", "On Premium and Royal, yes. Keep the Haldi for family only and send everyone else the Sangeet and the wedding."],
-  ["Which languages can I write it in?", `Any of ${LANGUAGES.length}: ${LANGUAGES.join(", ")}. Pick one in the editor and the invite's words (the greeting, the RSVP, the countdown) change to it.`],
+  ["Which languages can I write it in?", "Hindi or English. Pick one in the editor and the invite's words (the greeting, the RSVP, the countdown) change to it."],
   ["Can I use it with the wedding planner?", "Yes. Every Pandora wedding planner has a Wedding Invite page with this same editor inside it. Design it there for free, choose which family members may edit it, and RSVPs land straight in your guest list. Publishing still needs a plan, or the Shaadi Pack."],
 ];
 
@@ -318,15 +316,19 @@ ${opts.banner ? `<div class="banner">${esc(opts.banner)}</div>` : ""}
     <div><h3>Every function, its own page</h3><p>Haldi, Mehendi, Sangeet, Pheras, Reception. Each with time, venue, dress code and directions.</p></div>
     <div><h3>RSVPs without phone calls</h3><p>Guests tap to reply and say how many are coming. You see the headcount for each function.</p></div>
     <div><h3>The right functions for the right guests</h3><p>Send family a link with the Haldi, and friends a link with the Sangeet and the wedding.</p></div>
-    <div><h3>In your language</h3><p>${LANGUAGES.length} languages: ${LANGUAGES.slice(1).join(", ")} and English.</p></div>
+    <div><h3>In Hindi or English</h3><p>Pick one, and the greeting, the RSVP and the countdown are all written in it.</p></div>
     <div><h3>Change it any time</h3><p>Venue moved? Update it once and everyone who opens the link sees the new one.</p></div>
-    <div><h3>A reel for your status</h3><p>On Royal, download a short video invite for Instagram and WhatsApp status.</p></div>
+    <div><h3>A PDF card too</h3><p>Every plan includes <a href="/pdf-invites">PDF invites</a>: illustrated cards for your functions, with buttons for directions, the calendar and the RSVP.</p></div>
+    <div><h3>A reel for your status</h3><p>The four game themes come with a reel you can save as a video, on every plan. On Royal, every theme does.</p></div>
+    <div><h3>A game your guests can play</h3><p>Pick Khel, Baraat, Udaan or Haveli and one invite becomes three: a one-tap game that gives away your date bit by bit, a reel you can save as a video, and the invitation page. All three are in every plan.</p></div>
+    <div><h3>A guest app, with nothing to download</h3><p>Make your invite in the <a href="/planner#lp-guestapp">wedding planner</a> and every family can also get its own wedding app: their functions, stay, a camera, chat and games.</p></div>
+    <div><h3>Try the link before you pay</h3><p>Make a free preview link and open it on your phone, or send it to close family to check.</p></div>
   </div>
 </div></section>
 
 <section class="gal" id="themes"><div class="w">
   <h2>${THEMES.length} looks, for every kind of wedding</h2>
-  <p class="intro">Hindu, Sikh, Muslim, Christian, Bengali, Gujarati, Marathi, Tamil and Kerala weddings, royal palace and beach looks, plus reel-style themes with scenes that move. Each one opens the editor with a sample invite already filled in, so you can scroll it on a phone before you type a word. Colours, fonts and music can all be changed.</p>
+  <p class="intro">Hindu, Sikh, Muslim, Christian, Bengali, Gujarati, Marathi, Tamil and Kerala weddings, royal palace and beach looks, plus reel-style themes with scenes that move. Newest: a watercolour guests paint with a tap, an evening lit by a diya, a train ticket in each guest’s name, and four you can play as a game. Each one opens the editor with a sample invite already filled in, so you can scroll it on a phone before you type a word. Colours, fonts and music can all be changed.</p>
   <div class="tgrid">
     ${THEMES.map((t) => `<a class="tcard" href="${esc(withTheme(t.id))}"><div class="tprev" style="background:linear-gradient(170deg,${t.bg1},${t.bg2});color:${t.tx}"><small style="color:${t.hl}">Save the date</small><strong>Aanya <span style="color:${t.hl}">&amp;</span> Rohan</strong><em>14 February 2027</em></div><div class="tmeta"><b>${esc(t.name)}</b><small class="ttag">${esc(t.tag)}</small><span>Try this theme →</span></div></a>`).join("")}
   </div>

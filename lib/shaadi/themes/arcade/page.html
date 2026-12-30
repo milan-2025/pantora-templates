@@ -811,6 +811,8 @@
         let view = "", sim = null, H = 320, opts = {}, last = 0, acc = 0, hero = "groom", reelTimer = 0;
         const mark = INV.live ? "" : "PREVIEW";
         function fit() {
+          // The invite maker keeps the preview hidden (0 × 0) on phones until it is opened; opening it sends a resize.
+          if (!innerWidth || !innerHeight) return;
           const W0 = innerWidth, H0 = innerHeight, reel = view === "reel", room = H0 - (reel ? $("#reelbox").offsetHeight : 0);
           let w = Math.min(W0, reel ? (room * 9) / 16 : (room * 180) / 312), h = reel ? (w * 16) / 9 : room;
           H = reel ? 320 : Math.max(290, Math.min(400, Math.round((h / w) * 180)));
@@ -830,10 +832,10 @@
           if (view === "over") opts.ground = Math.max(0.5, Math.min(0.74, (H - $("#over").offsetHeight * k) / H));
         }
         addEventListener("resize", () => (fit(), draw()));
-        const draw = () => sim && khelDraw(A, sim, g, H, opts);
+        const draw = () => sim && innerWidth && innerHeight && khelDraw(A, sim, g, H, opts);
         function frame(now) {
           requestAnimationFrame(frame);
-          if (document.body.classList.contains("arcade") ? !sim : true) return;
+          if (!document.body.classList.contains("arcade") || !sim || !innerWidth || !innerHeight) return;
           const dt = Math.min(80, now - last);
           last = now;
           if ((view === "reel" && making) || (reduce && (view === "title" || view === "pick"))) return;

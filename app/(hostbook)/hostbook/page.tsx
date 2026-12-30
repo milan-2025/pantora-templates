@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BellRing, CalendarSync, Check, ClipboardCheck, Globe, IdCard, IndianRupee, MessageCircle, ShieldCheck, Users2, Wrench } from "lucide-react";
+import { BellRing, CalendarSync, Camera, Check, ClipboardCheck, Globe, IdCard, IndianRupee, MessageCircle, NotebookText, Plane, ShieldCheck, Users2, Wrench } from "lucide-react";
 import { getPayloadClient } from "@/lib/cms/queries";
 import { publicPlans } from "@/lib/hostbook/server";
 import { FEATURES } from "@/lib/hostbook/features";
@@ -23,12 +23,15 @@ export const metadata: Metadata = {
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
-/** What HostBook does, beyond the ID handling that has its own band. Nine, so the grid fills evenly. */
+/** What HostBook does, beyond the ID handling that has its own band. Twelve, so the grid fills evenly. */
 const POINTS = [
   { icon: IdCard, title: "Guest register", text: "Every guest's name, phones, address and ID in one place. Returning guests are spotted by phone number." },
   { icon: ClipboardCheck, title: "Online check-in links", text: "Send a WhatsApp link before arrival. Guests fill in their details, upload IDs and accept your house rules. You choose which fields are required." },
-  { icon: CalendarSync, title: "Airbnb & Booking.com sync", text: "Paste your calendar links and bookings come in on their own. One calendar for all your listings." },
-  { icon: IndianRupee, title: "Real profit for each listing", text: "Payouts, fees, cleaning, bills, salaries and repairs. A bank-style statement, occupancy, nightly rate and an Excel export for your CA." },
+  { icon: Camera, title: "Quick check-in from ID photos", text: "Guest already at the door? Take photos of the IDs and tap Save. Names and ID numbers are read on your own phone, for up to 12 guests at once, and the rest can wait." },
+  { icon: CalendarSync, title: "Calendar sync, both ways", text: "Bookings come in from Airbnb and Booking.com, and your booked dates go back out to close there too. Up to 10 calendars for each listing." },
+  { icon: Plane, title: "The details Airbnb leaves out", text: "Airbnb's calendar has only the last 4 digits of a guest's phone. HostBook opens the right stay so you can copy the full number, and keeps note of the income tax held back from your payout." },
+  { icon: IndianRupee, title: "Real profit for each listing", text: "Income, expenses, profit, margin and occupancy for every listing, side by side. Costs you share between listings are split for you." },
+  { icon: NotebookText, title: "A ledger for each listing", text: "Bookings, other income, bills, salaries and repairs in date order, with the profit so far. Download it as a PDF or for Excel, ready for your CA." },
   { icon: Globe, title: "Your own booking website", text: "A free page at pandoratemplates.com/h/your-name with your photos, prices and free dates. Guests book direct on WhatsApp, with no commission." },
   { icon: Wrench, title: "Regular tasks & reminders", text: "AC service every 3 months, bills on the 5th, deep clean monthly. They come back on schedule." },
   { icon: Users2, title: "Caretaker accounts", text: "Cleaners and managers get their own sign-in and see only what you allow. IDs and money stay private." },
@@ -189,7 +192,7 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-muted">HostBook syncs Airbnb and Booking.com calendars. It does not push prices to booking sites; if you need that, use it alongside your channel manager.</p>
+          <p className="mt-3 text-xs text-muted">HostBook syncs booked dates with Airbnb and Booking.com, both ways. It does not push prices to booking sites; if you need that, use it alongside your channel manager.</p>
         </section>
       )}
 
@@ -243,7 +246,9 @@ export default async function HostBookLanding({ searchParams }: { searchParams: 
           ["Is the free plan a trial?", trial ? `Yes. You get ${freeTrialDays} days with one listing, no card needed. After that the app pauses until you pick a yearly plan. Nothing is deleted, and everything comes back the moment you upgrade.` : "No. The free plan has one listing and stays free. Upgrade when you need more listings or features."],
           ["What if a guest makes a mistake?", "Aadhaar, PAN, voter ID, driving licence and passport numbers, phones and emails are checked as the guest types, so most mistakes never reach you. If something still needs fixing, tap “Ask guest to fix” on the booking: their link opens again with everything filled in and the parts you picked marked."],
           ["Can I choose what guests must fill in?", "Yes. Under Settings → Check-in form, tick the fields that are required: phone, email, address, ID number, ID photos (front and back), and more. Apply them to the main guest or to every adult."],
-          ["Does it connect to Airbnb?", "Yes, through Airbnb's calendar export link (and Booking.com's). Bookings and blocked dates come in every few hours. Airbnb doesn't share guest names in the calendar, so HostBook sends each guest a check-in link to fill in their details."],
+          ["Does it connect to Airbnb?", "Yes, through Airbnb's calendar links (and Booking.com's). Bookings and blocked dates come in every few hours. Airbnb doesn't share guest names in the calendar, so HostBook gives you a check-in link to send each guest, and they fill in their details."],
+          ["Will a booking on one site close the dates on the others?", "Yes. Each listing has its own HostBook calendar link. Paste it into Airbnb, Booking.com or any other site that takes a calendar link, and dates booked or blocked in one place close in the rest; a cancellation opens them again. It isn't instant: each site reads the link on its own schedule (Airbnb about every 3 hours), so a double booking is still possible until then. The link has dates only, never names, phones or prices."],
+          ["Are my guests' ID photos sent anywhere to be read?", "No. In quick check-in, the name and ID number are read on your own phone or computer. The photo is then saved privately in your HostBook, like any other ID photo. Always check what was read before you save."],
           ["Can my caretaker use it?", "Yes. Add them under Team with their own email. They see check-ins, tasks and cleaning lists, and can add expenses, without seeing IDs or your income unless you allow it."],
           ["What happens when my plan ends?", trial ? "Nothing is deleted. The app pauses until you renew, and everything is there when you do. Plans never renew on their own." : "Nothing is deleted. Paid features lock until you renew, and you can keep using the free features. Plans never renew on their own."],
           ["I list on Pandora Stays. Do I pay?", "Open HostBook from your Stays host portal and you get the Starter plan free while you're a Stays host."],
